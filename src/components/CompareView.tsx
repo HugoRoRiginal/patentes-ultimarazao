@@ -1,0 +1,192 @@
+import React, { useMemo, useState } from 'react';
+import { Info } from 'lucide-react';
+import type { ForceId, Rank, RankCategory } from '../types/ranks';
+import { FORCE_MAP, FORCES } from '../data/forces';
+import { RANKS } from '../data/ranks';
+import { RankInsignia } from './RankInsignia';
+
+interface CompareViewProps {
+  onOpenRank: (rank: Rank) => void;
+}
+
+const TIER_BANDS: Array<{
+  id: string;
+  label: string;
+  category: RankCategory;
+  min: number;
+  max: number;
+}> = [
+  { id: 'generais', label: 'Direção / Oficiais Generais', category: 'oficiais', min: 74, max: 100 },
+  { id: 'superiores', label: 'Oficiais Superiores / Comando', category: 'oficiais', min: 56, max: 73 },
+  { id: 'intermedios', label: 'Capitães / Oficiais Intermédios', category: 'oficiais', min: 48, max: 55 },
+  { id: 'subalternos', label: 'Oficiais Subalternos / Estágio', category: 'oficiais', min: 37, max: 47 },
+  { id: 'sargentos', label: 'Sargentos / Chefes', category: 'sargentos', min: 15, max: 36 },
+  { id: 'pracas', label: 'Praças / Agentes / Guardas / Base', category: 'pracas', min: 1, max: 14 },
+];
+
+export const CompareView: React.FC<CompareViewProps> = ({ onOpenRank }) => {
+  const [selectedForces, setSelectedForces] = useState<ForceId[]>([
+    'exercito',
+    'marinha',
+    'psp',
+  ]);
+  const [categoryFilter, setCategoryFilter] = useState<'all' | RankCategory>('all');
+
+  const toggleForce = (id: ForceId) => {
+    setSelectedForces((prev) => {
+      if (prev.includes(id)) {
+        if (prev.length <= 2) return prev;
+        return prev.filter((f) => f !== id);
+      }
+      if (prev.length >= 3) {
+        return [...prev.slice(1), id];
+      }
+      return [...prev, id];
+    });
+  };
+
+  const bands = useMemo(
+    () =>
+      categoryFilter === 'all'
+        ? TIER_BANDS
+        : TIER_BANDS.filter((b) => b.category === categoryFilter),
+    [categoryFilter]
+  );
+
+  return (
+    <div className="flex flex-col gap-6">
+      <section className="rounded-3xl bg-[var(--md-surface-container)] p-5 sm:p-6 flex flex-col gap-5">
+        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
+          <div className="max-w-2xl">
+            <div className="text-xs text-[var(--md-on-surface-variant)]">
+              Comparação lado a lado (2 a 3 forças)
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--md-on-surface)] mt-1 text-balance">
+              Comparador de equivalências
+            </h1>
+            <p className="text-sm text-[var(--md-on-surface-variant)] mt-1.5 leading-relaxed">
+              Alinha os postos por escalão hierárquico ou protocolar aproximado. Toca em qualquer posto para ver os detalhes completos.
+            </p>
+          </div>
+
+          <div className="inline-flex max-w-full overflow-x-auto items-center p-1 rounded-2xl bg-[var(--md-surface-container-high)] shrink-0">
+            {(
+              [
+                { id: 'all', label: 'Tudo' },
+                { id: 'oficiais', label: 'Oficiais' },
+                { id: 'sargentos', label: 'Sargentos / Chefes' },
+                { id: 'pracas', label: 'Praças / Base' },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setCategoryFilter(tab.id)}
+                className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  categoryFilter === tab.id
+                    ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)]'
+                    : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Force Multi-selector */}
+        <div className="flex flex-wrap items-center gap-2">
+          {FORCES.map((force) => {
+            const active = selectedForces.includes(force.id);
+            return (
+              <button
+                key={force.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => toggleForce(force.id)}
+                className={`min-h-[42px] px-3.5 py-2 rounded-2xl text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                  active
+                    ? 'bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]'
+                    : 'bg-[var(--md-surface-container-high)] text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
+                }`}
+              >
+                {force.shortName}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="rounded-2xl bg-[var(--md-secondary-container)] text-[var(--md-on-secondary-container)] p-3.5 text-xs flex items-start gap-2.5 leading-relaxed">
+          <Info className="w-4 h-4 shrink-0 mt-0.5" />
+          <span>
+            As equivalências entre ramos militares seguem os códigos OTAN oficiais (OF/OR). Na PSP, Bombeiros e Proteção Civil (ANEPC), o alinhamento é funcional e protocolar aproximado devido à natureza civil ou operacional.
+          </span>
+        </div>
+      </section>
+
+      {/* Aligned Comparison Bands */}
+      <div className="flex flex-col gap-5">
+        {bands.map((band) => (
+          <section
+            key={band.id}
+            className="rounded-3xl bg-[var(--md-surface-container)] p-4 sm:p-5 flex flex-col gap-4"
+          >
+            <h2 className="text-sm font-bold text-[var(--md-on-surface)] px-1">{band.label}</h2>
+
+            <div
+              className={`grid gap-3 ${
+                selectedForces.length === 3 ? 'grid-cols-1 md:grid-cols-3' : 'grid-cols-1 md:grid-cols-2'
+              }`}
+            >
+              {selectedForces.map((forceId) => {
+                const force = FORCE_MAP[forceId];
+                const ranksInBand = RANKS.filter(
+                  (r) => r.forceId === forceId && r.tier >= band.min && r.tier <= band.max
+                ).sort((a, b) => b.tier - a.tier);
+
+                return (
+                  <div
+                    key={forceId}
+                    className="rounded-2xl bg-[var(--md-surface-container-low)] p-3.5 flex flex-col gap-2.5"
+                  >
+                    <div className="text-xs font-semibold text-[var(--md-on-surface-variant)] pb-2 border-b border-[var(--md-outline-variant)] flex items-center justify-between">
+                      <span>{force.shortName}</span>
+                      <span className="font-mono tabular-nums">{ranksInBand.length}</span>
+                    </div>
+
+                    {ranksInBand.length === 0 ? (
+                      <div className="py-4 text-xs text-[var(--md-on-surface-variant)] text-center opacity-75">
+                        Sem posto correspondente neste escalão.
+                      </div>
+                    ) : (
+                      <div className="flex flex-col gap-2">
+                        {ranksInBand.map((rank) => (
+                          <button
+                            key={rank.id}
+                            type="button"
+                            onClick={() => onOpenRank(rank)}
+                            className="w-full min-h-[56px] p-2 rounded-xl hover:bg-[var(--md-surface-container-high)] flex items-center gap-3 text-left transition-colors cursor-pointer"
+                          >
+                            <RankInsignia spec={rank.insignia} size="sm" />
+                            <div className="min-w-0 flex-1">
+                              <div className="text-xs font-semibold text-[var(--md-on-surface)] truncate">
+                                {rank.shortName || rank.name}
+                              </div>
+                              <div className="text-[11px] font-mono tabular-nums text-[var(--md-on-surface-variant)]">
+                                {rank.natoCode ?? rank.subCategory}
+                              </div>
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+};

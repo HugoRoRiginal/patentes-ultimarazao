@@ -1,0 +1,95 @@
+export type ForceId =
+  | 'exercito'
+  | 'marinha'
+  | 'forca-aerea'
+  | 'psp'
+  | 'gnr'
+  | 'bombeiros-sapadores'
+  | 'bombeiros-voluntarios'
+  | 'protecao-civil';
+
+export type RankCategory = 'oficiais' | 'sargentos' | 'pracas';
+
+export type ForceNature =
+  | 'Militar'
+  | 'Segurança Militar'
+  | 'Segurança Civil'
+  | 'Emergência e Proteção Civil';
+
+export interface ForceInfo {
+  id: ForceId;
+  name: string;
+  shortName: string;
+  acronym: string;
+  nature: ForceNature;
+  accentHex: string;
+  badgeBgHex: string;
+  categoryLabels: Record<RankCategory, string>;
+  description: string;
+  statuteNote: string;
+}
+
+export type InsigniaStyle =
+  | 'star'          // Estrelas (Generais / Oficiais PSP)
+  | 'bar-gold'      // Galões dourados / amarelos
+  | 'bar-silver'    // Galões prateados / brancos
+  | 'navy-curl'     // Galões Marinha com nó (laço) dourado
+  | 'chevron'       // Divisas em V (Sargentos / Praças / Guardas)
+  | 'chevron-up'    // Divisas apontadas para cima (exército / GNR / FAP)
+  | 'diamond'       // Losangos / estrelas de chefia
+  | 'command';      // Barras duplas de comando (Bombeiros / Proteção Civil)
+
+export interface InsigniaSpec {
+  bg: string;
+  trim: string;
+  metal: string;
+  secondaryMetal?: string;
+  style: InsigniaStyle;
+  bars?: number;
+  thickBars?: number;
+  stars?: number;
+  chevrons?: number;
+  hasLeaf?: boolean;      // Palma / folha de louro para generais/oficiais superiores
+  hasWings?: boolean;     // Asas estilizadas (Força Aérea)
+  hasAnchor?: boolean;    // Âncora estilizada (Marinha)
+  hasCross?: boolean;     // Estrela / escudo estilizado (PSP / GNR)
+  hasHelmet?: boolean;    // Insígnia bombeiros estilizada
+  hasTriangle?: boolean;  // Triângulo Proteção Civil
+}
+
+export interface Rank {
+  id: string;
+  forceId: ForceId;
+  name: string;
+  shortName?: string;
+  category: RankCategory;
+  subCategory: string;
+  /**
+   * Escala hierárquica unificada (1 = base, 100 = topo) usada apenas para
+   * alinhamento visual e comparativo entre ramos militares e civis.
+   */
+  tier: number;
+  natoCode?: string;
+  roleSummary: string;
+  description: string;
+  note?: string;
+  insignia: InsigniaSpec;
+}
+
+export type AppTab = 'explore' | 'compare' | 'quiz' | 'profile';
+
+export type QuizMode = 'insignia' | 'equivalence';
+
+export interface ThemeSettings {
+  mode: 'dark' | 'light';
+}
+
+export interface UserProgress {
+  favorites: string[];
+  bestScoreInsignia: number;
+  bestScoreEquivalence: number;
+  bestStreak: number;
+  totalQuizzes: number;
+  totalCorrect: number;
+  totalAnswered: number;
+}

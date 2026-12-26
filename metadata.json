@@ -1,0 +1,8 @@
+{
+  "name": "Remix Operacionais PT G.O.E",
+  "description": "Guia Interativo de Patentes e Hierarquias — Portugal\nCriado para entusiastas, candidatos e seguidores das forças de segurança, defesa e emergência em Portugal, este guia reúne num só lugar as patentes, insígnias e funções das principais instituições nacionais:\nForças incluídas: Exército, Marinha, Força Aérea, PSP, GNR, Bombeiros Sapadores/Profissionais, Bombeiros Voluntários e Proteção Civil.\nExplorar patentes: Insígnias vetoriais, pesquisa rápida por nome ou código NATO, filtros por categoria e ficha completa com funções e posição na hierarquia.\nComparar forças: Coloca 2 ou 3 forças lado a lado para ver equivalências aproximadas entre postos militares, policiais e operacionais.\nQuiz de treino: Testa os teus conhecimentos em rondas de 10 perguntas (reconhecimento de insígnias e equivalências entre forças), com recordes guardados no dispositivo.\nFavoritos e modo offline: Guarda os teus postos preferidos, usa o tema militar (escuro ou claro) e instala no ecrã inicial do Android para consultar mesmo sem internet.\nProjeto informativo e educativo de fãs, sem afiliação oficial às instituições apresentadas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
