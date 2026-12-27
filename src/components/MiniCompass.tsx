@@ -198,7 +198,7 @@ export const MiniCompass: React.FC = () => {
   return (
     <div
       ref={wrapperRef}
-      className="fixed left-1/2 -translate-x-1/2 top-[calc(env(safe-area-inset-top,0px)+58px)] lg:top-[68px] z-20 flex flex-col items-center pointer-events-none"
+      className="fixed left-1/2 -translate-x-1/2 top-[calc(env(safe-area-inset-top,0px)+52px)] lg:top-[62px] z-20 flex flex-col items-center pointer-events-none"
     >
       {/* Always-visible compact mini compass pill */}
       <button
@@ -206,34 +206,34 @@ export const MiniCompass: React.FC = () => {
         onClick={handleChipClick}
         aria-label={open ? c.ariaClose : c.ariaOpen}
         aria-expanded={open}
-        className="pointer-events-auto inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-[#1e3448]/95 hover:bg-[#27425b] border border-[#5b9bd5]/50 shadow-lg backdrop-blur-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f2cc4d]"
+        className="pointer-events-auto inline-flex items-center gap-1.5 pl-1 pr-2.5 py-0.5 rounded-full bg-[#1e3448]/95 hover:bg-[#27425b] border border-[#5b9bd5]/45 shadow-md backdrop-blur-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f2cc4d]"
       >
         {/* Live rotating miniature compass dial */}
-        <span className="relative w-7 h-7 rounded-full bg-[#142636] border border-[#f2cc4d]/55 flex items-center justify-center shrink-0">
+        <span className="relative w-5 h-5 rounded-full bg-[#142636] border border-[#f2cc4d]/50 flex items-center justify-center shrink-0">
           <svg
             viewBox="0 0 36 36"
-            className="w-6 h-6 transition-transform duration-150 ease-out"
+            className="w-4 h-4 transition-transform duration-150 ease-out"
             style={{ transform: `rotate(${-roundedDeg}deg)` }}
             aria-hidden="true"
           >
             {/* Cardinal ticks */}
-            <line x1="18" y1="2" x2="18" y2="6" stroke="#f2cc4d" strokeWidth="1.6" />
+            <line x1="18" y1="2" x2="18" y2="6" stroke="#f2cc4d" strokeWidth="1.8" />
             <line x1="18" y1="30" x2="18" y2="34" stroke="#5b9bd5" strokeWidth="1.2" />
             <line x1="2" y1="18" x2="6" y2="18" stroke="#5b9bd5" strokeWidth="1.2" />
             <line x1="30" y1="18" x2="34" y2="18" stroke="#5b9bd5" strokeWidth="1.2" />
-            {/* North needle (gold/red tip) */}
-            <polygon points="18,6 21,18 15,18" fill="#f2cc4d" />
+            {/* North needle (gold) */}
+            <polygon points="18,6 21.5,18 14.5,18" fill="#f2cc4d" />
             {/* South needle (steel blue) */}
-            <polygon points="18,30 21,18 15,18" fill="#5b9bd5" opacity="0.85" />
+            <polygon points="18,30 21.5,18 14.5,18" fill="#5b9bd5" opacity="0.85" />
             {/* Center pivot */}
-            <circle cx="18" cy="18" r="2" fill="#f0f5fa" />
+            <circle cx="18" cy="18" r="2.2" fill="#f0f5fa" />
           </svg>
         </span>
 
-        <span className="font-mono text-xs font-bold text-[#f2cc4d] tabular-nums leading-none">
+        <span className="font-mono text-[11px] font-bold text-[#f2cc4d] tabular-nums leading-none">
           {formattedDeg}
         </span>
-        <span className="text-[11px] font-bold text-[#f0f5fa] leading-none min-w-[18px] text-left">
+        <span className="text-[10px] font-bold text-[#f0f5fa] leading-none min-w-[16px] text-left">
           {cardinal}
         </span>
       </button>

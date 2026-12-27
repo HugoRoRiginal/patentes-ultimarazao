@@ -32,7 +32,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   onOpenTutorial,
 }) => {
   const { t, lang, countryName, natureLabel } = useI18n();
-  const [countryView, setCountryView] = useState<'all' | ForceCountry>('all');
+  const [countryView, setCountryView] = useState<'all' | ForceCountry>('PT');
   const [category, setCategory] = useState<'all' | RankCategory>('all');
   const [search, setSearch] = useState('');
   const [onlyFavorites, setOnlyFavorites] = useState(false);
@@ -104,15 +104,12 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   const hasFilters = category !== 'all' || search.trim().length > 0 || onlyFavorites;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       {/* Install prompt banner shown on the main landing tab (hidden when already installed) */}
       <InstallHeroBanner onOpenTutorial={onOpenTutorial} />
 
-      {/* Discreet historical milestone card ("Neste Dia") */}
-      <EphemerisCard />
-
-      {/* Intro Hero Cover Banner */}
-      <section className="relative overflow-hidden rounded-3xl bg-[#0d1924] min-h-[240px] sm:min-h-[290px] p-5 sm:p-7 flex flex-col justify-between gap-6 border border-white/10 shadow-lg">
+      {/* Compact Intro Hero Cover Banner */}
+      <section className="relative overflow-hidden rounded-3xl bg-[#0d1924] min-h-[152px] sm:min-h-[180px] p-4 sm:p-5 flex flex-col justify-between gap-3.5 border border-white/10 shadow-lg">
         <img
           src="/assets/aistudio/photo_2026-12-26_18-30-23_00d8798b.jpg"
           alt="Capa PostosPT"
@@ -120,36 +117,27 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0a0d0a]/90 via-[#0a0d0a]/55 to-[#0a0d0a]/25"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0a0d0a]/90 via-[#0a0d0a]/60 to-[#0a0d0a]/30"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0a0d0a]/92 via-transparent to-[#0a0d0a]/30"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0a0d0a]/92 via-transparent to-[#0a0d0a]/35"
         />
 
-        <div className="relative z-10 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="sr-only">PostosPT — Patentes e hierarquias de Portugal</h1>
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="sr-only">PostosPT — Patentes e hierarquias</h1>
             {facebookLink?.url && (
               <a
                 href={facebookLink.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => void recordCommunityLinkClick(facebookLink.id)}
-                className="inline-flex items-center gap-3 rounded-2xl bg-[#102030]/75 hover:bg-[#1a3044]/88 backdrop-blur-md border border-[#d4af5a]/50 px-4 py-3 text-[#f4f5f0] transition-colors shadow-md"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#102030]/80 hover:bg-[#1a3044]/95 backdrop-blur-md border border-[#d4af5a]/45 px-3 py-1.5 text-[11px] font-semibold text-[#f4f5f0] transition-colors"
               >
-                <span className="w-10 h-10 rounded-xl bg-[#d4af5a]/20 border border-[#d4af5a]/45 text-[#d4af5a] flex items-center justify-center shrink-0">
-                  <Users className="w-5 h-5" />
-                </span>
-                <span className="min-w-0 text-left">
-                  <span className="block text-sm font-bold leading-tight text-[#f4f5f0]">
-                    {facebookLink.label} · Facebook
-                  </span>
-                  <span className="block text-xs text-[#d5dad0] mt-0.5 leading-tight">
-                    {t('explore.fbSubtitle')}
-                  </span>
-                </span>
-                <ExternalLink className="w-4 h-4 text-[#d4af5a] shrink-0 ml-1" />
+                <Users className="w-3.5 h-3.5 text-[#f2cc4d]" />
+                <span>Facebook</span>
+                <ExternalLink className="w-3 h-3 text-[#d4af5a]/80" />
               </a>
             )}
             {tiktokLink?.url && (
@@ -158,20 +146,11 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => void recordCommunityLinkClick(tiktokLink.id)}
-                className="inline-flex items-center gap-3 rounded-2xl bg-[#102030]/75 hover:bg-[#1a3044]/88 backdrop-blur-md border border-[#d4af5a]/50 px-4 py-3 text-[#f4f5f0] transition-colors shadow-md"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#102030]/80 hover:bg-[#1a3044]/95 backdrop-blur-md border border-[#d4af5a]/45 px-3 py-1.5 text-[11px] font-semibold text-[#f4f5f0] transition-colors"
               >
-                <span className="w-10 h-10 rounded-xl bg-[#d4af5a]/20 border border-[#d4af5a]/45 text-[#d4af5a] flex items-center justify-center shrink-0">
-                  <Music2 className="w-5 h-5" />
-                </span>
-                <span className="min-w-0 text-left">
-                  <span className="block text-sm font-bold leading-tight text-[#f4f5f0]">
-                    TikTok · @g.o.e.tuga
-                  </span>
-                  <span className="block text-xs text-[#d5dad0] mt-0.5 leading-tight">
-                    {t('explore.tiktokSubtitle')}
-                  </span>
-                </span>
-                <ExternalLink className="w-4 h-4 text-[#d4af5a] shrink-0 ml-1" />
+                <Music2 className="w-3.5 h-3.5 text-[#f2cc4d]" />
+                <span>TikTok</span>
+                <ExternalLink className="w-3 h-3 text-[#d4af5a]/80" />
               </a>
             )}
             {discordLink?.url && (
@@ -180,26 +159,17 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => void recordCommunityLinkClick(discordLink.id)}
-                className="inline-flex items-center gap-3 rounded-2xl bg-[#102030]/75 hover:bg-[#1a3044]/88 backdrop-blur-md border border-[#d4af5a]/50 px-4 py-3 text-[#f4f5f0] transition-colors shadow-md"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#102030]/80 hover:bg-[#1a3044]/95 backdrop-blur-md border border-[#d4af5a]/45 px-3 py-1.5 text-[11px] font-semibold text-[#f4f5f0] transition-colors"
               >
-                <span className="w-10 h-10 rounded-xl bg-[#d4af5a]/20 border border-[#d4af5a]/45 text-[#d4af5a] flex items-center justify-center shrink-0">
-                  <Gamepad2 className="w-5 h-5" />
-                </span>
-                <span className="min-w-0 text-left">
-                  <span className="block text-sm font-bold leading-tight text-[#f4f5f0]">
-                    {discordLink.label}
-                  </span>
-                  <span className="block text-xs text-[#d5dad0] mt-0.5 leading-tight">
-                    {t('explore.discordSubtitle')}
-                  </span>
-                </span>
-                <ExternalLink className="w-4 h-4 text-[#d4af5a] shrink-0 ml-1" />
+                <Gamepad2 className="w-3.5 h-3.5 text-[#f2cc4d]" />
+                <span>Discord</span>
+                <ExternalLink className="w-3 h-3 text-[#d4af5a]/80" />
               </a>
             )}
           </div>
 
-          <div className="text-[11px] sm:text-xs font-mono tabular-nums text-[#e6e9e1] bg-black/45 backdrop-blur-sm border border-white/12 px-3 py-1.5 rounded-xl shrink-0 self-start md:self-auto whitespace-nowrap">
-            🇵🇹 {PT_FORCES.length} · 🇧🇷 {BR_FORCES.length} · 🇪🇸 {ES_FORCES.length} · {RANKS.length} {t('common.ranks')}
+          <div className="text-[11px] font-mono tabular-nums text-[#e6e9e1] bg-black/50 backdrop-blur-sm border border-white/12 px-2.5 py-1 rounded-full shrink-0 whitespace-nowrap">
+            🇵🇹 {PT_FORCES.length} · 🇧🇷 {BR_FORCES.length} · 🇪🇸 {ES_FORCES.length} · 🇺🇸 {US_FORCES.length} · {RANKS.length} {t('common.ranks')}
           </div>
         </div>
 
@@ -211,14 +181,14 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('explore.searchPlaceholder')}
-            className="w-full min-h-[48px] pl-11 pr-11 rounded-2xl bg-[#102030]/75 backdrop-blur-md border border-white/15 text-sm text-[#f4f5f0] placeholder:text-[#c7d6e4] focus:outline-none focus:ring-2 focus:ring-[#d4af5a]"
+            className="w-full min-h-[44px] pl-11 pr-11 rounded-2xl bg-[#102030]/80 backdrop-blur-md border border-white/15 text-sm text-[#f4f5f0] placeholder:text-[#c7d6e4] focus:outline-none focus:ring-2 focus:ring-[#d4af5a]"
           />
           {search && (
             <button
               type="button"
               aria-label={t('explore.clearSearchAria')}
               onClick={() => setSearch('')}
-              className="absolute right-2 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] rounded-full flex items-center justify-center text-[#d5dad0] hover:bg-white/10 cursor-pointer"
+              className="absolute right-2 top-1/2 -translate-y-1/2 min-w-[34px] min-h-[34px] rounded-full flex items-center justify-center text-[#d5dad0] hover:bg-white/10 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -226,8 +196,11 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         </div>
       </section>
 
+      {/* Discreet historical milestone card ("Neste Dia") */}
+      <EphemerisCard />
+
       {/* Quick Tools: Visual Identifier & NATO Glossary */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <button
           type="button"
           onClick={() => setShowIdentifier((v) => !v)}

@@ -437,7 +437,7 @@ export default function App() {
       <MiniCompass />
 
       {/* Main Content */}
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-14 sm:pt-14 pb-24 lg:pb-12">
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-11 pb-24 lg:pb-12">
         {activeTab === 'explore' && (
           <ExploreView
             selectedForce={selectedForce}
