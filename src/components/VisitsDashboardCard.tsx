@@ -13,6 +13,7 @@ import {
   subscribeVisitStats,
   type VisitStatsSnapshot,
 } from '../services/visitTracker';
+import { useI18n } from '../i18n/I18nContext';
 
 const CHART_WIDTH = 420;
 const CHART_HEIGHT = 172;
@@ -32,6 +33,7 @@ function computeAxisTop(maxValue: number): number {
 }
 
 export const VisitsDashboardCard: React.FC = () => {
+  const { t, locale } = useI18n();
   const [stats, setStats] = useState<VisitStatsSnapshot>(getVisitStatsState);
   const [selectedIndex, setSelectedIndex] = useState<number>(6);
 
@@ -87,7 +89,7 @@ export const VisitsDashboardCard: React.FC = () => {
     null;
 
   const syncedTime = stats.updatedAt
-    ? stats.updatedAt.toLocaleTimeString('pt-PT', {
+    ? stats.updatedAt.toLocaleTimeString(locale, {
         hour: '2-digit',
         minute: '2-digit',
       })
@@ -107,10 +109,10 @@ export const VisitsDashboardCard: React.FC = () => {
           </div>
           <div className="min-w-0">
             <h2 className="text-base sm:text-lg font-bold text-[var(--md-on-surface)]">
-              Estatísticas de Visitas
+              {t('visits.title')}
             </h2>
             <p className="text-xs text-[var(--md-on-surface-variant)] mt-0.5 leading-relaxed">
-              Últimos 7 dias · atualiza automaticamente com cada nova visita à aplicação.
+              {t('visits.subtitle')}
             </p>
           </div>
         </div>
@@ -124,7 +126,7 @@ export const VisitsDashboardCard: React.FC = () => {
           <RefreshCw
             className={`w-3.5 h-3.5 text-[#f2cc4d] ${stats.isRefreshing ? 'animate-spin' : ''}`}
           />
-          {stats.isRefreshing ? 'A atualizar...' : 'Atualizar'}
+          {stats.isRefreshing ? t('common.refreshing') : t('common.refresh')}
         </button>
       </div>
 
@@ -133,27 +135,27 @@ export const VisitsDashboardCard: React.FC = () => {
         {stats.status === 'ready' && (
           <span className="inline-flex items-center gap-1.5 text-emerald-300 font-medium">
             <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-            Sincronizado{syncedTime ? ` · ${syncedTime}` : ''}
+            {t('common.synced')}{syncedTime ? ` · ${syncedTime}` : ''}
             {stats.liveVisitsTotal7d > 0
-              ? ` · +${stats.liveVisitsTotal7d} ${stats.liveVisitsTotal7d === 1 ? 'visita ao vivo' : 'visitas ao vivo'}`
+              ? ` · +${stats.liveVisitsTotal7d} ${stats.liveVisitsTotal7d === 1 ? t('visits.liveOne') : t('visits.liveMany')}`
               : ''}
           </span>
         )}
         {stats.status === 'loading' && (
           <span className="text-[var(--md-on-surface-variant)]">
-            A carregar estatísticas...
+            {t('visits.loading')}
           </span>
         )}
         {stats.status === 'offline' && (
           <span className="inline-flex items-center gap-1.5 text-[var(--md-on-surface-variant)]">
             <WifiOff className="w-3.5 h-3.5 shrink-0" />
-            Sem internet (a mostrar últimos dados guardados)
+            {t('visits.offlineSaved')}
           </span>
         )}
         {stats.status === 'error' && (
           <span className="inline-flex items-center gap-1.5 text-[var(--md-error)]">
             <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-            Não foi possível sincronizar agora (a mostrar base guardada).
+            {t('visits.errorSaved')}
           </span>
         )}
       </div>
@@ -163,60 +165,60 @@ export const VisitsDashboardCard: React.FC = () => {
         {/* Visitas */}
         <div className="rounded-2xl border border-[#d4af5a]/35 bg-[var(--md-surface-container-low)] p-4 flex flex-col gap-1.5">
           <span className="text-xs font-medium text-[var(--md-on-surface-variant)]">
-            Visitas
+            {t('visits.kpiVisits')}
           </span>
           <div className="flex items-baseline">
             <span className="inline-block font-mono text-2xl sm:text-3xl font-extrabold tabular-nums text-[#162433] bg-[#f2cc4d] px-2.5 py-0.5 rounded-lg leading-tight">
-              {stats.totalVisits7d.toLocaleString('pt-PT')}
+              {stats.totalVisits7d.toLocaleString(locale)}
             </span>
           </div>
           <span className="text-[11px] text-[var(--md-on-surface-variant)]">
-            Nos últimos 7 dias
+            {t('visits.kpiVisitsSub')}
           </span>
         </div>
 
         {/* Erros */}
         <div className="rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container-low)] p-4 flex flex-col gap-1.5">
           <span className="text-xs font-medium text-[var(--md-on-surface-variant)]">
-            Erros
+            {t('visits.kpiErrors')}
           </span>
           <span className="font-mono text-2xl sm:text-3xl font-extrabold tabular-nums text-[var(--md-on-surface)] leading-tight py-0.5">
-            {stats.totalErrors7d.toLocaleString('pt-PT')}
+            {stats.totalErrors7d.toLocaleString(locale)}
           </span>
           <span className="text-[11px] text-[var(--md-on-surface-variant)]">
             {stats.totalErrors7d === 0
-              ? 'Sem falhas registadas'
-              : 'Falhas nos últimos 7 dias'}
+              ? t('visits.kpiErrorsZero')
+              : t('visits.kpiErrorsSome')}
           </span>
         </div>
 
         {/* Dia mais forte */}
         <div className="rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container-low)] p-4 flex flex-col gap-1.5">
           <span className="text-xs font-medium text-[var(--md-on-surface-variant)]">
-            Dia mais forte
+            {t('visits.kpiPeak')}
           </span>
           <span className="text-xl sm:text-2xl font-extrabold text-[var(--md-on-surface)] leading-tight py-1 capitalize">
             {stats.busiestDay ? stats.busiestDay.shortLabel : '—'}
           </span>
           <span className="text-[11px] text-[var(--md-on-surface-variant)] font-mono tabular-nums">
             {stats.busiestDay
-              ? `${stats.busiestDay.visits.toLocaleString('pt-PT')} ${stats.busiestDay.visits === 1 ? 'visita' : 'visitas'}`
-              : 'Sem dados ainda'}
+              ? `${stats.busiestDay.visits.toLocaleString(locale)} ${stats.busiestDay.visits === 1 ? t('visits.visitOne') : t('visits.visitMany')}`
+              : t('visits.noData')}
           </span>
         </div>
 
         {/* Países */}
         <div className="rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container-low)] p-4 flex flex-col gap-1.5">
           <span className="text-xs font-medium text-[var(--md-on-surface-variant)]">
-            Países
+            {t('visits.kpiCountries')}
           </span>
           <span className="font-mono text-2xl sm:text-3xl font-extrabold tabular-nums text-[var(--md-on-surface)] leading-tight py-0.5">
             {stats.countriesCount}
           </span>
           <span className="text-[11px] text-[var(--md-on-surface-variant)] truncate">
             {stats.topCountry
-              ? `Maioria: ${stats.topCountry.flag} ${stats.topCountry.name}`
-              : 'A aguardar visitas'}
+              ? `${t('visits.majority')} ${stats.topCountry.flag} ${stats.topCountry.name}`
+              : t('visits.awaiting')}
           </span>
         </div>
       </div>
@@ -227,12 +229,12 @@ export const VisitsDashboardCard: React.FC = () => {
         <div className="lg:col-span-2 rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container-low)] p-4 flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-sm font-bold text-[var(--md-on-surface)]">
-              Visitas por dia
+              {t('visits.byDay')}
             </span>
             <span className="text-[11px] text-[var(--md-on-surface-variant)]">
               {activePoint
-                ? `${activePoint.fullLabel}: ${activePoint.visits.toLocaleString('pt-PT')} ${activePoint.visits === 1 ? 'visita' : 'visitas'}`
-                : 'Últimos 7 dias'}
+                ? `${activePoint.fullLabel}: ${activePoint.visits.toLocaleString(locale)} ${activePoint.visits === 1 ? t('visits.visitOne') : t('visits.visitMany')}`
+                : t('visits.last7Days')}
             </span>
           </div>
 
@@ -241,7 +243,7 @@ export const VisitsDashboardCard: React.FC = () => {
               viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
               className="w-full h-auto min-w-[290px] block select-none"
               role="img"
-              aria-label="Gráfico de visitas nos últimos 7 dias"
+              aria-label={t('visits.byDay')}
             >
               <defs>
                 <linearGradient id="postosptVisitsFill" x1="0" y1="0" x2="0" y2="1">
@@ -371,21 +373,21 @@ export const VisitsDashboardCard: React.FC = () => {
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-2">
               <span className="text-sm font-bold text-[var(--md-on-surface)]">
-                Erros por dia
+                {t('visits.errorsByDay')}
               </span>
               <span className="text-[11px] text-[var(--md-on-surface-variant)]">
-                7 dias
+                {t('visits.days7')}
               </span>
             </div>
 
-            <div className="grid grid-cols-7 gap-1.5" role="list" aria-label="Erros por dia">
+            <div className="grid grid-cols-7 gap-1.5" role="list" aria-label={t('visits.errorsByDay')}>
               {stats.dailySeries.map((day) => {
                 const hasErrors = day.errors > 0;
                 return (
                   <div
                     key={day.dateKey}
                     role="listitem"
-                    title={`${day.fullLabel}: ${day.errors} erros`}
+                    title={`${day.fullLabel}: ${day.errors}`}
                     className={`h-11 rounded-lg border flex items-center justify-center font-mono text-[10px] font-bold ${
                       hasErrors
                         ? 'bg-rose-500/20 border-rose-500/50 text-rose-300'
@@ -411,12 +413,12 @@ export const VisitsDashboardCard: React.FC = () => {
               {stats.totalErrors7d === 0 ? (
                 <>
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  <span>Sem erros até agora</span>
+                  <span>{t('visits.noErrorsYet')}</span>
                 </>
               ) : (
                 <>
                   <AlertCircle className="w-4 h-4 shrink-0" />
-                  <span>{stats.totalErrors7d} erros nos últimos 7 dias</span>
+                  <span>{t('visits.errorsCount', { count: stats.totalErrors7d })}</span>
                 </>
               )}
             </div>
@@ -426,7 +428,7 @@ export const VisitsDashboardCard: React.FC = () => {
             <div className="pt-3 border-t border-[var(--md-outline-variant)]/50 flex flex-col gap-2">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--md-on-surface-variant)]">
                 <Globe2 className="w-3.5 h-3.5 text-[#e5c86b]" />
-                <span>Origem estimada</span>
+                <span>{t('visits.origin')}</span>
               </div>
               <div className="flex flex-col gap-1.5">
                 {stats.countriesList.slice(0, 3).map((c) => (
@@ -438,7 +440,7 @@ export const VisitsDashboardCard: React.FC = () => {
                       {c.flag} {c.name}
                     </span>
                     <span className="font-mono font-semibold tabular-nums text-[#e5c86b] shrink-0">
-                      {c.visits.toLocaleString('pt-PT')}
+                      {c.visits.toLocaleString(locale)}
                     </span>
                   </div>
                 ))}
@@ -450,7 +452,7 @@ export const VisitsDashboardCard: React.FC = () => {
 
       {/* Transparent methodology footnote */}
       <p className="text-[11px] text-[var(--md-on-surface-variant)] leading-relaxed pt-1 border-t border-[var(--md-outline-variant)]/40">
-        Inclui a base histórica do relatório inicial (26–27 dez · 196 visitas, Portugal) somada às novas visitas registadas ao vivo na base de dados (1 visita anónima por sessão ao abrir o link). O país é estimado localmente pelo fuso horário/idioma, sem recolher IP nem dados pessoais.
+        {t('visits.footnote')}
       </p>
     </section>
   );

@@ -4,6 +4,15 @@ Todas as alterações e novidades da aplicação **PostosPT** (Guia Interativo d
 
 ---
 
+## v2.9.0 — Idioma da aplicação: Português, Inglês e Espanhol (PT / EN / ES)
+
+- **Seletor de idioma:** disponível no topo da aplicação (desktop e telemóvel) e na aba **Perfil** para alternar instantaneamente entre **🇵🇹 Português**, **🇬🇧 English** e **🇪🇸 Español**.
+- **Interface traduzida:** menus, abas, botões, filtros, alertas, estatísticas, tutorial, glossário e perguntas/explicações dinâmicas do Quiz adaptam-se automaticamente ao idioma escolhido.
+- **Nomes oficiais preservados:** patentes e instituições mantêm as designações originais para rigor histórico e militar.
+- **Offline e persistente:** preferência guardada automaticamente no dispositivo (`localStorage`), sem dependências externas.
+
+---
+
 ## v2.8.0 — 6 melhorias: ícone Azul-aço, cliques dos links, Quiz por país, Unidades Especiais, Desafiar amigo e Partilhar comparação
 
 - **Ícone oficial em Azul-aço:** atualizado para combinar com o novo tema azul-aço tático com escudo dourado (`pwa-192x192`, `pwa-512x512`, `maskable`, `apple-touch-icon` e `favicon.ico`).

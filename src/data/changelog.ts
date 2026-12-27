@@ -10,12 +10,23 @@ export interface FeatureDirectoryGroup {
   items: string[];
 }
 
-export const APP_VERSION = '2.8.0';
+export const APP_VERSION = '2.9.0';
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
-    version: '2.8.0',
+    version: '2.9.0',
     dateLabel: 'Atualização atual',
+    title: 'Idioma da aplicação: Português, Inglês e Espanhol (PT / EN / ES)',
+    highlights: [
+      'Novo seletor de idioma no topo da aplicação (desktop e telemóvel) e na aba Perfil para alternar instantaneamente entre 🇵🇹 Português, 🇬🇧 English e 🇪🇸 Español.',
+      'Todos os menus, abas, botões, filtros, alertas, estatísticas, tutorial, glossário e perguntas/explicações dinâmicas do Quiz adaptam-se ao idioma escolhido.',
+      'Os nomes oficiais das patentes e instituições permanecem autênticos para manter rigor histórico e militar.',
+      'Preferência guardada automaticamente no dispositivo e 100% compatível com o modo offline.',
+    ],
+  },
+  {
+    version: '2.8.0',
+    dateLabel: 'Atualização anterior',
     title: '6 melhorias: ícone Azul-aço, cliques dos links, Quiz por país, Unidades Especiais, Desafiar amigo e Partilhar comparação',
     highlights: [
       'Novo ícone oficial do PostosPT atualizado para Azul-aço tático com escudo dourado (a combinar com o novo tema).',

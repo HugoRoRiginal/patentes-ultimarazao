@@ -6,8 +6,10 @@ import {
   subscribeUpdateState,
   type UpdateCheckState,
 } from '../services/pwaUpdate';
+import { useI18n } from '../i18n/I18nContext';
 
 export const UpdateToast: React.FC = () => {
+  const { t } = useI18n();
   const [updateState, setUpdateState] = useState<UpdateCheckState>(getUpdateState);
   const [dismissed, setDismissed] = useState(false);
   const [isApplying, setIsApplying] = useState(false);
@@ -41,10 +43,10 @@ export const UpdateToast: React.FC = () => {
 
         <div className="min-w-0 flex-1">
           <div className="text-sm font-bold text-[#f2cc4d] leading-tight">
-            Nova atualização disponível!
+            {t('update.title')}
           </div>
           <p className="text-[11px] text-[var(--md-on-surface-variant)] leading-snug mt-0.5">
-            Atualiza agora para receberes as novidades mais recentes.
+            {t('update.body')}
           </p>
         </div>
 
@@ -55,11 +57,11 @@ export const UpdateToast: React.FC = () => {
             onClick={() => void handleApply()}
             className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[#f2cc4d] text-[#162433] text-xs font-bold hover:brightness-105 disabled:opacity-60 cursor-pointer whitespace-nowrap"
           >
-            {isApplying ? 'A atualizar...' : 'Atualizar'}
+            {isApplying ? t('update.updating') : t('update.action')}
           </button>
           <button
             type="button"
-            aria-label="Fechar aviso de atualização"
+            aria-label={t('update.dismissAria')}
             onClick={() => setDismissed(true)}
             className="p-1.5 rounded-lg text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] hover:bg-white/10 cursor-pointer"
           >

@@ -18,6 +18,7 @@ import {
   subscribeLinkClicks,
   type LinkClicksSnapshot,
 } from '../services/linkClickTracker';
+import { useI18n } from '../i18n/I18nContext';
 
 const LINK_ICONS: Record<
   CommunityLinkItem['id'],
@@ -31,6 +32,7 @@ const LINK_ICONS: Record<
 };
 
 export const LinkClicksCard: React.FC = () => {
+  const { t, locale } = useI18n();
   const [state, setState] = useState<LinkClicksSnapshot>(getLinkClicksState);
 
   useEffect(() => {
@@ -57,10 +59,10 @@ export const LinkClicksCard: React.FC = () => {
           </div>
           <div className="min-w-0">
             <h2 className="text-base sm:text-lg font-bold text-[var(--md-on-surface)]">
-              Cliques nos links da comunidade
+              {t('clicks.title')}
             </h2>
             <p className="text-xs text-[var(--md-on-surface-variant)] mt-0.5 leading-relaxed">
-              Total acumulado de cliques em cada rede social e comunidade dentro da app.
+              {t('clicks.subtitle')}
             </p>
           </div>
         </div>
@@ -74,31 +76,31 @@ export const LinkClicksCard: React.FC = () => {
           <RefreshCw
             className={`w-3.5 h-3.5 text-[#f2cc4d] ${state.isRefreshing ? 'animate-spin' : ''}`}
           />
-          {state.isRefreshing ? 'A atualizar...' : 'Atualizar'}
+          {state.isRefreshing ? t('common.refreshing') : t('common.refresh')}
         </button>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="font-mono font-bold tabular-nums text-[#f2cc4d]">
-          {state.totalClicks.toLocaleString('pt-PT')}{' '}
-          {state.totalClicks === 1 ? 'clique total' : 'cliques totais'}
+          {state.totalClicks.toLocaleString(locale)}{' '}
+          {state.totalClicks === 1 ? t('clicks.one') : t('clicks.many')}
         </span>
         {state.status === 'ready' && (
           <span className="inline-flex items-center gap-1.5 text-emerald-300 font-medium">
             <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-            Sincronizado
+            {t('common.synced')}
           </span>
         )}
         {state.status === 'offline' && (
           <span className="inline-flex items-center gap-1.5 text-[var(--md-on-surface-variant)]">
             <WifiOff className="w-3.5 h-3.5 shrink-0" />
-            Offline
+            {t('common.offline')}
           </span>
         )}
         {state.status === 'error' && (
           <span className="inline-flex items-center gap-1.5 text-[var(--md-error)]">
             <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-            Erro ao sincronizar
+            {t('common.syncError')}
           </span>
         )}
       </div>
@@ -142,7 +144,7 @@ export const LinkClicksCard: React.FC = () => {
 
               <div className="relative text-right shrink-0 pl-2">
                 <div className="font-mono text-sm font-bold tabular-nums text-[#f2cc4d]">
-                  {clicks.toLocaleString('pt-PT')}
+                  {clicks.toLocaleString(locale)}
                 </div>
                 <div className="font-mono text-[10px] tabular-nums text-[var(--md-on-surface-variant)]">
                   {state.totalClicks > 0 ? `${sharePct}%` : '0%'}
@@ -154,7 +156,7 @@ export const LinkClicksCard: React.FC = () => {
       </div>
 
       <p className="text-[11px] text-[var(--md-on-surface-variant)] leading-relaxed pt-1 border-t border-[var(--md-outline-variant)]/40">
-        Conta cliques anónimos nos botões de Facebook, Messenger, TikTok, Discord (Base Gaming) e GitHub na capa inicial (Patentes) e na aba Sobre.
+        {t('clicks.footnote')}
       </p>
     </section>
   );

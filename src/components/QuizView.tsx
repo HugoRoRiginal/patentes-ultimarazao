@@ -32,6 +32,8 @@ import { getDailyChallenge, getLocalDateKey, getYesterdayDateKey } from '../util
 import { playAnswerFeedback, type FeedbackPrefs } from '../utils/feedback';
 import { RankInsignia } from './RankInsignia';
 import { FlashcardsView } from './FlashcardsView';
+import { useI18n } from '../i18n/I18nContext';
+import type { TranslationKey } from '../i18n/translations';
 
 interface QuizViewProps {
   progress: UserProgress;
@@ -74,12 +76,14 @@ function shuffle<T>(arr: T[]): T[] {
   return copy;
 }
 
-function makeInsigniaQuestion(target: Rank): QuizQuestion {
+type TranslateFn = (key: TranslationKey, vars?: Record<string, string | number>) => string;
+
+function makeInsigniaQuestion(target: Rank, t: TranslateFn): QuizQuestion {
   const sameForce = RANKS.filter((r) => r.forceId === target.forceId && r.id !== target.id);
   const distractors = shuffle(sameForce).slice(0, 3);
   return {
     target,
-    promptLabel: `Identifica este posto de ${FORCE_MAP[target.forceId].shortName}`,
+    promptLabel: t('quiz.promptInsignia', { force: FORCE_MAP[target.forceId].shortName }),
     options: shuffle([target, ...distractors]),
     correctId: target.id,
     explanation: `${target.name}${target.natoCode ? ` (${target.natoCode})` : ''} — ${target.roleSummary}`,
@@ -99,7 +103,7 @@ function filterPool(
   });
 }
 
-function buildDuelQuestions(pool: Rank[]): QuizQuestion[] {
+function buildDuelQuestions(pool: Rank[], t: TranslateFn): QuizQuestion[] {
   if (pool.length < 2) return [];
   const shuffledPool = shuffle(pool);
   const questions: QuizQuestion[] = [];
@@ -129,12 +133,17 @@ function buildDuelQuestions(pool: Rank[]): QuizQuestion[] {
     questions.push({
       target: higher,
       promptLabel: sameForce
-        ? `Qual destas patentes de ${FORCE_MAP[first.forceId].shortName} é superior?`
-        : 'Entre estas duas forças, qual patente tem maior graduação?',
+        ? t('quiz.promptSuperiorSame', { force: FORCE_MAP[first.forceId].shortName })
+        : t('quiz.promptSuperiorDiff'),
       options: ordered,
       correctId: higher.id,
       isDuel: true,
-      explanation: `${higher.shortName || higher.name} (${FORCE_MAP[higher.forceId].shortName}${higher.natoCode ? ` · ${higher.natoCode}` : ''}) é hierarquicamente superior a ${lower.shortName || lower.name} (${FORCE_MAP[lower.forceId].shortName}${lower.natoCode ? ` · ${lower.natoCode}` : ''}).`,
+      explanation: t('quiz.explSuperior', {
+        higher: higher.shortName || higher.name,
+        higherForce: `${FORCE_MAP[higher.forceId].shortName}${higher.natoCode ? ` · ${higher.natoCode}` : ''}`,
+        lower: lower.shortName || lower.name,
+        lowerForce: `${FORCE_MAP[lower.forceId].shortName}${lower.natoCode ? ` · ${lower.natoCode}` : ''}`,
+      }),
     });
   }
 
@@ -147,7 +156,8 @@ function buildRound(
   forceFilter: 'all' | ForceId,
   categoryFilter: 'all' | RankCategory,
   missedCounts: Record<string, number>,
-  favorites: string[]
+  favorites: string[],
+  t: TranslateFn
 ): QuizQuestion[] {
   const pool = filterPool(countryFilter, forceFilter, categoryFilter);
 
@@ -155,11 +165,11 @@ function buildRound(
     const favRanks = favorites
       .map((id) => RANKS.find((r) => r.id === id))
       .filter((r): r is Rank => Boolean(r));
-    return shuffle(favRanks).slice(0, ROUND_LENGTH).map(makeInsigniaQuestion);
+    return shuffle(favRanks).slice(0, ROUND_LENGTH).map((r) => makeInsigniaQuestion(r, t));
   }
 
   if (mode === 'superior') {
-    return buildDuelQuestions(pool);
+    return buildDuelQuestions(pool, t);
   }
 
   if (mode === 'review-weak') {
@@ -169,7 +179,7 @@ function buildRound(
       .map(([id]) => RANKS.find((r) => r.id === id))
       .filter((r): r is Rank => Boolean(r));
     const chosen = shuffle(weakRanks.length > 0 ? weakRanks : pool).slice(0, ROUND_LENGTH);
-    return chosen.map(makeInsigniaQuestion);
+    return chosen.map((r) => makeInsigniaQuestion(r, t));
   }
 
   if (mode === 'equivalence') {
@@ -186,59 +196,64 @@ function buildRound(
       ).slice(0, 3);
       return {
         target,
-        promptLabel: `Qual é o posto equivalente em ${FORCE_MAP[correct.forceId].shortName}?`,
+        promptLabel: t('quiz.promptEquivalence', { force: FORCE_MAP[correct.forceId].shortName }),
         options: shuffle([correct, ...distractors]),
         correctId: correct.id,
-        explanation: `${target.shortName || target.name} (${FORCE_MAP[target.forceId].shortName}) corresponde aproximadamente a ${correct.shortName || correct.name} (${FORCE_MAP[correct.forceId].shortName}).`,
+        explanation: t('quiz.explEquivalence', {
+          target: target.shortName || target.name,
+          targetForce: FORCE_MAP[target.forceId].shortName,
+          correct: correct.shortName || correct.name,
+          correctForce: FORCE_MAP[correct.forceId].shortName,
+        }),
       };
     });
   }
 
   if (mode === 'sudden-death' || mode === 'time-attack') {
-    return shuffle(pool).map(makeInsigniaQuestion);
+    return shuffle(pool).map((r) => makeInsigniaQuestion(r, t));
   }
 
   const targets = shuffle(pool).slice(0, Math.min(ROUND_LENGTH, pool.length));
-  return targets.map(makeInsigniaQuestion);
+  return targets.map((r) => makeInsigniaQuestion(r, t));
 }
 
 type MainQuizMode = Exclude<QuizMode, 'review-weak' | 'favorites'>;
 
-const MODE_CARDS: Array<{
+const MODE_CARD_KEYS: Array<{
   id: MainQuizMode;
-  title: string;
-  desc: string;
-  tag: string;
+  titleKey: TranslationKey;
+  descKey: TranslationKey;
+  tagKey: TranslationKey;
 }> = [
   {
     id: 'insignia',
-    title: 'Insígnia → Posto',
-    desc: 'Observa o galão vetorial e escolhe a patente correta.',
-    tag: '10 perguntas',
+    titleKey: 'quiz.mode.insignia.title',
+    descKey: 'quiz.mode.insignia.desc',
+    tagKey: 'quiz.mode.insignia.tag',
   },
   {
     id: 'equivalence',
-    title: 'Equivalências',
-    desc: 'Encontra o posto correspondente noutra instituição.',
-    tag: '10 perguntas',
+    titleKey: 'quiz.mode.equivalence.title',
+    descKey: 'quiz.mode.equivalence.desc',
+    tagKey: 'quiz.mode.equivalence.tag',
   },
   {
     id: 'superior',
-    title: 'Qual é o superior?',
-    desc: 'Duas insígnias frente a frente: escolhe quem tem maior graduação.',
-    tag: '10 duelos',
+    titleKey: 'quiz.mode.superior.title',
+    descKey: 'quiz.mode.superior.desc',
+    tagKey: 'quiz.mode.superior.tag',
   },
   {
     id: 'sudden-death',
-    title: 'Morte Súbita',
-    desc: 'Continua a responder sem falhar até ao primeiro erro.',
-    tag: 'Sem limite',
+    titleKey: 'quiz.mode.sudden-death.title',
+    descKey: 'quiz.mode.sudden-death.desc',
+    tagKey: 'quiz.mode.sudden-death.tag',
   },
   {
     id: 'time-attack',
-    title: 'Contra-Relógio',
-    desc: 'Acerta o máximo de patentes possível antes do tempo acabar.',
-    tag: '60 segundos',
+    titleKey: 'quiz.mode.time-attack.title',
+    descKey: 'quiz.mode.time-attack.desc',
+    tagKey: 'quiz.mode.time-attack.tag',
   },
 ];
 
@@ -252,6 +267,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
   onRecordCorrectRank,
   onMarkFlashcardKnown,
 }) => {
+  const { t, countryName } = useI18n();
   const [selectedMode, setSelectedMode] = useState<MainQuizMode>('insignia');
   const [activeMode, setActiveMode] = useState<QuizMode>('insignia');
   const [countryFilter, setCountryFilter] = useState<'all' | ForceCountry>('all');
@@ -339,7 +355,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
 
   const categoryLabels =
     forceFilter === 'all'
-      ? { oficiais: 'Oficiais', sargentos: 'Sargentos / Chefes', pracas: 'Praças / Base' }
+      ? { oficiais: t('common.officers'), sargentos: t('common.ncos'), pracas: t('common.enlisted') }
       : FORCE_MAP[forceFilter].categoryLabels;
 
   const handleDailyAnswer = (optionId: string) => {
@@ -400,7 +416,8 @@ export const QuizView: React.FC<QuizViewProps> = ({
       forceFilter,
       modeToStart === 'review-weak' || modeToStart === 'favorites' ? 'all' : categoryFilter,
       progress.missedCounts || {},
-      progress.favorites || []
+      progress.favorites || [],
+      t
     );
     if (round.length === 0) return;
     resultRecordedRef.current = false;
@@ -479,8 +496,8 @@ export const QuizView: React.FC<QuizViewProps> = ({
       categoryFilter === 'all' ? '' : ` · ${categoryLabels[categoryFilter]}`;
     const countryLabel =
       countryFilter === 'all'
-        ? 'Todas as forças'
-        : `${COUNTRY_META[countryFilter].flag} ${COUNTRY_META[countryFilter].name}`;
+        ? t('quiz.allCountriesShort')
+        : `${COUNTRY_META[countryFilter].flag} ${countryName(countryFilter)}`;
     const forceLabel =
       (forceFilter === 'all' ? countryLabel : FORCE_MAP[forceFilter].name) + catLabel;
     const result = await shareOrDownloadQuizCard({
@@ -493,27 +510,33 @@ export const QuizView: React.FC<QuizViewProps> = ({
     });
     setSharing(false);
     if (result === 'shared') {
-      setShareStatus('Pronto para partilhar!');
+      setShareStatus(t('common.shareReady'));
     } else if (result === 'downloaded') {
-      setShareStatus('Imagem guardada no dispositivo.');
+      setShareStatus(t('quiz.imageSaved'));
     } else {
-      setShareStatus('Não foi possível gerar a imagem agora.');
+      setShareStatus(t('common.shareError'));
     }
   };
 
   const handleChallengeFriend = async () => {
-    const modeTitle = MODE_CARDS.find((m) => m.id === activeMode)?.title ?? 'Quiz PostosPT';
+    const modeCard = MODE_CARD_KEYS.find((m) => m.id === activeMode);
+    const modeTitle = modeCard ? t(modeCard.titleKey) : 'Quiz PostosPT';
     const isEndless = activeMode === 'sudden-death' || activeMode === 'time-attack';
     const scoreText = isEndless ? `${score}` : `${score}/${questions?.length ?? 10}`;
     const scopeText =
       forceFilter !== 'all'
         ? FORCE_MAP[forceFilter].shortName
         : countryFilter !== 'all'
-          ? `${COUNTRY_META[countryFilter].flag} ${COUNTRY_META[countryFilter].name}`
+          ? `${COUNTRY_META[countryFilter].flag} ${countryName(countryFilter)}`
           : 'PT · BR · ES';
     const quizUrl =
       typeof window !== 'undefined' ? `${window.location.origin}/?tab=quiz` : '';
-    const message = `Fiz ${scoreText} no Quiz PostosPT (${modeTitle} · ${scopeText})! Consegues bater o meu resultado? ${quizUrl}`;
+    const message = t('quiz.challengeMsg', {
+      score: scoreText,
+      mode: modeTitle,
+      scope: scopeText,
+      url: quizUrl,
+    });
     try {
       await navigator.clipboard.writeText(message);
     } catch {
@@ -527,7 +550,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
       document.body.removeChild(input);
     }
     setChallengeCopied(true);
-    setShareStatus('Desafio copiado! Cola no Discord, Facebook ou WhatsApp.');
+    setShareStatus(t('quiz.challengeToast'));
     window.setTimeout(() => setChallengeCopied(false), 3000);
   };
 
@@ -555,16 +578,16 @@ export const QuizView: React.FC<QuizViewProps> = ({
               </div>
               <div>
                 <h2 className="text-sm font-bold text-[var(--md-on-surface)]">
-                  Desafio do dia
+                  {t('quiz.dailyTitle')}
                 </h2>
                 <p className="text-[11px] text-[var(--md-on-surface-variant)]">
-                  Uma pergunta igual para todos · {dailyChallenge.promptLabel}
+                  {t('quiz.dailySub', { prompt: dailyChallenge.promptLabel })}
                 </p>
               </div>
             </div>
             <div className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)]/60 px-3 py-1.5 text-xs font-mono tabular-nums text-[var(--md-on-surface)]">
               <Flame className={`w-3.5 h-3.5 ${activeDailyStreak > 0 ? 'text-amber-400' : 'text-[var(--md-on-surface-variant)]'}`} />
-              <span>{activeDailyStreak} {activeDailyStreak === 1 ? 'dia' : 'dias'}</span>
+              <span>{activeDailyStreak} {activeDailyStreak === 1 ? t('quiz.day') : t('quiz.days')}</span>
             </div>
           </div>
 
@@ -578,12 +601,12 @@ export const QuizView: React.FC<QuizViewProps> = ({
                   {progress.dailyLastCorrect ? (
                     <>
                       <CheckCircle2 className="w-4 h-4" />
-                      Acertaste o desafio de hoje!
+                      {t('quiz.dailyWin')}
                     </>
                   ) : (
                     <>
                       <XCircle className="w-4 h-4" />
-                      Já tentaste o desafio de hoje.
+                      {t('quiz.dailyLose')}
                     </>
                   )}
                 </div>
@@ -591,8 +614,10 @@ export const QuizView: React.FC<QuizViewProps> = ({
                   {dailyChallenge.explanation}
                 </p>
                 <p className="text-[11px] text-[var(--md-on-surface-variant)] mt-1">
-                  Volta amanhã para manter a sequência (recorde: {progress.dailyBestStreak}{' '}
-                  {progress.dailyBestStreak === 1 ? 'dia' : 'dias'}).
+                  {t('quiz.dailyComeBack', {
+                    best: progress.dailyBestStreak,
+                    unit: progress.dailyBestStreak === 1 ? t('quiz.day') : t('quiz.days'),
+                  })}
                 </p>
               </div>
             </div>
@@ -620,23 +645,23 @@ export const QuizView: React.FC<QuizViewProps> = ({
         <section className="rounded-3xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] p-6 sm:p-7 flex flex-col gap-5">
           <div>
             <div className="text-xs text-[var(--md-on-surface-variant)]">
-              Treino rápido · Rondas clássicas, Morte Súbita, Contra-Relógio e Flashcards
+              {t('quiz.eyebrow')}
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--md-on-surface)] mt-1.5 text-balance">
-              Quiz de patentes e equivalências
+              {t('quiz.title')}
             </h1>
             <p className="text-sm text-[var(--md-on-surface-variant)] mt-2 leading-relaxed">
-              Ideal para preparar concursos, subir de patente no perfil e partilhar resultados com amigos.
+              {t('quiz.subtitle')}
             </p>
           </div>
 
           {/* Mode Grid */}
           <div className="flex flex-col gap-2.5">
             <span className="text-xs font-semibold text-[var(--md-on-surface-variant)]">
-              Modo de jogo
+              {t('quiz.modeLabel')}
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {MODE_CARDS.map((item) => {
+              {MODE_CARD_KEYS.map((item) => {
                 const active = selectedMode === item.id;
                 return (
                   <button
@@ -650,12 +675,12 @@ export const QuizView: React.FC<QuizViewProps> = ({
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-bold">{item.title}</span>
+                      <span className="text-sm font-bold">{t(item.titleKey)}</span>
                       <span className="text-[11px] font-mono tabular-nums opacity-80 shrink-0">
-                        {item.tag}
+                        {t(item.tagKey)}
                       </span>
                     </div>
-                    <div className="text-xs opacity-85 mt-1 leading-relaxed">{item.desc}</div>
+                    <div className="text-xs opacity-85 mt-1 leading-relaxed">{t(item.descKey)}</div>
                   </button>
                 );
               })}
@@ -665,15 +690,15 @@ export const QuizView: React.FC<QuizViewProps> = ({
           {/* Country Filter (PT / BR / ES) */}
           <div className="flex flex-col gap-2">
             <span className="text-xs font-semibold text-[var(--md-on-surface-variant)]">
-              País
+              {t('quiz.countryLabel')}
             </span>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {(
                 [
-                  { id: 'all' as const, label: 'Todos (PT·BR·ES)', activeClass: 'bg-[#f2cc4d] text-[#162433] border-[#f2cc4d]' },
-                  { id: 'PT' as const, label: '🇵🇹 Portugal', activeClass: 'bg-[#d4af5a]/25 text-[#f2cc4d] border-[#f2cc4d]/70' },
-                  { id: 'BR' as const, label: '🇧🇷 Brasil', activeClass: 'bg-emerald-600/35 text-emerald-100 border-emerald-300/75' },
-                  { id: 'ES' as const, label: '🇪🇸 Espanha', activeClass: 'bg-rose-600/35 text-rose-100 border-rose-300/75' },
+                  { id: 'all' as const, label: t('quiz.allCountriesShort'), activeClass: 'bg-[#f2cc4d] text-[#162433] border-[#f2cc4d]' },
+                  { id: 'PT' as const, label: `🇵🇹 ${countryName('PT')}`, activeClass: 'bg-[#d4af5a]/25 text-[#f2cc4d] border-[#f2cc4d]/70' },
+                  { id: 'BR' as const, label: `🇧🇷 ${countryName('BR')}`, activeClass: 'bg-emerald-600/35 text-emerald-100 border-emerald-300/75' },
+                  { id: 'ES' as const, label: `🇪🇸 ${countryName('ES')}`, activeClass: 'bg-rose-600/35 text-rose-100 border-rose-300/75' },
                 ]
               ).map((c) => {
                 const active = countryFilter === c.id;
@@ -708,7 +733,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
                 htmlFor="quiz-force"
                 className="text-xs font-semibold text-[var(--md-on-surface-variant)]"
               >
-                Força / Instituição
+                {t('quiz.forceLabel')}
               </label>
               <select
                 id="quiz-force"
@@ -718,11 +743,14 @@ export const QuizView: React.FC<QuizViewProps> = ({
               >
                 <option value="all">
                   {countryFilter === 'all'
-                    ? 'Todas as forças (🇵🇹 Portugal + 🇧🇷 Brasil + 🇪🇸 Espanha)'
-                    : `Todas de ${COUNTRY_META[countryFilter].flag} ${COUNTRY_META[countryFilter].name}`}
+                    ? t('quiz.allForcesOption')
+                    : t('quiz.allFromCountry', {
+                        flag: COUNTRY_META[countryFilter].flag,
+                        country: countryName(countryFilter),
+                      })}
                 </option>
                 {(countryFilter === 'all' || countryFilter === 'PT') && (
-                  <optgroup label="🇵🇹 Portugal">
+                  <optgroup label={`🇵🇹 ${countryName('PT')}`}>
                     {PT_FORCES.map((f) => (
                       <option key={f.id} value={f.id}>
                         🇵🇹 {f.name}
@@ -731,7 +759,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
                   </optgroup>
                 )}
                 {(countryFilter === 'all' || countryFilter === 'BR') && (
-                  <optgroup label="🇧🇷 Brasil">
+                  <optgroup label={`🇧🇷 ${countryName('BR')}`}>
                     {BR_FORCES.map((f) => (
                       <option key={f.id} value={f.id}>
                         🇧🇷 {f.name}
@@ -740,7 +768,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
                   </optgroup>
                 )}
                 {(countryFilter === 'all' || countryFilter === 'ES') && (
-                  <optgroup label="🇪🇸 Espanha">
+                  <optgroup label={`🇪🇸 ${countryName('ES')}`}>
                     {ES_FORCES.map((f) => (
                       <option key={f.id} value={f.id}>
                         🇪🇸 {f.name}
@@ -756,7 +784,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
                 htmlFor="quiz-category"
                 className="text-xs font-semibold text-[var(--md-on-surface-variant)]"
               >
-                Categoria
+                {t('quiz.categoryLabel')}
               </label>
               <select
                 id="quiz-category"
@@ -764,7 +792,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
                 onChange={(e) => setCategoryFilter(e.target.value as 'all' | RankCategory)}
                 className="w-full min-h-[48px] px-4 rounded-2xl bg-[var(--md-surface-container-high)] text-sm text-[var(--md-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--md-primary)]"
               >
-                <option value="all">Todas as categorias ({availablePool.length})</option>
+                <option value="all">{t('quiz.allCategories', { count: availablePool.length })}</option>
                 <option value="oficiais">{categoryLabels.oficiais}</option>
                 <option value="sargentos">{categoryLabels.sargentos}</option>
                 <option value="pracas">{categoryLabels.pracas}</option>
@@ -774,7 +802,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
 
           {eligibleCount === 0 && (
             <p className="text-xs text-amber-400 -mt-2">
-              Não existem postos suficientes para esta combinação de força, categoria e modo. Escolhe outra opção.
+              {t('quiz.notEnough')}
             </p>
           )}
 
@@ -784,8 +812,10 @@ export const QuizView: React.FC<QuizViewProps> = ({
             onClick={() => startQuiz(selectedMode)}
             className="w-full min-h-[52px] rounded-2xl bg-[var(--md-primary)] text-[var(--md-on-primary)] text-sm font-bold transition-transform active:scale-[0.99] disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed"
           >
-            Começar {MODE_CARDS.find((m) => m.id === selectedMode)?.title}
-            {eligibleCount > 0 ? ` (${eligibleCount} postos)` : ''}
+            {t('quiz.start', {
+              mode: t(MODE_CARD_KEYS.find((m) => m.id === selectedMode)!.titleKey),
+            })}
+            {eligibleCount > 0 ? ` ${t('quiz.ranksCount', { count: eligibleCount })}` : ''}
           </button>
 
           {/* Secondary study actions: Flashcards + Review Weak Points + Favorites */}
@@ -796,7 +826,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
               className="min-h-[46px] px-3.5 rounded-2xl bg-[var(--md-surface-container-low)] hover:bg-[var(--md-surface-container-high)] text-xs font-semibold text-[var(--md-on-surface)] inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
             >
               <Layers className="w-4 h-4 text-[var(--md-primary)] shrink-0" />
-              <span>Flashcards</span>
+              <span>{t('quiz.flashcards')}</span>
             </button>
 
             <button
@@ -808,8 +838,8 @@ export const QuizView: React.FC<QuizViewProps> = ({
               <Bookmark className="w-4 h-4 text-[var(--md-primary)] shrink-0" />
               <span>
                 {progress.favorites.length > 0
-                  ? `Favoritos (${progress.favorites.length})`
-                  : 'Sem favoritos'}
+                  ? t('quiz.favoritesCount', { count: progress.favorites.length })
+                  : t('quiz.noFavorites')}
               </span>
             </button>
 
@@ -821,7 +851,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
             >
               <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
               <span>
-                {weakCount > 0 ? `Pontos fracos (${weakCount})` : 'Sem pontos fracos'}
+                {weakCount > 0 ? t('quiz.weakCount', { count: weakCount }) : t('quiz.noWeak')}
               </span>
             </button>
           </div>
@@ -830,31 +860,31 @@ export const QuizView: React.FC<QuizViewProps> = ({
         {/* Local Stats Strip */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
           <div className="rounded-3xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] p-4 text-center">
-            <div className="text-[11px] text-[var(--md-on-surface-variant)]">Clássico</div>
+            <div className="text-[11px] text-[var(--md-on-surface-variant)]">{t('quiz.statClassic')}</div>
             <div className="text-xl font-mono font-bold tabular-nums text-[var(--md-on-surface)] mt-1">
               {Math.max(progress.bestScoreInsignia, progress.bestScoreEquivalence)}/10
             </div>
           </div>
           <div className="rounded-3xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] p-4 text-center">
-            <div className="text-[11px] text-[var(--md-on-surface-variant)]">Superior</div>
+            <div className="text-[11px] text-[var(--md-on-surface-variant)]">{t('quiz.statSuperior')}</div>
             <div className="text-xl font-mono font-bold tabular-nums text-[var(--md-on-surface)] mt-1">
               {progress.bestScoreSuperior}/10
             </div>
           </div>
           <div className="rounded-3xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] p-4 text-center">
-            <div className="text-[11px] text-[var(--md-on-surface-variant)]">Morte Súbita</div>
+            <div className="text-[11px] text-[var(--md-on-surface-variant)]">{t('quiz.statSudden')}</div>
             <div className="text-xl font-mono font-bold tabular-nums text-[var(--md-on-surface)] mt-1">
               {progress.bestSuddenDeath}
             </div>
           </div>
           <div className="rounded-3xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] p-4 text-center">
-            <div className="text-[11px] text-[var(--md-on-surface-variant)]">60 Segundos</div>
+            <div className="text-[11px] text-[var(--md-on-surface-variant)]">{t('quiz.statTime')}</div>
             <div className="text-xl font-mono font-bold tabular-nums text-[var(--md-on-surface)] mt-1">
               {progress.bestTimeAttack}
             </div>
           </div>
           <div className="rounded-3xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] p-4 text-center col-span-2 sm:col-span-1">
-            <div className="text-[11px] text-[var(--md-on-surface-variant)]">Acerto Global</div>
+            <div className="text-[11px] text-[var(--md-on-surface-variant)]">{t('quiz.statAccuracy')}</div>
             <div className="text-xl font-mono font-bold tabular-nums text-[var(--md-on-surface)] mt-1">
               {accuracy}%
             </div>
@@ -888,38 +918,29 @@ export const QuizView: React.FC<QuizViewProps> = ({
         <div>
           <h2 className="text-2xl font-bold text-[var(--md-on-surface)]">
             {activeMode === 'time-attack'
-              ? 'Tempo esgotado!'
+              ? t('quiz.finishedTime')
               : activeMode === 'sudden-death'
-                ? 'Fim da sequência!'
-                : 'Ronda concluída'}
+                ? t('quiz.finishedSudden')
+                : t('quiz.finishedRound')}
           </h2>
           <p className="text-sm text-[var(--md-on-surface-variant)] mt-1">
-            {activeMode === 'time-attack' ? (
-              <>
-                Acertaste <strong className="text-[var(--md-on-surface)] font-mono tabular-nums">{score}</strong> em 60 segundos ({answeredCount} respondidas).
-              </>
-            ) : activeMode === 'sudden-death' ? (
-              <>
-                Conseguiste <strong className="text-[var(--md-on-surface)] font-mono tabular-nums">{score}</strong> resposta(s) certa(s) seguida(s).
-              </>
-            ) : (
-              <>
-                Acertaste <strong className="text-[var(--md-on-surface)] font-mono tabular-nums">{score}</strong> de{' '}
-                <span className="font-mono tabular-nums">{questions.length}</span> perguntas ({pct}%).
-              </>
-            )}
+            {activeMode === 'time-attack'
+              ? t('quiz.scoreTime', { score, answered: answeredCount })
+              : activeMode === 'sudden-death'
+                ? t('quiz.scoreSudden', { score })
+                : t('quiz.scoreClassic', { score, total: questions.length, pct })}
           </p>
         </div>
 
         <div className="grid grid-cols-2 gap-3 w-full">
           <div className="rounded-2xl bg-[var(--md-surface-container-low)] p-4">
-            <div className="text-xs text-[var(--md-on-surface-variant)]">Melhor sequência</div>
+            <div className="text-xs text-[var(--md-on-surface-variant)]">{t('quiz.bestStreak')}</div>
             <div className="text-xl font-mono font-bold tabular-nums text-[var(--md-on-surface)] mt-1">
               {maxStreak}
             </div>
           </div>
           <div className="rounded-2xl bg-[var(--md-surface-container-low)] p-4">
-            <div className="text-xs text-[var(--md-on-surface-variant)]">Recorde do modo</div>
+            <div className="text-xs text-[var(--md-on-surface-variant)]">{t('quiz.modeBest')}</div>
             <div className="text-xl font-mono font-bold tabular-nums text-[var(--md-on-surface)] mt-1">
               {personalBest}
             </div>
@@ -935,7 +956,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
             className="flex-1 min-h-[50px] rounded-2xl bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] border border-[var(--md-primary)]/40 text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
           >
             <Share2 className="w-4 h-4" />
-            {sharing ? 'A gerar cartão...' : 'Partilhar (Stories)'}
+            {sharing ? t('common.generatingCard') : t('common.shareStories')}
           </button>
 
           <button
@@ -946,12 +967,12 @@ export const QuizView: React.FC<QuizViewProps> = ({
             {challengeCopied ? (
               <>
                 <Check className="w-4 h-4" />
-                Desafio copiado!
+                {t('quiz.challengeCopied')}
               </>
             ) : (
               <>
                 <Copy className="w-4 h-4" />
-                Desafiar um amigo
+                {t('quiz.challengeFriend')}
               </>
             )}
           </button>
@@ -967,14 +988,14 @@ export const QuizView: React.FC<QuizViewProps> = ({
             className="flex-1 min-h-[48px] rounded-2xl bg-[var(--md-primary)] text-[var(--md-on-primary)] text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" />
-            Jogar novamente
+            {t('quiz.playAgain')}
           </button>
           <button
             type="button"
             onClick={() => setQuestions(null)}
             className="flex-1 min-h-[48px] rounded-2xl bg-[var(--md-surface-container-high)] text-[var(--md-on-surface)] text-sm font-semibold cursor-pointer"
           >
-            Mudar modo
+            {t('quiz.changeMode')}
           </button>
         </div>
       </div>
@@ -1003,18 +1024,18 @@ export const QuizView: React.FC<QuizViewProps> = ({
           ) : activeMode === 'sudden-death' ? (
             <>
               <Flame className="w-4 h-4 text-amber-500" />
-              <span>Morte Súbita · #{currentIdx + 1}</span>
+              <span>{t('quiz.suddenLabel', { n: currentIdx + 1 })}</span>
             </>
           ) : (
             <span>
-              Pergunta {currentIdx + 1} / {questions.length}
+              {t('quiz.questionNum', { n: currentIdx + 1, total: questions.length })}
             </span>
           )}
         </span>
         <span className="inline-flex items-center gap-2">
           <span>
-            Pontos: <strong className="text-[var(--md-on-surface)]">{score}</strong>
-            {streak > 1 ? ` · Sequência ${streak}` : ''}
+            {t('quiz.points')} <strong className="text-[var(--md-on-surface)]">{score}</strong>
+            {streak > 1 ? t('quiz.streak', { n: streak }) : ''}
           </span>
           <button
             type="button"
@@ -1024,7 +1045,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
                 soundEnabled: !feedbackPrefs.soundEnabled,
               })
             }
-            aria-label={feedbackPrefs.soundEnabled ? 'Desativar som' : 'Ativar som'}
+            aria-label={feedbackPrefs.soundEnabled ? t('quiz.muteAria') : t('quiz.unmuteAria')}
             className="w-8 h-8 rounded-full bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] flex items-center justify-center text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] cursor-pointer"
           >
             {feedbackPrefs.soundEnabled ? (
@@ -1104,7 +1125,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
                       </div>
                     ) : (
                       <span className="text-xs font-semibold text-[var(--md-on-surface-variant)]">
-                        Escolher esta
+                        {t('quiz.chooseThis')}
                       </span>
                     )}
                   </button>
@@ -1189,7 +1210,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
           <div className="rounded-2xl bg-[var(--md-secondary-container)] text-[var(--md-on-secondary-container)] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div className="text-xs leading-relaxed">
               <strong className="font-semibold">
-                {selectedId === q.correctId ? 'Correto! ' : 'Quase! '}
+                {selectedId === q.correctId ? t('quiz.correct') : t('quiz.almost')}
               </strong>
               {q.explanation}
             </div>
@@ -1199,10 +1220,10 @@ export const QuizView: React.FC<QuizViewProps> = ({
               className="min-h-[44px] px-5 py-2 rounded-xl bg-[var(--md-primary)] text-[var(--md-on-primary)] text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer"
             >
               {activeMode === 'sudden-death' && selectedId !== q.correctId
-                ? 'Ver resultado'
+                ? t('quiz.viewResult')
                 : currentIdx + 1 >= questions.length
-                  ? 'Ver resultado'
-                  : 'Próxima'}
+                  ? t('quiz.viewResult')
+                  : t('quiz.next')}
             </button>
           </div>
         )}

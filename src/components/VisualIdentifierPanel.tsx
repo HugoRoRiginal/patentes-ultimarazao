@@ -11,6 +11,7 @@ import {
   type EmblemFilterId,
 } from '../data/protocol';
 import { RankInsignia } from './RankInsignia';
+import { useI18n } from '../i18n/I18nContext';
 
 interface VisualIdentifierPanelProps {
   onClose: () => void;
@@ -21,6 +22,7 @@ export const VisualIdentifierPanel: React.FC<VisualIdentifierPanelProps> = ({
   onClose,
   onOpenRank,
 }) => {
+  const { t } = useI18n();
   const [colorId, setColorId] = useState<ColorFilterId>('all');
   const [styleId, setStyleId] = useState<'all' | Rank['insignia']['style']>('all');
   const [emblemId, setEmblemId] = useState<EmblemFilterId>('all');
@@ -52,7 +54,7 @@ export const VisualIdentifierPanel: React.FC<VisualIdentifierPanelProps> = ({
 
   return (
     <section
-      aria-label="Identificador visual de patentes"
+      aria-label={t('vis.aria')}
       className="rounded-3xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container)] p-5 sm:p-6 flex flex-col gap-5"
     >
       <div className="flex items-start justify-between gap-3">
@@ -62,10 +64,10 @@ export const VisualIdentifierPanel: React.FC<VisualIdentifierPanelProps> = ({
           </div>
           <div className="min-w-0">
             <h2 className="text-base font-bold text-[var(--md-on-surface)]">
-              Que patente vi?
+              {t('vis.title')}
             </h2>
             <p className="text-xs text-[var(--md-on-surface-variant)] mt-0.5 leading-relaxed">
-              Escolhe a cor do fundo e os elementos que viste para encontrar logo os postos compatíveis.
+              {t('vis.subtitle')}
             </p>
           </div>
         </div>
@@ -73,7 +75,7 @@ export const VisualIdentifierPanel: React.FC<VisualIdentifierPanelProps> = ({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Fechar identificador visual"
+          aria-label={t('common.close')}
           className="min-w-[40px] min-h-[40px] rounded-full flex items-center justify-center text-[var(--md-on-surface-variant)] hover:bg-[var(--md-surface-container-high)] cursor-pointer shrink-0"
         >
           <X className="w-4 h-4" />
@@ -83,7 +85,7 @@ export const VisualIdentifierPanel: React.FC<VisualIdentifierPanelProps> = ({
       {/* Color Picker */}
       <div className="flex flex-col gap-2">
         <span className="text-xs font-semibold text-[var(--md-on-surface-variant)]">
-          1. Cor do fundo / galão
+          {t('vis.step1')}
         </span>
         <div className="flex flex-wrap gap-2">
           {INSIGNIA_COLOR_FILTERS.map((preset) => {
@@ -119,7 +121,7 @@ export const VisualIdentifierPanel: React.FC<VisualIdentifierPanelProps> = ({
             htmlFor="visual-style-filter"
             className="text-xs font-semibold text-[var(--md-on-surface-variant)]"
           >
-            2. Elemento principal
+            {t('vis.step2')}
           </label>
           <select
             id="visual-style-filter"
@@ -140,7 +142,7 @@ export const VisualIdentifierPanel: React.FC<VisualIdentifierPanelProps> = ({
             htmlFor="visual-emblem-filter"
             className="text-xs font-semibold text-[var(--md-on-surface-variant)]"
           >
-            3. Símbolo adicional (opcional)
+            {t('vis.step3')}
           </label>
           <select
             id="visual-emblem-filter"
@@ -160,7 +162,7 @@ export const VisualIdentifierPanel: React.FC<VisualIdentifierPanelProps> = ({
       {/* Results Header */}
       <div className="flex items-center justify-between gap-2 pt-1 border-t border-[var(--md-outline-variant)]">
         <span className="text-xs font-mono tabular-nums text-[var(--md-on-surface-variant)]">
-          {matches.length} posto(s) compatível(eis)
+          {t('vis.matches', { count: matches.length })}
         </span>
         {hasFilters && (
           <button
@@ -169,14 +171,14 @@ export const VisualIdentifierPanel: React.FC<VisualIdentifierPanelProps> = ({
             className="text-xs font-medium text-[var(--md-primary)] inline-flex items-center gap-1 cursor-pointer hover:underline"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            Limpar
+            {t('common.clear')}
           </button>
         )}
       </div>
 
       {matches.length === 0 ? (
         <div className="rounded-2xl bg-[var(--md-surface-container-low)] p-6 text-center text-xs text-[var(--md-on-surface-variant)]">
-          Nenhum posto corresponde a essa combinação exata. Tenta remover o símbolo adicional.
+          {t('vis.empty')}
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[360px] overflow-y-auto pr-1">
@@ -207,7 +209,7 @@ export const VisualIdentifierPanel: React.FC<VisualIdentifierPanelProps> = ({
       )}
       {matches.length > 36 && (
         <p className="text-[11px] text-[var(--md-on-surface-variant)] text-center">
-          A mostrar os primeiros 36 resultados. Adiciona mais filtros para afinar a pesquisa.
+          {t('vis.more')}
         </p>
       )}
     </section>

@@ -10,6 +10,8 @@ import {
   X,
 } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
+import { RANKS } from '../data/ranks';
+import { useI18n } from '../i18n/I18nContext';
 
 const DISMISS_KEY = 'postospt:install-banner-dismissed';
 
@@ -18,6 +20,7 @@ interface InstallHeroBannerProps {
 }
 
 export const InstallHeroBanner: React.FC<InstallHeroBannerProps> = ({ onOpenTutorial }) => {
+  const { t } = useI18n();
   const { isInstallable, isStandalone, isIOS, isInAppBrowser, inAppName, installApp } =
     usePWAInstall();
   const [dismissed, setDismissed] = useState(() => {
@@ -59,19 +62,19 @@ export const InstallHeroBanner: React.FC<InstallHeroBannerProps> = ({ onOpenTuto
     window.setTimeout(() => setCopied(false), 2400);
   };
 
-  const title = isInAppBrowser
-    ? `Abriste o link no ${inAppName} — instala como app`
-    : 'Instala o PostosPT no telemóvel';
+  const title = isInAppBrowser && inAppName
+    ? t('banner.titleInApp', { name: inAppName })
+    : t('banner.titleDefault');
 
   return (
     <section
-      aria-label="Instalar aplicação"
+      aria-label={t('banner.aria')}
       className="relative rounded-2xl border border-[#d4af5a]/45 bg-[#1c3042]/95 p-4 shadow-md flex flex-col gap-3"
     >
       <div className="flex items-start gap-3 pr-7">
         <img
           src="/pwa-192x192.png"
-          alt="Ícone PostosPT"
+          alt="PostosPT"
           className="w-11 h-11 rounded-xl border border-[#d4af5a]/45 shrink-0 object-cover"
         />
         <div className="min-w-0 flex-1">
@@ -79,32 +82,30 @@ export const InstallHeroBanner: React.FC<InstallHeroBannerProps> = ({ onOpenTuto
           <p className="text-xs text-[#e5e9df] mt-1 leading-relaxed">
             {isInAppBrowser ? (
               <>
-                Para ficar mesmo com a aplicação no ecrã inicial, toca nos 3 pontos{' '}
-                <MoreVertical className="w-3.5 h-3.5 inline text-[#f2cc4d] -mt-0.5" /> em cima e
-                escolhe{' '}
+                {t('banner.bodyInApp1')}{' '}
+                <MoreVertical className="w-3.5 h-3.5 inline text-[#f2cc4d] -mt-0.5" />{' '}
+                {t('banner.bodyInApp2')}{' '}
                 <strong className="text-white">
-                  {isIOS ? 'Abrir no Safari' : 'Abrir no navegador (Chrome)'}
+                  {isIOS ? t('pwa.openSafari') : t('pwa.openChrome')}
                 </strong>
-                . Depois instala como aplicação.
+                . {t('banner.bodyInApp3')}
               </>
             ) : isInstallable ? (
-              <>
-                Acede mais rápido e 100% offline às 234 patentes — já com o novo ícone oficial no
-                telemóvel.
-              </>
+              <>{t('banner.bodyInstallable', { count: RANKS.length })}</>
             ) : isIOS ? (
               <>
-                No Safari, toca em <Share className="w-3.5 h-3.5 inline text-[#f2cc4d] -mt-0.5" />{' '}
-                <strong className="text-white">Partilhar</strong> →{' '}
-                <strong className="text-white">Adicionar ao ecrã inicial</strong> para usar como
-                app offline.
+                {t('banner.bodyIOS1')}{' '}
+                <Share className="w-3.5 h-3.5 inline text-[#f2cc4d] -mt-0.5" />{' '}
+                <strong className="text-white">{t('banner.bodyIOS2')}</strong> →{' '}
+                <strong className="text-white">{t('banner.bodyIOS3')}</strong>{' '}
+                {t('banner.bodyIOS4')}
               </>
             ) : (
               <>
-                No Chrome para Android, toca em{' '}
+                {t('banner.bodyAndroid1')}{' '}
                 <MoreVertical className="w-3.5 h-3.5 inline text-[#f2cc4d] -mt-0.5" /> →{' '}
-                <strong className="text-white">Instalar aplicação</strong> para ficar mesmo com a
-                app e usar offline.
+                <strong className="text-white">{t('banner.bodyAndroid2')}</strong>{' '}
+                {t('banner.bodyAndroid3')}
               </>
             )}
           </p>
@@ -114,7 +115,7 @@ export const InstallHeroBanner: React.FC<InstallHeroBannerProps> = ({ onOpenTuto
       <button
         type="button"
         onClick={handleDismiss}
-        aria-label="Fechar aviso de instalação"
+        aria-label={t('banner.dismissAria')}
         className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full flex items-center justify-center text-[#c7cec1] hover:bg-white/10 hover:text-white cursor-pointer transition-colors"
       >
         <X className="w-4 h-4" />
@@ -128,7 +129,7 @@ export const InstallHeroBanner: React.FC<InstallHeroBannerProps> = ({ onOpenTuto
             className="min-h-[38px] px-4 py-1.5 rounded-xl bg-[#d4af5a] text-[#162433] text-xs font-bold inline-flex items-center gap-1.5 hover:brightness-105 cursor-pointer transition"
           >
             <Download className="w-3.5 h-3.5" />
-            Instalar no Android
+            {t('pwa.installAndroid')}
           </button>
         )}
 
@@ -141,12 +142,12 @@ export const InstallHeroBanner: React.FC<InstallHeroBannerProps> = ({ onOpenTuto
             {copied ? (
               <>
                 <Check className="w-3.5 h-3.5" />
-                Link copiado!
+                {t('banner.linkCopied')}
               </>
             ) : (
               <>
                 <Copy className="w-3.5 h-3.5" />
-                Copiar link p/ {isIOS ? 'Safari' : 'Chrome'}
+                {t('banner.copyLinkFor', { browser: isIOS ? 'Safari' : 'Chrome' })}
               </>
             )}
           </button>
@@ -162,7 +163,7 @@ export const InstallHeroBanner: React.FC<InstallHeroBannerProps> = ({ onOpenTuto
           ) : (
             <Smartphone className="w-3.5 h-3.5" />
           )}
-          Ver passo a passo
+          {t('banner.stepByStep')}
         </button>
       </div>
     </section>

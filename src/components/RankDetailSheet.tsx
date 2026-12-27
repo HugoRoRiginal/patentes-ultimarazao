@@ -14,6 +14,7 @@ import { getEquivalentRanks, getRanksByForce } from '../data/ranks';
 import { getFormOfAddress } from '../data/protocol';
 import { shareOrDownloadRankCard } from '../utils/shareRankCard';
 import { RankInsignia } from './RankInsignia';
+import { useI18n } from '../i18n/I18nContext';
 
 interface RankDetailSheetProps {
   rank: Rank | null;
@@ -30,6 +31,7 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
   onToggleFavorite,
   onSelectRank,
 }) => {
+  const { t, natureLabel } = useI18n();
   const [fullscreenOpen, setFullscreenOpen] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [shareFeedback, setShareFeedback] = useState<string | null>(null);
@@ -71,11 +73,11 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
     const result = await shareOrDownloadRankCard(rank, insigniaSvgRef.current);
     setSharing(false);
     if (result === 'shared') {
-      setShareFeedback('Pronto para partilhar!');
+      setShareFeedback(t('common.shareReady'));
     } else if (result === 'downloaded') {
-      setShareFeedback('Imagem da ficha guardada no dispositivo.');
+      setShareFeedback(t('detail.cardSaved'));
     } else {
-      setShareFeedback('Não foi possível gerar a imagem agora.');
+      setShareFeedback(t('common.shareError'));
     }
   };
 
@@ -126,7 +128,7 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
             <button
               type="button"
               onClick={() => onToggleFavorite(rank.id)}
-              aria-label={isFavorite ? 'Remover dos favoritos' : 'Guardar nos favoritos'}
+              aria-label={isFavorite ? t('common.removeFav') : t('common.addFav')}
               className={`min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                 isFavorite
                   ? 'bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]'
@@ -138,7 +140,7 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Fechar detalhe"
+              aria-label={t('detail.closeAria')}
               className="min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-[var(--md-on-surface-variant)] hover:bg-[var(--md-surface-container-high)] transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
@@ -153,7 +155,7 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
             <button
               type="button"
               onClick={() => setFullscreenOpen(true)}
-              aria-label="Ver insígnia em ecrã inteiro"
+              aria-label={t('detail.enlarge')}
               className="group relative rounded-2xl p-2 transition-transform active:scale-[0.98] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--md-primary)]"
             >
               <RankInsignia spec={rank.insignia} size="lg" svgRef={insigniaSvgRef} />
@@ -163,7 +165,7 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
                 {rank.roleSummary}
               </div>
               <div className="text-xs text-[var(--md-on-surface-variant)] mt-1">
-                {force.name} · {force.nature}
+                {force.name} · {natureLabel(force.nature)}
               </div>
             </div>
 
@@ -174,7 +176,7 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
                 className="min-h-[42px] px-3 rounded-xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] text-xs font-semibold text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)] inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
               >
                 <Maximize2 className="w-3.5 h-3.5 text-[var(--md-primary)]" />
-                Ampliar
+                {t('detail.enlarge')}
               </button>
               <button
                 type="button"
@@ -183,7 +185,7 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
                 className="min-h-[42px] px-3 rounded-xl bg-[var(--md-primary-container)] border border-[var(--md-primary)]/35 text-xs font-semibold text-[var(--md-on-primary-container)] hover:opacity-90 disabled:opacity-60 inline-flex items-center justify-center gap-1.5 cursor-pointer transition-opacity"
               >
                 <Share2 className="w-3.5 h-3.5" />
-                {sharing ? 'A gerar...' : 'Partilhar ficha'}
+                {sharing ? t('common.generating') : t('detail.shareCard')}
               </button>
             </div>
             {shareFeedback && (
@@ -196,7 +198,7 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
           {/* Description */}
           <div className="flex flex-col gap-2">
             <h3 className="text-xs font-semibold text-[var(--md-on-surface-variant)]">
-              Sobre este posto
+              {t('detail.aboutRank')}
             </h3>
             <p className="text-sm leading-relaxed text-[var(--md-on-surface)]">
               {rank.description}
@@ -212,7 +214,7 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
           {/* Form of Address */}
           <div className="rounded-2xl bg-[var(--md-surface-container-low)] px-4 py-3 flex items-center justify-between gap-3">
             <span className="text-xs text-[var(--md-on-surface-variant)] shrink-0">
-              Tratamento habitual
+              {t('detail.address')}
             </span>
             <span className="text-xs font-semibold text-[var(--md-on-surface)] text-right">
               {getFormOfAddress(rank)}
@@ -222,19 +224,19 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
           {/* Key Metadata Row (clean unboxed text) */}
           <div className="grid grid-cols-3 gap-3 py-3 border-y border-[var(--md-outline-variant)] text-center">
             <div>
-              <div className="text-[11px] text-[var(--md-on-surface-variant)]">Categoria</div>
+              <div className="text-[11px] text-[var(--md-on-surface-variant)]">{t('detail.category')}</div>
               <div className="text-xs font-semibold text-[var(--md-on-surface)] mt-0.5 truncate">
                 {force.categoryLabels[rank.category]}
               </div>
             </div>
             <div>
-              <div className="text-[11px] text-[var(--md-on-surface-variant)]">Código OTAN</div>
+              <div className="text-[11px] text-[var(--md-on-surface-variant)]">{t('detail.natoCode')}</div>
               <div className="text-xs font-mono font-semibold tabular-nums text-[var(--md-on-surface)] mt-0.5">
                 {rank.natoCode ?? 'Civil / SCOS'}
               </div>
             </div>
             <div>
-              <div className="text-[11px] text-[var(--md-on-surface-variant)]">Posição</div>
+              <div className="text-[11px] text-[var(--md-on-surface-variant)]">{t('detail.position')}</div>
               <div className="text-xs font-mono font-semibold tabular-nums text-[var(--md-on-surface)] mt-0.5">
                 {idx + 1} / {siblings.length}
               </div>
@@ -245,7 +247,7 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
           {equivalents.length > 0 && (
             <div className="flex flex-col gap-2.5">
               <h3 className="text-xs font-semibold text-[var(--md-on-surface-variant)]">
-                Equivalências aproximadas noutras forças
+                {t('detail.equivalents')}
               </h3>
               <div className="flex flex-col gap-2">
                 {equivalents.map((eq) => {
@@ -285,7 +287,7 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
             className="min-h-[44px] px-3 py-2 rounded-2xl bg-[var(--md-surface-container-high)] text-xs font-medium text-[var(--md-on-surface)] disabled:opacity-35 flex items-center justify-center gap-1.5 cursor-pointer disabled:cursor-not-allowed"
           >
             <ChevronLeft className="w-4 h-4 shrink-0" />
-            <span className="truncate">{lowerRank ? 'Posto abaixo' : 'Base'}</span>
+            <span className="truncate">{lowerRank ? t('detail.rankBelow') : t('detail.base')}</span>
           </button>
           <button
             type="button"
@@ -293,7 +295,7 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
             onClick={() => higherRank && onSelectRank(higherRank)}
             className="min-h-[44px] px-3 py-2 rounded-2xl bg-[var(--md-primary-container)] text-xs font-semibold text-[var(--md-on-primary-container)] disabled:opacity-35 flex items-center justify-center gap-1.5 cursor-pointer disabled:cursor-not-allowed"
           >
-            <span className="truncate">{higherRank ? 'Posto acima' : 'Topo'}</span>
+            <span className="truncate">{higherRank ? t('detail.rankAbove') : t('detail.top')}</span>
             <ChevronRight className="w-4 h-4 shrink-0" />
           </button>
         </div>
@@ -305,7 +307,7 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
           className="fixed inset-0 z-[60] bg-[#0b0e0b]/96 backdrop-blur-sm flex flex-col items-center justify-center p-6"
           role="dialog"
           aria-modal="true"
-          aria-label={`Insígnia ampliada de ${rank.name}`}
+          aria-label={rank.name}
           onClick={(e) => {
             e.stopPropagation();
             setFullscreenOpen(false);
@@ -317,7 +319,7 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
               e.stopPropagation();
               setFullscreenOpen(false);
             }}
-            aria-label="Fechar ecrã inteiro"
+            aria-label={t('detail.fullscreenClose')}
             className="absolute top-5 right-5 min-w-[44px] min-h-[44px] rounded-full bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface)] flex items-center justify-center cursor-pointer hover:bg-[var(--md-surface-container-high)]"
           >
             <X className="w-5 h-5" />
@@ -339,11 +341,11 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
                 {rank.name}
               </h3>
               <p className="text-xs text-[var(--md-on-surface-variant)] mt-1.5">
-                Tratamento: <strong className="text-[var(--md-on-surface)]">{getFormOfAddress(rank)}</strong>
+                {t('detail.address')}: <strong className="text-[var(--md-on-surface)]">{getFormOfAddress(rank)}</strong>
               </p>
             </div>
             <p className="text-[11px] text-[var(--md-on-surface-variant)]">
-              Toca fora ou prime Esc para fechar
+              {t('detail.fullscreenHint')}
             </p>
           </div>
         </div>

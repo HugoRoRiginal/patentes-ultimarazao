@@ -20,13 +20,15 @@ import {
 } from 'lucide-react';
 import { PWAInstallButton } from './PWAInstallButton';
 import { InstallCounterCard } from './InstallCounterCard';
+import { useI18n } from '../i18n/I18nContext';
+import type { TranslationKey } from '../i18n/translations';
 
 type Platform = 'android' | 'ios';
 
 interface TutorialStep {
-  title: string;
-  body: string;
-  tip?: string;
+  titleKey: TranslationKey;
+  bodyKey: TranslationKey;
+  tipKey?: TranslationKey;
   visual: React.ReactNode;
 }
 
@@ -37,9 +39,9 @@ function getInitialPlatform(): Platform {
 
 const ANDROID_STEPS: TutorialStep[] = [
   {
-    title: 'Abre no Google Chrome',
-    body: 'Se abriste o link pelo Facebook ou Messenger, toca nos 3 pontos no canto superior e escolhe «Abrir no Chrome».',
-    tip: 'Não instales diretamente dentro do navegador do Facebook ou Messenger.',
+    titleKey: 'tut.and1.title',
+    bodyKey: 'tut.and1.body',
+    tipKey: 'tut.and1.tip',
     visual: (
       <div className="w-full max-w-[260px] rounded-2xl bg-[#111d28] border border-[var(--md-outline-variant)] overflow-hidden shadow-lg">
         <div className="px-3 py-2 bg-[#182939] border-b border-white/10 flex items-center justify-between text-[11px] text-[var(--md-on-surface-variant)]">
@@ -61,8 +63,8 @@ const ANDROID_STEPS: TutorialStep[] = [
     ),
   },
   {
-    title: 'Abre o menu do Chrome (⋮)',
-    body: 'Já no Google Chrome, toca nos 3 pontos (⋮) no canto superior direito — ou usa o botão «Instalar» dentro da própria página.',
+    titleKey: 'tut.and2.title',
+    bodyKey: 'tut.and2.body',
     visual: (
       <div className="w-full max-w-[260px] rounded-2xl bg-[#111d28] border border-[var(--md-outline-variant)] overflow-hidden shadow-lg">
         <div className="px-3 py-2 bg-[#182939] border-b border-white/10 flex items-center justify-between text-[11px] text-[var(--md-on-surface-variant)]">
@@ -86,8 +88,8 @@ const ANDROID_STEPS: TutorialStep[] = [
     ),
   },
   {
-    title: 'Escolhe mesmo «Instalar aplicação»',
-    body: 'Não escolhas «Adicionar ao ecrã principal / Criar atalho». Só a opção «Instalar aplicação» cria uma app verdadeira em ecrã inteiro e offline.',
+    titleKey: 'tut.and3.title',
+    bodyKey: 'tut.and3.body',
     visual: (
       <div className="w-full max-w-[280px] flex flex-col gap-2.5 text-left">
         <div className="rounded-xl bg-emerald-500/15 border border-emerald-500/50 px-3.5 py-3 flex items-start gap-2.5">
@@ -112,8 +114,8 @@ const ANDROID_STEPS: TutorialStep[] = [
     ),
   },
   {
-    title: 'Pronto! Updates automáticos',
-    body: 'Confirma em «Instalar» e o ícone do PostosPT fica no teu ecrã inicial. Sempre que houver novidades, atualiza automaticamente com internet.',
+    titleKey: 'tut.and4.title',
+    bodyKey: 'tut.and4.body',
     visual: (
       <div className="w-full max-w-[260px] rounded-2xl bg-[#111d28] border border-[var(--md-outline-variant)] p-5 flex flex-col items-center gap-3 shadow-lg">
         <div className="w-16 h-16 rounded-2xl bg-[var(--md-primary-container)] border border-[#d4af5a]/50 flex items-center justify-center shadow-md">
@@ -131,8 +133,8 @@ const ANDROID_STEPS: TutorialStep[] = [
 
 const IOS_STEPS: TutorialStep[] = [
   {
-    title: 'Abre no Safari',
-    body: 'No iPhone ou iPad, a instalação funciona através do Safari. Se abriu dentro do Facebook ou Messenger, escolhe «Abrir no navegador».',
+    titleKey: 'tut.ios1.title',
+    bodyKey: 'tut.ios1.body',
     visual: (
       <div className="w-full max-w-[260px] rounded-2xl bg-[#111d28] border border-[var(--md-outline-variant)] p-5 flex flex-col items-center gap-3 shadow-lg">
         <div className="w-14 h-14 rounded-2xl bg-[#d4af5a]/20 border border-[#d4af5a]/50 flex items-center justify-center">
@@ -146,8 +148,8 @@ const IOS_STEPS: TutorialStep[] = [
     ),
   },
   {
-    title: 'Toca em «Partilhar»',
-    body: 'Na barra inferior do Safari, toca no ícone de partilhar (quadrado com seta apontada para cima).',
+    titleKey: 'tut.ios2.title',
+    bodyKey: 'tut.ios2.body',
     visual: (
       <div className="w-full max-w-[260px] rounded-2xl bg-[#111d28] border border-[var(--md-outline-variant)] overflow-hidden shadow-lg">
         <div className="p-5 text-center text-[11px] text-[var(--md-on-surface-variant)]">
@@ -165,8 +167,8 @@ const IOS_STEPS: TutorialStep[] = [
     ),
   },
   {
-    title: 'Escolhe «Adicionar ao ecrã principal»',
-    body: 'Desliza a lista para baixo e toca em «Adicionar ao ecrã principal».',
+    titleKey: 'tut.ios3.title',
+    bodyKey: 'tut.ios3.body',
     visual: (
       <div className="w-full max-w-[260px] rounded-2xl bg-[#111d28] border border-[var(--md-outline-variant)] p-3 flex flex-col gap-2 text-left shadow-lg">
         <div className="px-3 py-1.5 rounded-lg text-[11px] text-[var(--md-on-surface-variant)] opacity-55">
@@ -183,8 +185,8 @@ const IOS_STEPS: TutorialStep[] = [
     ),
   },
   {
-    title: 'Toca em «Adicionar» e pronto!',
-    body: 'Confirma no canto superior direito. A app abre em ecrã inteiro, funciona offline e atualiza automaticamente sempre que tiveres internet.',
+    titleKey: 'tut.ios4.title',
+    bodyKey: 'tut.ios4.body',
     visual: (
       <div className="w-full max-w-[260px] rounded-2xl bg-[#111d28] border border-[var(--md-outline-variant)] p-5 flex flex-col items-center gap-3 shadow-lg">
         <div className="w-16 h-16 rounded-2xl bg-[var(--md-primary-container)] border border-[#d4af5a]/50 flex items-center justify-center shadow-md">
@@ -200,40 +202,24 @@ const IOS_STEPS: TutorialStep[] = [
   },
 ];
 
-const APP_QUICK_TIPS = [
-  {
-    icon: Eye,
-    title: 'Que patente vi?',
-    desc: 'Na aba Patentes, usa o identificador visual para encontrar o posto pela cor, elemento e símbolos.',
-  },
-  {
-    icon: CalendarCheck2,
-    title: 'Desafio do dia',
-    desc: 'Na aba Quiz, responde à pergunta diária (igual para todos) e mantém a tua sequência de dias seguidos.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Cópia de segurança',
-    desc: 'No Perfil, exporta um código com favoritos, recordes e patente para não perderes nada ao mudar de telemóvel.',
-  },
+const APP_QUICK_TIPS: Array<{
+  icon: React.ComponentType<{ className?: string }>;
+  titleKey: TranslationKey;
+  descKey: TranslationKey;
+}> = [
+  { icon: Eye, titleKey: 'tut.tip1.title', descKey: 'tut.tip1.desc' },
+  { icon: CalendarCheck2, titleKey: 'tut.tip2.title', descKey: 'tut.tip2.desc' },
+  { icon: ShieldCheck, titleKey: 'tut.tip3.title', descKey: 'tut.tip3.desc' },
 ];
 
-const FAQ_ITEMS = [
-  {
-    q: 'A opção «Instalar aplicação» não aparece no Chrome',
-    a: 'Confirma que abriste o site diretamente no Google Chrome (e não dentro do Facebook ou Messenger). Se continuar a não aparecer, atualiza o Chrome na Play Store ou verifica se o PostosPT já não está instalado na lista de apps.',
-  },
-  {
-    q: 'Como sei se ficou instalada corretamente?',
-    a: 'Ao abrires o ícone do PostosPT no ecrã inicial, a aplicação deve abrir em ecrã inteiro (sem a barra de endereços do Chrome ou do Safari) e continuar a funcionar mesmo em modo de avião.',
-  },
-  {
-    q: 'Não vejo as novidades mais recentes — como atualizo?',
-    a: 'Não precisas de desinstalar nem voltar a instalar. Abre a aba Novidades, toca em «Procurar atualizações» com internet ligada e, se houver uma nova versão, toca em «Atualizar agora» (ou fecha e volta a abrir a app).',
-  },
+const FAQ_ITEMS: Array<{ qKey: TranslationKey; aKey: TranslationKey }> = [
+  { qKey: 'tut.faq1.q', aKey: 'tut.faq1.a' },
+  { qKey: 'tut.faq2.q', aKey: 'tut.faq2.a' },
+  { qKey: 'tut.faq3.q', aKey: 'tut.faq3.a' },
 ];
 
 export const InstallTutorialView: React.FC = () => {
+  const { t } = useI18n();
   const [platform, setPlatform] = useState<Platform>(getInitialPlatform);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
@@ -250,10 +236,10 @@ export const InstallTutorialView: React.FC = () => {
             </div>
             <div className="min-w-0">
               <h1 className="text-xl font-bold text-[var(--md-on-surface)]">
-                Tutorial de instalação no telemóvel
+                {t('tut.title')}
               </h1>
               <p className="text-xs text-[var(--md-on-surface-variant)] mt-0.5 leading-relaxed">
-                Segue estes passos para instalar o PostosPT como app verdadeira em ecrã inteiro e a funcionar sem internet.
+                {t('tut.subtitle')}
               </p>
             </div>
           </div>
@@ -274,7 +260,7 @@ export const InstallTutorialView: React.FC = () => {
                 : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
             }`}
           >
-            Android (Chrome)
+            {t('tut.androidTab')}
           </button>
           <button
             type="button"
@@ -285,7 +271,7 @@ export const InstallTutorialView: React.FC = () => {
                 : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
             }`}
           >
-            iPhone (Safari)
+            {t('tut.iosTab')}
           </button>
         </div>
 
@@ -296,8 +282,8 @@ export const InstallTutorialView: React.FC = () => {
       <section className="rounded-2xl border border-amber-500/40 bg-[var(--md-secondary-container)]/75 p-4 sm:p-5 flex items-start gap-3">
         <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
         <div className="text-xs leading-relaxed text-[var(--md-on-secondary-container)]">
-          <strong className="text-[var(--md-on-surface)]">Importante:</strong> no Android, escolhe mesmo{' '}
-          <strong className="text-[var(--md-on-surface)]">Instalar aplicação</strong> e não «Adicionar ao ecrã principal / Criar atalho», para que fique instalada como app verdadeira em ecrã inteiro e a funcionar sem internet.
+          <strong className="text-[var(--md-on-surface)]">{t('tut.importantLabel')}</strong>{' '}
+          {t('tut.importantBody')}
         </div>
       </section>
 
@@ -312,7 +298,7 @@ export const InstallTutorialView: React.FC = () => {
               <span className="w-7 h-7 rounded-lg bg-[#d4af5a]/20 border border-[#d4af5a]/50 font-mono text-xs font-bold tabular-nums text-[#f2cc4d] flex items-center justify-center shrink-0">
                 {idx + 1}
               </span>
-              <h2 className="text-sm font-bold text-[#f2cc4d]">{step.title}</h2>
+              <h2 className="text-sm font-bold text-[#f2cc4d]">{t(step.titleKey)}</h2>
             </div>
 
             <div className="w-full min-h-[168px] rounded-2xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)]/60 p-4 flex items-center justify-center">
@@ -321,11 +307,11 @@ export const InstallTutorialView: React.FC = () => {
 
             <div className="flex flex-col gap-1.5">
               <p className="text-xs text-[var(--md-on-surface)] leading-relaxed">
-                {step.body}
+                {t(step.bodyKey)}
               </p>
-              {step.tip && (
+              {step.tipKey && (
                 <p className="text-[11px] text-[var(--md-on-surface-variant)] leading-relaxed">
-                  {step.tip}
+                  {t(step.tipKey)}
                 </p>
               )}
             </div>
@@ -337,7 +323,8 @@ export const InstallTutorialView: React.FC = () => {
       <section className="rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container)] px-5 py-4 flex items-center gap-3">
         <RefreshCw className="w-4 h-4 text-[var(--md-primary)] shrink-0" />
         <p className="text-xs text-[var(--md-on-surface-variant)] leading-relaxed">
-          <strong className="text-[var(--md-on-surface)]">Atualizações automáticas:</strong> não precisas de desinstalar nem voltar a instalar. Sempre que houver uma nova versão, a app atualiza sozinha assim que tiveres ligação à internet.
+          <strong className="text-[var(--md-on-surface)]">{t('tut.autoLabel')}</strong>{' '}
+          {t('tut.autoBody')}
         </p>
       </section>
 
@@ -345,10 +332,10 @@ export const InstallTutorialView: React.FC = () => {
       <section className="rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container)] p-5 sm:p-6 flex flex-col gap-4">
         <div>
           <h2 className="text-base font-bold text-[var(--md-on-surface)]">
-            Como usar a app (3 dicas rápidas)
+            {t('tut.tipsTitle')}
           </h2>
           <p className="text-xs text-[var(--md-on-surface-variant)] mt-0.5 leading-relaxed">
-            Para quem acabou de instalar e quer tirar o máximo partido logo no primeiro dia.
+            {t('tut.tipsSub')}
           </p>
         </div>
 
@@ -357,7 +344,7 @@ export const InstallTutorialView: React.FC = () => {
             const Icon = tip.icon;
             return (
               <div
-                key={tip.title}
+                key={tip.titleKey}
                 className="rounded-2xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)]/60 p-4 flex flex-col gap-2"
               >
                 <div className="flex items-center gap-2">
@@ -369,10 +356,10 @@ export const InstallTutorialView: React.FC = () => {
                   </span>
                 </div>
                 <h3 className="text-sm font-bold text-[var(--md-on-surface)]">
-                  {tip.title}
+                  {t(tip.titleKey)}
                 </h3>
                 <p className="text-xs text-[var(--md-on-surface-variant)] leading-relaxed">
-                  {tip.desc}
+                  {t(tip.descKey)}
                 </p>
               </div>
             );
@@ -386,10 +373,10 @@ export const InstallTutorialView: React.FC = () => {
           <HelpCircle className="w-5 h-5 text-[#f2cc4d] shrink-0" />
           <div>
             <h2 className="text-base font-bold text-[var(--md-on-surface)]">
-              Problemas comuns
+              {t('tut.faqTitle')}
             </h2>
             <p className="text-xs text-[var(--md-on-surface-variant)] mt-0.5">
-              Respostas rápidas às dúvidas mais frequentes durante a instalação.
+              {t('tut.faqSub')}
             </p>
           </div>
         </div>
@@ -399,7 +386,7 @@ export const InstallTutorialView: React.FC = () => {
             const isOpen = openFaq === idx;
             return (
               <div
-                key={item.q}
+                key={item.qKey}
                 className="rounded-2xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)]/60 overflow-hidden"
               >
                 <button
@@ -409,7 +396,7 @@ export const InstallTutorialView: React.FC = () => {
                   className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[var(--md-surface-container-high)]/60 transition-colors"
                 >
                   <span className="text-xs sm:text-sm font-semibold text-[var(--md-on-surface)]">
-                    {item.q}
+                    {t(item.qKey)}
                   </span>
                   <ChevronDown
                     className={`w-4 h-4 text-[#f2cc4d] shrink-0 transition-transform ${
@@ -419,7 +406,7 @@ export const InstallTutorialView: React.FC = () => {
                 </button>
                 {isOpen && (
                   <div className="px-4 pb-4 text-xs text-[var(--md-on-surface-variant)] leading-relaxed border-t border-[var(--md-outline-variant)]/40 pt-3">
-                    {item.a}
+                    {t(item.aKey)}
                   </div>
                 )}
               </div>

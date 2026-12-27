@@ -5,6 +5,8 @@ import { BR_FORCES, COUNTRY_META, ES_FORCES, FORCE_MAP, PT_FORCES } from '../dat
 import { RANKS } from '../data/ranks';
 import { shareOrDownloadCompareCard } from '../utils/shareCompareCard';
 import { RankInsignia } from './RankInsignia';
+import { useI18n } from '../i18n/I18nContext';
+import type { TranslationKey } from '../i18n/translations';
 
 interface CompareViewProps {
   onOpenRank: (rank: Rank) => void;
@@ -12,20 +14,21 @@ interface CompareViewProps {
 
 const TIER_BANDS: Array<{
   id: string;
-  label: string;
+  labelKey: TranslationKey;
   category: RankCategory;
   min: number;
   max: number;
 }> = [
-  { id: 'generais', label: 'Direção / Oficiais Generais', category: 'oficiais', min: 74, max: 100 },
-  { id: 'superiores', label: 'Oficiais Superiores / Comando', category: 'oficiais', min: 56, max: 73 },
-  { id: 'intermedios', label: 'Capitães / Oficiais Intermédios', category: 'oficiais', min: 48, max: 55 },
-  { id: 'subalternos', label: 'Oficiais Subalternos / Estágio', category: 'oficiais', min: 37, max: 47 },
-  { id: 'sargentos', label: 'Sargentos / Chefes', category: 'sargentos', min: 15, max: 36 },
-  { id: 'pracas', label: 'Praças / Agentes / Guardas / Base', category: 'pracas', min: 1, max: 14 },
+  { id: 'generais', labelKey: 'compare.band.generais', category: 'oficiais', min: 74, max: 100 },
+  { id: 'superiores', labelKey: 'compare.band.superiores', category: 'oficiais', min: 56, max: 73 },
+  { id: 'intermedios', labelKey: 'compare.band.intermedios', category: 'oficiais', min: 48, max: 55 },
+  { id: 'subalternos', labelKey: 'compare.band.subalternos', category: 'oficiais', min: 37, max: 47 },
+  { id: 'sargentos', labelKey: 'compare.band.sargentos', category: 'sargentos', min: 15, max: 36 },
+  { id: 'pracas', labelKey: 'compare.band.pracas', category: 'pracas', min: 1, max: 14 },
 ];
 
 export const CompareView: React.FC<CompareViewProps> = ({ onOpenRank }) => {
+  const { t, countryName } = useI18n();
   const [selectedForces, setSelectedForces] = useState<ForceId[]>([
     'exercito',
     'marinha',
@@ -45,11 +48,11 @@ export const CompareView: React.FC<CompareViewProps> = ({ onOpenRank }) => {
     });
     setSharing(false);
     if (result === 'shared') {
-      setShareStatus('Pronto para partilhar!');
+      setShareStatus(t('common.shareReady'));
     } else if (result === 'downloaded') {
-      setShareStatus('Imagem da comparação guardada.');
+      setShareStatus(t('compare.downloaded'));
     } else {
-      setShareStatus('Não foi possível gerar a imagem agora.');
+      setShareStatus(t('common.shareError'));
     }
     window.setTimeout(() => setShareStatus(null), 3200);
   };
@@ -81,13 +84,13 @@ export const CompareView: React.FC<CompareViewProps> = ({ onOpenRank }) => {
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
           <div className="max-w-2xl">
             <div className="text-xs text-[var(--md-on-surface-variant)]">
-              Comparação lado a lado (2 a 3 forças)
+              {t('compare.eyebrow')}
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--md-on-surface)] mt-1 text-balance">
-              Comparador de equivalências
+              {t('compare.title')}
             </h1>
             <p className="text-sm text-[var(--md-on-surface-variant)] mt-1.5 leading-relaxed">
-              Alinha os postos por escalão hierárquico ou protocolar aproximado. Toca em qualquer posto para ver os detalhes completos.
+              {t('compare.subtitle')}
             </p>
           </div>
 
@@ -95,10 +98,10 @@ export const CompareView: React.FC<CompareViewProps> = ({ onOpenRank }) => {
             <div className="inline-flex max-w-full overflow-x-auto items-center p-1 rounded-2xl bg-[var(--md-surface-container-high)] shrink-0">
               {(
                 [
-                  { id: 'all', label: 'Tudo' },
-                  { id: 'oficiais', label: 'Oficiais' },
-                  { id: 'sargentos', label: 'Sargentos / Chefes' },
-                  { id: 'pracas', label: 'Praças / Base' },
+                  { id: 'all', label: t('common.everything') },
+                  { id: 'oficiais', label: t('common.officers') },
+                  { id: 'sargentos', label: t('common.ncos') },
+                  { id: 'pracas', label: t('common.enlisted') },
                 ] as const
               ).map((tab) => (
                 <button
@@ -123,7 +126,7 @@ export const CompareView: React.FC<CompareViewProps> = ({ onOpenRank }) => {
               className="min-h-[42px] px-4 py-2 rounded-2xl bg-[#d4af5a]/18 border border-[#d4af5a]/55 text-[#f2cc4d] text-xs font-bold inline-flex items-center justify-center gap-1.5 hover:bg-[#d4af5a]/28 disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
             >
               <Share2 className="w-3.5 h-3.5" />
-              {sharing ? 'A gerar...' : 'Partilhar (Stories)'}
+              {sharing ? t('common.generating') : t('common.shareStories')}
             </button>
           </div>
         </div>
@@ -135,7 +138,7 @@ export const CompareView: React.FC<CompareViewProps> = ({ onOpenRank }) => {
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#f2cc4d] mr-1">
-              🇵🇹 Portugal
+              🇵🇹 {countryName('PT')}
             </span>
             {PT_FORCES.map((force) => {
               const active = selectedForces.includes(force.id);
@@ -158,7 +161,7 @@ export const CompareView: React.FC<CompareViewProps> = ({ onOpenRank }) => {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-300 mr-1">
-              🇧🇷 Brasil
+              🇧🇷 {countryName('BR')}
             </span>
             {BR_FORCES.map((force) => {
               const active = selectedForces.includes(force.id);
@@ -181,7 +184,7 @@ export const CompareView: React.FC<CompareViewProps> = ({ onOpenRank }) => {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-rose-300 mr-1">
-              🇪🇸 Espanha
+              🇪🇸 {countryName('ES')}
             </span>
             {ES_FORCES.map((force) => {
               const active = selectedForces.includes(force.id);
@@ -207,7 +210,7 @@ export const CompareView: React.FC<CompareViewProps> = ({ onOpenRank }) => {
         <div className="rounded-2xl bg-[var(--md-secondary-container)] text-[var(--md-on-secondary-container)] p-3.5 text-xs flex items-start gap-2.5 leading-relaxed">
           <Info className="w-4 h-4 shrink-0 mt-0.5" />
           <span>
-            As equivalências entre ramos militares (PT, BR e ES) seguem os códigos OTAN oficiais (OF/OR) ou correspondências estatutárias diretas. Na PSP, PJ, Polícia Marítima, Policía Nacional, Bombeiros e Proteção Civil (ANEPC), o alinhamento é funcional e protocolar aproximado.
+            {t('compare.note')}
           </span>
         </div>
       </section>
@@ -219,7 +222,7 @@ export const CompareView: React.FC<CompareViewProps> = ({ onOpenRank }) => {
             key={band.id}
             className="rounded-3xl bg-[var(--md-surface-container)] p-4 sm:p-5 flex flex-col gap-4"
           >
-            <h2 className="text-sm font-bold text-[var(--md-on-surface)] px-1">{band.label}</h2>
+            <h2 className="text-sm font-bold text-[var(--md-on-surface)] px-1">{t(band.labelKey)}</h2>
 
             <div
               className={`grid gap-3 ${
@@ -258,7 +261,7 @@ export const CompareView: React.FC<CompareViewProps> = ({ onOpenRank }) => {
 
                     {ranksInBand.length === 0 ? (
                       <div className="py-4 text-xs text-[var(--md-on-surface-variant)] text-center opacity-75">
-                        Sem posto correspondente neste escalão.
+                        {t('compare.emptyBand')}
                       </div>
                     ) : (
                       <div className="flex flex-col gap-2">

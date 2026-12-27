@@ -7,6 +7,7 @@ import {
   PROTOCOL_GUIDE_SECTIONS,
 } from '../data/protocol';
 import { SPECIAL_UNITS } from '../data/specialUnits';
+import { useI18n } from '../i18n/I18nContext';
 
 interface GlossarySheetProps {
   open: boolean;
@@ -14,6 +15,7 @@ interface GlossarySheetProps {
 }
 
 export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) => {
+  const { t, countryName, natureLabel } = useI18n();
   const [tab, setTab] = useState<'of' | 'or' | 'forces' | 'units' | 'protocol'>('of');
 
   useEffect(() => {
@@ -44,10 +46,10 @@ export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) =
             <BookOpen className="w-5 h-5 text-[var(--md-primary)]" />
             <div>
               <h2 id="glossary-title" className="text-base font-bold">
-                Glossário OTAN, Siglas e Protocolo
+                {t('glossary.title')}
               </h2>
               <p className="text-[11px] text-[var(--md-on-surface-variant)]">
-                Códigos OF/OR, instituições, tratamento e precedência
+                {t('glossary.subtitle')}
               </p>
             </div>
           </div>
@@ -55,7 +57,7 @@ export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) =
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fechar glossário"
+            aria-label={t('glossary.closeAria')}
             className="min-w-[40px] min-h-[40px] rounded-full flex items-center justify-center text-[var(--md-on-surface-variant)] hover:bg-[var(--md-surface-container-high)] cursor-pointer"
           >
             <X className="w-5 h-5" />
@@ -68,9 +70,9 @@ export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) =
               [
                 { id: 'of', label: 'OF' },
                 { id: 'or', label: 'OR' },
-                { id: 'forces', label: `${FORCES.length} Siglas` },
-                { id: 'units', label: 'Unidades' },
-                { id: 'protocol', label: 'Protocolo' },
+                { id: 'forces', label: t('glossary.tabForces', { count: FORCES.length }) },
+                { id: 'units', label: t('glossary.tabUnits') },
+                { id: 'protocol', label: t('glossary.tabProtocol') },
               ] as const
             ).map((item) => (
               <button
@@ -93,8 +95,7 @@ export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) =
           {tab === 'of' && (
             <>
               <p className="text-xs text-[var(--md-on-surface-variant)] leading-relaxed pb-1">
-                <strong className="text-[var(--md-on-surface)]">OF</strong> significa{' '}
-                <em>Officer</em> (Oficial) na escala internacional da OTAN/STANAG 2116. Quanto maior o número, mais elevada a patente.
+                {t('glossary.ofIntro')}
               </p>
               {NATO_OF_GLOSSARY.map((item) => (
                 <div
@@ -120,8 +121,7 @@ export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) =
           {tab === 'or' && (
             <>
               <p className="text-xs text-[var(--md-on-surface-variant)] leading-relaxed pb-1">
-                <strong className="text-[var(--md-on-surface)]">OR</strong> significa{' '}
-                <em>Other Ranks</em> (Sargentos e Praças). Permite comparar hierarquias entre países aliados e ramos militares.
+                {t('glossary.orIntro')}
               </p>
               {NATO_OR_GLOSSARY.map((item) => (
                 <div
@@ -142,7 +142,7 @@ export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) =
                 </div>
               ))}
               <p className="text-[11px] text-[var(--md-on-surface-variant)] pt-1 leading-relaxed">
-                Nota: PSP, Bombeiros e Proteção Civil (ANEPC/SCOS) não utilizam códigos OTAN oficiais; o alinhamento nesta app é apenas funcional/protocolar aproximado.
+                {t('glossary.orNote')}
               </p>
             </>
           )}
@@ -151,7 +151,7 @@ export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) =
             <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-2">
                 <div className="text-[11px] font-bold uppercase tracking-wider text-[#f2cc4d] px-1">
-                  🇵🇹 Portugal ({PT_FORCES.length} estruturas)
+                  🇵🇹 {countryName('PT')} ({PT_FORCES.length} {t('common.structures')})
                 </div>
                 {PT_FORCES.map((f) => (
                   <div
@@ -169,7 +169,7 @@ export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) =
                         {f.name}
                       </div>
                       <div className="text-[11px] font-medium text-[var(--md-primary)] mt-0.5">
-                        {f.nature}
+                        {natureLabel(f.nature)}
                       </div>
                       <div className="text-xs text-[var(--md-on-surface-variant)] mt-1 leading-relaxed">
                         {f.description}
@@ -181,7 +181,7 @@ export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) =
 
               <div className="flex flex-col gap-2">
                 <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-300 px-1">
-                  🇧🇷 Brasil ({BR_FORCES.length} estruturas)
+                  🇧🇷 {countryName('BR')} ({BR_FORCES.length} {t('common.structures')})
                 </div>
                 {BR_FORCES.map((f) => (
                   <div
@@ -199,7 +199,7 @@ export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) =
                         {f.name}
                       </div>
                       <div className="text-[11px] font-medium text-emerald-300 mt-0.5">
-                        {f.nature}
+                        {natureLabel(f.nature)}
                       </div>
                       <div className="text-xs text-[var(--md-on-surface-variant)] mt-1 leading-relaxed">
                         {f.description}
@@ -211,7 +211,7 @@ export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) =
 
               <div className="flex flex-col gap-2">
                 <div className="text-[11px] font-bold uppercase tracking-wider text-rose-300 px-1">
-                  🇪🇸 Espanha ({ES_FORCES.length} estruturas)
+                  🇪🇸 {countryName('ES')} ({ES_FORCES.length} {t('common.structures')})
                 </div>
                 {ES_FORCES.map((f) => (
                   <div
@@ -229,7 +229,7 @@ export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) =
                         {f.name}
                       </div>
                       <div className="text-[11px] font-medium text-rose-300 mt-0.5">
-                        {f.nature}
+                        {natureLabel(f.nature)}
                       </div>
                       <div className="text-xs text-[var(--md-on-surface-variant)] mt-1 leading-relaxed">
                         {f.description}
@@ -244,28 +244,28 @@ export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) =
           {tab === 'units' && (
             <div className="flex flex-col gap-4">
               <p className="text-xs text-[var(--md-on-surface-variant)] leading-relaxed">
-                Mini-guia das principais unidades de operações especiais e intervenção tática de <strong className="text-[var(--md-on-surface)]">Portugal, Brasil e Espanha</strong>.
+                {t('glossary.unitsIntro')}
               </p>
 
               {(
                 [
                   {
                     code: 'PT' as const,
-                    title: '🇵🇹 Portugal',
+                    title: `🇵🇹 ${countryName('PT')}`,
                     headingClass: 'text-[#f2cc4d]',
                     cardClass: 'bg-[var(--md-surface-container-low)] border-[#d4af5a]/25',
                     roleClass: 'text-[#f2cc4d]',
                   },
                   {
                     code: 'BR' as const,
-                    title: '🇧🇷 Brasil',
+                    title: `🇧🇷 ${countryName('BR')}`,
                     headingClass: 'text-emerald-300',
                     cardClass: 'bg-[#1f3123] border-emerald-400/35',
                     roleClass: 'text-emerald-300',
                   },
                   {
                     code: 'ES' as const,
-                    title: '🇪🇸 Espanha',
+                    title: `🇪🇸 ${countryName('ES')}`,
                     headingClass: 'text-rose-300',
                     cardClass: 'bg-[#321d20] border-rose-400/35',
                     roleClass: 'text-rose-300',
@@ -338,7 +338,7 @@ export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) =
                 </article>
               ))}
               <p className="text-[11px] text-[var(--md-on-surface-variant)] leading-relaxed pt-1">
-                Nota: Este guia é meramente informativo e educativo. Regras formais podem variar conforme o regulamento interno de cada força ou evento oficial.
+                {t('glossary.protocolNote')}
               </p>
             </div>
           )}

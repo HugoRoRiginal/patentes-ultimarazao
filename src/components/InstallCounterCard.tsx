@@ -12,6 +12,7 @@ import {
   subscribeInstallStats,
   type InstallStatsSnapshot,
 } from '../services/installTracker';
+import { useI18n } from '../i18n/I18nContext';
 
 interface InstallCounterCardProps {
   compact?: boolean;
@@ -20,6 +21,7 @@ interface InstallCounterCardProps {
 export const InstallCounterCard: React.FC<InstallCounterCardProps> = ({
   compact = false,
 }) => {
+  const { t, locale } = useI18n();
   const [stats, setStats] = useState<InstallStatsSnapshot>(getInstallStatsState);
 
   useEffect(() => {
@@ -31,10 +33,10 @@ export const InstallCounterCard: React.FC<InstallCounterCardProps> = ({
   }, []);
 
   const formattedCount =
-    stats.count !== null ? stats.count.toLocaleString('pt-PT') : '—';
+    stats.count !== null ? stats.count.toLocaleString(locale) : '—';
 
   const updatedLabel = stats.updatedAt
-    ? stats.updatedAt.toLocaleDateString('pt-PT', {
+    ? stats.updatedAt.toLocaleDateString(locale, {
         day: '2-digit',
         month: '2-digit',
         year: 'numeric',
@@ -54,16 +56,16 @@ export const InstallCounterCard: React.FC<InstallCounterCardProps> = ({
             <span className="font-mono font-bold tabular-nums text-[var(--md-on-surface)] mr-1">
               {formattedCount}
             </span>
-            {stats.count === 1 ? 'dispositivo instalado' : 'dispositivos instalados'}
-            {stats.status === 'offline' && ' (offline)'}
-            {stats.status === 'error' && ' (erro ao atualizar)'}
+            {stats.count === 1 ? t('installs.compactOne') : t('installs.compactMany')}
+            {stats.status === 'offline' && ` (${t('common.offline').toLowerCase()})`}
+            {stats.status === 'error' && ` (${t('common.syncError').toLowerCase()})`}
           </div>
         </div>
         <button
           type="button"
           onClick={handleRefresh}
           disabled={stats.isRefreshing}
-          aria-label="Atualizar contagem de instalações"
+          aria-label={t('common.refresh')}
           className="p-1.5 rounded-lg text-[var(--md-on-surface-variant)] hover:text-[#f2cc4d] hover:bg-[var(--md-surface-container-high)] disabled:opacity-50 cursor-pointer transition-colors shrink-0"
         >
           <RefreshCw
@@ -76,7 +78,7 @@ export const InstallCounterCard: React.FC<InstallCounterCardProps> = ({
 
   return (
     <section
-      aria-label="Instalações da aplicação"
+      aria-label={t('installs.title')}
       className="rounded-2xl border border-[#d4af5a]/35 bg-[var(--md-surface-container)] p-5 sm:p-6 flex flex-col gap-4"
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -86,10 +88,10 @@ export const InstallCounterCard: React.FC<InstallCounterCardProps> = ({
           </div>
           <div className="min-w-0">
             <h2 className="text-base font-bold text-[var(--md-on-surface)]">
-              Instalações da aplicação
+              {t('installs.title')}
             </h2>
             <p className="text-xs text-[var(--md-on-surface-variant)] mt-0.5 leading-relaxed">
-              Contagem pública e anónima de dispositivos que instalaram o PostosPT (cada aparelho conta apenas uma vez).
+              {t('installs.subtitle')}
             </p>
           </div>
         </div>
@@ -103,7 +105,7 @@ export const InstallCounterCard: React.FC<InstallCounterCardProps> = ({
           <RefreshCw
             className={`w-3.5 h-3.5 text-[#f2cc4d] ${stats.isRefreshing ? 'animate-spin' : ''}`}
           />
-          {stats.isRefreshing ? 'A atualizar...' : 'Atualizar'}
+          {stats.isRefreshing ? t('common.refreshing') : t('common.refresh')}
         </button>
       </div>
 
@@ -113,14 +115,14 @@ export const InstallCounterCard: React.FC<InstallCounterCardProps> = ({
             {formattedCount}
           </span>
           <span className="text-xs sm:text-sm font-medium text-[var(--md-on-surface-variant)]">
-            {stats.count === 1 ? 'instalação registada' : 'instalações registadas'}
+            {stats.count === 1 ? t('installs.one') : t('installs.many')}
           </span>
         </div>
 
         <div className="flex flex-col sm:items-end gap-1 text-xs">
           {stats.status === 'loading' && stats.count === null && (
             <span className="text-[var(--md-on-surface-variant)]">
-              A consultar o servidor...
+              {t('installs.loading')}
             </span>
           )}
 
@@ -128,8 +130,8 @@ export const InstallCounterCard: React.FC<InstallCounterCardProps> = ({
             <span className="inline-flex items-center gap-1.5 text-emerald-300 font-medium">
               <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
               {updatedLabel
-                ? `Sincronizado · última: ${updatedLabel}`
-                : 'Ligado ao contador em tempo real'}
+                ? t('installs.syncedLast', { date: updatedLabel })
+                : t('installs.liveConnected')}
             </span>
           )}
 
@@ -137,29 +139,29 @@ export const InstallCounterCard: React.FC<InstallCounterCardProps> = ({
             <span className="inline-flex items-center gap-1.5 text-[var(--md-on-surface-variant)]">
               <WifiOff className="w-3.5 h-3.5 shrink-0" />
               {stats.count !== null
-                ? 'Sem internet (a mostrar último valor guardado)'
-                : 'Sem internet para ler o contador'}
+                ? t('installs.offlineLast')
+                : t('installs.offlineNone')}
             </span>
           )}
 
           {stats.status === 'error' && (
             <span className="inline-flex items-center gap-1.5 text-[var(--md-error)]">
               <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-              Não foi possível ligar ao contador agora.
+              {t('installs.error')}
             </span>
           )}
 
           {stats.thisDeviceRecorded ? (
             <span className="text-[11px] text-[#e5c86b]">
-              Este dispositivo já está contabilizado.
+              {t('installs.recorded')}
             </span>
           ) : stats.isStandalone ? (
             <span className="text-[11px] text-[var(--md-on-surface-variant)]">
-              App instalada detetada — será registada automaticamente com internet.
+              {t('installs.standalonePending')}
             </span>
           ) : (
             <span className="text-[11px] text-[var(--md-on-surface-variant)]">
-              No iPhone (Safari), conta ao abrir a app instalada pelo ecrã inicial.
+              {t('installs.iosHint')}
             </span>
           )}
         </div>

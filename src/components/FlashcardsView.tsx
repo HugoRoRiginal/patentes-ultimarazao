@@ -12,6 +12,7 @@ import { BR_FORCES, ES_FORCES, FORCE_MAP, PT_FORCES } from '../data/forces';
 import { RANKS } from '../data/ranks';
 import { getFormOfAddress } from '../data/protocol';
 import { RankInsignia } from './RankInsignia';
+import { useI18n } from '../i18n/I18nContext';
 
 interface FlashcardsViewProps {
   initialForce?: 'all' | ForceId;
@@ -37,6 +38,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
   onMarkKnown,
   onMarkReview,
 }) => {
+  const { t, countryName } = useI18n();
   const [forceFilter, setForceFilter] = useState<'all' | ForceId>(initialForce);
   const [categoryFilter, setCategoryFilter] = useState<'all' | RankCategory>(initialCategory);
   const [seed, setSeed] = useState(0);
@@ -58,7 +60,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
 
   const categoryLabels =
     forceFilter === 'all'
-      ? { oficiais: 'Oficiais', sargentos: 'Sargentos / Chefes', pracas: 'Praças / Base' }
+      ? { oficiais: t('common.officers'), sargentos: t('common.ncos'), pracas: t('common.enlisted') }
       : FORCE_MAP[forceFilter].categoryLabels;
 
   const card = deck[index] ?? deck[0];
@@ -92,7 +94,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
           className="min-h-[40px] px-3 rounded-xl bg-[var(--md-surface-container)] text-xs font-semibold text-[var(--md-on-surface)] inline-flex items-center gap-1.5 cursor-pointer hover:bg-[var(--md-surface-container-high)]"
         >
           <ArrowLeft className="w-4 h-4" />
-          Voltar
+          {t('common.back')}
         </button>
 
         <div className="text-xs font-mono tabular-nums text-[var(--md-on-surface-variant)]">
@@ -110,14 +112,14 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
           className="min-h-[40px] px-3 rounded-xl bg-[var(--md-surface-container)] text-xs font-semibold text-[var(--md-on-surface)] inline-flex items-center gap-1.5 cursor-pointer hover:bg-[var(--md-surface-container-high)] disabled:opacity-40"
         >
           <Shuffle className="w-3.5 h-3.5" />
-          Baralhar
+          {t('fc.shuffle')}
         </button>
       </div>
 
       {/* Force & Category Selectors + Hint Toggle */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <select
-          aria-label="Filtrar flashcards por força"
+          aria-label={t('quiz.forceLabel')}
           value={forceFilter}
           onChange={(e) => {
             setForceFilter(e.target.value as 'all' | ForceId);
@@ -126,22 +128,22 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
           }}
           className="min-h-[44px] px-3.5 rounded-2xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] text-xs font-medium text-[var(--md-on-surface)]"
         >
-          <option value="all">Todas as forças ({RANKS.length} · 🇵🇹 + 🇧🇷 + 🇪🇸)</option>
-          <optgroup label="🇵🇹 Portugal">
+          <option value="all">{t('fc.allForces', { count: RANKS.length })}</option>
+          <optgroup label={`🇵🇹 ${countryName('PT')}`}>
             {PT_FORCES.map((f) => (
               <option key={f.id} value={f.id}>
                 🇵🇹 {f.name}
               </option>
             ))}
           </optgroup>
-          <optgroup label="🇧🇷 Brasil">
+          <optgroup label={`🇧🇷 ${countryName('BR')}`}>
             {BR_FORCES.map((f) => (
               <option key={f.id} value={f.id}>
                 🇧🇷 {f.name}
               </option>
             ))}
           </optgroup>
-          <optgroup label="🇪🇸 Espanha">
+          <optgroup label={`🇪🇸 ${countryName('ES')}`}>
             {ES_FORCES.map((f) => (
               <option key={f.id} value={f.id}>
                 🇪🇸 {f.name}
@@ -151,7 +153,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
         </select>
 
         <select
-          aria-label="Filtrar flashcards por categoria"
+          aria-label={t('quiz.categoryLabel')}
           value={categoryFilter}
           onChange={(e) => {
             setCategoryFilter(e.target.value as 'all' | RankCategory);
@@ -160,7 +162,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
           }}
           className="min-h-[44px] px-3.5 rounded-2xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] text-xs font-medium text-[var(--md-on-surface)]"
         >
-          <option value="all">Todas as categorias</option>
+          <option value="all">{t('fc.allCategories')}</option>
           <option value="oficiais">{categoryLabels.oficiais}</option>
           <option value="sargentos">{categoryLabels.sargentos}</option>
           <option value="pracas">{categoryLabels.pracas}</option>
@@ -178,13 +180,13 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
               : 'bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface-variant)]'
           }`}
         >
-          {showForceHint ? 'Pista da força: Visível' : 'Pista da força: Oculta'}
+          {showForceHint ? t('fc.hintShown') : t('fc.hintHidden')}
         </button>
       </div>
 
       {!card || !force ? (
         <div className="rounded-3xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container)] p-8 text-center text-xs text-[var(--md-on-surface-variant)]">
-          Não existem cartões para esta combinação de força e categoria. Muda o filtro para continuar a estudar.
+          {t('fc.empty')}
         </div>
       ) : (
         <>
@@ -193,20 +195,20 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
       <button
         type="button"
         onClick={() => setFlipped((f) => !f)}
-        aria-label={flipped ? 'Mostrar frente do cartão' : 'Virar cartão para ver resposta'}
+        aria-label={t('fc.tapToFlip')}
         className="w-full min-h-[340px] rounded-3xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container)] hover:bg-[var(--md-surface-container-high)]/90 p-7 flex flex-col items-center justify-center text-center gap-4 transition-all cursor-pointer shadow-md"
       >
         {!flipped ? (
           <>
             <span className="text-[11px] font-medium text-[var(--md-on-surface-variant)] uppercase tracking-wider">
-              {showForceHint ? force.shortName : 'Que patente é esta?'}
+              {showForceHint ? force.shortName : t('fc.whatRank')}
             </span>
             <div className="rounded-3xl bg-[var(--md-surface-container-low)] px-12 py-8">
               <RankInsignia spec={card.insignia} size="lg" />
             </div>
             <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--md-primary)] mt-1">
               <RotateCw className="w-3.5 h-3.5" />
-              <span>Toca para virar o cartão</span>
+              <span>{t('fc.tapToFlip')}</span>
             </div>
           </>
         ) : (
@@ -222,7 +224,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
               </h2>
             </div>
             <div className="rounded-xl bg-[var(--md-secondary-container)] text-[var(--md-on-secondary-container)] px-3.5 py-2 text-xs">
-              Tratamento: <strong>{getFormOfAddress(card)}</strong>
+              {t('fc.address')} <strong>{getFormOfAddress(card)}</strong>
             </div>
             <p className="text-xs text-[var(--md-on-surface-variant)] leading-relaxed">
               {card.roleSummary}
@@ -239,7 +241,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
           className="min-h-[50px] rounded-2xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] text-sm font-semibold text-[var(--md-on-surface)] hover:bg-rose-500/15 hover:border-rose-500/40 inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
         >
           <RotateCw className="w-4 h-4 text-rose-500" />
-          Rever depois ({reviewCount})
+          {t('fc.reviewLater', { count: reviewCount })}
         </button>
         <button
           type="button"
@@ -247,7 +249,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
           className="min-h-[50px] rounded-2xl bg-[var(--md-primary)] text-[var(--md-on-primary)] text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
         >
           <Check className="w-4 h-4" />
-          Já sei ({knownCount})
+          {t('fc.alreadyKnow', { count: knownCount })}
         </button>
       </div>
 
@@ -259,15 +261,15 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
           className="min-h-[40px] px-3 rounded-xl hover:bg-[var(--md-surface-container)] inline-flex items-center gap-1 cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4" />
-          Anterior
+          {t('fc.prev')}
         </button>
-        <span>Estudo livre offline</span>
+        <span>{t('fc.offlineStudy')}</span>
         <button
           type="button"
           onClick={() => go(1)}
           className="min-h-[40px] px-3 rounded-xl hover:bg-[var(--md-surface-container)] inline-flex items-center gap-1 cursor-pointer"
         >
-          Seguinte
+          {t('fc.next')}
           <ChevronRight className="w-4 h-4" />
         </button>
       </div>

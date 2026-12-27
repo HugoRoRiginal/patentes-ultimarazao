@@ -33,8 +33,10 @@ import {
 } from '../services/polls';
 import { VisitsDashboardCard } from './VisitsDashboardCard';
 import { LinkClicksCard } from './LinkClicksCard';
+import { useI18n } from '../i18n/I18nContext';
 
 export const PollsView: React.FC = () => {
+  const { t, locale } = useI18n();
   const [polls, setPolls] = useState<PollView[]>([]);
   const [status, setStatus] = useState<PollsLoadStatus>('loading');
   const [userVotes, setUserVotes] = useState<Record<string, string>>({});
@@ -134,7 +136,7 @@ export const PollsView: React.FC = () => {
       setFeedback({
         pollId: poll.id,
         tone: 'ok',
-        text: 'Voto registado! Os resultados são públicos para todos.',
+        text: t('polls.voteOk'),
       });
       void loadPolls();
     } else if (res.reason === 'already-voted') {
@@ -142,25 +144,25 @@ export const PollsView: React.FC = () => {
       setFeedback({
         pollId: poll.id,
         tone: 'error',
-        text: 'Este dispositivo já votou nesta sondagem.',
+        text: t('polls.voteAlready'),
       });
     } else if (res.reason === 'closed') {
       setFeedback({
         pollId: poll.id,
         tone: 'error',
-        text: 'Esta sondagem já foi encerrada.',
+        text: t('polls.voteClosed'),
       });
     } else if (res.reason === 'offline') {
       setFeedback({
         pollId: poll.id,
         tone: 'error',
-        text: 'Sem internet. Liga-te para enviar o teu voto.',
+        text: t('polls.voteOffline'),
       });
     } else {
       setFeedback({
         pollId: poll.id,
         tone: 'error',
-        text: 'Não foi possível registar o voto agora. Tenta novamente.',
+        text: t('polls.voteError'),
       });
     }
 
@@ -173,14 +175,12 @@ export const PollsView: React.FC = () => {
     try {
       const user = await signInPollAdmin();
       if (!isUserPollAdmin(user)) {
-        setAuthError(
-          'Esta conta Google não tem permissão para gerir sondagens. Todos podem votar sem iniciar sessão.'
-        );
+        setAuthError(t('polls.authDenied'));
       }
     } catch (error) {
       const msg = error instanceof Error ? error.message : '';
       if (!msg.includes('popup-closed-by-user')) {
-        setAuthError('Não foi possível iniciar sessão com Google agora.');
+        setAuthError(t('polls.authError'));
       }
     } finally {
       setAuthBusy(false);
@@ -283,7 +283,7 @@ export const PollsView: React.FC = () => {
   };
 
   const syncedTime = lastSyncedAt
-    ? lastSyncedAt.toLocaleTimeString('pt-PT', {
+    ? lastSyncedAt.toLocaleTimeString(locale, {
         hour: '2-digit',
         minute: '2-digit',
       })
@@ -300,10 +300,10 @@ export const PollsView: React.FC = () => {
             </div>
             <div className="min-w-0">
               <h1 className="text-xl font-bold text-[var(--md-on-surface)]">
-                Sondagens e Estatísticas
+                {t('polls.title')}
               </h1>
               <p className="text-xs text-[var(--md-on-surface-variant)] mt-0.5 leading-relaxed">
-                Vota nos próximos conteúdos e ideias e acompanha as estatísticas de visitas dos últimos 7 dias (1 voto por dispositivo).
+                {t('polls.subtitle')}
               </p>
             </div>
           </div>
@@ -317,7 +317,7 @@ export const PollsView: React.FC = () => {
             <RefreshCw
               className={`w-3.5 h-3.5 text-[#f2cc4d] ${isRefreshing ? 'animate-spin' : ''}`}
             />
-            {isRefreshing ? 'A atualizar...' : 'Atualizar'}
+            {isRefreshing ? t('common.refreshing') : t('common.refresh')}
           </button>
         </div>
 
@@ -325,24 +325,24 @@ export const PollsView: React.FC = () => {
           {status === 'ready' && (
             <span className="inline-flex items-center gap-1.5 text-emerald-300 font-medium">
               <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-              Resultados sincronizados{syncedTime ? ` · ${syncedTime}` : ''}
+              {t('polls.syncedAt')}{syncedTime ? ` · ${syncedTime}` : ''}
             </span>
           )}
           {status === 'loading' && (
             <span className="text-[var(--md-on-surface-variant)]">
-              A carregar sondagens...
+              {t('polls.loading')}
             </span>
           )}
           {status === 'offline' && (
             <span className="inline-flex items-center gap-1.5 text-[var(--md-on-surface-variant)]">
               <WifiOff className="w-3.5 h-3.5 shrink-0" />
-              Sem internet (a mostrar resultados guardados)
+              {t('polls.offlineSaved')}
             </span>
           )}
           {status === 'error' && (
             <span className="inline-flex items-center gap-1.5 text-[var(--md-error)]">
               <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-              Não foi possível sincronizar as sondagens agora.
+              {t('polls.errorSync')}
             </span>
           )}
         </div>
@@ -361,7 +361,7 @@ export const PollsView: React.FC = () => {
           <button
             type="button"
             onClick={() => setAdminMessage(null)}
-            aria-label="Fechar aviso"
+            aria-label={t('common.close')}
             className="cursor-pointer opacity-80 hover:opacity-100"
           >
             <X className="w-4 h-4" />
@@ -401,11 +401,11 @@ export const PollsView: React.FC = () => {
                       }`}
                     >
                       <BarChart3 className="w-3 h-3" />
-                      {isOpen ? 'Sondagem aberta' : 'Encerrada'}
+                      {isOpen ? t('polls.open') : t('polls.closed')}
                     </span>
                     <span className="font-mono text-xs font-semibold tabular-nums text-[#e5c86b]">
-                      {poll.totalVotes.toLocaleString('pt-PT')}{' '}
-                      {poll.totalVotes === 1 ? 'voto' : 'votos'}
+                      {poll.totalVotes.toLocaleString(locale)}{' '}
+                      {poll.totalVotes === 1 ? t('polls.vote') : t('polls.votes')}
                     </span>
                   </div>
 
@@ -420,12 +420,12 @@ export const PollsView: React.FC = () => {
                         {isOpen ? (
                           <>
                             <Lock className="w-3 h-3" />
-                            Encerrar
+                            {t('polls.closePoll')}
                           </>
                         ) : (
                           <>
                             <Unlock className="w-3 h-3" />
-                            Reabrir
+                            {t('polls.reopenPoll')}
                           </>
                         )}
                       </button>
@@ -439,14 +439,14 @@ export const PollsView: React.FC = () => {
                                 onClick={() => void handleDeletePoll(poll)}
                                 className="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-500/50 text-[11px] font-bold text-rose-300 cursor-pointer"
                               >
-                                Confirmar
+                                {t('polls.confirm')}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeletePollId(null)}
                                 className="px-2 py-1 rounded-lg text-[11px] text-[var(--md-on-surface-variant)] cursor-pointer"
                               >
-                                Cancelar
+                                {t('common.cancel')}
                               </button>
                             </div>
                           ) : (
@@ -534,7 +534,7 @@ export const PollsView: React.FC = () => {
                             </span>
                             {isChosenByMe && (
                               <span className="text-[11px] font-medium text-[#f2cc4d]">
-                                O teu voto
+                                {t('polls.yourVote')}
                               </span>
                             )}
                           </div>
@@ -549,7 +549,7 @@ export const PollsView: React.FC = () => {
                                 : 'text-[var(--md-on-surface)]'
                             }`}
                           >
-                            +{opt.totalVotes.toLocaleString('pt-PT')}
+                            +{opt.totalVotes.toLocaleString(locale)}
                           </div>
                           <div className="font-mono text-[11px] tabular-nums text-[var(--md-on-surface-variant)]">
                             {pct}%
@@ -571,7 +571,7 @@ export const PollsView: React.FC = () => {
                         value={newOptionText}
                         onChange={(e) => setNewOptionText(e.target.value)}
                         maxLength={100}
-                        placeholder="Texto da nova opção..."
+                        placeholder={t('polls.newOptionPlaceholder')}
                         className="flex-1 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] px-3.5 py-2.5 text-sm text-[var(--md-on-surface)] placeholder:text-[var(--md-on-surface-variant)]/60 focus:outline-none focus:border-[#f2cc4d]"
                       />
                       <div className="flex gap-2">
@@ -581,7 +581,7 @@ export const PollsView: React.FC = () => {
                           onClick={() => void handleAddOption(poll)}
                           className="min-h-[40px] px-4 rounded-xl bg-[#f2cc4d] text-[#162433] text-xs font-bold cursor-pointer disabled:opacity-50"
                         >
-                          Guardar
+                          {t('common.save')}
                         </button>
                         <button
                           type="button"
@@ -591,7 +591,7 @@ export const PollsView: React.FC = () => {
                           }}
                           className="min-h-[40px] px-3 rounded-xl border border-[var(--md-outline-variant)] text-xs text-[var(--md-on-surface-variant)] cursor-pointer"
                         >
-                          Cancelar
+                          {t('common.cancel')}
                         </button>
                       </div>
                     </div>
@@ -607,7 +607,7 @@ export const PollsView: React.FC = () => {
                       <span className="w-5 h-5 rounded-full bg-[#d4af5a]/20 border border-[#d4af5a]/50 flex items-center justify-center">
                         <Plus className="w-3.5 h-3.5" />
                       </span>
-                      Adicionar opção
+                      {t('polls.addOption')}
                     </button>
                   )}
                 </div>
@@ -622,14 +622,14 @@ export const PollsView: React.FC = () => {
                   className="w-full min-h-[46px] rounded-2xl bg-[var(--md-primary)] text-[var(--md-on-primary)] text-sm font-bold inline-flex items-center justify-center gap-2 hover:brightness-105 disabled:opacity-45 disabled:cursor-not-allowed transition cursor-pointer"
                 >
                   <Send className="w-4 h-4" />
-                  {isSubmitting ? 'A enviar voto...' : 'Enviar voto'}
+                  {isSubmitting ? t('polls.submitting') : t('polls.submitVote')}
                 </button>
               )}
 
               {hasVoted && (
                 <div className="rounded-xl bg-[#d4af5a]/12 border border-[#d4af5a]/35 px-3.5 py-2.5 text-xs text-[#f2cc4d] font-medium flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  <span>O teu voto já está registado. Os resultados atualizam para todos.</span>
+                  <span>{t('polls.votedNotice')}</span>
                 </div>
               )}
 
@@ -673,12 +673,12 @@ export const PollsView: React.FC = () => {
             <ShieldCheck className="w-5 h-5 text-[#f2cc4d] shrink-0" />
             <div>
               <h2 className="text-sm font-bold text-[var(--md-on-surface)]">
-                Gestão de sondagens (Admin)
+                {t('polls.adminTitle')}
               </h2>
               <p className="text-[11px] text-[var(--md-on-surface-variant)]">
                 {isAdmin
-                  ? 'Sessão de administrador ativa — podes criar e encerrar sondagens.'
-                  : 'Todos podem votar sem conta. Apenas o administrador cria novas sondagens.'}
+                  ? t('polls.adminActive')
+                  : t('polls.adminHint')}
               </p>
             </div>
           </div>
@@ -692,7 +692,7 @@ export const PollsView: React.FC = () => {
                   className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[var(--md-primary)] text-[var(--md-on-primary)] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  {showCreator ? 'Fechar' : 'Nova sondagem'}
+                  {showCreator ? t('common.close') : t('polls.newPoll')}
                 </button>
               )}
               <button
@@ -702,7 +702,7 @@ export const PollsView: React.FC = () => {
                 className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-xs font-semibold text-[var(--md-on-surface)] inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
-                Sair
+                {t('polls.logout')}
               </button>
             </div>
           ) : (
@@ -713,7 +713,7 @@ export const PollsView: React.FC = () => {
               className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-xs font-semibold text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
             >
               <LogIn className="w-3.5 h-3.5 text-[#f2cc4d]" />
-              {authBusy ? 'A entrar...' : 'Entrar como Admin'}
+              {authBusy ? t('polls.loggingIn') : t('polls.loginAdmin')}
             </button>
           )}
         </div>
@@ -729,7 +729,7 @@ export const PollsView: React.FC = () => {
           >
             <div className="flex flex-col gap-1">
               <label className="text-xs font-semibold text-[var(--md-on-surface)]">
-                Pergunta da sondagem
+                {t('polls.questionLabel')}
               </label>
               <input
                 type="text"
@@ -745,7 +745,7 @@ export const PollsView: React.FC = () => {
 
             <div className="flex flex-col gap-1">
               <label className="text-xs font-semibold text-[var(--md-on-surface)]">
-                Nota de origem (opcional)
+                {t('polls.sourceNoteLabel')}
               </label>
               <input
                 type="text"
@@ -759,7 +759,7 @@ export const PollsView: React.FC = () => {
 
             <div className="flex flex-col gap-2">
               <label className="text-xs font-semibold text-[var(--md-on-surface)]">
-                Opções (2 a 10)
+                {t('polls.optionsLabel')}
               </label>
               {newOptions.map((opt, idx) => (
                 <div key={idx} className="flex items-center gap-2">
@@ -799,7 +799,7 @@ export const PollsView: React.FC = () => {
                   className="self-start text-xs font-semibold text-[#e5c86b] hover:text-[#f2cc4d] inline-flex items-center gap-1.5 py-1 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  Adicionar outra opção
+                  {t('polls.addAnotherOption')}
                 </button>
               )}
             </div>
@@ -809,7 +809,7 @@ export const PollsView: React.FC = () => {
               disabled={adminBusy}
               className="min-h-[44px] rounded-xl bg-[var(--md-primary)] text-[var(--md-on-primary)] text-sm font-bold hover:brightness-105 disabled:opacity-60 cursor-pointer"
             >
-              {adminBusy ? 'A publicar...' : 'Publicar sondagem'}
+              {adminBusy ? t('polls.publishing') : t('polls.publishPoll')}
             </button>
           </form>
         )}

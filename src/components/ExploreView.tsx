@@ -8,6 +8,7 @@ import { recordCommunityLinkClick } from '../services/linkClickTracker';
 import { RankInsignia } from './RankInsignia';
 import { VisualIdentifierPanel } from './VisualIdentifierPanel';
 import { InstallHeroBanner } from './InstallHeroBanner';
+import { useI18n } from '../i18n/I18nContext';
 
 interface ExploreViewProps {
   selectedForce: ForceId;
@@ -28,6 +29,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   onOpenGlossary,
   onOpenTutorial,
 }) => {
+  const { t, countryName, natureLabel } = useI18n();
   const [countryView, setCountryView] = useState<'all' | ForceCountry>('all');
   const [category, setCategory] = useState<'all' | RankCategory>('all');
   const [search, setSearch] = useState('');
@@ -136,7 +138,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                     {facebookLink.label} · Facebook
                   </span>
                   <span className="block text-xs text-[#d5dad0] mt-0.5 leading-tight">
-                    Ligação rápida ao grupo da comunidade
+                    {t('explore.fbSubtitle')}
                   </span>
                 </span>
                 <ExternalLink className="w-4 h-4 text-[#d4af5a] shrink-0 ml-1" />
@@ -158,7 +160,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                     TikTok · @g.o.e.tuga
                   </span>
                   <span className="block text-xs text-[#d5dad0] mt-0.5 leading-tight">
-                    Vídeos sobre patentes
+                    {t('explore.tiktokSubtitle')}
                   </span>
                 </span>
                 <ExternalLink className="w-4 h-4 text-[#d4af5a] shrink-0 ml-1" />
@@ -180,7 +182,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                     {discordLink.label}
                   </span>
                   <span className="block text-xs text-[#d5dad0] mt-0.5 leading-tight">
-                    A nossa base Gaming
+                    {t('explore.discordSubtitle')}
                   </span>
                 </span>
                 <ExternalLink className="w-4 h-4 text-[#d4af5a] shrink-0 ml-1" />
@@ -189,7 +191,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
           </div>
 
           <div className="text-[11px] sm:text-xs font-mono tabular-nums text-[#e6e9e1] bg-black/45 backdrop-blur-sm border border-white/12 px-3 py-1.5 rounded-xl shrink-0 self-start md:self-auto whitespace-nowrap">
-            🇵🇹 {PT_FORCES.length} · 🇧🇷 {BR_FORCES.length} · 🇪🇸 {ES_FORCES.length} · {RANKS.length} postos
+            🇵🇹 {PT_FORCES.length} · 🇧🇷 {BR_FORCES.length} · 🇪🇸 {ES_FORCES.length} · {RANKS.length} {t('common.ranks')}
           </div>
         </div>
 
@@ -200,13 +202,13 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Pesquisar posto em todas as forças (ex.: Coronel, OF-5, Comissário, Sapador)"
+            placeholder={t('explore.searchPlaceholder')}
             className="w-full min-h-[48px] pl-11 pr-11 rounded-2xl bg-[#102030]/75 backdrop-blur-md border border-white/15 text-sm text-[#f4f5f0] placeholder:text-[#c7d6e4] focus:outline-none focus:ring-2 focus:ring-[#d4af5a]"
           />
           {search && (
             <button
               type="button"
-              aria-label="Limpar pesquisa"
+              aria-label={t('explore.clearSearchAria')}
               onClick={() => setSearch('')}
               className="absolute right-2 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] rounded-full flex items-center justify-center text-[#d5dad0] hover:bg-white/10 cursor-pointer"
             >
@@ -229,7 +231,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
           }`}
         >
           <Eye className="w-4 h-4 text-[var(--md-primary)]" />
-          <span>Que patente vi? (Identificador visual)</span>
+          <span>{t('explore.visualIdBtn')}</span>
         </button>
 
         <button
@@ -238,7 +240,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
           className="min-h-[48px] px-4 py-2.5 rounded-2xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] hover:bg-[var(--md-surface-container-high)] text-xs font-semibold text-[var(--md-on-surface)] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
         >
           <BookOpen className="w-4 h-4 text-[var(--md-primary)]" />
-          <span>Glossário OTAN (OF/OR) e siglas</span>
+          <span>{t('explore.glossaryBtn')}</span>
         </button>
       </div>
 
@@ -250,14 +252,14 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
       )}
 
       {/* Country Tabs + Separated Portugal & Brasil Force Groups */}
-      <section aria-label="Selecionar país e força" className="flex flex-col gap-4">
+      <section aria-label={t('explore.selectCountryAria')} className="flex flex-col gap-4">
         <div className="grid grid-cols-2 sm:inline-flex gap-1 p-1 rounded-2xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] w-full sm:w-auto self-start">
           {(
             [
-              { id: 'all', label: `Todos (${FORCES.length})` },
-              { id: 'PT', label: `🇵🇹 Portugal (${PT_FORCES.length})` },
-              { id: 'BR', label: `🇧🇷 Brasil (${BR_FORCES.length})` },
-              { id: 'ES', label: `🇪🇸 Espanha (${ES_FORCES.length})` },
+              { id: 'all', label: `${t('common.all')} (${FORCES.length})` },
+              { id: 'PT', label: `🇵🇹 ${countryName('PT')} (${PT_FORCES.length})` },
+              { id: 'BR', label: `🇧🇷 ${countryName('BR')} (${BR_FORCES.length})` },
+              { id: 'ES', label: `🇪🇸 ${countryName('ES')} (${ES_FORCES.length})` },
             ] as const
           ).map((item) => {
             const active = countryView === item.id;
@@ -287,10 +289,10 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             <div className={`rounded-2xl border border-[#d4af5a]/30 bg-[var(--md-surface-container)]/80 p-3 flex flex-col gap-2.5 ${countryView === 'all' ? 'lg:col-span-2' : ''}`}>
               <div className="flex items-center justify-between gap-2 px-1">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#f2cc4d]">
-                  🇵🇹 Portugal · Forças e Estruturas
+                  {t('explore.ptGroupTitle')}
                 </span>
                 <span className="text-[10px] font-mono text-[var(--md-on-surface-variant)] whitespace-nowrap shrink-0">
-                  {PT_FORCES.length} estruturas
+                  {PT_FORCES.length} {t('common.structures')}
                 </span>
               </div>
               <div className="flex items-center gap-2 overflow-x-auto pb-0.5 sm:flex-wrap">
@@ -322,10 +324,10 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             <div className="rounded-2xl border border-emerald-400/40 bg-emerald-950/35 p-3 flex flex-col gap-2.5">
               <div className="flex items-center justify-between gap-2 px-1">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
-                  🇧🇷 Brasil · Forças Armadas & Especiais
+                  {t('explore.brGroupTitle')}
                 </span>
                 <span className="text-[10px] font-mono text-emerald-200/80 whitespace-nowrap shrink-0">
-                  {BR_FORCES.length} estruturas
+                  {BR_FORCES.length} {t('common.structures')}
                 </span>
               </div>
               <div className="flex items-center gap-2 overflow-x-auto pb-0.5 sm:flex-wrap">
@@ -357,10 +359,10 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             <div className="rounded-2xl border border-rose-400/40 bg-rose-950/30 p-3 flex flex-col gap-2.5">
               <div className="flex items-center justify-between gap-2 px-1">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-rose-300">
-                  🇪🇸 Espanha · Principais Forças
+                  {t('explore.esGroupTitle')}
                 </span>
                 <span className="text-[10px] font-mono text-rose-200/80 whitespace-nowrap shrink-0">
-                  {ES_FORCES.length} estruturas
+                  {ES_FORCES.length} {t('common.structures')}
                 </span>
               </div>
               <div className="flex items-center gap-2 overflow-x-auto pb-0.5 sm:flex-wrap">
@@ -397,17 +399,22 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                 <span
                   className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md shrink-0 ${activeCountryMeta.badgeClass}`}
                 >
-                  {activeCountryMeta.flag} {activeCountryMeta.name.toUpperCase()}
+                  {activeCountryMeta.flag} {countryName(activeForce.country).toUpperCase()}
                 </span>
               )}
               <h2 className="text-lg font-bold text-[var(--md-on-surface)] truncate">
-                {search.trim() ? `Resultados para "${search.trim()}"` : activeForce.name}
+                {search.trim() ? t('explore.searchResults', { q: search.trim() }) : activeForce.name}
               </h2>
             </div>
             <p className="text-xs text-[var(--md-on-surface-variant)] mt-0.5 leading-relaxed">
               {search.trim()
-                ? `${filteredRanks.length} posto(s) encontrado(s)${countryView === 'all' ? ' em Portugal, Brasil e Espanha' : ` em ${COUNTRY_META[countryView].name}`}.`
-                : `${activeForce.nature} · ${activeForce.statuteNote}`}
+                ? countryView === 'all'
+                  ? t('explore.searchCountAll', { count: filteredRanks.length })
+                  : t('explore.searchCountCountry', {
+                      count: filteredRanks.length,
+                      country: countryName(countryView),
+                    })
+                : `${natureLabel(activeForce.nature)} · ${activeForce.statuteNote}`}
             </p>
           </div>
 
@@ -415,10 +422,10 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             <div className="inline-flex max-w-full overflow-x-auto items-center p-1 rounded-2xl bg-[var(--md-surface-container)]">
               {(
                 [
-                  { id: 'all', label: 'Todos' },
-                  { id: 'oficiais', label: search.trim() ? 'Oficiais' : activeForce.categoryLabels.oficiais },
-                  { id: 'sargentos', label: search.trim() ? 'Sargentos / Chefes' : activeForce.categoryLabels.sargentos },
-                  { id: 'pracas', label: search.trim() ? 'Praças / Base' : activeForce.categoryLabels.pracas },
+                  { id: 'all', label: t('common.all') },
+                  { id: 'oficiais', label: search.trim() ? t('common.officers') : activeForce.categoryLabels.oficiais },
+                  { id: 'sargentos', label: search.trim() ? t('common.ncos') : activeForce.categoryLabels.sargentos },
+                  { id: 'pracas', label: search.trim() ? t('common.enlisted') : activeForce.categoryLabels.pracas },
                 ] as const
               ).map((tab) => {
                 const active = category === tab.id;
@@ -450,7 +457,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
               }`}
             >
               <Bookmark className={`w-3.5 h-3.5 ${onlyFavorites ? 'fill-current' : ''}`} />
-              <span>Favoritos</span>
+              <span>{t('common.favorites')}</span>
             </button>
           </div>
         </div>
@@ -460,7 +467,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
       {filteredRanks.length === 0 ? (
         <div className="rounded-3xl bg-[var(--md-surface-container)] p-10 text-center flex flex-col items-center gap-3">
           <p className="text-sm font-medium text-[var(--md-on-surface)]">
-            Nenhum posto encontrado com os filtros atuais.
+            {t('explore.empty')}
           </p>
           {hasFilters && (
             <button
@@ -468,7 +475,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
               onClick={clearFilters}
               className="min-h-[44px] px-5 py-2 rounded-2xl bg-[var(--md-primary)] text-[var(--md-on-primary)] text-xs font-semibold cursor-pointer"
             >
-              Limpar filtros
+              {t('explore.clearFilters')}
             </button>
           )}
         </div>
@@ -526,7 +533,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                 <div className="flex flex-col items-center gap-1 shrink-0">
                   <button
                     type="button"
-                    aria-label={isFav ? 'Remover dos favoritos' : 'Guardar nos favoritos'}
+                    aria-label={isFav ? t('common.removeFav') : t('common.addFav')}
                     onClick={() => onToggleFavorite(rank.id)}
                     className={`min-w-[40px] min-h-[40px] rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                       isFav
@@ -538,7 +545,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                   </button>
                   <button
                     type="button"
-                    aria-label={`Ver detalhes de ${rank.name}`}
+                    aria-label={t('explore.viewDetailsAria', { name: rank.name })}
                     onClick={() => onOpenRank(rank)}
                     className="min-w-[36px] min-h-[36px] rounded-full flex items-center justify-center text-[var(--md-on-surface-variant)] cursor-pointer"
                   >

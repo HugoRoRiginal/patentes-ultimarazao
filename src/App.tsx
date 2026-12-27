@@ -30,6 +30,9 @@ import { GlossarySheet } from './components/GlossarySheet';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { UpdateToast } from './components/UpdateToast';
+import { LanguageSelector } from './components/LanguageSelector';
+import { useI18n } from './i18n/I18nContext';
+import type { TranslationKey } from './i18n/translations';
 import { getYesterdayDateKey } from './utils/dailyChallenge';
 import {
   loadFeedbackPrefs,
@@ -63,18 +66,18 @@ const DEFAULT_PROGRESS: UserProgress = {
 
 const NAV_ITEMS: Array<{
   id: AppTab;
-  label: string;
-  pageTitle: string;
+  labelKey: TranslationKey;
+  titleKey: TranslationKey;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { id: 'explore', label: 'Patentes', pageTitle: 'PostosPT', icon: Shield },
-  { id: 'compare', label: 'Comparar', pageTitle: 'Comparar Forças', icon: GitCompareArrows },
-  { id: 'quiz', label: 'Quiz', pageTitle: 'Quiz de Treino', icon: Award },
-  { id: 'profile', label: 'Perfil', pageTitle: 'Guardados e Perfil', icon: SlidersHorizontal },
-  { id: 'polls', label: 'Sondagens e Estatísticas', pageTitle: 'Sondagens e Estatísticas', icon: BarChart3 },
-  { id: 'tutorial', label: 'Tutorial', pageTitle: 'Tutorial de Instalação', icon: Smartphone },
-  { id: 'community', label: 'Novidades', pageTitle: 'Novidades e Changelog', icon: History },
-  { id: 'about', label: 'Sobre', pageTitle: 'Sobre o PostosPT', icon: Info },
+  { id: 'explore', labelKey: 'nav.explore', titleKey: 'nav.exploreTitle', icon: Shield },
+  { id: 'compare', labelKey: 'nav.compare', titleKey: 'nav.compareTitle', icon: GitCompareArrows },
+  { id: 'quiz', labelKey: 'nav.quiz', titleKey: 'nav.quizTitle', icon: Award },
+  { id: 'profile', labelKey: 'nav.profile', titleKey: 'nav.profileTitle', icon: SlidersHorizontal },
+  { id: 'polls', labelKey: 'nav.polls', titleKey: 'nav.pollsTitle', icon: BarChart3 },
+  { id: 'tutorial', labelKey: 'nav.tutorial', titleKey: 'nav.tutorialTitle', icon: Smartphone },
+  { id: 'community', labelKey: 'nav.community', titleKey: 'nav.communityTitle', icon: History },
+  { id: 'about', labelKey: 'nav.about', titleKey: 'nav.aboutTitle', icon: Info },
 ];
 
 function getInitialTab(): AppTab {
@@ -146,6 +149,7 @@ function loadProgress(): UserProgress {
 }
 
 export default function App() {
+  const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<AppTab>(getInitialTab);
   const [selectedForce, setSelectedForce] = useState<ForceId>('exercito');
   const [openRank, setOpenRank] = useState<Rank | null>(null);
@@ -366,7 +370,7 @@ export default function App() {
             PostosPT
           </button>
 
-          <nav aria-label="Navegação principal" className="flex items-center gap-4 xl:gap-6">
+          <nav aria-label={t('nav.mainAria')} className="flex items-center gap-3.5 xl:gap-5">
             {NAV_ITEMS.map((item) => {
               const isActive = activeTab === item.id;
               return (
@@ -382,10 +386,10 @@ export default function App() {
                   }`}
                 >
                   <span className="inline-flex items-center gap-1.5">
-                    {item.label}
+                    {t(item.labelKey)}
                     {item.id === 'community' && hasUpdateReady && (
                       <span
-                        aria-label="Atualização disponível"
+                        aria-label={t('nav.updateReadyAria')}
                         className="w-2 h-2 rounded-full bg-[#f2cc4d] shrink-0"
                       />
                     )}
@@ -401,7 +405,8 @@ export default function App() {
             })}
           </nav>
 
-          <div className="flex items-center shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <LanguageSelector variant="compact" />
             <PWAInstallButton variant="compact" />
           </div>
         </div>
@@ -410,13 +415,14 @@ export default function App() {
       {/* Mobile Compact Header */}
       <header className="lg:hidden sticky top-0 z-30 border-b border-[var(--md-outline-variant)] bg-[var(--md-surface)]/95 backdrop-blur-md">
         <div
-          className="h-14 px-4 flex items-center justify-between gap-3"
+          className="h-14 px-4 flex items-center justify-between gap-2.5"
           style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
         >
           <span className="text-base font-bold tracking-tight text-[var(--md-on-surface)] truncate">
-            {currentNavItem.pageTitle}
+            {t(currentNavItem.titleKey)}
           </span>
-          <div className="flex items-center shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <LanguageSelector variant="compact" />
             <PWAInstallButton variant="compact" />
           </div>
         </div>
@@ -480,7 +486,7 @@ export default function App() {
 
       {/* Mobile Bottom Navigation Bar */}
       <nav
-        aria-label="Navegação inferior"
+        aria-label={t('nav.bottomAria')}
         className="lg:hidden fixed inset-x-0 bottom-0 z-30 border-t border-[var(--md-outline-variant)] bg-[var(--md-surface-container-low)]/96 backdrop-blur-md"
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
@@ -506,7 +512,7 @@ export default function App() {
                   <Icon className="w-[16px] h-[16px]" />
                   {item.id === 'community' && hasUpdateReady && (
                     <span
-                      aria-label="Atualização disponível"
+                      aria-label={t('nav.updateReadyAria')}
                       className="absolute -top-0.5 right-0.5 w-2 h-2 rounded-full bg-[#f2cc4d] ring-2 ring-[var(--md-surface-container-low)]"
                     />
                   )}
@@ -518,7 +524,7 @@ export default function App() {
                       : 'text-[var(--md-on-surface-variant)]'
                   }`}
                 >
-                  {item.label}
+                  {t(item.labelKey)}
                 </span>
               </button>
             );
