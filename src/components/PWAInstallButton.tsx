@@ -11,7 +11,8 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
   variant = 'sidebar',
   className = '',
 }) => {
-  const { isInstallable, isStandalone, isIOS, installApp } = usePWAInstall();
+  const { isInstallable, isStandalone, isIOS, isInAppBrowser, inAppName, installApp } =
+    usePWAInstall();
   const [showInstructions, setShowInstructions] = useState(false);
 
   if (isStandalone) return null;
@@ -87,6 +88,15 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                 <X className="w-4 h-4" />
               </button>
             </div>
+
+            {isInAppBrowser && (
+              <div className="rounded-xl bg-[#d4af5a]/14 border border-[#d4af5a]/45 p-3 text-xs text-[#f2cc4d] leading-relaxed">
+                Abriste o link dentro do <strong>{inAppName}</strong>. Toca nos 3 pontos{' '}
+                <MoreVertical className="w-3.5 h-3.5 inline -mt-0.5" /> em cima e escolhe{' '}
+                <strong>{isIOS ? 'Abrir no Safari' : 'Abrir no navegador (Chrome)'}</strong> antes
+                de instalar.
+              </div>
+            )}
 
             {isIOS ? (
               <ol className="text-xs text-[var(--md-on-surface-variant)] space-y-2.5 leading-relaxed">

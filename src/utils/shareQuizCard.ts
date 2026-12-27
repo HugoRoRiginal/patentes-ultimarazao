@@ -60,14 +60,14 @@ export async function generateQuizResultBlob(payload: ShareCardPayload): Promise
   if (!ctx) return null;
 
   // Base background
-  ctx.fillStyle = '#0e130e';
+  ctx.fillStyle = '#142636';
   ctx.fillRect(0, 0, W, H);
 
   // Subtle cover image in background
   const cover = await loadImage('/assets/aistudio/photo_2026-12-26_18-30-23_00d8798b.jpg');
   if (cover) {
     ctx.save();
-    ctx.globalAlpha = 0.36;
+    ctx.globalAlpha = 0.32;
     const scale = Math.max(W / cover.width, H / cover.height);
     const dw = cover.width * scale;
     const dh = cover.height * scale;
@@ -75,49 +75,49 @@ export async function generateQuizResultBlob(payload: ShareCardPayload): Promise
     ctx.restore();
   }
 
-  // Dark gradient veil
+  // Dark steel-blue gradient veil
   const grad = ctx.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, 'rgba(14,19,14,0.88)');
-  grad.addColorStop(0.35, 'rgba(14,19,14,0.58)');
-  grad.addColorStop(0.7, 'rgba(14,19,14,0.88)');
-  grad.addColorStop(1, 'rgba(11,14,11,0.98)');
+  grad.addColorStop(0, 'rgba(20,38,54,0.88)');
+  grad.addColorStop(0.35, 'rgba(30,52,72,0.58)');
+  grad.addColorStop(0.7, 'rgba(20,38,54,0.88)');
+  grad.addColorStop(1, 'rgba(14,28,40,0.98)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
 
   // Gold accent border frame
-  ctx.strokeStyle = 'rgba(212,175,90,0.45)';
+  ctx.strokeStyle = 'rgba(242,204,77,0.45)';
   ctx.lineWidth = 4;
   drawRoundedRect(ctx, 58, 58, W - 116, H - 116, 48);
   ctx.stroke();
 
   // Top Header
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#D4AF5A';
+  ctx.fillStyle = '#f2cc4d';
   ctx.font = '700 44px "Plus Jakarta Sans", system-ui, sans-serif';
   ctx.fillText('POSTOSPT', W / 2, 220);
 
-  ctx.fillStyle = '#C9D0C4';
+  ctx.fillStyle = '#c3d4e4';
   ctx.font = '500 28px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText('Patentes e Hierarquias das Forças Portuguesas', W / 2, 276);
+  ctx.fillText('Patentes e Hierarquias · Portugal, Brasil & Espanha', W / 2, 276);
 
   // Mode badge
   const modeText = MODE_LABELS[payload.mode].toUpperCase();
   ctx.font = '700 28px "JetBrains Mono", monospace';
   const modeWidth = Math.max(360, ctx.measureText(modeText).width + 80);
   drawRoundedRect(ctx, (W - modeWidth) / 2, 430, modeWidth, 74, 37);
-  ctx.fillStyle = 'rgba(54, 61, 38, 0.92)';
+  ctx.fillStyle = 'rgba(39, 66, 91, 0.94)';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(212,175,90,0.6)';
+  ctx.strokeStyle = 'rgba(242,204,77,0.6)';
   ctx.lineWidth = 2;
   ctx.stroke();
-  ctx.fillStyle = '#EFE3B8';
+  ctx.fillStyle = '#f7ebc0';
   ctx.fillText(modeText, W / 2, 477);
 
   // Central score card
   drawRoundedRect(ctx, 110, 580, W - 220, 620, 44);
-  ctx.fillStyle = 'rgba(23, 28, 22, 0.88)';
+  ctx.fillStyle = 'rgba(20, 38, 54, 0.88)';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.strokeStyle = 'rgba(91,155,213,0.35)';
   ctx.lineWidth = 2;
   ctx.stroke();
 
@@ -170,10 +170,10 @@ export async function generateQuizResultBlob(payload: ShareCardPayload): Promise
   ctx.font = '700 36px "Plus Jakarta Sans", system-ui, sans-serif';
   ctx.fillText('Consegues bater este resultado?', W / 2, 1520);
 
-  ctx.fillStyle = '#AEB5A8';
+  ctx.fillStyle = '#c3d4e4';
   ctx.font = '500 28px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText('Exército · Marinha · Força Aérea · PSP · GNR', W / 2, 1620);
-  ctx.fillText('Bombeiros Sapadores · Proteção Civil', W / 2, 1666);
+  ctx.fillText('🇵🇹 Portugal · 🇧🇷 Brasil · 🇪🇸 Espanha', W / 2, 1620);
+  ctx.fillText('16 Estruturas · 234 Postos e Insígnias', W / 2, 1666);
 
   ctx.fillStyle = 'rgba(212,175,90,0.85)';
   ctx.font = '600 24px "JetBrains Mono", monospace';

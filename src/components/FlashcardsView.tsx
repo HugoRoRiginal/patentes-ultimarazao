@@ -8,7 +8,7 @@ import {
   Shuffle,
 } from 'lucide-react';
 import type { ForceId, Rank, RankCategory } from '../types/ranks';
-import { BR_FORCES, FORCE_MAP, PT_FORCES } from '../data/forces';
+import { BR_FORCES, ES_FORCES, FORCE_MAP, PT_FORCES } from '../data/forces';
 import { RANKS } from '../data/ranks';
 import { getFormOfAddress } from '../data/protocol';
 import { RankInsignia } from './RankInsignia';
@@ -126,7 +126,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
           }}
           className="min-h-[44px] px-3.5 rounded-2xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] text-xs font-medium text-[var(--md-on-surface)]"
         >
-          <option value="all">Todas as forças ({RANKS.length} · 🇵🇹 + 🇧🇷)</option>
+          <option value="all">Todas as forças ({RANKS.length} · 🇵🇹 + 🇧🇷 + 🇪🇸)</option>
           <optgroup label="🇵🇹 Portugal">
             {PT_FORCES.map((f) => (
               <option key={f.id} value={f.id}>
@@ -138,6 +138,13 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
             {BR_FORCES.map((f) => (
               <option key={f.id} value={f.id}>
                 🇧🇷 {f.name}
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label="🇪🇸 Espanha">
+            {ES_FORCES.map((f) => (
+              <option key={f.id} value={f.id}>
+                🇪🇸 {f.name}
               </option>
             ))}
           </optgroup>

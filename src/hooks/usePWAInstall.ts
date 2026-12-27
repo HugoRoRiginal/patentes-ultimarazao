@@ -15,6 +15,7 @@ export function usePWAInstall() {
   const [isStandalone, setIsStandalone] = useState(false);
   const [isIOS, setIsIOS] = useState(false);
   const [isAndroid, setIsAndroid] = useState(false);
+  const [inAppName, setInAppName] = useState<string | null>(null);
 
   useEffect(() => {
     const checkStandalone = () => {
@@ -33,6 +34,20 @@ export function usePWAInstall() {
     const userAgent = window.navigator.userAgent.toLowerCase();
     setIsIOS(/iphone|ipad|ipod/.test(userAgent));
     setIsAndroid(/android/.test(userAgent));
+
+    if (/fban|fbav|fb_iab/.test(userAgent)) {
+      setInAppName('Facebook');
+    } else if (/messenger/.test(userAgent)) {
+      setInAppName('Messenger');
+    } else if (/instagram/.test(userAgent)) {
+      setInAppName('Instagram');
+    } else if (/tiktok|bytedancewebview|musical_ly/.test(userAgent)) {
+      setInAppName('TikTok');
+    } else if (/whatsapp/.test(userAgent)) {
+      setInAppName('WhatsApp');
+    } else {
+      setInAppName(null);
+    }
 
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
@@ -70,6 +85,8 @@ export function usePWAInstall() {
     isStandalone,
     isIOS,
     isAndroid,
+    inAppName,
+    isInAppBrowser: inAppName !== null,
     installApp,
   };
 }

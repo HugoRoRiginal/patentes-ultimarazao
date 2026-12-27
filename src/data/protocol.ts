@@ -94,6 +94,69 @@ export function getFormOfAddress(rank: Rank): string {
     return 'Soldado PM';
   }
 
+  if (rank.forceId === 'policia-judiciaria') {
+    if (n.includes('diretor')) return 'Sr. Diretor';
+    if (n.includes('coordenador')) return 'Sr. Coordenador';
+    if (n.includes('inspetor-chefe')) return 'Sr. Inspetor-Chefe';
+    if (n.includes('inspetor')) return 'Sr. Inspetor';
+  }
+
+  if (rank.forceId === 'policia-maritima') {
+    if (n.includes('comandante')) return 'Sr. Comandante';
+    if (n.includes('inspetor')) return 'Sr. Inspetor';
+    if (n.includes('chefe')) return 'Sr. Chefe';
+    if (n.includes('agente')) return 'Sr. Agente';
+  }
+
+  if (rank.forceId === 'marinha-br') {
+    if (n.includes('almirante')) return 'Almirante / Sr. Almirante';
+    if (n.includes('capitão-de-mar-e-guerra') || n.includes('capitão-de-fragata') || n.includes('capitão-de-corveta') || n.includes('capitão-tenente')) {
+      return 'Comandante / Sr. Comandante';
+    }
+    if (n.includes('tenente')) return 'Tenente / Sr. Tenente';
+    if (n.includes('guarda-marinha')) return 'Guarda-Marinha';
+    if (n.includes('suboficial')) return 'Suboficial';
+    if (n.includes('sargento')) return 'Sargento';
+    if (n.includes('cabo')) return 'Cabo';
+    return 'Marinheiro / Soldado FN';
+  }
+
+  if (rank.forceId === 'fab-br') {
+    if (n.includes('marechal')) return 'Sr. Marechal / Excelência';
+    if (n.includes('brigadeiro')) return 'Brigadeiro / Sr. Brigadeiro';
+    if (n.includes('coronel')) return 'Coronel / Sr. Coronel';
+    if (n.includes('major')) return 'Major / Sr. Major';
+    if (n.includes('capitão')) return 'Capitão / Sr. Capitão';
+    if (n.includes('tenente')) return 'Tenente / Sr. Tenente';
+    if (n.includes('aspirante')) return 'Aspirante';
+    if (n.includes('suboficial')) return 'Suboficial';
+    if (n.includes('sargento')) return 'Sargento';
+    if (n.includes('cabo')) return 'Cabo';
+    return 'Soldado';
+  }
+
+  if (rank.forceId === 'guardia-civil-es' || rank.forceId === 'ejercito-tierra-es') {
+    if (n.includes('capitán general')) return 'Majestad / Mi Capitán General';
+    if (n.includes('general')) return 'Mi General / Sr. General';
+    if (n.includes('coronel')) return 'Mi Coronel / Sr. Coronel';
+    if (n.includes('comandante')) return 'Mi Comandante / Sr. Comandante';
+    if (n.includes('capitán')) return 'Mi Capitán / Sr. Capitán';
+    if (n.includes('teniente') && !n.includes('subteniente')) return 'Mi Teniente / Sr. Tenente';
+    if (n.includes('alférez')) return 'Mi Alférez / Sr. Alférez';
+    if (n.includes('suboficial') || n.includes('subteniente') || n.includes('brigada')) return `Sr. ${base}`;
+    if (n.includes('sargento')) return 'Mi Sargento / Sr. Sargento';
+    if (n.includes('cabo')) return 'Sr. Cabo';
+    if (n.includes('guardia')) return 'Guardia / Sr. Guardia';
+    return 'Soldado';
+  }
+
+  if (rank.forceId === 'policia-nacional-es') {
+    if (n.includes('comisario')) return 'Sr. Comisario';
+    if (n.includes('inspector')) return 'Sr. Inspector';
+    if (n.includes('oficial')) return 'Sr. Oficial';
+    return 'Sr. Policía / Agente';
+  }
+
   return `Sr. ${base}`;
 }
 
@@ -137,10 +200,10 @@ export const INSIGNIA_COLOR_FILTERS: Array<{
   matches: (bg: string) => boolean;
 }> = [
   { id: 'all', label: 'Qualquer cor', swatch: 'linear-gradient(135deg,#2E3D29,#122B4D,#441717)', matches: () => true },
-  { id: 'olive', label: 'Verde-oliva', swatch: '#2E3D29', matches: (bg) => ['#2E3D29', '#1D3928', '#2C4720'].includes(bg.toUpperCase()) },
-  { id: 'navy', label: 'Azul-escuro', swatch: '#122B4D', matches: (bg) => ['#0E2038', '#122B4D', '#1B2D47'].includes(bg.toUpperCase()) },
-  { id: 'air', label: 'Cinzento-azul', swatch: '#26384B', matches: (bg) => bg.toUpperCase() === '#26384B' },
-  { id: 'red', label: 'Vermelho / Bordô', swatch: '#441717', matches: (bg) => ['#441717', '#3E1B1F'].includes(bg.toUpperCase()) },
+  { id: 'olive', label: 'Verde-oliva', swatch: '#2E3D29', matches: (bg) => ['#2E3D29', '#1D3928', '#2C4720', '#1B3D29'].includes(bg.toUpperCase()) },
+  { id: 'navy', label: 'Azul-escuro', swatch: '#122B4D', matches: (bg) => ['#0E2038', '#122B4D', '#1B2D47', '#18324A', '#0F3647', '#0F2A44', '#142A4A'].includes(bg.toUpperCase()) },
+  { id: 'air', label: 'Cinzento-azul', swatch: '#26384B', matches: (bg) => ['#26384B', '#1D354F'].includes(bg.toUpperCase()) },
+  { id: 'red', label: 'Vermelho / Bordô', swatch: '#441717', matches: (bg) => ['#441717', '#3E1B1F', '#4A1D1D'].includes(bg.toUpperCase()) },
   { id: 'black', label: 'Preto (BOPE)', swatch: '#16191D', matches: (bg) => bg.toUpperCase() === '#16191D' },
 ];
 

@@ -24,10 +24,10 @@ export default defineConfig(() => {
           name: 'PostosPT — Patentes e Hierarquias',
           short_name: 'PostosPT',
           description:
-            'Guia interativo das patentes, insígnias e equivalências das Forças Armadas, PSP, GNR, Bombeiros e Proteção Civil em Portugal.',
+            'Guia interativo de 234 patentes, insígnias e equivalências de 16 forças de Portugal, Brasil e Espanha.',
           lang: 'pt',
-          theme_color: '#263526',
-          background_color: '#263526',
+          theme_color: '#1e3448',
+          background_color: '#1e3448',
           display: 'standalone',
           orientation: 'portrait-primary',
           start_url: '/',

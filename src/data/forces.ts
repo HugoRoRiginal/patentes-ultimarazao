@@ -24,6 +24,13 @@ export const COUNTRY_META: Record<
     badgeClass: 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/45',
     chipBorderClass: 'border-emerald-400/45',
   },
+  ES: {
+    code: 'ES',
+    name: 'Espanha',
+    flag: '🇪🇸',
+    badgeClass: 'bg-rose-500/20 text-rose-200 border border-rose-400/45',
+    chipBorderClass: 'border-rose-400/45',
+  },
 };
 
 export const FORCES: ForceInfo[] = [
@@ -189,10 +196,137 @@ export const FORCES: ForceInfo[] = [
       'Batalhão de Operações Policiais Especiais da Polícia Militar do Rio de Janeiro (PMERJ). Tropa especial de referência no Brasil, conhecida pela farda preta e insígnia da Caveira, seguindo a hierarquia militar da PM.',
     statuteNote: 'Brasil · Hierarquia da Polícia Militar (PMERJ).',
   },
+  {
+    id: 'policia-judiciaria',
+    country: 'PT',
+    name: 'Polícia Judiciária',
+    shortName: 'PJ',
+    acronym: 'PJ',
+    nature: 'Segurança Civil',
+    accentHex: '#2B5B84',
+    badgeBgHex: '#18324A',
+    categoryLabels: {
+      oficiais: 'Direção / Coord.',
+      sargentos: 'Inspetor-Chefe',
+      pracas: 'Inspetores',
+    },
+    description:
+      'Corpo superior de polícia criminal de Portugal, dedicado à investigação de criminalidade grave, organizada, económico-financeira e terrorismo.',
+    statuteNote: 'Carreira especial de investigação criminal · Equivalência funcional aproximada.',
+  },
+  {
+    id: 'policia-maritima',
+    country: 'PT',
+    name: 'Polícia Marítima',
+    shortName: 'Pol. Marítima',
+    acronym: 'PM',
+    nature: 'Segurança Militar',
+    accentHex: '#1B5E7A',
+    badgeBgHex: '#0F3647',
+    categoryLabels: {
+      oficiais: 'Comando / Inspetores',
+      sargentos: 'Chefias',
+      pracas: 'Agentes',
+    },
+    description:
+      'Força policial integrada na Autoridade Marítima Nacional, responsável pela vigilância, policiamento e segurança da orla costeira, rios e espaços marítimos sob jurisdição portuguesa.',
+    statuteNote: 'Autoridade Marítima Nacional · Escala hierárquica própria.',
+  },
+  {
+    id: 'marinha-br',
+    country: 'BR',
+    name: 'Marinha do Brasil (Fuzileiros / GRUMEC)',
+    shortName: 'Marinha BR',
+    acronym: 'MB',
+    nature: 'Militar',
+    accentHex: '#1C4E78',
+    badgeBgHex: '#0F2A44',
+    categoryLabels: {
+      oficiais: 'Oficiais',
+      sargentos: 'Subof./Sargentos',
+      pracas: 'Cabos/Marinheiros',
+    },
+    description:
+      'Força naval do Brasil, que integra o Corpo de Fuzileiros Navais e o Grupamento de Mergulhadores de Combate (GRUMEC), referência em operações anfíbias e especiais.',
+    statuteNote: 'Brasil · Estatuto dos Militares (Lei n.º 6.880/1980).',
+  },
+  {
+    id: 'fab-br',
+    country: 'BR',
+    name: 'Força Aérea Brasileira (PARA-SAR)',
+    shortName: 'FAB (BR)',
+    acronym: 'FAB',
+    nature: 'Militar',
+    accentHex: '#35608C',
+    badgeBgHex: '#1D354F',
+    categoryLabels: {
+      oficiais: 'Oficiais',
+      sargentos: 'Subof./Sargentos',
+      pracas: 'Cabos/Soldados',
+    },
+    description:
+      'Ramo aéreo das Forças Armadas Brasileiras, integrando o Esquadrão Aeroterrestre de Salvamento (PARA-SAR) para missões de busca, resgate e operações especiais.',
+    statuteNote: 'Brasil · Estatuto dos Militares (Lei n.º 6.880/1980).',
+  },
+  {
+    id: 'guardia-civil-es',
+    country: 'ES',
+    name: 'Guardia Civil (Espanha)',
+    shortName: 'Guardia Civil',
+    acronym: 'GC',
+    nature: 'Segurança Militar',
+    accentHex: '#2F6846',
+    badgeBgHex: '#1B3D29',
+    categoryLabels: {
+      oficiais: 'Oficiais',
+      sargentos: 'Suboficiais',
+      pracas: 'Cabos/Guardias',
+    },
+    description:
+      'Corpo de segurança espanhol de natureza militar — congénere direto da GNR portuguesa. Inclui unidades de elite como a UEI (Unidad Especial de Intervención).',
+    statuteNote: 'Espanha · Instituto armado de naturaleza militar.',
+  },
+  {
+    id: 'policia-nacional-es',
+    country: 'ES',
+    name: 'Policía Nacional — GEO (Espanha)',
+    shortName: 'Pol. Nacional',
+    acronym: 'CNP',
+    nature: 'Segurança Civil',
+    accentHex: '#214A82',
+    badgeBgHex: '#142A4A',
+    categoryLabels: {
+      oficiais: 'Escala Superior / Exec.',
+      sargentos: 'Subinspeção',
+      pracas: 'Escala Básica',
+    },
+    description:
+      'Força de segurança civil urbana de Espanha — equivalente direta à PSP. Inclui o célebre GEO (Grupo Especial de Operaciones), congénere do GOE.',
+    statuteNote: 'Espanha · Cuerpo Nacional de Policía (natureza civil).',
+  },
+  {
+    id: 'ejercito-tierra-es',
+    country: 'ES',
+    name: 'Ejército de Tierra (Espanha)',
+    shortName: 'Ejército ES',
+    acronym: 'ET',
+    nature: 'Militar',
+    accentHex: '#8C3535',
+    badgeBgHex: '#4A1D1D',
+    categoryLabels: {
+      oficiais: 'Oficiais',
+      sargentos: 'Suboficiais',
+      pracas: 'Tropa',
+    },
+    description:
+      'Ramo terrestre das Forças Armadas Espanholas, que inclui a Legião Espanhola e o Mando de Operaciones Especiales (MOE). Escala alinhada com os códigos OTAN (OF/OR).',
+    statuteNote: 'Espanha · Fuerzas Armadas · Escala OTAN OF-10 a OR-1.',
+  },
 ];
 
 export const PT_FORCES: ForceInfo[] = FORCES.filter((f) => f.country === 'PT');
 export const BR_FORCES: ForceInfo[] = FORCES.filter((f) => f.country === 'BR');
+export const ES_FORCES: ForceInfo[] = FORCES.filter((f) => f.country === 'ES');
 
 export const FORCE_MAP: Record<ForceId, ForceInfo> = FORCES.reduce(
   (acc, force) => {

@@ -41,8 +41,8 @@ const ANDROID_STEPS: TutorialStep[] = [
     body: 'Se abriste o link pelo Facebook ou Messenger, toca nos 3 pontos no canto superior e escolhe «Abrir no Chrome».',
     tip: 'Não instales diretamente dentro do navegador do Facebook ou Messenger.',
     visual: (
-      <div className="w-full max-w-[260px] rounded-2xl bg-[#101410] border border-[var(--md-outline-variant)] overflow-hidden shadow-lg">
-        <div className="px-3 py-2 bg-[#1a201a] border-b border-white/10 flex items-center justify-between text-[11px] text-[var(--md-on-surface-variant)]">
+      <div className="w-full max-w-[260px] rounded-2xl bg-[#111d28] border border-[var(--md-outline-variant)] overflow-hidden shadow-lg">
+        <div className="px-3 py-2 bg-[#182939] border-b border-white/10 flex items-center justify-between text-[11px] text-[var(--md-on-surface-variant)]">
           <span className="truncate font-medium">Facebook · Navegador interno</span>
           <span className="w-7 h-7 rounded-full bg-[#d4af5a]/20 border border-[#d4af5a]/60 text-[#f2cc4d] flex items-center justify-center shrink-0">
             <MoreVertical className="w-4 h-4" />
@@ -64,8 +64,8 @@ const ANDROID_STEPS: TutorialStep[] = [
     title: 'Abre o menu do Chrome (⋮)',
     body: 'Já no Google Chrome, toca nos 3 pontos (⋮) no canto superior direito — ou usa o botão «Instalar» dentro da própria página.',
     visual: (
-      <div className="w-full max-w-[260px] rounded-2xl bg-[#101410] border border-[var(--md-outline-variant)] overflow-hidden shadow-lg">
-        <div className="px-3 py-2 bg-[#1a201a] border-b border-white/10 flex items-center justify-between text-[11px] text-[var(--md-on-surface-variant)]">
+      <div className="w-full max-w-[260px] rounded-2xl bg-[#111d28] border border-[var(--md-outline-variant)] overflow-hidden shadow-lg">
+        <div className="px-3 py-2 bg-[#182939] border-b border-white/10 flex items-center justify-between text-[11px] text-[var(--md-on-surface-variant)]">
           <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-black/30 text-[var(--md-on-surface)]">
             postospt
           </span>
@@ -115,7 +115,7 @@ const ANDROID_STEPS: TutorialStep[] = [
     title: 'Pronto! Updates automáticos',
     body: 'Confirma em «Instalar» e o ícone do PostosPT fica no teu ecrã inicial. Sempre que houver novidades, atualiza automaticamente com internet.',
     visual: (
-      <div className="w-full max-w-[260px] rounded-2xl bg-[#101410] border border-[var(--md-outline-variant)] p-5 flex flex-col items-center gap-3 shadow-lg">
+      <div className="w-full max-w-[260px] rounded-2xl bg-[#111d28] border border-[var(--md-outline-variant)] p-5 flex flex-col items-center gap-3 shadow-lg">
         <div className="w-16 h-16 rounded-2xl bg-[var(--md-primary-container)] border border-[#d4af5a]/50 flex items-center justify-center shadow-md">
           <Smartphone className="w-8 h-8 text-[#f2cc4d]" />
         </div>
@@ -134,7 +134,7 @@ const IOS_STEPS: TutorialStep[] = [
     title: 'Abre no Safari',
     body: 'No iPhone ou iPad, a instalação funciona através do Safari. Se abriu dentro do Facebook ou Messenger, escolhe «Abrir no navegador».',
     visual: (
-      <div className="w-full max-w-[260px] rounded-2xl bg-[#101410] border border-[var(--md-outline-variant)] p-5 flex flex-col items-center gap-3 shadow-lg">
+      <div className="w-full max-w-[260px] rounded-2xl bg-[#111d28] border border-[var(--md-outline-variant)] p-5 flex flex-col items-center gap-3 shadow-lg">
         <div className="w-14 h-14 rounded-2xl bg-[#d4af5a]/20 border border-[#d4af5a]/50 flex items-center justify-center">
           <Compass className="w-7 h-7 text-[#f2cc4d]" />
         </div>
@@ -149,11 +149,11 @@ const IOS_STEPS: TutorialStep[] = [
     title: 'Toca em «Partilhar»',
     body: 'Na barra inferior do Safari, toca no ícone de partilhar (quadrado com seta apontada para cima).',
     visual: (
-      <div className="w-full max-w-[260px] rounded-2xl bg-[#101410] border border-[var(--md-outline-variant)] overflow-hidden shadow-lg">
+      <div className="w-full max-w-[260px] rounded-2xl bg-[#111d28] border border-[var(--md-outline-variant)] overflow-hidden shadow-lg">
         <div className="p-5 text-center text-[11px] text-[var(--md-on-surface-variant)]">
           Barra inferior do Safari
         </div>
-        <div className="px-4 py-2.5 bg-[#1a201a] border-t border-white/10 flex items-center justify-around">
+        <div className="px-4 py-2.5 bg-[#182939] border-t border-white/10 flex items-center justify-around">
           <ChevronLeft className="w-4 h-4 text-[var(--md-on-surface-variant)] opacity-45" />
           <ChevronRight className="w-4 h-4 text-[var(--md-on-surface-variant)] opacity-45" />
           <span className="w-10 h-10 rounded-xl bg-[#d4af5a]/20 border border-[#d4af5a]/60 text-[#f2cc4d] flex items-center justify-center">
@@ -168,7 +168,7 @@ const IOS_STEPS: TutorialStep[] = [
     title: 'Escolhe «Adicionar ao ecrã principal»',
     body: 'Desliza a lista para baixo e toca em «Adicionar ao ecrã principal».',
     visual: (
-      <div className="w-full max-w-[260px] rounded-2xl bg-[#101410] border border-[var(--md-outline-variant)] p-3 flex flex-col gap-2 text-left shadow-lg">
+      <div className="w-full max-w-[260px] rounded-2xl bg-[#111d28] border border-[var(--md-outline-variant)] p-3 flex flex-col gap-2 text-left shadow-lg">
         <div className="px-3 py-1.5 rounded-lg text-[11px] text-[var(--md-on-surface-variant)] opacity-55">
           Copiar
         </div>
@@ -186,7 +186,7 @@ const IOS_STEPS: TutorialStep[] = [
     title: 'Toca em «Adicionar» e pronto!',
     body: 'Confirma no canto superior direito. A app abre em ecrã inteiro, funciona offline e atualiza automaticamente sempre que tiveres internet.',
     visual: (
-      <div className="w-full max-w-[260px] rounded-2xl bg-[#101410] border border-[var(--md-outline-variant)] p-5 flex flex-col items-center gap-3 shadow-lg">
+      <div className="w-full max-w-[260px] rounded-2xl bg-[#111d28] border border-[var(--md-outline-variant)] p-5 flex flex-col items-center gap-3 shadow-lg">
         <div className="w-16 h-16 rounded-2xl bg-[var(--md-primary-container)] border border-[#d4af5a]/50 flex items-center justify-center shadow-md">
           <Smartphone className="w-8 h-8 text-[#f2cc4d]" />
         </div>

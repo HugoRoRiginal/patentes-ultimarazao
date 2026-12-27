@@ -1,5 +1,5 @@
 export interface CommunityLinkItem {
-  id: 'goe' | 'quartel' | 'tiktok' | 'github';
+  id: 'goe' | 'quartel' | 'tiktok' | 'discord' | 'github';
   label: string;
   subtitle: string;
   /** Preencher apenas com os endereços oficiais reais */
@@ -24,6 +24,12 @@ export const COMMUNITY_LINKS: CommunityLinkItem[] = [
     label: 'TikTok',
     subtitle: '@g.o.e.tuga · Vídeos sobre patentes',
     url: 'https://www.tiktok.com/@g.o.e.tuga',
+  },
+  {
+    id: 'discord',
+    label: 'Discord · Base Gaming',
+    subtitle: 'Discord · A nossa base Gaming e comunidade',
+    url: 'https://discord.gg/5wndEnhRZd',
   },
   {
     id: 'github',

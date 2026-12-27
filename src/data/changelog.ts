@@ -10,12 +10,101 @@ export interface FeatureDirectoryGroup {
   items: string[];
 }
 
-export const APP_VERSION = '2.6.0';
+export const APP_VERSION = '2.8.0';
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
-    version: '2.6.0',
+    version: '2.8.0',
     dateLabel: 'Atualização atual',
+    title: '6 melhorias: ícone Azul-aço, cliques dos links, Quiz por país, Unidades Especiais, Desafiar amigo e Partilhar comparação',
+    highlights: [
+      'Novo ícone oficial do PostosPT atualizado para Azul-aço tático com escudo dourado (a combinar com o novo tema).',
+      'Cliques nos links da comunidade em tempo real em «Sondagens e Estatísticas» (Facebook, Messenger, TikTok, Discord Base Gaming e GitHub).',
+      'Filtro por país no Quiz (Todos PT·BR·ES, só Portugal, só Brasil ou só Espanha) para treinar sem confundir nomes parecidos.',
+      'Novo separador «Unidades» no Glossário com mini-guia das forças especiais (GOE, CTOE, DAE, CMD, GIOE, NOTP, BOPE, COTE, GRUMEC, PARA-SAR, GEO, UEI e MOE).',
+      'Novo botão «Desafiar um amigo» no final do Quiz para copiar a tua pontuação e link direto para o Discord ou Facebook.',
+      'Novo botão «Partilhar (Stories)» no Comparador para gerar uma imagem vertical lado a lado de 2 ou 3 forças (e cartão do Quiz atualizado em Azul-aço).',
+    ],
+  },
+  {
+    version: '2.7.4',
+    dateLabel: 'Atualização anterior',
+    title: 'Novo tema Azul-aço tático e reorganização da navegação',
+    highlights: [
+      'Visual da aplicação atualizado de verde-oliva para Azul-aço tático (#1E3448 / #27425B / #5B9BD5), mantendo o dourado nos destaques, verde-esmeralda no Brasil e vermelho-bordo em Espanha.',
+      'Barra de navegação reorganizada: Patentes · Comparar · Quiz · Perfil · Sondagens e Estatísticas · Tutorial · Novidades · Sobre.',
+    ],
+  },
+  {
+    version: '2.7.3',
+    dateLabel: 'Atualização anterior',
+    title: 'Painel de estatísticas de visitas na aba Sondagens e Estatísticas',
+    highlights: [
+      'Aba renomeada para «Sondagens e Estatísticas» e adicionado o cartão «Estatísticas de Visitas» com 4 indicadores: Visitas (últimos 7 dias), Erros, Dia mais forte e Países.',
+      'Gráfico interativo de visitas por dia (toca ou passa o rato num ponto para ver o valor exato), grelha de erros por dia e origem estimada por país.',
+      'Parte da base histórica do relatório inicial (26–27 dez · 196 visitas, Portugal) e atualiza ao vivo com cada nova visita anónima ao abrir o link (1 visita por sessão).',
+    ],
+  },
+  {
+    version: '2.7.2',
+    dateLabel: 'Atualização anterior',
+    title: 'Aviso de instalação direto na aba principal (e deteção do Facebook)',
+    highlights: [
+      'Adicionado um banner discreto e fechável no topo da aba Patentes para instalar o PostosPT no telemóvel (esconde-se automaticamente quando já está instalado).',
+      'Deteta automaticamente quando o link é aberto dentro do Facebook, Messenger, Instagram ou TikTok e avisa para abrir no Chrome ou Safari antes de instalar (com botão rápido «Copiar link»).',
+      'Ajustes visuais no telemóvel para o seletor de países (Todos / Portugal / Brasil / Espanha) e contadores não ficarem cortados.',
+    ],
+  },
+  {
+    version: '2.7.1',
+    dateLabel: 'Atualização anterior',
+    title: 'Novo ícone oficial da aplicação (PostosPT)',
+    highlights: [
+      'Substituído o ícone azul antigo por um novo emblema oficial em verde-oliva escuro com escudo, três divisas e estrela dourada.',
+      'Atualizados todos os formatos de ícone para Android (maskable), iPhone (Apple Touch Icon), atalhos e favicon.',
+      'Se ainda vires o ícone azul antigo no ecrã inicial, desinstala a app e volta a instalá-la para atualizar o ícone (podes guardar o teu progresso antes com o código de backup no Perfil).',
+    ],
+  },
+  {
+    version: '2.7.0',
+    dateLabel: 'Atualização anterior',
+    title: '7 novas forças (Portugal, Brasil e Espanha) — 16 estruturas e 234 postos',
+    highlights: [
+      '🇵🇹 Portugal (+2): adicionadas Polícia Judiciária (PJ, 7 cargos/categorias) e Polícia Marítima (PM, 9 postos), passando a 9 estruturas portuguesas.',
+      '🇧🇷 Brasil (+2): adicionadas Marinha do Brasil (Fuzileiros / GRUMEC, 17 postos) e Força Aérea Brasileira (PARA-SAR, 17 postos), passando a 4 estruturas brasileiras.',
+      '🇪🇸 Espanha (+3): adicionadas Guardia Civil (17 postos), Policía Nacional — GEO (7 postos) e Ejército de Tierra (19 postos), com destaque visual próprio em vermelho-bordo.',
+      'Separador de países, Comparador, Quiz, Flashcards, Glossário OTAN e Sobre atualizados para distinguir claramente Portugal (🇵🇹 dourado/oliva), Brasil (🇧🇷 verde-esmeralda) e Espanha (🇪🇸 vermelho-bordo).',
+    ],
+  },
+  {
+    version: '2.6.3',
+    dateLabel: 'Atualização anterior',
+    title: 'Nova ligação para o Discord (Base Gaming)',
+    highlights: [
+      'Adicionado o servidor Discord · Base Gaming às ligações de Redes Sociais & Comunidade (na aba Sobre) e aos botões rápidos da capa inicial (Patentes).',
+    ],
+  },
+  {
+    version: '2.6.2',
+    dateLabel: 'Atualização anterior',
+    title: 'Aviso automático quando há uma nova atualização',
+    highlights: [
+      'Sempre que houver uma nova versão disponível, aparece agora uma mensagem flutuante em qualquer aba da app com botão «Atualizar» e opção de fechar.',
+      'Verificação automática silenciosa ao abrir a app, ao voltar a ela ou ao recuperar ligação à internet, além de um ponto dourado discreto na aba Novidades.',
+    ],
+  },
+  {
+    version: '2.6.1',
+    dateLabel: 'Atualização anterior',
+    title: 'Reorganização das abas «Sobre» e «Novidades»',
+    highlights: [
+      'Movidos para a aba «Sobre» os cartões de Redes Sociais & Comunidade (com botão «Copiar link da app» e atalho para o Glossário OTAN), aviso «Projeto independente e não oficial» (agora com Portugal e Brasil incluídos) e o contador «Instalações da aplicação».',
+      'A aba «Novidades» ficou mais limpa e focada apenas no Changelog, lista de opções da app e botão «Procurar atualizações».',
+    ],
+  },
+  {
+    version: '2.6.0',
+    dateLabel: 'Atualização anterior',
     title: 'Nova aba «Sondagens» com resultados públicos visíveis para todos',
     highlights: [
       'Nova aba «Sondagens» na navegação principal com estilo de votação em direto, barras de percentagem e contagem total visíveis para todos os utilizadores.',
@@ -168,13 +257,13 @@ export const FEATURE_DIRECTORY: FeatureDirectoryGroup[] = [
   {
     section: 'Patentes (Explorar)',
     items: [
-      'Foto de capa com ligações rápidas para o Facebook (Página G.O.E) e TikTok (@g.o.e.tuga)',
-      'Filtro por país (Todos / Portugal / Brasil) com separação visual dourado/esmeralda e bandeiras PT/BR',
+      'Foto de capa com ligações rápidas para o Facebook (Página G.O.E), TikTok (@g.o.e.tuga) e Discord · Base Gaming',
+      'Filtro por país (Todos / Portugal / Brasil / Espanha) com separação visual dourado/esmeralda/vermelho-bordo e bandeiras PT/BR/ES',
       'Pesquisa global por nome, código OTAN, função ou força',
-      'Filtro por força (9 estruturas: 7 de Portugal e 2 do Brasil — 141 postos no total)',
+      'Filtro por força (16 estruturas: 9 de Portugal, 4 do Brasil e 3 de Espanha — 234 postos no total)',
       'Filtros por categoria adaptados a cada instituição e filtro só de Favoritos',
       'Identificador visual «Que patente vi?» (cor incl. Preto BOPE, elemento e símbolo incl. Caveira)',
-      'Atalho rápido para o Glossário OTAN (OF/OR), siglas das 9 forças e Protocolo',
+      'Atalho rápido para o Glossário OTAN (OF/OR), siglas das 16 forças e Protocolo',
     ],
   },
   {
@@ -191,7 +280,8 @@ export const FEATURE_DIRECTORY: FeatureDirectoryGroup[] = [
   {
     section: 'Comparar Forças',
     items: [
-      'Comparação lado a lado de 2 ou 3 forças em simultâneo com bandeiras e siglas PT / BR',
+      'Comparação lado a lado de 2 ou 3 forças em simultâneo com bandeiras e siglas PT / BR / ES',
+      'Botão «Partilhar (Stories)» para gerar imagem vertical da comparação',
       'Agrupamento em 6 escalões hierárquicos/protocolares',
       'Filtro por categoria (Tudo, Oficiais, Sargentos / Chefes, Praças / Base)',
     ],
@@ -200,19 +290,21 @@ export const FEATURE_DIRECTORY: FeatureDirectoryGroup[] = [
     section: 'Quiz e Estudo',
     items: [
       'Desafio do dia (igual para todos) com contador de dias seguidos',
-      'Filtros combinados por força e categoria no Quiz e nos Flashcards',
+      'Filtro por país (Todos / Portugal / Brasil / Espanha), força e categoria',
       'Insígnia → Posto e Equivalências (rondas de 10 perguntas)',
       'Modo «Qual é o superior?» (10 duelos frente a frente entre patentes)',
       'Morte Súbita (joga até ao primeiro erro) e Contra-Relógio (60s)',
       'Flashcards, Quiz dos Favoritos e Rever pontos fracos',
       'Efeitos sonoros e vibração tátil opcionais durante o Quiz',
-      'Partilhar resultado (gera imagem vertical para Stories ou download)',
+      'Partilhar resultado (Stories) e botão «Desafiar um amigo»',
     ],
   },
   {
-    section: 'Sondagens da Comunidade',
+    section: 'Sondagens e Estatísticas',
     items: [
       'Resultados públicos com contagem de votos e barras de percentagem em tempo real',
+      'Painel «Estatísticas de Visitas» (últimos 7 dias) com gráfico interativo, erros e países estimados',
+      'Contagem ao vivo de cliques nos links da comunidade (Facebook, Messenger, TikTok, Discord e GitHub)',
       'Votação anónima sem conta (1 voto por dispositivo por sondagem)',
       'Sondagem principal sincronizada com os votos iniciais do canal Messenger',
       'Painel reservado ao administrador para criar, encerrar/reabrir, apagar ou adicionar opções',
@@ -230,14 +322,9 @@ export const FEATURE_DIRECTORY: FeatureDirectoryGroup[] = [
     ],
   },
   {
-    section: 'Novidades (Changelog & Redes)',
+    section: 'Novidades (Changelog)',
     items: [
-      'Contador público e anónimo «Instalações da aplicação» com botão de atualização manual',
-      'Botão rápido «Copiar link da app» para partilhar facilmente',
-      'Links da comunidade (Página G.O.E, Canal Quartel-General, TikTok e GitHub)',
-      'Aviso claro de projeto independente e não oficial',
       'Botão «Procurar atualizações» para verificar novas versões da app',
-      'Atalho para o Glossário OTAN (OF/OR), siglas das 9 forças e guia de Protocolo',
       'Histórico de versões (Changelog a amarelo) e lista completa de opções da app',
     ],
   },
@@ -252,11 +339,13 @@ export const FEATURE_DIRECTORY: FeatureDirectoryGroup[] = [
     ],
   },
   {
-    section: 'Sobre (Objetivo da app)',
+    section: 'Sobre (Objetivo, Redes & Instalações)',
     items: [
-      'Explicação clara do objetivo do PostosPT e do projeto independente',
-      'Resumo rápido de todas as funcionalidades com atalhos diretos para cada aba',
-      'Lista das 9 estruturas incluídas (141 postos — Portugal e Brasil) e atalho para Glossário e Protocolo',
+      'Explicação clara do objetivo do PostosPT e resumo de todas as funcionalidades com atalhos',
+      'Redes Sociais & Comunidade (Página G.O.E, Canal Quartel-General, TikTok, Discord Base Gaming e GitHub), botão «Copiar link da app» e Glossário OTAN',
+      'Aviso claro de projeto independente e não oficial (Portugal, Brasil e Espanha)',
+      'Contador público e anónimo «Instalações da aplicação» com botão de atualização manual',
+      'Lista das 16 estruturas incluídas (234 postos — Portugal, Brasil e Espanha)',
     ],
   },
   {
@@ -266,6 +355,7 @@ export const FEATURE_DIRECTORY: FeatureDirectoryGroup[] = [
       'Atalhos rápidos da app para Patentes, Comparar e Quiz',
       'Consulta de patentes, insígnias, capa, comparador e quiz sem internet',
       'Aviso automático quando o dispositivo fica offline',
+      'Aviso flutuante automático em qualquer aba quando há uma nova atualização pronta',
       'Atualização automática e verificação manual de novas versões em Novidades',
     ],
   },

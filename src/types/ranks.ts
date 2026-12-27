@@ -6,12 +6,19 @@ export type ForceId =
   | 'gnr'
   | 'bombeiros-sapadores'
   | 'protecao-civil'
+  | 'policia-judiciaria'
+  | 'policia-maritima'
   | 'exercito-brasileiro'
-  | 'bope-br';
+  | 'bope-br'
+  | 'marinha-br'
+  | 'fab-br'
+  | 'guardia-civil-es'
+  | 'policia-nacional-es'
+  | 'ejercito-tierra-es';
 
 export type RankCategory = 'oficiais' | 'sargentos' | 'pracas';
 
-export type ForceCountry = 'PT' | 'BR';
+export type ForceCountry = 'PT' | 'BR' | 'ES';
 
 export type ForceNature =
   | 'Militar'

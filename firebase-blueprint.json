@@ -151,6 +151,125 @@
         }
       },
       "required": ["optionId", "createdAt"]
+    },
+    "VisitDay": {
+      "title": "VisitDay",
+      "description": "Public daily aggregate counter of anonymous visits and client errors.",
+      "type": "object",
+      "properties": {
+        "visits": {
+          "type": "integer",
+          "description": "Number of anonymous visits recorded on this UTC/local date key."
+        },
+        "errors": {
+          "type": "integer",
+          "description": "Number of recorded client errors for this day."
+        },
+        "lastVisitId": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Most recent visit marker ID enforcing atomic paired writes."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest recorded visit."
+        }
+      },
+      "required": ["visits", "errors", "lastVisitId", "updatedAt"]
+    },
+    "VisitCountry": {
+      "title": "VisitCountry",
+      "description": "Public aggregate visit counter by coarse country/region code.",
+      "type": "object",
+      "properties": {
+        "visits": {
+          "type": "integer",
+          "description": "Total anonymous visits attributed to this coarse country/region."
+        },
+        "lastVisitId": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Most recent visit marker ID enforcing atomic paired writes."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest recorded visit."
+        }
+      },
+      "required": ["visits", "lastVisitId", "updatedAt"]
+    },
+    "VisitMarker": {
+      "title": "VisitMarker",
+      "description": "Write-once anonymous visit marker created once per session to prevent duplicate increments.",
+      "type": "object",
+      "properties": {
+        "day": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Date key (YYYY-MM-DD) for the recorded visit."
+        },
+        "country": {
+          "type": "string",
+          "enum": ["PT", "BR", "ES", "AO", "MZ", "FR", "CH", "GB", "US", "OTHER"],
+          "description": "Coarse country/region code derived from browser timezone/locale."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the visit was recorded."
+        }
+      },
+      "required": ["day", "country", "createdAt"]
+    },
+    "LinkClick": {
+      "title": "LinkClick",
+      "description": "Public aggregate counter of outbound clicks on a community link.",
+      "type": "object",
+      "properties": {
+        "clicks": {
+          "type": "integer",
+          "description": "Total recorded anonymous clicks on this community link."
+        },
+        "lastClickId": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Most recent click marker ID enforcing atomic paired writes."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest recorded click."
+        }
+      },
+      "required": ["clicks", "lastClickId", "updatedAt"]
+    },
+    "LinkClickMarker": {
+      "title": "LinkClickMarker",
+      "description": "Write-once anonymous marker created for each outbound community link click.",
+      "type": "object",
+      "properties": {
+        "linkId": {
+          "type": "string",
+          "enum": ["goe", "quartel", "tiktok", "discord", "github"],
+          "description": "Identifier of the clicked community link."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the click was recorded."
+        }
+      },
+      "required": ["linkId", "createdAt"]
     }
   },
   "firestore": {
@@ -183,6 +302,36 @@
         "$ref": "#/entities/PollVote"
       },
       "description": "Write-once anonymous vote markers keyed by per-device random ID. Never readable or listable from clients."
+    },
+    "/visitDays/{dateKey}": {
+      "schema": {
+        "$ref": "#/entities/VisitDay"
+      },
+      "description": "Public get-only daily aggregate visit counts keyed by YYYY-MM-DD."
+    },
+    "/visitCountries/{countryCode}": {
+      "schema": {
+        "$ref": "#/entities/VisitCountry"
+      },
+      "description": "Public get-only coarse country/region visit totals."
+    },
+    "/visitMarkers/{visitId}": {
+      "schema": {
+        "$ref": "#/entities/VisitMarker"
+      },
+      "description": "Write-once anonymous visit markers keyed by random session ID. Never readable or listable from clients."
+    },
+    "/linkClicks/{linkId}": {
+      "schema": {
+        "$ref": "#/entities/LinkClick"
+      },
+      "description": "Public get-only outbound click counts per allowlisted community link."
+    },
+    "/linkClickMarkers/{clickId}": {
+      "schema": {
+        "$ref": "#/entities/LinkClickMarker"
+      },
+      "description": "Write-once anonymous click markers keyed by client-generated random ID. Never readable or listable from clients."
     }
   }
 }

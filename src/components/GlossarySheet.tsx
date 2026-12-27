@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { BookOpen, X } from 'lucide-react';
-import { BR_FORCES, FORCES, PT_FORCES } from '../data/forces';
+import { BR_FORCES, ES_FORCES, FORCES, PT_FORCES } from '../data/forces';
 import {
   NATO_OF_GLOSSARY,
   NATO_OR_GLOSSARY,
   PROTOCOL_GUIDE_SECTIONS,
 } from '../data/protocol';
+import { SPECIAL_UNITS } from '../data/specialUnits';
 
 interface GlossarySheetProps {
   open: boolean;
@@ -13,7 +14,7 @@ interface GlossarySheetProps {
 }
 
 export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) => {
-  const [tab, setTab] = useState<'of' | 'or' | 'forces' | 'protocol'>('of');
+  const [tab, setTab] = useState<'of' | 'or' | 'forces' | 'units' | 'protocol'>('of');
 
   useEffect(() => {
     if (!open) return;
@@ -68,6 +69,7 @@ export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) =
                 { id: 'of', label: 'OF' },
                 { id: 'or', label: 'OR' },
                 { id: 'forces', label: `${FORCES.length} Siglas` },
+                { id: 'units', label: 'Unidades' },
                 { id: 'protocol', label: 'Protocolo' },
               ] as const
             ).map((item) => (
@@ -206,6 +208,103 @@ export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) =
                   </div>
                 ))}
               </div>
+
+              <div className="flex flex-col gap-2">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-rose-300 px-1">
+                  🇪🇸 Espanha ({ES_FORCES.length} estruturas)
+                </div>
+                {ES_FORCES.map((f) => (
+                  <div
+                    key={f.id}
+                    className="rounded-2xl bg-[#321d20] border border-rose-400/35 p-3.5 flex items-start gap-3"
+                  >
+                    <span
+                      className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg text-white shrink-0"
+                      style={{ backgroundColor: f.badgeBgHex }}
+                    >
+                      {f.acronym}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold text-[var(--md-on-surface)]">
+                        {f.name}
+                      </div>
+                      <div className="text-[11px] font-medium text-rose-300 mt-0.5">
+                        {f.nature}
+                      </div>
+                      <div className="text-xs text-[var(--md-on-surface-variant)] mt-1 leading-relaxed">
+                        {f.description}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {tab === 'units' && (
+            <div className="flex flex-col gap-4">
+              <p className="text-xs text-[var(--md-on-surface-variant)] leading-relaxed">
+                Mini-guia das principais unidades de operações especiais e intervenção tática de <strong className="text-[var(--md-on-surface)]">Portugal, Brasil e Espanha</strong>.
+              </p>
+
+              {(
+                [
+                  {
+                    code: 'PT' as const,
+                    title: '🇵🇹 Portugal',
+                    headingClass: 'text-[#f2cc4d]',
+                    cardClass: 'bg-[var(--md-surface-container-low)] border-[#d4af5a]/25',
+                    roleClass: 'text-[#f2cc4d]',
+                  },
+                  {
+                    code: 'BR' as const,
+                    title: '🇧🇷 Brasil',
+                    headingClass: 'text-emerald-300',
+                    cardClass: 'bg-[#1f3123] border-emerald-400/35',
+                    roleClass: 'text-emerald-300',
+                  },
+                  {
+                    code: 'ES' as const,
+                    title: '🇪🇸 Espanha',
+                    headingClass: 'text-rose-300',
+                    cardClass: 'bg-[#321d20] border-rose-400/35',
+                    roleClass: 'text-rose-300',
+                  },
+                ]
+              ).map((group) => {
+                const items = SPECIAL_UNITS.filter((u) => u.country === group.code);
+                return (
+                  <div key={group.code} className="flex flex-col gap-2">
+                    <div className={`text-[11px] font-bold uppercase tracking-wider px-1 ${group.headingClass}`}>
+                      {group.title} ({items.length})
+                    </div>
+                    {items.map((unit) => (
+                      <article
+                        key={unit.id}
+                        className={`rounded-2xl border p-3.5 flex items-start gap-3 ${group.cardClass}`}
+                      >
+                        <span
+                          className="font-mono text-[11px] font-bold px-2.5 py-1.5 rounded-lg text-white shrink-0 min-w-[68px] text-center"
+                          style={{ backgroundColor: unit.badgeBgHex }}
+                        >
+                          {unit.acronym}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-sm font-bold text-[var(--md-on-surface)]">
+                            {unit.name}
+                          </div>
+                          <div className={`text-[11px] font-medium mt-0.5 ${group.roleClass}`}>
+                            {unit.parentForce} · {unit.mottoOrRole}
+                          </div>
+                          <p className="text-xs text-[var(--md-on-surface-variant)] mt-1 leading-relaxed">
+                            {unit.mission}
+                          </p>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                );
+              })}
             </div>
           )}
 

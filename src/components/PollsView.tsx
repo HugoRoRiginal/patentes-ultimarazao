@@ -31,6 +31,8 @@ import {
   type PollsLoadStatus,
   type PollView,
 } from '../services/polls';
+import { VisitsDashboardCard } from './VisitsDashboardCard';
+import { LinkClicksCard } from './LinkClicksCard';
 
 export const PollsView: React.FC = () => {
   const [polls, setPolls] = useState<PollView[]>([]);
@@ -298,10 +300,10 @@ export const PollsView: React.FC = () => {
             </div>
             <div className="min-w-0">
               <h1 className="text-xl font-bold text-[var(--md-on-surface)]">
-                Sondagens da Comunidade
+                Sondagens e Estatísticas
               </h1>
               <p className="text-xs text-[var(--md-on-surface-variant)] mt-0.5 leading-relaxed">
-                Vota nos próximos conteúdos e ideias. Os resultados ficam visíveis para todos na aplicação (1 voto por dispositivo).
+                Vota nos próximos conteúdos e ideias e acompanha as estatísticas de visitas dos últimos 7 dias (1 voto por dispositivo).
               </p>
             </div>
           </div>
@@ -517,7 +519,7 @@ export const PollsView: React.FC = () => {
                           <span
                             className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
                               isChosenByMe || isPending
-                                ? 'bg-[#f2cc4d] border-[#f2cc4d] text-[#1c261c]'
+                                ? 'bg-[#f2cc4d] border-[#f2cc4d] text-[#162433]'
                                 : 'border-[var(--md-on-surface-variant)]/70 bg-transparent'
                             }`}
                           >
@@ -577,7 +579,7 @@ export const PollsView: React.FC = () => {
                           type="button"
                           disabled={adminBusy || !newOptionText.trim()}
                           onClick={() => void handleAddOption(poll)}
-                          className="min-h-[40px] px-4 rounded-xl bg-[#f2cc4d] text-[#1c261c] text-xs font-bold cursor-pointer disabled:opacity-50"
+                          className="min-h-[40px] px-4 rounded-xl bg-[#f2cc4d] text-[#162433] text-xs font-bold cursor-pointer disabled:opacity-50"
                         >
                           Guardar
                         </button>
@@ -657,6 +659,12 @@ export const PollsView: React.FC = () => {
           );
         })}
       </div>
+
+      {/* Live 7-day Visits Dashboard */}
+      <VisitsDashboardCard />
+
+      {/* Community Link Clicks Analytics */}
+      <LinkClicksCard />
 
       {/* Admin Management Panel (discreet at the bottom) */}
       <section className="rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container)] p-5 flex flex-col gap-4">

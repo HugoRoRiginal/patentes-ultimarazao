@@ -4,7 +4,9 @@ import {
   Award,
   Bookmark,
   CalendarCheck2,
+  Check,
   CheckCircle2,
+  Copy,
   Flame,
   Layers,
   RotateCcw,
@@ -14,8 +16,15 @@ import {
   VolumeX,
   XCircle,
 } from 'lucide-react';
-import type { ForceId, QuizMode, Rank, RankCategory, UserProgress } from '../types/ranks';
-import { BR_FORCES, COUNTRY_META, FORCE_MAP, PT_FORCES } from '../data/forces';
+import type {
+  ForceCountry,
+  ForceId,
+  QuizMode,
+  Rank,
+  RankCategory,
+  UserProgress,
+} from '../types/ranks';
+import { BR_FORCES, COUNTRY_META, ES_FORCES, FORCE_MAP, PT_FORCES } from '../data/forces';
 import { getEquivalentRanks, RANKS } from '../data/ranks';
 import { getUserRankStatus } from '../data/progression';
 import { shareOrDownloadQuizCard } from '../utils/shareQuizCard';
@@ -78,10 +87,12 @@ function makeInsigniaQuestion(target: Rank): QuizQuestion {
 }
 
 function filterPool(
+  countryFilter: 'all' | ForceCountry,
   forceFilter: 'all' | ForceId,
   categoryFilter: 'all' | RankCategory
 ): Rank[] {
   return RANKS.filter((r) => {
+    if (countryFilter !== 'all' && FORCE_MAP[r.forceId].country !== countryFilter) return false;
     if (forceFilter !== 'all' && r.forceId !== forceFilter) return false;
     if (categoryFilter !== 'all' && r.category !== categoryFilter) return false;
     return true;
@@ -132,12 +143,13 @@ function buildDuelQuestions(pool: Rank[]): QuizQuestion[] {
 
 function buildRound(
   mode: QuizMode,
+  countryFilter: 'all' | ForceCountry,
   forceFilter: 'all' | ForceId,
   categoryFilter: 'all' | RankCategory,
   missedCounts: Record<string, number>,
   favorites: string[]
 ): QuizQuestion[] {
-  const pool = filterPool(forceFilter, categoryFilter);
+  const pool = filterPool(countryFilter, forceFilter, categoryFilter);
 
   if (mode === 'favorites') {
     const favRanks = favorites
@@ -242,6 +254,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
 }) => {
   const [selectedMode, setSelectedMode] = useState<MainQuizMode>('insignia');
   const [activeMode, setActiveMode] = useState<QuizMode>('insignia');
+  const [countryFilter, setCountryFilter] = useState<'all' | ForceCountry>('all');
   const [forceFilter, setForceFilter] = useState<'all' | ForceId>('all');
   const [categoryFilter, setCategoryFilter] = useState<'all' | RankCategory>('all');
   const [showFlashcards, setShowFlashcards] = useState(false);
@@ -258,6 +271,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
   const [timeLeft, setTimeLeft] = useState(TIME_ATTACK_SECONDS);
   const [shareStatus, setShareStatus] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
+  const [challengeCopied, setChallengeCopied] = useState(false);
 
   const resultRecordedRef = useRef(false);
   const autoAdvanceTimerRef = useRef<number | null>(null);
@@ -309,8 +323,8 @@ export const QuizView: React.FC<QuizViewProps> = ({
       : 0;
 
   const availablePool = useMemo(
-    () => filterPool(forceFilter, categoryFilter),
-    [forceFilter, categoryFilter]
+    () => filterPool(countryFilter, forceFilter, categoryFilter),
+    [countryFilter, forceFilter, categoryFilter]
   );
   const eligibleCount = useMemo(() => {
     if (selectedMode === 'equivalence') {
@@ -382,6 +396,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
     clearAutoAdvance();
     const round = buildRound(
       modeToStart,
+      countryFilter,
       forceFilter,
       modeToStart === 'review-weak' || modeToStart === 'favorites' ? 'all' : categoryFilter,
       progress.missedCounts || {},
@@ -462,8 +477,12 @@ export const QuizView: React.FC<QuizViewProps> = ({
     setShareStatus(null);
     const catLabel =
       categoryFilter === 'all' ? '' : ` · ${categoryLabels[categoryFilter]}`;
+    const countryLabel =
+      countryFilter === 'all'
+        ? 'Todas as forças'
+        : `${COUNTRY_META[countryFilter].flag} ${COUNTRY_META[countryFilter].name}`;
     const forceLabel =
-      (forceFilter === 'all' ? 'Todas as forças' : FORCE_MAP[forceFilter].name) + catLabel;
+      (forceFilter === 'all' ? countryLabel : FORCE_MAP[forceFilter].name) + catLabel;
     const result = await shareOrDownloadQuizCard({
       mode: activeMode,
       score,
@@ -480,6 +499,36 @@ export const QuizView: React.FC<QuizViewProps> = ({
     } else {
       setShareStatus('Não foi possível gerar a imagem agora.');
     }
+  };
+
+  const handleChallengeFriend = async () => {
+    const modeTitle = MODE_CARDS.find((m) => m.id === activeMode)?.title ?? 'Quiz PostosPT';
+    const isEndless = activeMode === 'sudden-death' || activeMode === 'time-attack';
+    const scoreText = isEndless ? `${score}` : `${score}/${questions?.length ?? 10}`;
+    const scopeText =
+      forceFilter !== 'all'
+        ? FORCE_MAP[forceFilter].shortName
+        : countryFilter !== 'all'
+          ? `${COUNTRY_META[countryFilter].flag} ${COUNTRY_META[countryFilter].name}`
+          : 'PT · BR · ES';
+    const quizUrl =
+      typeof window !== 'undefined' ? `${window.location.origin}/?tab=quiz` : '';
+    const message = `Fiz ${scoreText} no Quiz PostosPT (${modeTitle} · ${scopeText})! Consegues bater o meu resultado? ${quizUrl}`;
+    try {
+      await navigator.clipboard.writeText(message);
+    } catch {
+      const input = document.createElement('textarea');
+      input.value = message;
+      input.setAttribute('readonly', 'true');
+      input.className = 'sr-only';
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand('copy');
+      document.body.removeChild(input);
+    }
+    setChallengeCopied(true);
+    setShareStatus('Desafio copiado! Cola no Discord, Facebook ou WhatsApp.');
+    window.setTimeout(() => setChallengeCopied(false), 3000);
   };
 
   if (showFlashcards) {
@@ -613,6 +662,45 @@ export const QuizView: React.FC<QuizViewProps> = ({
             </div>
           </div>
 
+          {/* Country Filter (PT / BR / ES) */}
+          <div className="flex flex-col gap-2">
+            <span className="text-xs font-semibold text-[var(--md-on-surface-variant)]">
+              País
+            </span>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {(
+                [
+                  { id: 'all' as const, label: 'Todos (PT·BR·ES)', activeClass: 'bg-[#f2cc4d] text-[#162433] border-[#f2cc4d]' },
+                  { id: 'PT' as const, label: '🇵🇹 Portugal', activeClass: 'bg-[#d4af5a]/25 text-[#f2cc4d] border-[#f2cc4d]/70' },
+                  { id: 'BR' as const, label: '🇧🇷 Brasil', activeClass: 'bg-emerald-600/35 text-emerald-100 border-emerald-300/75' },
+                  { id: 'ES' as const, label: '🇪🇸 Espanha', activeClass: 'bg-rose-600/35 text-rose-100 border-rose-300/75' },
+                ]
+              ).map((c) => {
+                const active = countryFilter === c.id;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      setCountryFilter(c.id);
+                      if (c.id !== 'all' && forceFilter !== 'all' && FORCE_MAP[forceFilter].country !== c.id) {
+                        setForceFilter('all');
+                      }
+                    }}
+                    className={`min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap ${
+                      active
+                        ? c.activeClass
+                        : 'bg-[var(--md-surface-container-low)] border-[var(--md-outline-variant)] text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
+                    }`}
+                  >
+                    {c.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           {/* Force & Category Selectors */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="flex flex-col gap-2">
@@ -628,21 +716,38 @@ export const QuizView: React.FC<QuizViewProps> = ({
                 onChange={(e) => setForceFilter(e.target.value as 'all' | ForceId)}
                 className="w-full min-h-[48px] px-4 rounded-2xl bg-[var(--md-surface-container-high)] text-sm text-[var(--md-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--md-primary)]"
               >
-                <option value="all">Todas as forças (🇵🇹 Portugal + 🇧🇷 Brasil)</option>
-                <optgroup label="🇵🇹 Portugal">
-                  {PT_FORCES.map((f) => (
-                    <option key={f.id} value={f.id}>
-                      🇵🇹 {f.name}
-                    </option>
-                  ))}
-                </optgroup>
-                <optgroup label="🇧🇷 Brasil">
-                  {BR_FORCES.map((f) => (
-                    <option key={f.id} value={f.id}>
-                      🇧🇷 {f.name}
-                    </option>
-                  ))}
-                </optgroup>
+                <option value="all">
+                  {countryFilter === 'all'
+                    ? 'Todas as forças (🇵🇹 Portugal + 🇧🇷 Brasil + 🇪🇸 Espanha)'
+                    : `Todas de ${COUNTRY_META[countryFilter].flag} ${COUNTRY_META[countryFilter].name}`}
+                </option>
+                {(countryFilter === 'all' || countryFilter === 'PT') && (
+                  <optgroup label="🇵🇹 Portugal">
+                    {PT_FORCES.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        🇵🇹 {f.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+                {(countryFilter === 'all' || countryFilter === 'BR') && (
+                  <optgroup label="🇧🇷 Brasil">
+                    {BR_FORCES.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        🇧🇷 {f.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+                {(countryFilter === 'all' || countryFilter === 'ES') && (
+                  <optgroup label="🇪🇸 Espanha">
+                    {ES_FORCES.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        🇪🇸 {f.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
               </select>
             </div>
 
@@ -821,16 +926,36 @@ export const QuizView: React.FC<QuizViewProps> = ({
           </div>
         </div>
 
-        {/* Share result card button */}
-        <button
-          type="button"
-          onClick={handleShare}
-          disabled={sharing}
-          className="w-full min-h-[50px] rounded-2xl bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] border border-[var(--md-primary)]/40 text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
-        >
-          <Share2 className="w-4 h-4" />
-          {sharing ? 'A gerar cartão...' : 'Partilhar resultado (Stories)'}
-        </button>
+        {/* Share & Challenge Friend buttons */}
+        <div className="flex flex-col sm:flex-row gap-2.5 w-full">
+          <button
+            type="button"
+            onClick={handleShare}
+            disabled={sharing}
+            className="flex-1 min-h-[50px] rounded-2xl bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] border border-[var(--md-primary)]/40 text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+          >
+            <Share2 className="w-4 h-4" />
+            {sharing ? 'A gerar cartão...' : 'Partilhar (Stories)'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void handleChallengeFriend()}
+            className="flex-1 min-h-[50px] rounded-2xl bg-[#d4af5a]/18 border border-[#d4af5a]/55 text-[#f2cc4d] text-sm font-bold inline-flex items-center justify-center gap-2 hover:bg-[#d4af5a]/28 cursor-pointer transition-colors"
+          >
+            {challengeCopied ? (
+              <>
+                <Check className="w-4 h-4" />
+                Desafio copiado!
+              </>
+            ) : (
+              <>
+                <Copy className="w-4 h-4" />
+                Desafiar um amigo
+              </>
+            )}
+          </button>
+        </div>
         {shareStatus && (
           <p className="text-xs font-medium text-[var(--md-primary)] -mt-2">{shareStatus}</p>
         )}

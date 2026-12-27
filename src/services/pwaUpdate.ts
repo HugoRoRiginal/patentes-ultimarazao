@@ -56,6 +56,20 @@ function attachRegistrationListeners(reg: ServiceWorkerRegistration) {
   });
 }
 
+let lastBackgroundCheckAt = 0;
+const BACKGROUND_CHECK_INTERVAL_MS = 5 * 60 * 1000;
+
+function triggerSilentUpdateCheck() {
+  if (typeof window === 'undefined' || !navigator.onLine || !swRegistration) return;
+  const now = Date.now();
+  if (now - lastBackgroundCheckAt < BACKGROUND_CHECK_INTERVAL_MS) return;
+  if (currentState.status === 'update-ready') return;
+  lastBackgroundCheckAt = now;
+  void swRegistration.update().catch(() => {
+    // Ignore transient network errors during background update check
+  });
+}
+
 export function initPWAUpdate(): void {
   if (initialized || typeof window === 'undefined') return;
   initialized = true;
@@ -76,11 +90,22 @@ export function initPWAUpdate(): void {
     onRegisteredSW(_swUrl, registration) {
       if (registration) {
         attachRegistrationListeners(registration);
+        triggerSilentUpdateCheck();
       }
     },
     onNeedRefresh() {
       emit({ status: 'update-ready', lastCheckedAt: new Date() });
     },
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      triggerSilentUpdateCheck();
+    }
+  });
+
+  window.addEventListener('online', () => {
+    triggerSilentUpdateCheck();
   });
 }
 

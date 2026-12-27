@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { Info } from 'lucide-react';
+import { Info, Share2 } from 'lucide-react';
 import type { ForceId, Rank, RankCategory } from '../types/ranks';
-import { BR_FORCES, COUNTRY_META, FORCE_MAP, PT_FORCES } from '../data/forces';
+import { BR_FORCES, COUNTRY_META, ES_FORCES, FORCE_MAP, PT_FORCES } from '../data/forces';
 import { RANKS } from '../data/ranks';
+import { shareOrDownloadCompareCard } from '../utils/shareCompareCard';
 import { RankInsignia } from './RankInsignia';
 
 interface CompareViewProps {
@@ -31,6 +32,27 @@ export const CompareView: React.FC<CompareViewProps> = ({ onOpenRank }) => {
     'psp',
   ]);
   const [categoryFilter, setCategoryFilter] = useState<'all' | RankCategory>('all');
+  const [sharing, setSharing] = useState(false);
+  const [shareStatus, setShareStatus] = useState<string | null>(null);
+
+  const handleShareCompare = async () => {
+    if (sharing) return;
+    setSharing(true);
+    setShareStatus(null);
+    const result = await shareOrDownloadCompareCard({
+      forceIds: selectedForces,
+      categoryFilter,
+    });
+    setSharing(false);
+    if (result === 'shared') {
+      setShareStatus('Pronto para partilhar!');
+    } else if (result === 'downloaded') {
+      setShareStatus('Imagem da comparação guardada.');
+    } else {
+      setShareStatus('Não foi possível gerar a imagem agora.');
+    }
+    window.setTimeout(() => setShareStatus(null), 3200);
+  };
 
   const toggleForce = (id: ForceId) => {
     setSelectedForces((prev) => {
@@ -69,30 +91,45 @@ export const CompareView: React.FC<CompareViewProps> = ({ onOpenRank }) => {
             </p>
           </div>
 
-          <div className="inline-flex max-w-full overflow-x-auto items-center p-1 rounded-2xl bg-[var(--md-surface-container-high)] shrink-0">
-            {(
-              [
-                { id: 'all', label: 'Tudo' },
-                { id: 'oficiais', label: 'Oficiais' },
-                { id: 'sargentos', label: 'Sargentos / Chefes' },
-                { id: 'pracas', label: 'Praças / Base' },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setCategoryFilter(tab.id)}
-                className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                  categoryFilter === tab.id
-                    ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)]'
-                    : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 shrink-0">
+            <div className="inline-flex max-w-full overflow-x-auto items-center p-1 rounded-2xl bg-[var(--md-surface-container-high)] shrink-0">
+              {(
+                [
+                  { id: 'all', label: 'Tudo' },
+                  { id: 'oficiais', label: 'Oficiais' },
+                  { id: 'sargentos', label: 'Sargentos / Chefes' },
+                  { id: 'pracas', label: 'Praças / Base' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setCategoryFilter(tab.id)}
+                  className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                    categoryFilter === tab.id
+                      ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)]'
+                      : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              disabled={sharing}
+              onClick={() => void handleShareCompare()}
+              className="min-h-[42px] px-4 py-2 rounded-2xl bg-[#d4af5a]/18 border border-[#d4af5a]/55 text-[#f2cc4d] text-xs font-bold inline-flex items-center justify-center gap-1.5 hover:bg-[#d4af5a]/28 disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+            >
+              <Share2 className="w-3.5 h-3.5" />
+              {sharing ? 'A gerar...' : 'Partilhar (Stories)'}
+            </button>
           </div>
         </div>
+        {shareStatus && (
+          <p className="text-xs font-medium text-[#f2cc4d] -mt-2">{shareStatus}</p>
+        )}
 
         {/* Force Multi-selector split by Country */}
         <div className="flex flex-col gap-3">
@@ -142,12 +179,35 @@ export const CompareView: React.FC<CompareViewProps> = ({ onOpenRank }) => {
               );
             })}
           </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-rose-300 mr-1">
+              🇪🇸 Espanha
+            </span>
+            {ES_FORCES.map((force) => {
+              const active = selectedForces.includes(force.id);
+              return (
+                <button
+                  key={force.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => toggleForce(force.id)}
+                  className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer border ${
+                    active
+                      ? 'bg-rose-600/35 text-rose-100 border-rose-300/75'
+                      : 'bg-[#2a1a1d]/80 text-rose-100/80 border-rose-400/25 hover:text-white'
+                  }`}
+                >
+                  {force.shortName}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="rounded-2xl bg-[var(--md-secondary-container)] text-[var(--md-on-secondary-container)] p-3.5 text-xs flex items-start gap-2.5 leading-relaxed">
           <Info className="w-4 h-4 shrink-0 mt-0.5" />
           <span>
-            As equivalências entre ramos militares seguem os códigos OTAN oficiais (OF/OR). Na PSP, Bombeiros e Proteção Civil (ANEPC), o alinhamento é funcional e protocolar aproximado devido à natureza civil ou operacional.
+            As equivalências entre ramos militares (PT, BR e ES) seguem os códigos OTAN oficiais (OF/OR) ou correspondências estatutárias diretas. Na PSP, PJ, Polícia Marítima, Policía Nacional, Bombeiros e Proteção Civil (ANEPC), o alinhamento é funcional e protocolar aproximado.
           </span>
         </div>
       </section>
@@ -179,7 +239,9 @@ export const CompareView: React.FC<CompareViewProps> = ({ onOpenRank }) => {
                     className={`rounded-2xl p-3.5 flex flex-col gap-2.5 border ${
                       force.country === 'BR'
                         ? 'bg-[#213325] border-emerald-400/30'
-                        : 'bg-[var(--md-surface-container-low)] border-transparent'
+                        : force.country === 'ES'
+                          ? 'bg-[#321d20] border-rose-400/30'
+                          : 'bg-[var(--md-surface-container-low)] border-transparent'
                     }`}
                   >
                     <div className="text-xs font-semibold text-[var(--md-on-surface-variant)] pb-2 border-b border-[var(--md-outline-variant)] flex items-center justify-between gap-2">

@@ -1,20 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import {
   AlertCircle,
-  BookOpen,
-  Check,
   CheckCircle2,
-  Copy,
   Download,
-  ExternalLink,
   History,
   Info,
   ListChecks,
   RefreshCw,
-  Users,
   WifiOff,
 } from 'lucide-react';
-import { COMMUNITY_LINKS } from '../data/community';
 import {
   APP_VERSION,
   CHANGELOG_ENTRIES,
@@ -27,40 +21,12 @@ import {
   subscribeUpdateState,
   type UpdateCheckState,
 } from '../services/pwaUpdate';
-import { InstallCounterCard } from './InstallCounterCard';
 
-interface CommunityViewProps {
-  onOpenGlossary: () => void;
-}
-
-export const CommunityView: React.FC<CommunityViewProps> = ({
-  onOpenGlossary,
-}) => {
+export const CommunityView: React.FC = () => {
   const [changelogTab, setChangelogTab] = useState<'history' | 'all'>('history');
   const [updateState, setUpdateState] = useState<UpdateCheckState>(getUpdateState);
-  const [linkCopied, setLinkCopied] = useState(false);
 
   useEffect(() => subscribeUpdateState(setUpdateState), []);
-
-  const handleCopyAppLink = async () => {
-    const appUrl =
-      typeof window !== 'undefined' ? window.location.origin : '';
-    if (!appUrl) return;
-    try {
-      await navigator.clipboard.writeText(appUrl);
-    } catch {
-      const input = document.createElement('textarea');
-      input.value = appUrl;
-      input.setAttribute('readonly', 'true');
-      input.className = 'sr-only';
-      document.body.appendChild(input);
-      input.select();
-      document.execCommand('copy');
-      document.body.removeChild(input);
-    }
-    setLinkCopied(true);
-    window.setTimeout(() => setLinkCopied(false), 2500);
-  };
 
   const isChecking =
     updateState.status === 'checking' || updateState.status === 'downloading';
@@ -129,103 +95,15 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
 
   return (
     <div className="max-w-4xl mx-auto w-full flex flex-col gap-6">
-      {/* Social Links & Community Hero */}
-      <section className="rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container)] p-5 sm:p-6 flex flex-col gap-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] flex items-center justify-center shrink-0">
-              <Users className="w-5 h-5" />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold text-[var(--md-on-surface)]">
-                Redes Sociais & Comunidade
-              </h1>
-              <p className="text-xs text-[var(--md-on-surface-variant)] mt-0.5 leading-relaxed">
-                Acompanha as novidades do projeto, entra no canal da comunidade ou consulta o glossário.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => void handleCopyAppLink()}
-              className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#d4af5a]/18 border border-[#d4af5a]/50 hover:bg-[#d4af5a]/28 text-xs font-bold text-[#f2cc4d] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
-            >
-              {linkCopied ? (
-                <>
-                  <Check className="w-3.5 h-3.5" />
-                  Link copiado!
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3.5 h-3.5" />
-                  Copiar link da app
-                </>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenGlossary}
-              className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-xs font-semibold text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)] inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              <BookOpen className="w-3.5 h-3.5 text-[var(--md-primary)]" />
-              Glossário OTAN
-            </button>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {COMMUNITY_LINKS.map((item) =>
-            item.url ? (
-              <a
-                key={item.id}
-                href={item.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-4 rounded-2xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)]/60 hover:bg-[var(--md-surface-container-high)] flex items-center justify-between gap-3 transition-colors"
-              >
-                <div className="min-w-0">
-                  <div className="text-sm font-bold text-[var(--md-on-surface)] truncate">
-                    {item.label}
-                  </div>
-                  <div className="text-xs text-[var(--md-on-surface-variant)] truncate mt-0.5">
-                    {item.subtitle}
-                  </div>
-                </div>
-                <ExternalLink className="w-4 h-4 text-[var(--md-primary)] shrink-0" />
-              </a>
-            ) : null
-          )}
-        </div>
-      </section>
-
-      {/* Independent Project Disclaimer */}
-      <section className="rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-secondary-container)]/75 text-[var(--md-on-secondary-container)] p-5 flex items-start gap-3">
-        <Info className="w-5 h-5 text-[var(--md-primary)] shrink-0 mt-0.5" />
-        <div className="text-xs leading-relaxed">
-          <h2 className="text-sm font-bold text-[var(--md-on-surface)] mb-1">
-            Projeto independente e não oficial
-          </h2>
-          <p>
-            O <strong>PostosPT</strong> é uma iniciativa educativa e informativa criada por entusiastas, sem qualquer afiliação, patrocínio, ligação ou representação oficial do Exército Português, Marinha, Força Aérea, PSP, GNR, Bombeiros ou Proteção Civil (ANEPC). Todas as insígnias e equivalências apresentadas têm caráter meramente ilustrativo e de consulta.
-          </p>
-        </div>
-      </section>
-
-      {/* Live Anonymous Install Counter */}
-      <InstallCounterCard />
-
       {/* Dedicated Changelog & Feature Directory */}
       <section className="rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container)] p-5 sm:p-6 flex flex-col gap-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <History className="w-5 h-5 text-[var(--md-primary)] shrink-0" />
             <div>
-              <h2 className="text-lg font-bold text-[var(--md-on-surface)]">
+              <h1 className="text-lg font-bold text-[var(--md-on-surface)]">
                 Changelog & Opções da App
-              </h2>
+              </h1>
               <p className="text-[11px] font-mono tabular-nums text-[var(--md-on-surface-variant)]">
                 Versão atual: v{APP_VERSION}
               </p>
@@ -289,6 +167,25 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
               {isChecking ? 'A verificar...' : 'Procurar atualizações'}
             </button>
           )}
+        </div>
+
+        {/* New App Icon Reinstall Tip */}
+        <div className="rounded-2xl bg-[#d4af5a]/10 border border-[#d4af5a]/40 p-3.5 sm:p-4 flex items-center gap-3.5">
+          <img
+            src="/pwa-192x192.png"
+            alt="Novo ícone do PostosPT"
+            className="w-12 h-12 rounded-xl border border-[#d4af5a]/50 shrink-0 shadow-sm object-cover"
+          />
+          <div className="min-w-0 text-xs leading-relaxed">
+            <div className="font-bold text-[#f2cc4d]">
+              Ainda vês o ícone antigo no ecrã inicial?
+            </div>
+            <p className="text-[#e5c86b] mt-0.5">
+              Para aparecer o novo ícone oficial em Azul-aço com escudo dourado, desinstala a
+              aplicação do telemóvel e volta a instalá-la (os teus favoritos e recordes ficam
+              guardados se exportares o código no Perfil).
+            </p>
+          </div>
         </div>
 
         {changelogTab === 'history' ? (

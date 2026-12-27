@@ -45,6 +45,29 @@ service cloud.firestore {
       return id is string && id.size() >= 16 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isValidVisitId(id) {
+      return id is string && id.size() >= 16 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateKey(key) {
+      return key is string && key.size() == 10 && key.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidCountryCode(code) {
+      return code is string
+        && code.size() >= 2
+        && code.size() <= 5
+        && code in ['PT', 'BR', 'ES', 'AO', 'MZ', 'FR', 'CH', 'GB', 'US', 'OTHER'];
+    }
+
+    function isValidLinkId(id) {
+      return id is string && id.size() >= 3 && id.size() <= 16 && id in ['goe', 'quartel', 'tiktok', 'discord', 'github'];
+    }
+
+    function isValidClickId(id) {
+      return id is string && id.size() >= 16 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
     function isBuiltInPoll(pollId) {
       return pollId == 'conteudos-pausa';
     }
@@ -132,6 +155,59 @@ service cloud.firestore {
       return data.keys().hasAll(['optionId', 'createdAt'])
         && data.keys().hasOnly(['optionId', 'createdAt'])
         && isValidOptionId(data.optionId)
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    function isValidVisitDay(data) {
+      return data.keys().hasAll(['visits', 'errors', 'lastVisitId', 'updatedAt'])
+        && data.keys().hasOnly(['visits', 'errors', 'lastVisitId', 'updatedAt'])
+        && data.visits is int
+        && data.visits >= 1
+        && data.visits <= 100000000
+        && data.errors is int
+        && data.errors >= 0
+        && data.errors <= 10000000
+        && isValidVisitId(data.lastVisitId)
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidVisitCountry(data) {
+      return data.keys().hasAll(['visits', 'lastVisitId', 'updatedAt'])
+        && data.keys().hasOnly(['visits', 'lastVisitId', 'updatedAt'])
+        && data.visits is int
+        && data.visits >= 1
+        && data.visits <= 100000000
+        && isValidVisitId(data.lastVisitId)
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidVisitMarker(data) {
+      return data.keys().hasAll(['day', 'country', 'createdAt'])
+        && data.keys().hasOnly(['day', 'country', 'createdAt'])
+        && isValidDateKey(data.day)
+        && isValidCountryCode(data.country)
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    function isValidLinkClick(data) {
+      return data.keys().hasAll(['clicks', 'lastClickId', 'updatedAt'])
+        && data.keys().hasOnly(['clicks', 'lastClickId', 'updatedAt'])
+        && data.clicks is int
+        && data.clicks >= 1
+        && data.clicks <= 100000000
+        && isValidClickId(data.lastClickId)
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidLinkClickMarker(data) {
+      return data.keys().hasAll(['linkId', 'createdAt'])
+        && data.keys().hasOnly(['linkId', 'createdAt'])
+        && isValidLinkId(data.linkId)
         && data.createdAt is timestamp
         && data.createdAt == request.time;
     }
@@ -287,6 +363,121 @@ service cloud.firestore {
         allow update: if false;
         allow delete: if false;
       }
+    }
+
+    // --- Public Daily Visit Aggregates (/visitDays/{dateKey}) ---
+    match /visitDays/{dateKey} {
+      allow get: if isValidDateKey(dateKey);
+      allow list: if false;
+
+      allow create: if isValidDateKey(dateKey)
+        && isValidVisitDay(incoming())
+        && incoming().visits == 1
+        && incoming().errors == 0
+        && !exists(/databases/$(database)/documents/visitMarkers/$(incoming().lastVisitId))
+        && existsAfter(/databases/$(database)/documents/visitMarkers/$(incoming().lastVisitId));
+
+      allow update: if isValidDateKey(dateKey)
+        && isValidVisitDay(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['visits', 'lastVisitId', 'updatedAt'])
+        && incoming().errors == existing().errors
+        && incoming().visits == existing().visits + 1
+        && !exists(/databases/$(database)/documents/visitMarkers/$(incoming().lastVisitId))
+        && existsAfter(/databases/$(database)/documents/visitMarkers/$(incoming().lastVisitId));
+
+      allow delete: if false;
+    }
+
+    // --- Public Coarse Country/Region Visit Aggregates (/visitCountries/{countryCode}) ---
+    match /visitCountries/{countryCode} {
+      allow get: if isValidCountryCode(countryCode);
+      allow list: if false;
+
+      allow create: if isValidCountryCode(countryCode)
+        && isValidVisitCountry(incoming())
+        && incoming().visits == 1
+        && !exists(/databases/$(database)/documents/visitMarkers/$(incoming().lastVisitId))
+        && existsAfter(/databases/$(database)/documents/visitMarkers/$(incoming().lastVisitId));
+
+      allow update: if isValidCountryCode(countryCode)
+        && isValidVisitCountry(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['visits', 'lastVisitId', 'updatedAt'])
+        && incoming().visits == existing().visits + 1
+        && !exists(/databases/$(database)/documents/visitMarkers/$(incoming().lastVisitId))
+        && existsAfter(/databases/$(database)/documents/visitMarkers/$(incoming().lastVisitId));
+
+      allow delete: if false;
+    }
+
+    // --- Anonymous Write-Once Visit Markers (/visitMarkers/{visitId}) ---
+    match /visitMarkers/{visitId} {
+      allow get: if false;
+      allow list: if false;
+
+      allow create: if isValidVisitId(visitId)
+        && isValidVisitMarker(incoming())
+        && !exists(/databases/$(database)/documents/visitMarkers/$(visitId))
+        && getAfter(/databases/$(database)/documents/visitDays/$(incoming().day)).data.lastVisitId == visitId
+        && getAfter(/databases/$(database)/documents/visitCountries/$(incoming().country)).data.lastVisitId == visitId
+        && (
+          (!exists(/databases/$(database)/documents/visitDays/$(incoming().day))
+            && getAfter(/databases/$(database)/documents/visitDays/$(incoming().day)).data.visits == 1)
+          || (exists(/databases/$(database)/documents/visitDays/$(incoming().day))
+            && getAfter(/databases/$(database)/documents/visitDays/$(incoming().day)).data.visits
+              == get(/databases/$(database)/documents/visitDays/$(incoming().day)).data.visits + 1)
+        )
+        && (
+          (!exists(/databases/$(database)/documents/visitCountries/$(incoming().country))
+            && getAfter(/databases/$(database)/documents/visitCountries/$(incoming().country)).data.visits == 1)
+          || (exists(/databases/$(database)/documents/visitCountries/$(incoming().country))
+            && getAfter(/databases/$(database)/documents/visitCountries/$(incoming().country)).data.visits
+              == get(/databases/$(database)/documents/visitCountries/$(incoming().country)).data.visits + 1)
+        );
+
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // --- Public Community Link Click Aggregates (/linkClicks/{linkId}) ---
+    match /linkClicks/{linkId} {
+      allow get: if isValidLinkId(linkId);
+      allow list: if false;
+
+      allow create: if isValidLinkId(linkId)
+        && isValidLinkClick(incoming())
+        && incoming().clicks == 1
+        && !exists(/databases/$(database)/documents/linkClickMarkers/$(incoming().lastClickId))
+        && existsAfter(/databases/$(database)/documents/linkClickMarkers/$(incoming().lastClickId));
+
+      allow update: if isValidLinkId(linkId)
+        && isValidLinkClick(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['clicks', 'lastClickId', 'updatedAt'])
+        && incoming().clicks == existing().clicks + 1
+        && !exists(/databases/$(database)/documents/linkClickMarkers/$(incoming().lastClickId))
+        && existsAfter(/databases/$(database)/documents/linkClickMarkers/$(incoming().lastClickId));
+
+      allow delete: if false;
+    }
+
+    // --- Anonymous Write-Once Link Click Markers (/linkClickMarkers/{clickId}) ---
+    match /linkClickMarkers/{clickId} {
+      allow get: if false;
+      allow list: if false;
+
+      allow create: if isValidClickId(clickId)
+        && isValidLinkClickMarker(incoming())
+        && !exists(/databases/$(database)/documents/linkClickMarkers/$(clickId))
+        && getAfter(/databases/$(database)/documents/linkClicks/$(incoming().linkId)).data.lastClickId == clickId
+        && (
+          (!exists(/databases/$(database)/documents/linkClicks/$(incoming().linkId))
+            && getAfter(/databases/$(database)/documents/linkClicks/$(incoming().linkId)).data.clicks == 1)
+          || (exists(/databases/$(database)/documents/linkClicks/$(incoming().linkId))
+            && getAfter(/databases/$(database)/documents/linkClicks/$(incoming().linkId)).data.clicks
+              == get(/databases/$(database)/documents/linkClicks/$(incoming().linkId)).data.clicks + 1)
+        );
+
+      allow update: if false;
+      allow delete: if false;
     }
   }
 }

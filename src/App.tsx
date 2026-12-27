@@ -29,6 +29,7 @@ import { RankDetailSheet } from './components/RankDetailSheet';
 import { GlossarySheet } from './components/GlossarySheet';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { UpdateToast } from './components/UpdateToast';
 import { getYesterdayDateKey } from './utils/dailyChallenge';
 import {
   loadFeedbackPrefs,
@@ -36,6 +37,8 @@ import {
   type FeedbackPrefs,
 } from './utils/feedback';
 import { initInstallTracking } from './services/installTracker';
+import { initVisitTracking } from './services/visitTracker';
+import { getUpdateState, subscribeUpdateState } from './services/pwaUpdate';
 
 const STORAGE_PROGRESS_KEY = 'postospt:progress';
 
@@ -67,10 +70,10 @@ const NAV_ITEMS: Array<{
   { id: 'explore', label: 'Patentes', pageTitle: 'PostosPT', icon: Shield },
   { id: 'compare', label: 'Comparar', pageTitle: 'Comparar Forças', icon: GitCompareArrows },
   { id: 'quiz', label: 'Quiz', pageTitle: 'Quiz de Treino', icon: Award },
-  { id: 'polls', label: 'Sondagens', pageTitle: 'Sondagens da Comunidade', icon: BarChart3 },
   { id: 'profile', label: 'Perfil', pageTitle: 'Guardados e Perfil', icon: SlidersHorizontal },
-  { id: 'community', label: 'Novidades', pageTitle: 'Changelog e Redes', icon: History },
+  { id: 'polls', label: 'Sondagens e Estatísticas', pageTitle: 'Sondagens e Estatísticas', icon: BarChart3 },
   { id: 'tutorial', label: 'Tutorial', pageTitle: 'Tutorial de Instalação', icon: Smartphone },
+  { id: 'community', label: 'Novidades', pageTitle: 'Novidades e Changelog', icon: History },
   { id: 'about', label: 'Sobre', pageTitle: 'Sobre o PostosPT', icon: Info },
 ];
 
@@ -149,6 +152,9 @@ export default function App() {
   const [progress, setProgress] = useState<UserProgress>(loadProgress);
   const [feedbackPrefs, setFeedbackPrefs] = useState<FeedbackPrefs>(loadFeedbackPrefs);
   const [glossaryOpen, setGlossaryOpen] = useState(false);
+  const [hasUpdateReady, setHasUpdateReady] = useState(
+    () => getUpdateState().status === 'update-ready'
+  );
 
   useEffect(() => {
     applyMilitaryTheme();
@@ -172,6 +178,16 @@ export default function App() {
   }, [feedbackPrefs]);
 
   useEffect(() => initInstallTracking(), []);
+
+  useEffect(() => initVisitTracking(), []);
+
+  useEffect(
+    () =>
+      subscribeUpdateState((state) => {
+        setHasUpdateReady(state.status === 'update-ready');
+      }),
+    []
+  );
 
   const handleSelectTab = useCallback((tab: AppTab) => {
     setActiveTab(tab);
@@ -334,7 +350,7 @@ export default function App() {
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(circle at 50% 18%, transparent 0%, rgba(38, 53, 38, 0.72) 60%, var(--md-surface) 100%)',
+              'radial-gradient(circle at 50% 18%, transparent 0%, rgba(30, 52, 72, 0.72) 60%, var(--md-surface) 100%)',
           }}
         />
       </div>
@@ -350,7 +366,7 @@ export default function App() {
             PostosPT
           </button>
 
-          <nav aria-label="Navegação principal" className="flex items-center gap-6">
+          <nav aria-label="Navegação principal" className="flex items-center gap-4 xl:gap-6">
             {NAV_ITEMS.map((item) => {
               const isActive = activeTab === item.id;
               return (
@@ -365,7 +381,15 @@ export default function App() {
                       : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
                   }`}
                 >
-                  {item.label}
+                  <span className="inline-flex items-center gap-1.5">
+                    {item.label}
+                    {item.id === 'community' && hasUpdateReady && (
+                      <span
+                        aria-label="Atualização disponível"
+                        className="w-2 h-2 rounded-full bg-[#f2cc4d] shrink-0"
+                      />
+                    )}
+                  </span>
                   {isActive && (
                     <span
                       aria-hidden="true"
@@ -410,6 +434,7 @@ export default function App() {
             onToggleFavorite={handleToggleFavorite}
             onOpenRank={setOpenRank}
             onOpenGlossary={() => setGlossaryOpen(true)}
+            onOpenTutorial={() => handleSelectTab('tutorial')}
           />
         )}
 
@@ -441,9 +466,7 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'community' && (
-          <CommunityView onOpenGlossary={() => setGlossaryOpen(true)} />
-        )}
+        {activeTab === 'community' && <CommunityView />}
 
         {activeTab === 'tutorial' && <InstallTutorialView />}
 
@@ -461,7 +484,7 @@ export default function App() {
         className="lg:hidden fixed inset-x-0 bottom-0 z-30 border-t border-[var(--md-outline-variant)] bg-[var(--md-surface-container-low)]/96 backdrop-blur-md"
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
-        <div className="flex overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-8 min-h-[60px]">
+        <div className="flex overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-h-[60px] px-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -471,16 +494,22 @@ export default function App() {
                 type="button"
                 onClick={() => handleSelectTab(item.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className="flex flex-col items-center justify-center gap-1 py-1.5 min-h-[58px] min-w-[64px] sm:min-w-0 flex-1 shrink-0 px-1 cursor-pointer"
+                className="flex flex-col items-center justify-center gap-1 py-1.5 min-h-[58px] min-w-[68px] flex-1 shrink-0 px-2.5 cursor-pointer"
               >
                 <span
-                  className={`w-8 h-6 rounded-full flex items-center justify-center transition-colors ${
+                  className={`relative w-8 h-6 rounded-full flex items-center justify-center transition-colors ${
                     isActive
                       ? 'bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]'
                       : 'text-[var(--md-on-surface-variant)]'
                   }`}
                 >
                   <Icon className="w-[16px] h-[16px]" />
+                  {item.id === 'community' && hasUpdateReady && (
+                    <span
+                      aria-label="Atualização disponível"
+                      className="absolute -top-0.5 right-0.5 w-2 h-2 rounded-full bg-[#f2cc4d] ring-2 ring-[var(--md-surface-container-low)]"
+                    />
+                  )}
                 </span>
                 <span
                   className={`text-[9px] font-medium leading-none tracking-tighter whitespace-nowrap ${
@@ -507,6 +536,7 @@ export default function App() {
       />
 
       <GlossarySheet open={glossaryOpen} onClose={() => setGlossaryOpen(false)} />
+      <UpdateToast />
     </div>
   );
 }
