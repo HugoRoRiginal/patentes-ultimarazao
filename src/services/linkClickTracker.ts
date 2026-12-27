@@ -11,6 +11,7 @@ export type CommunityLinkId = CommunityLinkItem['id'];
 
 export const TRACKED_LINK_IDS: readonly CommunityLinkId[] = [
   'goe',
+  'fbgrupo',
   'quartel',
   'tiktok',
   'discord',
@@ -34,6 +35,7 @@ const CACHE_KEY = 'postospt:link-clicks-cache-v1';
 
 const EMPTY_COUNTS: LinkClickCounts = {
   goe: 0,
+  fbgrupo: 0,
   quartel: 0,
   tiktok: 0,
   discord: 0,

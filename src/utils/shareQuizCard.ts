@@ -17,6 +17,8 @@ export interface ShareCardPayload {
   maxStreak: number;
   userRankTitle: string;
   forceLabel: string;
+  isFounderAdmin?: boolean;
+  founderBadgeLabel?: string;
 }
 
 function loadImage(src: string): Promise<HTMLImageElement | null> {
@@ -112,6 +114,21 @@ export async function generateQuizResultBlob(payload: ShareCardPayload): Promise
   ctx.stroke();
   ctx.fillStyle = '#f7ebc0';
   ctx.fillText(modeText, W / 2, 477);
+
+  // Optional verified Founder / Admin badge
+  if (payload.isFounderAdmin) {
+    const fText = `★ ${(payload.founderBadgeLabel || 'Fundador · Admin').toUpperCase()} ✓`;
+    ctx.font = '700 22px "JetBrains Mono", monospace';
+    const fw = Math.max(330, ctx.measureText(fText).width + 64);
+    drawRoundedRect(ctx, (W - fw) / 2, 516, fw, 46, 23);
+    ctx.fillStyle = 'rgba(242, 204, 77, 0.22)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(242, 204, 77, 0.85)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#f2cc4d';
+    ctx.fillText(fText, W / 2, 547);
+  }
 
   // Central score card
   drawRoundedRect(ctx, 110, 580, W - 220, 620, 44);

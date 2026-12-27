@@ -92,6 +92,7 @@ export type AppTab =
   | 'explore'
   | 'compare'
   | 'quiz'
+  | 'tools'
   | 'polls'
   | 'profile'
   | 'community'

@@ -48,9 +48,15 @@ async function svgElementToImage(svgEl: SVGSVGElement): Promise<HTMLImageElement
   }
 }
 
+export interface ProfileCardOptions {
+  isFounderAdmin?: boolean;
+  founderBadgeLabel?: string;
+}
+
 export async function generateProfileCardBlob(
   progress: UserProgress,
-  insigniaSvgEl: SVGSVGElement | null
+  insigniaSvgEl: SVGSVGElement | null,
+  options?: ProfileCardOptions
 ): Promise<Blob | null> {
   const W = 1080;
   const H = 1920;
@@ -60,6 +66,9 @@ export async function generateProfileCardBlob(
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
+  const isFounder = Boolean(options?.isFounderAdmin);
+  const founderLabel = (options?.founderBadgeLabel || 'Fundador · Admin').toUpperCase();
+
   const status = getUserRankStatus(progress.totalCorrect);
   const achievements = getAchievements(progress);
   const unlockedCount = achievements.filter((a) => a.unlocked).length;
@@ -68,14 +77,14 @@ export async function generateProfileCardBlob(
       ? Math.round((progress.totalCorrect / progress.totalAnswered) * 100)
       : 0;
 
-  // Background
-  ctx.fillStyle = '#0e130e';
+  // Background (Azul-aço tático)
+  ctx.fillStyle = '#142636';
   ctx.fillRect(0, 0, W, H);
 
   const cover = await loadImage('/assets/aistudio/photo_2026-12-26_18-30-23_00d8798b.jpg');
   if (cover) {
     ctx.save();
-    ctx.globalAlpha = 0.28;
+    ctx.globalAlpha = 0.30;
     const scale = Math.max(W / cover.width, H / cover.height);
     const dw = cover.width * scale;
     const dh = cover.height * scale;
@@ -84,71 +93,86 @@ export async function generateProfileCardBlob(
   }
 
   const grad = ctx.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, 'rgba(14,19,14,0.90)');
-  grad.addColorStop(0.35, 'rgba(14,19,14,0.62)');
-  grad.addColorStop(0.7, 'rgba(14,19,14,0.90)');
-  grad.addColorStop(1, 'rgba(11,14,11,0.98)');
+  grad.addColorStop(0, 'rgba(20,38,54,0.90)');
+  grad.addColorStop(0.35, 'rgba(30,52,72,0.60)');
+  grad.addColorStop(0.7, 'rgba(20,38,54,0.90)');
+  grad.addColorStop(1, 'rgba(14,28,40,0.98)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
 
   // Gold frame
-  ctx.strokeStyle = 'rgba(212,175,90,0.45)';
-  ctx.lineWidth = 4;
+  ctx.strokeStyle = isFounder ? 'rgba(242,204,77,0.68)' : 'rgba(242,204,77,0.45)';
+  ctx.lineWidth = isFounder ? 5 : 4;
   drawRoundedRect(ctx, 58, 58, W - 116, H - 116, 48);
   ctx.stroke();
 
   // Header
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#D4AF5A';
+  ctx.fillStyle = '#f2cc4d';
   ctx.font = '700 44px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText('POSTOSPT', W / 2, 195);
+  ctx.fillText('POSTOSPT', W / 2, 185);
 
-  ctx.fillStyle = '#C9D0C4';
+  ctx.fillStyle = '#c3d4e4';
   ctx.font = '500 28px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText('Patente de Perfil · Forças Portuguesas', W / 2, 248);
+  ctx.fillText('Patente de Perfil · Portugal, Brasil & Espanha', W / 2, 238);
 
   // Level badge
   const levelText = `NÍVEL ${status.levelIndex} DE ${status.totalLevels}`;
   ctx.font = '700 26px "JetBrains Mono", monospace';
   const badgeW = Math.max(320, ctx.measureText(levelText).width + 72);
-  drawRoundedRect(ctx, (W - badgeW) / 2, 315, badgeW, 66, 33);
-  ctx.fillStyle = 'rgba(54, 61, 38, 0.92)';
+  drawRoundedRect(ctx, (W - badgeW) / 2, 290, badgeW, 64, 32);
+  ctx.fillStyle = 'rgba(39, 66, 91, 0.94)';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(212,175,90,0.6)';
+  ctx.strokeStyle = 'rgba(242,204,77,0.6)';
   ctx.lineWidth = 2;
   ctx.stroke();
-  ctx.fillStyle = '#EFE3B8';
-  ctx.fillText(levelText, W / 2, 357);
+  ctx.fillStyle = '#f7ebc0';
+  ctx.fillText(levelText, W / 2, 331);
+
+  // Optional verified Founder / Admin badge
+  if (isFounder) {
+    const fText = `★ ${founderLabel} ✓`;
+    ctx.font = '700 23px "JetBrains Mono", monospace';
+    const fw = Math.max(340, ctx.measureText(fText).width + 64);
+    drawRoundedRect(ctx, (W - fw) / 2, 368, fw, 48, 24);
+    ctx.fillStyle = 'rgba(242, 204, 77, 0.22)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(242, 204, 77, 0.85)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#f2cc4d';
+    ctx.fillText(fText, W / 2, 400);
+  }
 
   // Main Card
-  drawRoundedRect(ctx, 106, 430, W - 212, 1080, 48);
-  ctx.fillStyle = 'rgba(23, 28, 22, 0.90)';
+  drawRoundedRect(ctx, 106, 442, W - 212, 1068, 48);
+  ctx.fillStyle = 'rgba(20, 38, 54, 0.90)';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.strokeStyle = isFounder ? 'rgba(242,204,77,0.40)' : 'rgba(91,155,213,0.32)';
   ctx.lineWidth = 2;
   ctx.stroke();
 
   // Insignia frame
-  drawRoundedRect(ctx, (W - 390) / 2, 490, 390, 460, 36);
-  ctx.fillStyle = 'rgba(14, 18, 13, 0.92)';
+  drawRoundedRect(ctx, (W - 390) / 2, 496, 390, 456, 36);
+  ctx.fillStyle = 'rgba(14, 28, 40, 0.92)';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(212,175,90,0.28)';
+  ctx.strokeStyle = 'rgba(242,204,77,0.32)';
   ctx.lineWidth = 2;
   ctx.stroke();
 
   if (insigniaSvgEl) {
     const svgImg = await svgElementToImage(insigniaSvgEl);
     if (svgImg) {
-      ctx.drawImage(svgImg, (W - 296) / 2, 535, 296, 370);
+      ctx.drawImage(svgImg, (W - 296) / 2, 540, 296, 368);
     }
   }
 
   // Rank title
-  ctx.fillStyle = '#ECEEE8';
+  ctx.fillStyle = '#f0f5fa';
   ctx.font = '700 74px "Plus Jakarta Sans", system-ui, sans-serif';
   ctx.fillText(status.current.title, W / 2, 1055);
 
-  ctx.fillStyle = '#D4AF5A';
+  ctx.fillStyle = '#f2cc4d';
   ctx.font = '600 32px "JetBrains Mono", monospace';
   ctx.fillText(`${progress.totalCorrect} acertos acumulados`, W / 2, 1112);
 
@@ -160,7 +184,7 @@ export async function generateProfileCardBlob(
   ctx.fill();
   const fillW = Math.max(20, (barW * status.progressPct) / 100);
   drawRoundedRect(ctx, barX, 1152, fillW, 20, 10);
-  ctx.fillStyle = '#D4AF5A';
+  ctx.fillStyle = '#f2cc4d';
   ctx.fill();
 
   // Stats grid inside card (2x2)
@@ -178,32 +202,32 @@ export async function generateProfileCardBlob(
     const sx = 148 + col * (colW + 20);
     const sy = 1225 + row * 124;
     drawRoundedRect(ctx, sx, sy, colW, 104, 24);
-    ctx.fillStyle = 'rgba(14, 18, 13, 0.72)';
+    ctx.fillStyle = 'rgba(14, 28, 40, 0.78)';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.strokeStyle = 'rgba(91,155,213,0.18)';
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    ctx.fillStyle = '#AEB5A8';
+    ctx.fillStyle = '#a8bed4';
     ctx.font = '600 21px "Plus Jakarta Sans", system-ui, sans-serif';
     ctx.fillText(s.label, sx + colW / 2, sy + 40);
 
-    ctx.fillStyle = '#ECEEE8';
+    ctx.fillStyle = '#f0f5fa';
     ctx.font = '700 40px "JetBrains Mono", monospace';
     ctx.fillText(s.value, sx + colW / 2, sy + 86);
   });
 
   // Footer
-  ctx.fillStyle = '#D4AF5A';
+  ctx.fillStyle = '#f2cc4d';
   ctx.font = '700 34px "Plus Jakarta Sans", system-ui, sans-serif';
   ctx.fillText('Qual é a tua patente no PostosPT?', W / 2, 1625);
 
-  ctx.fillStyle = '#AEB5A8';
+  ctx.fillStyle = '#c3d4e4';
   ctx.font = '500 26px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText('Exército · Marinha · Força Aérea · PSP · GNR', W / 2, 1682);
-  ctx.fillText('Bombeiros Sapadores · Proteção Civil', W / 2, 1724);
+  ctx.fillText('🇵🇹 Portugal · 🇧🇷 Brasil · 🇪🇸 Espanha', W / 2, 1682);
+  ctx.fillText('16 Estruturas · 234 Postos e Insígnias', W / 2, 1724);
 
-  ctx.fillStyle = 'rgba(212,175,90,0.85)';
+  ctx.fillStyle = 'rgba(242,204,77,0.85)';
   ctx.font = '600 23px "JetBrains Mono", monospace';
   ctx.fillText('POSTOSPT · GUIA OFFLINE', W / 2, 1805);
 
@@ -214,11 +238,12 @@ export async function generateProfileCardBlob(
 
 export async function shareOrDownloadProfileCard(
   progress: UserProgress,
-  insigniaSvgEl: SVGSVGElement | null
+  insigniaSvgEl: SVGSVGElement | null,
+  options?: ProfileCardOptions
 ): Promise<'shared' | 'downloaded' | 'error'> {
   try {
     const status = getUserRankStatus(progress.totalCorrect);
-    const blob = await generateProfileCardBlob(progress, insigniaSvgEl);
+    const blob = await generateProfileCardBlob(progress, insigniaSvgEl, options);
     if (!blob) return 'error';
     const fileName = `postospt-perfil-${status.current.id}.png`;
     const file = new File([blob], fileName, { type: 'image/png' });

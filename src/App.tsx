@@ -8,6 +8,7 @@ import {
   Shield,
   SlidersHorizontal,
   Smartphone,
+  Wrench,
 } from 'lucide-react';
 import type {
   AppTab,
@@ -20,6 +21,7 @@ import { applyMilitaryTheme } from './utils/theme';
 import { ExploreView } from './components/ExploreView';
 import { CompareView } from './components/CompareView';
 import { QuizView } from './components/QuizView';
+import { ToolsView } from './components/ToolsView';
 import { ProfileView } from './components/ProfileView';
 import { CommunityView } from './components/CommunityView';
 import { InstallTutorialView } from './components/InstallTutorialView';
@@ -73,6 +75,7 @@ const NAV_ITEMS: Array<{
   { id: 'explore', labelKey: 'nav.explore', titleKey: 'nav.exploreTitle', icon: Shield },
   { id: 'compare', labelKey: 'nav.compare', titleKey: 'nav.compareTitle', icon: GitCompareArrows },
   { id: 'quiz', labelKey: 'nav.quiz', titleKey: 'nav.quizTitle', icon: Award },
+  { id: 'tools', labelKey: 'nav.tools', titleKey: 'nav.toolsTitle', icon: Wrench },
   { id: 'profile', labelKey: 'nav.profile', titleKey: 'nav.profileTitle', icon: SlidersHorizontal },
   { id: 'polls', labelKey: 'nav.polls', titleKey: 'nav.pollsTitle', icon: BarChart3 },
   { id: 'tutorial', labelKey: 'nav.tutorial', titleKey: 'nav.tutorialTitle', icon: Smartphone },
@@ -87,6 +90,7 @@ function getInitialTab(): AppTab {
     param === 'explore' ||
     param === 'compare' ||
     param === 'quiz' ||
+    param === 'tools' ||
     param === 'polls' ||
     param === 'profile' ||
     param === 'community' ||
@@ -370,7 +374,7 @@ export default function App() {
             PostosPT
           </button>
 
-          <nav aria-label={t('nav.mainAria')} className="flex items-center gap-3.5 xl:gap-5">
+          <nav aria-label={t('nav.mainAria')} className="flex items-center gap-3 xl:gap-4">
             {NAV_ITEMS.map((item) => {
               const isActive = activeTab === item.id;
               return (
@@ -379,7 +383,7 @@ export default function App() {
                   type="button"
                   onClick={() => handleSelectTab(item.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative py-2 text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  className={`relative py-2 text-xs xl:text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     isActive
                       ? 'text-[var(--md-primary)]'
                       : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
@@ -458,6 +462,8 @@ export default function App() {
             onMarkFlashcardKnown={handleMarkFlashcardKnown}
           />
         )}
+
+        {activeTab === 'tools' && <ToolsView />}
 
         {activeTab === 'polls' && <PollsView />}
 

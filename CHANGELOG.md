@@ -4,6 +4,19 @@ Todas as alterações e novidades da aplicação **PostosPT** (Guia Interativo d
 
 ---
 
+## v3.1.0 — Nova aba «Ferramentas» (7 módulos offline) e Efemérides «Neste Dia»
+
+- **Calculadora de Provas Físicas (PAF):** estimativa de nota (0–20) e estado Apto/Inapto por força (Exército, Marinha, Força Aérea, GNR e PSP), sexo e escalão etário.
+- **Montador de Barretes e Condecorações:** catálogo visual em SVG com ordenação automática por precedência oficial (3 por linha) e exportação em PNG.
+- **Kit de Terreno offline:** alfabeto fonético NATO, Código Morse com reprodução áudio, conversores de unidades (nós, milhas náuticas, pés, metros, mils/graus) e coordenadas WGS84 (DMS e UTM).
+- **Dicionário de Siglas e Acrónimos:** pesquisa instantânea offline com mais de 55 siglas militares, policiais, de emergência e OTAN.
+- **Guia de Boinas, Cursos e Especialidades:** ilustrações vetoriais das boinas portuguesas, cursos de elite e lemas oficiais.
+- **Toques de Clarim / Corneta e Protocolo de Bandeiras:** 5 toques sintetizados localmente via Web Audio API (Sentido, Alvorada, Continência, Rancho e Silêncio) + regras rápidas de hasteamento e meia-haste.
+- **Modo Estudo para Concursos (GNR / PSP / FA):** perguntas de escolha múltipla sobre Orgânica, Constituição (CRP), Hierarquia e Cultura Geral com explicações e recorde guardado localmente.
+- **Efemérides («Neste Dia»):** cartão discreto na aba **Patentes** com datas históricas e próximas comemorações.
+
+---
+
 ## v3.0.0 — PostosPT Estável (PT / EN / ES completo e polimento final)
 
 - **Saída oficial da fase Beta:** as 16 forças, 234 postos, PWA offline, Comparador, Quiz, Sondagens, Estatísticas, Tutorial e Changelog consolidados na **v3.0.0 estável**.

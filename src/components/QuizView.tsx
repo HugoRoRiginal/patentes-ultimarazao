@@ -34,6 +34,7 @@ import { RankInsignia } from './RankInsignia';
 import { FlashcardsView } from './FlashcardsView';
 import { useI18n } from '../i18n/I18nContext';
 import { localizeForce, localizeSubCategory } from '../i18n/contentTranslations';
+import { isUserPollAdmin, subscribePollAuth } from '../services/polls';
 import type { TranslationKey } from '../i18n/translations';
 
 interface QuizViewProps {
@@ -289,6 +290,9 @@ export const QuizView: React.FC<QuizViewProps> = ({
   const [shareStatus, setShareStatus] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
   const [challengeCopied, setChallengeCopied] = useState(false);
+  const [isFounderAdmin, setIsFounderAdmin] = useState(false);
+
+  useEffect(() => subscribePollAuth((user) => setIsFounderAdmin(isUserPollAdmin(user))), []);
 
   const resultRecordedRef = useRef(false);
   const autoAdvanceTimerRef = useRef<number | null>(null);
@@ -508,6 +512,8 @@ export const QuizView: React.FC<QuizViewProps> = ({
       maxStreak,
       userRankTitle: rankStatus.current.title,
       forceLabel,
+      isFounderAdmin,
+      founderBadgeLabel: t('profile.founderBadge'),
     });
     setSharing(false);
     if (result === 'shared') {

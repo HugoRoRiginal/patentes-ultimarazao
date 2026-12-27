@@ -26,6 +26,7 @@ const LINK_ICONS: Record<
   React.ComponentType<{ className?: string }>
 > = {
   goe: Users,
+  fbgrupo: Users,
   quartel: MessageCircle,
   tiktok: Music2,
   discord: Gamepad2,

@@ -1,5 +1,5 @@
 export interface CommunityLinkItem {
-  id: 'goe' | 'quartel' | 'tiktok' | 'discord' | 'github';
+  id: 'goe' | 'fbgrupo' | 'quartel' | 'tiktok' | 'discord' | 'github';
   label: string;
   subtitle: string;
   /** Preencher apenas com os endereços oficiais reais */
@@ -12,6 +12,12 @@ export const COMMUNITY_LINKS: CommunityLinkItem[] = [
     label: 'Página G.O.E',
     subtitle: 'Facebook · Comunidade e atualizações',
     url: 'https://www.facebook.com/share/1AaggEGHea/',
+  },
+  {
+    id: 'fbgrupo',
+    label: 'Grupo Facebook',
+    subtitle: 'Facebook · Grupo da comunidade',
+    url: 'https://www.facebook.com/groups/895544667177720',
   },
   {
     id: 'quartel',

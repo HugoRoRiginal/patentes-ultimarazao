@@ -1,0 +1,91 @@
+import React, { useState } from 'react';
+import {
+  Activity,
+  Award,
+  BookText,
+  Compass,
+  GraduationCap,
+  Shield,
+  Volume2,
+  Wrench,
+} from 'lucide-react';
+import { PafCalculatorTool } from './tools/PafCalculatorTool';
+import { RibbonRackTool } from './tools/RibbonRackTool';
+import { FieldKitTool } from './tools/FieldKitTool';
+import { AcronymsTool } from './tools/AcronymsTool';
+import { BeretsCoursesTool } from './tools/BeretsCoursesTool';
+import { BugleCallsTool } from './tools/BugleCallsTool';
+import { ExamPrepTool } from './tools/ExamPrepTool';
+
+type ToolSectionId =
+  | 'paf'
+  | 'barretes'
+  | 'terreno'
+  | 'siglas'
+  | 'boinas'
+  | 'toques'
+  | 'concursos';
+
+const TOOL_TABS: Array<{
+  id: ToolSectionId;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  { id: 'paf', label: 'Calculadora PAF', icon: Activity },
+  { id: 'barretes', label: 'Barretes', icon: Award },
+  { id: 'terreno', label: 'Kit Terreno', icon: Compass },
+  { id: 'siglas', label: 'Siglas', icon: BookText },
+  { id: 'boinas', label: 'Boinas & Cursos', icon: Shield },
+  { id: 'toques', label: 'Toques & Bandeira', icon: Volume2 },
+  { id: 'concursos', label: 'Concursos', icon: GraduationCap },
+];
+
+export const ToolsView: React.FC = () => {
+  const [activeTool, setActiveTool] = useState<ToolSectionId>('paf');
+
+  return (
+    <div className="max-w-5xl mx-auto w-full flex flex-col gap-5">
+      <header className="flex flex-col gap-2">
+        <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#f2cc4d]">
+          <Wrench className="w-4 h-4 shrink-0" />
+          <span>100% Offline · Utilitários & Referência Rápida</span>
+        </div>
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--md-on-surface)]">
+          Ferramentas e Instrução
+        </h1>
+      </header>
+
+      <div className="overflow-x-auto pb-1 -mx-1 px-1">
+        <div className="inline-flex gap-1.5 p-1.5 rounded-2xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] min-w-full sm:min-w-0">
+          {TOOL_TABS.map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTool === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTool(tab.id)}
+                className={`min-h-[40px] px-3.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  active
+                    ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)]'
+                    : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {activeTool === 'paf' && <PafCalculatorTool />}
+      {activeTool === 'barretes' && <RibbonRackTool />}
+      {activeTool === 'terreno' && <FieldKitTool />}
+      {activeTool === 'siglas' && <AcronymsTool />}
+      {activeTool === 'boinas' && <BeretsCoursesTool />}
+      {activeTool === 'toques' && <BugleCallsTool />}
+      {activeTool === 'concursos' && <ExamPrepTool />}
+    </div>
+  );
+};

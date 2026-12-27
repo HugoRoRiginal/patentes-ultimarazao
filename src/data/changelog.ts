@@ -10,12 +10,26 @@ export interface FeatureDirectoryGroup {
   items: string[];
 }
 
-export const APP_VERSION = '3.0.0';
+export const APP_VERSION = '3.1.0';
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.1.0',
+    dateLabel: 'Atualização atual',
+    title: 'Nova aba «Ferramentas» (7 módulos offline) e Efemérides «Neste Dia»',
+    highlights: [
+      'Calculadora de Provas Físicas (PAF) para Exército, Marinha, Força Aérea, GNR e PSP com estimativa de nota (0–20) e estado Apto/Inapto.',
+      'Simulador de Barretes e Condecorações portuguesas com ordem de precedência automática e exportação em PNG.',
+      'Kit de Terreno offline: alfabeto fonético NATO, Código Morse com áudio, conversor de unidades (nós, NM, pés, mils) e coordenadas WGS84 (DMS e UTM).',
+      'Dicionário instantâneo de 55+ siglas e acrónimos (EMGFA, UEP, CFT, NEP, RDM, SIOPS, EOD, etc.) com filtros por área.',
+      'Guia visual de Boinas (SVG), Cursos/Especialidades e lemas oficiais + Toques de Clarim sintetizados offline (Alvorada, Silêncio, Sentido, Continência, Rancho) e protocolo de bandeiras.',
+      'Modo Estudo para Concursos (GNR / PSP / FA) com perguntas sobre Orgânica, Constituição (CRP), Hierarquia e Cultura Geral.',
+      'Cartão discreto de Efemérides («Neste Dia») no topo da aba Patentes com datas históricas das Forças Armadas e de Segurança.',
+    ],
+  },
+  {
     version: '3.0.0',
-    dateLabel: 'Versão estável',
+    dateLabel: 'Versão anterior',
     title: 'PostosPT v3.0 Estável — PT / EN / ES completo e polimento final',
     highlights: [
       'Saída oficial da fase Beta: as 16 forças, 234 postos, PWA offline, Comparador, Quiz, Sondagens, Estatísticas, Tutorial e Changelog consolidados na v3.0.0 estável.',

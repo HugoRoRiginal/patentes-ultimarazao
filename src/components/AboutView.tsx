@@ -84,6 +84,7 @@ const APP_PILLARS: Array<{
 export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onOpenGlossary }) => {
   const { t, lang, countryName, natureLabel } = useI18n();
   const [linkCopied, setLinkCopied] = useState(false);
+  const goeLink = COMMUNITY_LINKS.find((item) => item.id === 'goe');
 
   const handleCopyAppLink = async () => {
     const appUrl = typeof window !== 'undefined' ? window.location.origin : '';
@@ -148,6 +149,55 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onOpenGlossary
             </div>
             <div className="text-[11px] text-[var(--md-on-surface-variant)] mt-0.5">{t('about.statOffline')}</div>
           </div>
+        </div>
+      </section>
+
+      {/* G.O.E: Última Razão PT — Page Tribute Card */}
+      <section className="rounded-3xl border border-[#d4af5a]/35 bg-[var(--md-surface-container)] p-5 sm:p-6 flex flex-col gap-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-3 min-w-0">
+            <div className="w-11 h-11 rounded-2xl bg-[#d4af5a]/15 border border-[#d4af5a]/40 text-[#f2cc4d] flex items-center justify-center shrink-0">
+              <Shield className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-lg sm:text-xl font-bold text-[var(--md-on-surface)]">
+                  {t('about.goeTitle')}
+                </h2>
+                <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#d4af5a]/15 border border-[#d4af5a]/35 text-[#f2cc4d] tabular-nums">
+                  {t('about.goeFollowers')}
+                </span>
+              </div>
+              <p className="text-xs font-semibold text-[#e5c86b] mt-1">
+                {t('about.goeBadge')}
+              </p>
+            </div>
+          </div>
+
+          {goeLink?.url && (
+            <a
+              href={goeLink.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => void recordCommunityLinkClick('goe')}
+              className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#d4af5a]/18 border border-[#d4af5a]/50 hover:bg-[#d4af5a]/28 text-xs font-bold text-[#f2cc4d] inline-flex items-center gap-1.5 shrink-0 transition-colors"
+            >
+              {t('about.goeCta')}
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          )}
+        </div>
+
+        <div className="rounded-2xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)]/50 p-4 flex flex-col gap-2">
+          <p className="text-sm font-bold text-[#f2cc4d]">
+            {t('about.goeMotto')}
+          </p>
+          <p className="text-xs sm:text-sm text-[var(--md-on-surface)]/90 leading-relaxed">
+            {t('about.goeBio')}
+          </p>
+          <p className="text-xs italic text-[var(--md-on-surface-variant)]">
+            {t('about.goeNote')}
+          </p>
         </div>
       </section>
 

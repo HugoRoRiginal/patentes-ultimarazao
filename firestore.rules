@@ -61,7 +61,7 @@ service cloud.firestore {
     }
 
     function isValidLinkId(id) {
-      return id is string && id.size() >= 3 && id.size() <= 16 && id in ['goe', 'quartel', 'tiktok', 'discord', 'github'];
+      return id is string && id.size() >= 3 && id.size() <= 16 && id in ['goe', 'fbgrupo', 'quartel', 'tiktok', 'discord', 'github'];
     }
 
     function isValidClickId(id) {

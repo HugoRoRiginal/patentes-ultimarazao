@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bookmark,
   Check,
@@ -29,6 +29,7 @@ import { RankInsignia } from './RankInsignia';
 import { LanguageSelector } from './LanguageSelector';
 import { useI18n } from '../i18n/I18nContext';
 import { ACHIEVEMENT_TRANSLATIONS } from '../i18n/contentTranslations';
+import { isUserPollAdmin, subscribePollAuth } from '../services/polls';
 
 interface ProfileViewProps {
   progress: UserProgress;
@@ -49,6 +50,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 }) => {
   const { t, lang } = useI18n();
   const rankSvgRef = useRef<SVGSVGElement | null>(null);
+  const [isFounderAdmin, setIsFounderAdmin] = useState(false);
   const [sharingProfile, setSharingProfile] = useState(false);
   const [shareProfileMsg, setShareProfileMsg] = useState<string | null>(null);
   const [exportedCode, setExportedCode] = useState<string | null>(null);
@@ -60,6 +62,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     text: string;
   } | null>(null);
 
+  useEffect(() => subscribePollAuth((user) => setIsFounderAdmin(isUserPollAdmin(user))), []);
+
   const achievements = useMemo(() => getAchievements(progress), [progress]);
   const unlockedCount = achievements.filter((a) => a.unlocked).length;
 
@@ -67,7 +71,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     if (sharingProfile) return;
     setSharingProfile(true);
     setShareProfileMsg(null);
-    const result = await shareOrDownloadProfileCard(progress, rankSvgRef.current);
+    const result = await shareOrDownloadProfileCard(progress, rankSvgRef.current, {
+      isFounderAdmin,
+      founderBadgeLabel: t('profile.founderBadge'),
+    });
     setSharingProfile(false);
     if (result === 'shared') {
       setShareProfileMsg(t('profile.cardReady'));
@@ -156,14 +163,19 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <RankInsignia spec={rankStatus.current.insignia} size="md" svgRef={rankSvgRef} />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-[11px] font-medium text-[var(--md-primary)] flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5" />
+            <div className="text-[11px] font-medium text-[var(--md-primary)] flex flex-wrap items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
               <span>
                 {t('profile.rankEyebrow', {
                   level: rankStatus.levelIndex,
                   total: rankStatus.totalLevels,
                 })}
               </span>
+              {isFounderAdmin && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#f2cc4d]/18 border border-[#f2cc4d]/60 text-[10px] font-mono font-bold uppercase tracking-wide text-[#f2cc4d]">
+                  ★ {t('profile.founderBadge')}
+                </span>
+              )}
             </div>
             <h1 className="text-2xl font-bold text-[var(--md-on-surface)] mt-0.5 truncate">
               {rankStatus.current.title}

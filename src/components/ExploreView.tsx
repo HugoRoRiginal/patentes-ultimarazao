@@ -8,6 +8,7 @@ import { recordCommunityLinkClick } from '../services/linkClickTracker';
 import { RankInsignia } from './RankInsignia';
 import { VisualIdentifierPanel } from './VisualIdentifierPanel';
 import { InstallHeroBanner } from './InstallHeroBanner';
+import { EphemerisCard } from './EphemerisCard';
 import { useI18n } from '../i18n/I18nContext';
 import { localizeForce, localizeSubCategory } from '../i18n/contentTranslations';
 
@@ -104,6 +105,9 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
     <div className="flex flex-col gap-6">
       {/* Install prompt banner shown on the main landing tab (hidden when already installed) */}
       <InstallHeroBanner onOpenTutorial={onOpenTutorial} />
+
+      {/* Discreet historical milestone card ("Neste Dia") */}
+      <EphemerisCard />
 
       {/* Intro Hero Cover Banner */}
       <section className="relative overflow-hidden rounded-3xl bg-[#0d1924] min-h-[240px] sm:min-h-[290px] p-5 sm:p-7 flex flex-col justify-between gap-6 border border-white/10 shadow-lg">

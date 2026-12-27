@@ -652,6 +652,7 @@ export const COMMUNITY_SUBTITLE_TRANSLATIONS: Record<
   LocalizedPair<string>
 > = {
   goe: { en: 'Facebook · Community & updates', es: 'Facebook · Comunidad y novedades' },
+  fbgrupo: { en: 'Facebook · Community group', es: 'Facebook · Grupo de la comunidad' },
   quartel: { en: 'Messenger · News & content', es: 'Messenger · Novedades y contenidos' },
   tiktok: { en: '@g.o.e.tuga · Videos about ranks', es: '@g.o.e.tuga · Vídeos sobre rangos' },
   discord: { en: 'Discord · Our Gaming base & community', es: 'Discord · Nuestra base Gaming y comunidad' },
