@@ -5,6 +5,7 @@ import {
   serverTimestamp,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from './firebase';
+import { isAnalyticsEnabled } from './analyticsConsent';
 import type { CommunityLinkItem } from '../data/community';
 
 export type CommunityLinkId = CommunityLinkItem['id'];
@@ -210,6 +211,7 @@ export async function fetchLinkClicks(): Promise<LinkClicksSnapshot> {
 
 export async function recordCommunityLinkClick(linkId: CommunityLinkId): Promise<void> {
   if (typeof window === 'undefined') return;
+  if (!isAnalyticsEnabled()) return;
 
   // Optimistic local update for immediate feedback if user opens Sondagens e Estatísticas right after
   const optimisticCounts: LinkClickCounts = {

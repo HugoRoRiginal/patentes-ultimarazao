@@ -21,6 +21,7 @@ import { APP_VERSION } from '../data/changelog';
 import { COMMUNITY_LINKS } from '../data/community';
 import { recordCommunityLinkClick } from '../services/linkClickTracker';
 import { InstallCounterCard } from './InstallCounterCard';
+import { AboutLegalSections } from './AboutLegalSections';
 import { useI18n } from '../i18n/I18nContext';
 import { localizeCommunitySubtitle } from '../i18n/contentTranslations';
 import type { TranslationKey } from '../i18n/translations';
@@ -274,16 +275,8 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onOpenGlossary
         </div>
       </section>
 
-      {/* Independent Project Disclaimer (moved from Novidades, covering PT & BR) */}
-      <section className="rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-secondary-container)]/75 text-[var(--md-on-secondary-container)] p-5 flex items-start gap-3">
-        <Info className="w-5 h-5 text-[var(--md-primary)] shrink-0 mt-0.5" />
-        <div className="text-xs leading-relaxed">
-          <h2 className="text-sm font-bold text-[var(--md-on-surface)] mb-1">
-            {t('about.disclaimerTitle')}
-          </h2>
-          <p>{t('about.disclaimerBody')}</p>
-        </div>
-      </section>
+      {/* Independent Project Disclaimer, Calculators Guidance & Privacy Policy */}
+      <AboutLegalSections />
 
       {/* Live Anonymous Install Counter (moved from Novidades) */}
       <InstallCounterCard />

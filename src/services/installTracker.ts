@@ -6,6 +6,7 @@ import {
   type Timestamp,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from './firebase';
+import { isAnalyticsEnabled } from './analyticsConsent';
 
 export type InstallPlatform = 'android' | 'ios' | 'desktop' | 'other';
 export type InstallSource = 'appinstalled' | 'standalone';
@@ -293,6 +294,7 @@ export async function recordInstallIfNeeded(
   source: InstallSource
 ): Promise<boolean> {
   if (typeof window === 'undefined') return false;
+  if (!isAnalyticsEnabled()) return false;
 
   if (isDeviceRecorded()) {
     safeRemoveStorage(STORAGE_INSTALL_PENDING_KEY);
@@ -419,9 +421,9 @@ export function initInstallTracking(): () => void {
   });
 
   const pending = getPendingSource();
-  if (standalone && !isDeviceRecorded()) {
+  if (isAnalyticsEnabled() && standalone && !isDeviceRecorded()) {
     void recordInstallIfNeeded('standalone');
-  } else if (pending && !isDeviceRecorded()) {
+  } else if (isAnalyticsEnabled() && pending && !isDeviceRecorded()) {
     void recordInstallIfNeeded(pending);
   } else if (!hasFetchedOnce) {
     void fetchInstallCount();
@@ -434,7 +436,7 @@ export function initInstallTracking(): () => void {
 
   const handleOnline = () => {
     const retrySource = getPendingSource() ?? (isRunningInstalled() ? 'standalone' : null);
-    if (retrySource && !isDeviceRecorded()) {
+    if (isAnalyticsEnabled() && retrySource && !isDeviceRecorded()) {
       void recordInstallIfNeeded(retrySource);
     } else {
       void fetchInstallCount();

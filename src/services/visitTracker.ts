@@ -5,6 +5,7 @@ import {
   serverTimestamp,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from './firebase';
+import { isAnalyticsEnabled } from './analyticsConsent';
 
 export const VISIT_COUNTRY_CODES = [
   'PT',
@@ -558,6 +559,7 @@ export async function fetchVisitStats(): Promise<VisitStatsSnapshot> {
 
 export async function recordVisitOncePerSession(): Promise<boolean> {
   if (typeof window === 'undefined') return false;
+  if (!isAnalyticsEnabled()) return false;
 
   const todayKey = getUtcDateKey();
   if (safeGetSession(SESSION_RECORDED_KEY) === todayKey) {
@@ -660,7 +662,11 @@ export function initVisitTracking(): () => void {
 
   const runInitialSync = async () => {
     const todayKey = getUtcDateKey();
-    if (safeGetSession(SESSION_RECORDED_KEY) !== todayKey && navigator.onLine) {
+    if (
+      isAnalyticsEnabled() &&
+      safeGetSession(SESSION_RECORDED_KEY) !== todayKey &&
+      navigator.onLine
+    ) {
       await recordVisitOncePerSession();
     }
     await fetchVisitStats();

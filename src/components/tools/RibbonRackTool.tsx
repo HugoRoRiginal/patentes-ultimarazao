@@ -140,7 +140,11 @@ export const RibbonRackTool: React.FC = () => {
 
     ctx.fillStyle = '#c3d4e4';
     ctx.font = '500 13px system-ui, sans-serif';
-    ctx.fillText(`${orderedSelected.length} condecorações por ordem de precedência`, W / 2, H - 30);
+    ctx.fillText(`${orderedSelected.length} condecorações por ordem de precedência`, W / 2, H - 40);
+
+    ctx.fillStyle = 'rgba(242,204,77,0.75)';
+    ctx.font = '500 11px system-ui, sans-serif';
+    ctx.fillText('Simulação ilustrativa — PostosPT · Sem valor oficial.', W / 2, H - 22);
 
     const url = canvas.toDataURL('image/png');
     const a = document.createElement('a');
