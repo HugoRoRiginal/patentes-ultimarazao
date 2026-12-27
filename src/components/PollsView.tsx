@@ -35,6 +35,7 @@ import { VisitsDashboardCard } from './VisitsDashboardCard';
 import { LinkClicksCard } from './LinkClicksCard';
 import { useI18n } from '../i18n/I18nContext';
 import { POLL_ADMIN_COPY } from '../i18n/contentTranslations';
+import { CollapsibleCard } from './CollapsibleCard';
 
 export const PollsView: React.FC = () => {
   const { t, lang, locale } = useI18n();
@@ -373,7 +374,7 @@ export const PollsView: React.FC = () => {
 
       {/* Poll List */}
       <div className="flex flex-col gap-5">
-        {polls.map((poll) => {
+        {polls.map((poll, pollIdx) => {
           const votedOptionId = userVotes[poll.id];
           const hasVoted = Boolean(votedOptionId);
           const pendingChoice = selections[poll.id];
@@ -387,91 +388,85 @@ export const PollsView: React.FC = () => {
           const pollFeedback = feedback?.pollId === poll.id ? feedback : null;
 
           return (
-            <article
+            <CollapsibleCard
               key={poll.id}
-              className="rounded-3xl border border-[#d4af5a]/30 bg-[var(--md-surface-container)] p-5 sm:p-6 shadow-md flex flex-col gap-5"
+              defaultOpen={pollIdx === 0}
+              className="!rounded-3xl !border-[#d4af5a]/30 shadow-md"
+              title={poll.question}
+              badge={
+                <span
+                  className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md border ${
+                    isOpen
+                      ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                      : 'bg-[var(--md-surface-container-low)] border-[var(--md-outline-variant)] text-[var(--md-on-surface-variant)]'
+                  }`}
+                >
+                  {isOpen ? t('polls.open') : t('polls.closed')}
+                </span>
+              }
+              subtitle={
+                <span className="font-mono font-semibold tabular-nums text-[#e5c86b]">
+                  {poll.totalVotes.toLocaleString(locale)}{' '}
+                  {poll.totalVotes === 1 ? t('polls.vote') : t('polls.votes')}
+                </span>
+              }
+              bodyClassName="flex flex-col gap-4"
             >
-              {/* Poll Header */}
-              <div className="flex flex-col gap-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-lg border ${
-                        isOpen
-                          ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                          : 'bg-[var(--md-surface-container-low)] border-[var(--md-outline-variant)] text-[var(--md-on-surface-variant)]'
-                      }`}
-                    >
-                      <BarChart3 className="w-3 h-3" />
-                      {isOpen ? t('polls.open') : t('polls.closed')}
-                    </span>
-                    <span className="font-mono text-xs font-semibold tabular-nums text-[#e5c86b]">
-                      {poll.totalVotes.toLocaleString(locale)}{' '}
-                      {poll.totalVotes === 1 ? t('polls.vote') : t('polls.votes')}
-                    </span>
-                  </div>
-
-                  {isAdmin && (
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        disabled={adminBusy}
-                        onClick={() => void handleTogglePollStatus(poll)}
-                        className="px-2.5 py-1 rounded-lg bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-[11px] font-semibold text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)] inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
-                      >
-                        {isOpen ? (
-                          <>
-                            <Lock className="w-3 h-3" />
-                            {t('polls.closePoll')}
-                          </>
-                        ) : (
-                          <>
-                            <Unlock className="w-3 h-3" />
-                            {t('polls.reopenPoll')}
-                          </>
-                        )}
-                      </button>
-                      {!poll.isBuiltIn && (
-                        <>
-                          {confirmDeletePollId === poll.id ? (
-                            <div className="inline-flex items-center gap-1">
-                              <button
-                                type="button"
-                                disabled={adminBusy}
-                                onClick={() => void handleDeletePoll(poll)}
-                                className="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-500/50 text-[11px] font-bold text-rose-300 cursor-pointer"
-                              >
-                                {t('polls.confirm')}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setConfirmDeletePollId(null)}
-                                className="px-2 py-1 rounded-lg text-[11px] text-[var(--md-on-surface-variant)] cursor-pointer"
-                              >
-                                {t('common.cancel')}
-                              </button>
-                            </div>
-                          ) : (
-                            <button
-                              type="button"
-                              disabled={adminBusy}
-                              onClick={() => setConfirmDeletePollId(poll.id)}
-                              aria-label={adminCopy.deletePollAria}
-                              className="p-1.5 rounded-lg bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface-variant)] hover:text-rose-300 cursor-pointer"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          )}
-                        </>
+              {isAdmin && (
+                <div className="flex flex-wrap items-center justify-end gap-1.5">
+                  <button
+                    type="button"
+                    disabled={adminBusy}
+                    onClick={() => void handleTogglePollStatus(poll)}
+                    className="px-2.5 py-1 rounded-lg bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-[11px] font-semibold text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)] inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                  >
+                    {isOpen ? (
+                      <>
+                        <Lock className="w-3 h-3" />
+                        {t('polls.closePoll')}
+                      </>
+                    ) : (
+                      <>
+                        <Unlock className="w-3 h-3" />
+                        {t('polls.reopenPoll')}
+                      </>
+                    )}
+                  </button>
+                  {!poll.isBuiltIn && (
+                    <>
+                      {confirmDeletePollId === poll.id ? (
+                        <div className="inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            disabled={adminBusy}
+                            onClick={() => void handleDeletePoll(poll)}
+                            className="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-500/50 text-[11px] font-bold text-rose-300 cursor-pointer"
+                          >
+                            {t('polls.confirm')}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeletePollId(null)}
+                            className="px-2 py-1 rounded-lg text-[11px] text-[var(--md-on-surface-variant)] cursor-pointer"
+                          >
+                            {t('common.cancel')}
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={adminBusy}
+                          onClick={() => setConfirmDeletePollId(poll.id)}
+                          aria-label={adminCopy.deletePollAria}
+                          className="p-1.5 rounded-lg bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface-variant)] hover:text-rose-300 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
                       )}
-                    </div>
+                    </>
                   )}
                 </div>
-
-                <h2 className="text-lg sm:text-xl font-bold text-[var(--md-on-surface)] leading-snug text-center py-1">
-                  {poll.question}
-                </h2>
-              </div>
+              )}
 
               {/* Options List (Messenger-inspired rows with visible public bars + counts) */}
               <div className="flex flex-col gap-3">
@@ -657,7 +652,7 @@ export const PollsView: React.FC = () => {
                   {poll.sourceNote}
                 </p>
               )}
-            </article>
+            </CollapsibleCard>
           );
         })}
       </div>
@@ -668,22 +663,14 @@ export const PollsView: React.FC = () => {
       {/* Community Link Clicks Analytics */}
       <LinkClicksCard />
 
-      {/* Admin Management Panel (discreet at the bottom) */}
-      <section className="rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container)] p-5 flex flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <ShieldCheck className="w-5 h-5 text-[#f2cc4d] shrink-0" />
-            <div>
-              <h2 className="text-sm font-bold text-[var(--md-on-surface)]">
-                {t('polls.adminTitle')}
-              </h2>
-              <p className="text-[11px] text-[var(--md-on-surface-variant)]">
-                {isAdmin
-                  ? t('polls.adminActive')
-                  : t('polls.adminHint')}
-              </p>
-            </div>
-          </div>
+      {/* Admin Management Panel (minimizable, discreet at the bottom) */}
+      <CollapsibleCard
+        icon={<ShieldCheck className="w-5 h-5 text-[#f2cc4d]" />}
+        title={t('polls.adminTitle')}
+        subtitle={isAdmin ? t('polls.adminActive') : t('polls.adminHint')}
+        bodyClassName="flex flex-col gap-4"
+      >
+        <div className="flex flex-wrap items-center justify-end gap-2">
 
           {currentUser ? (
             <div className="flex items-center gap-2">
@@ -815,7 +802,7 @@ export const PollsView: React.FC = () => {
             </button>
           </form>
         )}
-      </section>
+      </CollapsibleCard>
     </div>
   );
 };

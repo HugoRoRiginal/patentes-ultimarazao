@@ -30,6 +30,7 @@ import { LanguageSelector } from './LanguageSelector';
 import { useI18n } from '../i18n/I18nContext';
 import { ACHIEVEMENT_TRANSLATIONS } from '../i18n/contentTranslations';
 import { isUserPollAdmin, subscribePollAuth } from '../services/polls';
+import { CollapsibleCard } from './CollapsibleCard';
 
 interface ProfileViewProps {
   progress: UserProgress;
@@ -220,34 +221,30 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         </div>
       </section>
 
-      {/* Language Selector Card */}
-      <section className="rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container)] p-5 sm:p-6 flex flex-col gap-3">
-        <div className="flex items-start gap-2.5">
-          <Globe className="w-4 h-4 text-[var(--md-primary)] shrink-0 mt-0.5" />
-          <div>
-            <h2 className="text-sm font-bold text-[var(--md-on-surface)]">{t('lang.label')}</h2>
-            <p className="text-xs text-[var(--md-on-surface-variant)] mt-0.5 leading-relaxed">
-              {t('lang.hint')}
-            </p>
-          </div>
-        </div>
+      {/* Language Selector Card (minimizable) */}
+      <CollapsibleCard
+        icon={<Globe className="w-4 h-4 text-[var(--md-primary)]" />}
+        title={t('lang.label')}
+        subtitle={t('lang.hint')}
+        badge={
+          <span className="font-mono text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-md bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-[#f2cc4d]">
+            {lang}
+          </span>
+        }
+      >
         <LanguageSelector variant="segmented" />
-      </section>
+      </CollapsibleCard>
 
-      {/* Achievements / Medals */}
-      <section className="rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container)] p-5 sm:p-6 flex flex-col gap-4">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Medal className="w-4 h-4 text-[var(--md-primary)]" />
-            <h2 className="text-base font-bold text-[var(--md-on-surface)]">
-              {t('profile.achievements')}
-            </h2>
-          </div>
-          <span className="text-xs font-mono tabular-nums text-[var(--md-primary)] font-semibold">
+      {/* Achievements / Medals (minimizable) */}
+      <CollapsibleCard
+        icon={<Medal className="w-4 h-4 text-[var(--md-primary)]" />}
+        title={t('profile.achievements')}
+        badge={
+          <span className="text-[11px] font-mono tabular-nums text-[#f2cc4d] font-bold">
             {unlockedCount}/{achievements.length}
           </span>
-        </div>
-
+        }
+      >
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
           {achievements.map((item) => {
             const tr = lang !== 'pt' ? ACHIEVEMENT_TRANSLATIONS[item.id]?.[lang] : undefined;
@@ -294,22 +291,20 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             );
           })}
         </div>
-      </section>
+      </CollapsibleCard>
 
-      {/* Saved Favorites */}
-      <section className="rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container)] p-5 sm:p-6 flex flex-col gap-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Bookmark className="w-4 h-4 text-[var(--md-primary)]" />
-            <h2 className="text-base font-bold text-[var(--md-on-surface)]">{t('profile.savedRanks')}</h2>
-          </div>
-          <span className="text-xs font-mono tabular-nums text-[var(--md-on-surface-variant)]">
+      {/* Saved Favorites (minimizable) */}
+      <CollapsibleCard
+        icon={<Bookmark className="w-4 h-4 text-[var(--md-primary)]" />}
+        title={t('profile.savedRanks')}
+        badge={
+          <span className="text-[11px] font-mono tabular-nums text-[var(--md-on-surface-variant)]">
             {favoriteRanks.length}
           </span>
-        </div>
-
+        }
+      >
         {favoriteRanks.length === 0 ? (
-          <div className="rounded-xl bg-[var(--md-surface-container-low)] p-6 text-center text-xs text-[var(--md-on-surface-variant)]">
+          <div className="rounded-xl bg-[var(--md-surface-container-low)] p-5 text-center text-xs text-[var(--md-on-surface-variant)]">
             {t('profile.savedEmpty')}
           </div>
         ) : (
@@ -339,18 +334,24 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             })}
           </div>
         )}
-      </section>
+      </CollapsibleCard>
 
-      {/* Progress & Reset */}
-      <section className="rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container)] p-5 sm:p-6 flex flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-base font-bold text-[var(--md-on-surface)]">
-            {t('profile.progressTitle')}
-          </h2>
+      {/* Progress & Reset (minimizable) */}
+      <CollapsibleCard
+        icon={<Flame className={`w-4 h-4 ${activeDailyStreak > 0 ? 'text-amber-400' : 'text-[var(--md-primary)]'}`} />}
+        title={t('profile.progressTitle')}
+        badge={
+          <span className="text-[11px] font-mono tabular-nums text-[#f2cc4d] font-bold">
+            {accuracy}%
+          </span>
+        }
+        bodyClassName="flex flex-col gap-4"
+      >
+        <div className="flex justify-end">
           <button
             type="button"
             onClick={onResetProgress}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container-low)] text-xs font-medium text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)] inline-flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[36px] px-3.5 py-1.5 rounded-xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container-low)] text-xs font-medium text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)] inline-flex items-center gap-1.5 cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             {t('profile.resetBtn')}
@@ -410,181 +411,176 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             </div>
           </div>
         </div>
+      </CollapsibleCard>
 
-        {/* Quiz feedback preferences */}
-        <div className="pt-4 border-t border-[var(--md-outline-variant)] flex flex-col gap-3">
-          <div>
-            <h3 className="text-sm font-bold text-[var(--md-on-surface)]">
-              {t('profile.feedbackTitle')}
-            </h3>
-            <p className="text-xs text-[var(--md-on-surface-variant)] mt-0.5 leading-relaxed">
-              {t('profile.feedbackSub')}
-            </p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              role="switch"
-              aria-checked={feedbackPrefs.soundEnabled}
-              onClick={() =>
-                onChangeFeedbackPrefs({
-                  ...feedbackPrefs,
-                  soundEnabled: !feedbackPrefs.soundEnabled,
-                })
-              }
-              className="min-h-[46px] px-4 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] flex items-center justify-between gap-3 cursor-pointer"
-            >
-              <span className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--md-on-surface)]">
-                <Volume2 className="w-4 h-4 text-[var(--md-primary)]" />
-                {t('profile.sound')}
-              </span>
-              <span
-                className={`text-[11px] font-mono font-bold ${
-                  feedbackPrefs.soundEnabled ? 'text-[var(--md-primary)]' : 'text-[var(--md-on-surface-variant)]'
-                }`}
-              >
-                {feedbackPrefs.soundEnabled ? t('profile.onM') : t('profile.off')}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              role="switch"
-              aria-checked={feedbackPrefs.hapticsEnabled}
-              onClick={() =>
-                onChangeFeedbackPrefs({
-                  ...feedbackPrefs,
-                  hapticsEnabled: !feedbackPrefs.hapticsEnabled,
-                })
-              }
-              className="min-h-[46px] px-4 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] flex items-center justify-between gap-3 cursor-pointer"
-            >
-              <span className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--md-on-surface)]">
-                <Smartphone className="w-4 h-4 text-[var(--md-primary)]" />
-                {t('profile.haptics')}
-              </span>
-              <span
-                className={`text-[11px] font-mono font-bold ${
-                  feedbackPrefs.hapticsEnabled ? 'text-[var(--md-primary)]' : 'text-[var(--md-on-surface-variant)]'
-                }`}
-              >
-                {feedbackPrefs.hapticsEnabled ? t('profile.onF') : t('profile.off')}
-              </span>
-            </button>
-          </div>
-        </div>
-
-        {/* Backup & Restore Progress (no account required) */}
-        <div className="pt-4 border-t border-[var(--md-outline-variant)] flex flex-col gap-3">
-          <div>
-            <h3 className="text-sm font-bold text-[var(--md-on-surface)]">
-              {t('profile.backupTitle')}
-            </h3>
-            <p className="text-xs text-[var(--md-on-surface-variant)] mt-0.5 leading-relaxed">
-              {t('profile.backupSub')}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onClick={() => void handleExport()}
-              className="min-h-[42px] px-4 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-xs font-semibold text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)] inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
-            >
-              <Download className="w-3.5 h-3.5 text-[var(--md-primary)]" />
-              {t('profile.exportBtn')}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setShowImport((v) => !v);
-                setExportedCode(null);
-                setBackupMessage(null);
-              }}
-              className="min-h-[42px] px-4 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-xs font-semibold text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)] inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
-            >
-              <Upload className="w-3.5 h-3.5 text-[var(--md-primary)]" />
-              {t('profile.importBtn')}
-            </button>
-          </div>
-
-          {exportedCode && (
-            <div className="rounded-xl bg-[var(--md-surface-container-low)] p-3 flex flex-col gap-2">
-              <textarea
-                readOnly
-                value={exportedCode}
-                rows={3}
-                aria-label={t('profile.copyCode')}
-                onFocus={(e) => e.currentTarget.select()}
-                className="w-full rounded-lg bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] p-2.5 font-mono text-[11px] text-[var(--md-on-surface)] break-all resize-none focus:outline-none focus:ring-1 focus:ring-[var(--md-primary)]"
-              />
-              <button
-                type="button"
-                onClick={() => void handleCopyAgain()}
-                className="self-end min-h-[36px] px-3.5 rounded-lg bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-              >
-                {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                {copied ? t('common.copied') : t('profile.copyCode')}
-              </button>
-            </div>
-          )}
-
-          {showImport && (
-            <div className="rounded-xl bg-[var(--md-surface-container-low)] p-3 flex flex-col gap-2">
-              <textarea
-                value={importText}
-                onChange={(e) => setImportText(e.target.value)}
-                rows={3}
-                placeholder={t('profile.importPlaceholder')}
-                aria-label={t('profile.importPlaceholder')}
-                className="w-full rounded-lg bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] p-2.5 font-mono text-[11px] text-[var(--md-on-surface)] placeholder:text-[var(--md-on-surface-variant)] resize-none focus:outline-none focus:ring-1 focus:ring-[var(--md-primary)]"
-              />
-              <div className="flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowImport(false);
-                    setImportText('');
-                    setBackupMessage(null);
-                  }}
-                  className="min-h-[36px] px-3 rounded-lg text-xs font-medium text-[var(--md-on-surface-variant)] hover:bg-[var(--md-surface-container-high)] cursor-pointer"
-                >
-                  {t('common.cancel')}
-                </button>
-                <button
-                  type="button"
-                  disabled={!importText.trim()}
-                  onClick={handleImport}
-                  className="min-h-[36px] px-4 rounded-lg bg-[var(--md-primary)] text-[var(--md-on-primary)] text-xs font-bold disabled:opacity-45 cursor-pointer"
-                >
-                  {t('profile.applyBackup')}
-                </button>
-              </div>
-            </div>
-          )}
-
-          {backupMessage && (
-            <p
-              className={`text-xs ${
-                backupMessage.tone === 'ok'
-                  ? 'text-[var(--md-primary)]'
-                  : 'text-[var(--md-error)]'
+      {/* Quiz feedback preferences (minimizable) */}
+      <CollapsibleCard
+        icon={<Volume2 className="w-4 h-4 text-[var(--md-primary)]" />}
+        title={t('profile.feedbackTitle')}
+        subtitle={t('profile.feedbackSub')}
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={feedbackPrefs.soundEnabled}
+            onClick={() =>
+              onChangeFeedbackPrefs({
+                ...feedbackPrefs,
+                soundEnabled: !feedbackPrefs.soundEnabled,
+              })
+            }
+            className="min-h-[46px] px-4 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] flex items-center justify-between gap-3 cursor-pointer"
+          >
+            <span className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--md-on-surface)]">
+              <Volume2 className="w-4 h-4 text-[var(--md-primary)]" />
+              {t('profile.sound')}
+            </span>
+            <span
+              className={`text-[11px] font-mono font-bold ${
+                feedbackPrefs.soundEnabled ? 'text-[var(--md-primary)]' : 'text-[var(--md-on-surface-variant)]'
               }`}
             >
-              {backupMessage.text}
-            </p>
-          )}
-        </div>
-      </section>
+              {feedbackPrefs.soundEnabled ? t('profile.onM') : t('profile.off')}
+            </span>
+          </button>
 
-      {/* Independent Project Disclaimer */}
-      <footer className="rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container)]/80 px-4 py-3.5 text-[11px] text-[var(--md-on-surface-variant)] leading-relaxed flex items-start gap-2.5">
-        <Info className="w-4 h-4 text-[var(--md-primary)] shrink-0 mt-0.5" />
-        <span>
-          <strong className="text-[var(--md-on-surface)]">{t('profile.disclaimerLabel')}</strong>{' '}
+          <button
+            type="button"
+            role="switch"
+            aria-checked={feedbackPrefs.hapticsEnabled}
+            onClick={() =>
+              onChangeFeedbackPrefs({
+                ...feedbackPrefs,
+                hapticsEnabled: !feedbackPrefs.hapticsEnabled,
+              })
+            }
+            className="min-h-[46px] px-4 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] flex items-center justify-between gap-3 cursor-pointer"
+          >
+            <span className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--md-on-surface)]">
+              <Smartphone className="w-4 h-4 text-[var(--md-primary)]" />
+              {t('profile.haptics')}
+            </span>
+            <span
+              className={`text-[11px] font-mono font-bold ${
+                feedbackPrefs.hapticsEnabled ? 'text-[var(--md-primary)]' : 'text-[var(--md-on-surface-variant)]'
+              }`}
+            >
+              {feedbackPrefs.hapticsEnabled ? t('profile.onF') : t('profile.off')}
+            </span>
+          </button>
+        </div>
+      </CollapsibleCard>
+
+      {/* Backup & Restore Progress (minimizable) */}
+      <CollapsibleCard
+        icon={<Download className="w-4 h-4 text-[var(--md-primary)]" />}
+        title={t('profile.backupTitle')}
+        subtitle={t('profile.backupSub')}
+        bodyClassName="flex flex-col gap-3"
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={() => void handleExport()}
+            className="min-h-[42px] px-4 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-xs font-semibold text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)] inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+          >
+            <Download className="w-3.5 h-3.5 text-[var(--md-primary)]" />
+            {t('profile.exportBtn')}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setShowImport((v) => !v);
+              setExportedCode(null);
+              setBackupMessage(null);
+            }}
+            className="min-h-[42px] px-4 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-xs font-semibold text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)] inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+          >
+            <Upload className="w-3.5 h-3.5 text-[var(--md-primary)]" />
+            {t('profile.importBtn')}
+          </button>
+        </div>
+
+        {exportedCode && (
+          <div className="rounded-xl bg-[var(--md-surface-container-low)] p-3 flex flex-col gap-2">
+            <textarea
+              readOnly
+              value={exportedCode}
+              rows={3}
+              aria-label={t('profile.copyCode')}
+              onFocus={(e) => e.currentTarget.select()}
+              className="w-full rounded-lg bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] p-2.5 font-mono text-[11px] text-[var(--md-on-surface)] break-all resize-none focus:outline-none focus:ring-1 focus:ring-[var(--md-primary)]"
+            />
+            <button
+              type="button"
+              onClick={() => void handleCopyAgain()}
+              className="self-end min-h-[36px] px-3.5 rounded-lg bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? t('common.copied') : t('profile.copyCode')}
+            </button>
+          </div>
+        )}
+
+        {showImport && (
+          <div className="rounded-xl bg-[var(--md-surface-container-low)] p-3 flex flex-col gap-2">
+            <textarea
+              value={importText}
+              onChange={(e) => setImportText(e.target.value)}
+              rows={3}
+              placeholder={t('profile.importPlaceholder')}
+              aria-label={t('profile.importPlaceholder')}
+              className="w-full rounded-lg bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] p-2.5 font-mono text-[11px] text-[var(--md-on-surface)] placeholder:text-[var(--md-on-surface-variant)] resize-none focus:outline-none focus:ring-1 focus:ring-[var(--md-primary)]"
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowImport(false);
+                  setImportText('');
+                  setBackupMessage(null);
+                }}
+                className="min-h-[36px] px-3 rounded-lg text-xs font-medium text-[var(--md-on-surface-variant)] hover:bg-[var(--md-surface-container-high)] cursor-pointer"
+              >
+                {t('common.cancel')}
+              </button>
+              <button
+                type="button"
+                disabled={!importText.trim()}
+                onClick={handleImport}
+                className="min-h-[36px] px-4 rounded-lg bg-[var(--md-primary)] text-[var(--md-on-primary)] text-xs font-bold disabled:opacity-45 cursor-pointer"
+              >
+                {t('profile.applyBackup')}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {backupMessage && (
+          <p
+            className={`text-xs ${
+              backupMessage.tone === 'ok'
+                ? 'text-[var(--md-primary)]'
+                : 'text-[var(--md-error)]'
+            }`}
+          >
+            {backupMessage.text}
+          </p>
+        )}
+      </CollapsibleCard>
+
+      {/* Independent Project Disclaimer (minimizable) */}
+      <CollapsibleCard
+        compact
+        icon={<Info className="w-4 h-4 text-[var(--md-primary)]" />}
+        title={t('profile.disclaimerLabel')}
+        className="!bg-[var(--md-surface-container)]/80"
+      >
+        <p className="text-[11px] text-[var(--md-on-surface-variant)] leading-relaxed">
           {t('profile.disclaimerText')}
-        </span>
-      </footer>
+        </p>
+      </CollapsibleCard>
     </div>
   );
 };

@@ -23,6 +23,8 @@ import { InstallCounterCard } from './InstallCounterCard';
 import { useI18n } from '../i18n/I18nContext';
 import type { TranslationKey } from '../i18n/translations';
 import { TUTORIAL_MOCKUP_COPY } from '../i18n/contentTranslations';
+import { CollapsibleCard } from './CollapsibleCard';
+import { NavSwipeTutorialCard } from './NavSwipeTutorialCard';
 
 type Platform = 'android' | 'ios';
 type MockupCopy = (typeof TUTORIAL_MOCKUP_COPY)['pt'];
@@ -227,7 +229,7 @@ const FAQ_ITEMS: Array<{ qKey: TranslationKey; aKey: TranslationKey }> = [
 export const InstallTutorialView: React.FC = () => {
   const { t, lang } = useI18n();
   const [platform, setPlatform] = useState<Platform>(getInitialPlatform);
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   const mockup = TUTORIAL_MOCKUP_COPY[lang];
   const steps = platform === 'android' ? buildAndroidSteps(mockup) : buildIosSteps(mockup);
@@ -285,14 +287,21 @@ export const InstallTutorialView: React.FC = () => {
         <InstallCounterCard compact />
       </section>
 
-      {/* Important Warning Banner (Android highlight) */}
-      <section className="rounded-2xl border border-amber-500/40 bg-[var(--md-secondary-container)]/75 p-4 sm:p-5 flex items-start gap-3">
-        <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-        <div className="text-xs leading-relaxed text-[var(--md-on-secondary-container)]">
-          <strong className="text-[var(--md-on-surface)]">{t('tut.importantLabel')}</strong>{' '}
+      {/* Bottom Navigation Bar Horizontal Swipe Tutorial */}
+      <NavSwipeTutorialCard />
+
+      {/* Important Warning Banner (minimizable) */}
+      <CollapsibleCard
+        compact
+        className="!border-amber-500/40 !bg-[var(--md-secondary-container)]/75"
+        icon={<AlertTriangle className="w-4 h-4 text-amber-400" />}
+        title={t('tut.importantLabel')}
+        chevronClassName="text-amber-300"
+      >
+        <p className="text-xs leading-relaxed text-[var(--md-on-secondary-container)]">
           {t('tut.importantBody')}
-        </div>
-      </section>
+        </p>
+      </CollapsibleCard>
 
       {/* Visual Step-by-Step Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -326,26 +335,27 @@ export const InstallTutorialView: React.FC = () => {
         ))}
       </div>
 
-      {/* Automatic Updates Note */}
-      <section className="rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container)] px-5 py-4 flex items-center gap-3">
-        <RefreshCw className="w-4 h-4 text-[var(--md-primary)] shrink-0" />
+      {/* Automatic Updates Note (minimizable) */}
+      <CollapsibleCard
+        compact
+        icon={<RefreshCw className="w-4 h-4 text-[var(--md-primary)]" />}
+        title={t('tut.autoLabel')}
+      >
         <p className="text-xs text-[var(--md-on-surface-variant)] leading-relaxed">
-          <strong className="text-[var(--md-on-surface)]">{t('tut.autoLabel')}</strong>{' '}
           {t('tut.autoBody')}
         </p>
-      </section>
+      </CollapsibleCard>
 
-      {/* Quick Start: How to Use the App */}
-      <section className="rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container)] p-5 sm:p-6 flex flex-col gap-4">
-        <div>
-          <h2 className="text-base font-bold text-[var(--md-on-surface)]">
-            {t('tut.tipsTitle')}
-          </h2>
-          <p className="text-xs text-[var(--md-on-surface-variant)] mt-0.5 leading-relaxed">
-            {t('tut.tipsSub')}
-          </p>
-        </div>
-
+      {/* Quick Start: How to Use the App (minimizable) */}
+      <CollapsibleCard
+        title={t('tut.tipsTitle')}
+        subtitle={t('tut.tipsSub')}
+        badge={
+          <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface-variant)] tabular-nums">
+            {APP_QUICK_TIPS.length}
+          </span>
+        }
+      >
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {APP_QUICK_TIPS.map((tip, idx) => {
             const Icon = tip.icon;
@@ -372,22 +382,19 @@ export const InstallTutorialView: React.FC = () => {
             );
           })}
         </div>
-      </section>
+      </CollapsibleCard>
 
-      {/* Common Problems FAQ */}
-      <section className="rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container)] p-5 sm:p-6 flex flex-col gap-4">
-        <div className="flex items-center gap-2.5">
-          <HelpCircle className="w-5 h-5 text-[#f2cc4d] shrink-0" />
-          <div>
-            <h2 className="text-base font-bold text-[var(--md-on-surface)]">
-              {t('tut.faqTitle')}
-            </h2>
-            <p className="text-xs text-[var(--md-on-surface-variant)] mt-0.5">
-              {t('tut.faqSub')}
-            </p>
-          </div>
-        </div>
-
+      {/* Common Problems FAQ (minimizable) */}
+      <CollapsibleCard
+        icon={<HelpCircle className="w-5 h-5 text-[#f2cc4d]" />}
+        title={t('tut.faqTitle')}
+        subtitle={t('tut.faqSub')}
+        badge={
+          <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface-variant)] tabular-nums">
+            {FAQ_ITEMS.length}
+          </span>
+        }
+      >
         <div className="flex flex-col gap-2.5">
           {FAQ_ITEMS.map((item, idx) => {
             const isOpen = openFaq === idx;
@@ -400,7 +407,7 @@ export const InstallTutorialView: React.FC = () => {
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => setOpenFaq(isOpen ? null : idx)}
-                  className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[var(--md-surface-container-high)]/60 transition-colors"
+                  className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[var(--md-surface-container-high)]/60 transition-colors"
                 >
                   <span className="text-xs sm:text-sm font-semibold text-[var(--md-on-surface)]">
                     {t(item.qKey)}
@@ -412,7 +419,7 @@ export const InstallTutorialView: React.FC = () => {
                   />
                 </button>
                 {isOpen && (
-                  <div className="px-4 pb-4 text-xs text-[var(--md-on-surface-variant)] leading-relaxed border-t border-[var(--md-outline-variant)]/40 pt-3">
+                  <div className="px-4 pb-3.5 text-xs text-[var(--md-on-surface-variant)] leading-relaxed border-t border-[var(--md-outline-variant)]/40 pt-2.5">
                     {t(item.aKey)}
                   </div>
                 )}
@@ -420,7 +427,7 @@ export const InstallTutorialView: React.FC = () => {
             );
           })}
         </div>
-      </section>
+      </CollapsibleCard>
     </div>
   );
 };

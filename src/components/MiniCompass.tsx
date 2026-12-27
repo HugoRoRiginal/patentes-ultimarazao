@@ -196,17 +196,14 @@ export const MiniCompass: React.FC = () => {
   };
 
   return (
-    <div
-      ref={wrapperRef}
-      className="fixed left-1/2 -translate-x-1/2 top-[calc(env(safe-area-inset-top,0px)+52px)] lg:top-[62px] z-20 flex flex-col items-center pointer-events-none"
-    >
-      {/* Always-visible compact mini compass pill */}
+    <div ref={wrapperRef} className="flex flex-col items-center pointer-events-none">
+      {/* Seamless compact mini compass segment */}
       <button
         type="button"
         onClick={handleChipClick}
         aria-label={open ? c.ariaClose : c.ariaOpen}
         aria-expanded={open}
-        className="pointer-events-auto inline-flex items-center gap-1.5 pl-1 pr-2.5 py-0.5 rounded-full bg-[#1e3448]/95 hover:bg-[#27425b] border border-[#5b9bd5]/45 shadow-md backdrop-blur-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f2cc4d]"
+        className="pointer-events-auto inline-flex items-center gap-1 pl-1.5 pr-2 h-[26px] hover:bg-[#27425b]/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#f2cc4d]"
       >
         {/* Live rotating miniature compass dial */}
         <span className="relative w-5 h-5 rounded-full bg-[#142636] border border-[#f2cc4d]/50 flex items-center justify-center shrink-0">
@@ -240,7 +237,7 @@ export const MiniCompass: React.FC = () => {
 
       {/* Expandable tactical compass card */}
       {open && (
-        <div className="pointer-events-auto mt-2 w-[264px] rounded-2xl bg-[#1e3448]/98 border border-[#5b9bd5]/55 shadow-2xl backdrop-blur-md p-4 flex flex-col items-center gap-3 text-[#f0f5fa]">
+        <div className="pointer-events-auto absolute left-1/2 -translate-x-1/2 top-9 w-[264px] rounded-2xl bg-[#1e3448]/98 border border-[#5b9bd5]/55 shadow-2xl backdrop-blur-md p-4 flex flex-col items-center gap-3 text-[#f0f5fa] z-30">
           <div className="w-full flex items-center justify-between gap-2">
             <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#f2cc4d]">
               <Compass className="w-4 h-4" />

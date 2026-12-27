@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Activity,
   Award,
   BookText,
   Compass,
+  Gift,
   GraduationCap,
   Shield,
   Volume2,
@@ -16,15 +17,17 @@ import { AcronymsTool } from './tools/AcronymsTool';
 import { BeretsCoursesTool } from './tools/BeretsCoursesTool';
 import { BugleCallsTool } from './tools/BugleCallsTool';
 import { ExamPrepTool } from './tools/ExamPrepTool';
+import { CommunityPackTool } from './tools/CommunityPackTool';
 
-type ToolSectionId =
+export type ToolSectionId =
   | 'paf'
   | 'barretes'
   | 'terreno'
   | 'siglas'
   | 'boinas'
   | 'toques'
-  | 'concursos';
+  | 'concursos'
+  | 'pack';
 
 const TOOL_TABS: Array<{
   id: ToolSectionId;
@@ -38,10 +41,21 @@ const TOOL_TABS: Array<{
   { id: 'boinas', label: 'Boinas & Cursos', icon: Shield },
   { id: 'toques', label: 'Toques & Bandeira', icon: Volume2 },
   { id: 'concursos', label: 'Concursos', icon: GraduationCap },
+  { id: 'pack', label: 'Pack Comunidade', icon: Gift },
 ];
 
-export const ToolsView: React.FC = () => {
-  const [activeTool, setActiveTool] = useState<ToolSectionId>('paf');
+interface ToolsViewProps {
+  requestedTool?: { id: ToolSectionId; nonce: number } | null;
+}
+
+export const ToolsView: React.FC<ToolsViewProps> = ({ requestedTool }) => {
+  const [activeTool, setActiveTool] = useState<ToolSectionId>(requestedTool?.id ?? 'paf');
+
+  useEffect(() => {
+    if (requestedTool?.id) {
+      setActiveTool(requestedTool.id);
+    }
+  }, [requestedTool]);
 
   return (
     <div className="max-w-5xl mx-auto w-full flex flex-col gap-5">
@@ -86,6 +100,7 @@ export const ToolsView: React.FC = () => {
       {activeTool === 'boinas' && <BeretsCoursesTool />}
       {activeTool === 'toques' && <BugleCallsTool />}
       {activeTool === 'concursos' && <ExamPrepTool />}
+      {activeTool === 'pack' && <CommunityPackTool />}
     </div>
   );
 };

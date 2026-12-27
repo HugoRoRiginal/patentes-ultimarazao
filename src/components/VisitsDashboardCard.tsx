@@ -14,6 +14,7 @@ import {
   type VisitStatsSnapshot,
 } from '../services/visitTracker';
 import { useI18n } from '../i18n/I18nContext';
+import { CollapsibleCard } from './CollapsibleCard';
 
 const CHART_WIDTH = 420;
 const CHART_HEIGHT = 172;
@@ -100,35 +101,38 @@ export const VisitsDashboardCard: React.FC = () => {
     stats.dailySeries[stats.dailySeries.length - 1]?.shortLabel ?? '';
 
   return (
-    <section className="rounded-3xl border border-[#d4af5a]/30 bg-[var(--md-surface-container)] p-5 sm:p-6 shadow-md flex flex-col gap-5">
-      {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-start gap-3 min-w-0 flex-1">
-          <div className="w-10 h-10 rounded-xl bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] flex items-center justify-center shrink-0">
-            <Activity className="w-5 h-5" />
-          </div>
-          <div className="min-w-0">
-            <h2 className="text-base sm:text-lg font-bold text-[var(--md-on-surface)]">
-              {t('visits.title')}
-            </h2>
-            <p className="text-xs text-[var(--md-on-surface-variant)] mt-0.5 leading-relaxed">
-              {t('visits.subtitle')}
-            </p>
-          </div>
+    <CollapsibleCard
+      className="!rounded-3xl !border-[#d4af5a]/30 shadow-md"
+      icon={
+        <div className="w-9 h-9 rounded-xl bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] flex items-center justify-center">
+          <Activity className="w-4 h-4" />
         </div>
-
+      }
+      title={t('visits.title')}
+      subtitle={t('visits.subtitle')}
+      badge={
+        <span className="font-mono text-[10.5px] font-bold tabular-nums text-[#162433] bg-[#f2cc4d] px-2 py-0.5 rounded-md">
+          {stats.totalVisits7d.toLocaleString(locale)}
+        </span>
+      }
+      headerRight={
         <button
           type="button"
           onClick={() => void fetchVisitStats()}
           disabled={stats.isRefreshing}
-          className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-xs font-semibold text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)] disabled:opacity-60 disabled:cursor-wait inline-flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
+          aria-label={t('common.refresh')}
+          className="min-h-[34px] px-2.5 py-1 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-xs font-semibold text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)] disabled:opacity-60 disabled:cursor-wait inline-flex items-center gap-1.5 cursor-pointer transition-colors"
         >
           <RefreshCw
             className={`w-3.5 h-3.5 text-[#f2cc4d] ${stats.isRefreshing ? 'animate-spin' : ''}`}
           />
-          {stats.isRefreshing ? t('common.refreshing') : t('common.refresh')}
+          <span className="hidden sm:inline">
+            {stats.isRefreshing ? t('common.refreshing') : t('common.refresh')}
+          </span>
         </button>
-      </div>
+      }
+      bodyClassName="flex flex-col gap-5"
+    >
 
       {/* Sync status line */}
       <div className="flex flex-wrap items-center gap-2 text-xs -mt-2">
@@ -454,6 +458,6 @@ export const VisitsDashboardCard: React.FC = () => {
       <p className="text-[11px] text-[var(--md-on-surface-variant)] leading-relaxed pt-1 border-t border-[var(--md-outline-variant)]/40">
         {t('visits.footnote')}
       </p>
-    </section>
+    </CollapsibleCard>
   );
 };

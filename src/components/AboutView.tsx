@@ -7,7 +7,6 @@ import {
   ExternalLink,
   GitCompareArrows,
   History,
-  Info,
   Medal,
   Shield,
   Smartphone,
@@ -22,6 +21,7 @@ import { COMMUNITY_LINKS } from '../data/community';
 import { recordCommunityLinkClick } from '../services/linkClickTracker';
 import { InstallCounterCard } from './InstallCounterCard';
 import { AboutLegalSections } from './AboutLegalSections';
+import { CollapsibleCard } from './CollapsibleCard';
 import { useI18n } from '../i18n/I18nContext';
 import { localizeCommunitySubtitle } from '../i18n/contentTranslations';
 import type { TranslationKey } from '../i18n/translations';
@@ -107,9 +107,12 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onOpenGlossary
   };
 
   return (
-    <div className="max-w-4xl mx-auto w-full flex flex-col gap-6">
-      {/* Hero / Purpose Section */}
-      <section className="rounded-3xl border border-[#d4af5a]/30 bg-[var(--md-surface-container)] p-6 sm:p-8 flex flex-col gap-5">
+    <div className="max-w-4xl mx-auto w-full flex flex-col gap-3.5">
+      {/* Independent Project Disclaimer (minimizable, at the very top) */}
+      <AboutLegalSections mode="disclaimer-only" />
+
+      {/* Compact Hero / Purpose Section */}
+      <section className="rounded-3xl border border-[#d4af5a]/30 bg-[var(--md-surface-container)] p-5 sm:p-6 flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#f2cc4d]">
             <Sparkles className="w-4 h-4 shrink-0" />
@@ -120,136 +123,127 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onOpenGlossary
           </span>
         </div>
 
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--md-on-surface)] text-balance">
-            {t('about.title')}
-          </h1>
-          <p className="text-sm text-[var(--md-on-surface)]/90 mt-3 leading-relaxed">
-            {t('about.body')}
-          </p>
-        </div>
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--md-on-surface)] text-balance">
+          {t('about.title')}
+        </h1>
 
-        <div className="grid grid-cols-3 gap-2.5 sm:gap-3 pt-1">
-          <div className="rounded-2xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)]/60 p-3.5 text-center">
-            <div className="text-xl sm:text-2xl font-mono font-bold tabular-nums text-[#f2cc4d]">
+        <div className="grid grid-cols-3 gap-2.5">
+          <div className="rounded-2xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)]/60 p-3 text-center">
+            <div className="text-lg sm:text-xl font-mono font-bold tabular-nums text-[#f2cc4d]">
               {RANKS.length}
             </div>
-            <div className="text-[11px] text-[var(--md-on-surface-variant)] mt-0.5">{t('about.statRanks')}</div>
+            <div className="text-[10.5px] text-[var(--md-on-surface-variant)] mt-0.5">{t('about.statRanks')}</div>
           </div>
-          <div className="rounded-2xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)]/60 p-3.5 text-center">
-            <div className="text-xl sm:text-2xl font-mono font-bold tabular-nums text-[#f2cc4d]">
+          <div className="rounded-2xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)]/60 p-3 text-center">
+            <div className="text-lg sm:text-xl font-mono font-bold tabular-nums text-[#f2cc4d]">
               {FORCES.length}
             </div>
-            <div className="text-[11px] text-[var(--md-on-surface-variant)] mt-0.5">
+            <div className="text-[10.5px] text-[var(--md-on-surface-variant)] mt-0.5">
               {t('about.statForces')}
             </div>
           </div>
-          <div className="rounded-2xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)]/60 p-3.5 text-center">
-            <div className="text-xl sm:text-2xl font-mono font-bold tabular-nums text-[#f2cc4d]">
+          <div className="rounded-2xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)]/60 p-3 text-center">
+            <div className="text-lg sm:text-xl font-mono font-bold tabular-nums text-[#f2cc4d]">
               100%
             </div>
-            <div className="text-[11px] text-[var(--md-on-surface-variant)] mt-0.5">{t('about.statOffline')}</div>
+            <div className="text-[10.5px] text-[var(--md-on-surface-variant)] mt-0.5">{t('about.statOffline')}</div>
           </div>
         </div>
+
+        <CollapsibleCard
+          compact
+          title={lang === 'en' ? 'Read project description' : lang === 'es' ? 'Leer descripción del proyecto' : 'Ler descrição do projeto'}
+          className="!rounded-2xl !bg-[var(--md-surface-container-low)]"
+        >
+          <p className="text-xs sm:text-sm text-[var(--md-on-surface)]/90 leading-relaxed">
+            {t('about.body')}
+          </p>
+        </CollapsibleCard>
       </section>
 
-      {/* G.O.E: Última Razão PT — Page Tribute Card */}
-      <section className="rounded-3xl border border-[#d4af5a]/35 bg-[var(--md-surface-container)] p-5 sm:p-6 flex flex-col gap-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex items-start gap-3 min-w-0">
-            <div className="w-11 h-11 rounded-2xl bg-[#d4af5a]/15 border border-[#d4af5a]/40 text-[#f2cc4d] flex items-center justify-center shrink-0">
-              <Shield className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-lg sm:text-xl font-bold text-[var(--md-on-surface)]">
-                  {t('about.goeTitle')}
-                </h2>
-                <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#d4af5a]/15 border border-[#d4af5a]/35 text-[#f2cc4d] tabular-nums">
-                  {t('about.goeFollowers')}
-                </span>
-              </div>
-              <p className="text-xs font-semibold text-[#e5c86b] mt-1">
-                {t('about.goeBadge')}
-              </p>
-            </div>
+      {/* G.O.E: Última Razão PT — Collapsible Tribute Card */}
+      <CollapsibleCard
+        className="!rounded-2xl !border-[#d4af5a]/35"
+        icon={
+          <div className="w-9 h-9 rounded-xl bg-[#d4af5a]/15 border border-[#d4af5a]/40 text-[#f2cc4d] flex items-center justify-center">
+            <Shield className="w-4 h-4" />
           </div>
-
-          {goeLink?.url && (
+        }
+        title={t('about.goeTitle')}
+        badge={
+          <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#d4af5a]/15 border border-[#d4af5a]/35 text-[#f2cc4d] tabular-nums">
+            {t('about.goeFollowers')}
+          </span>
+        }
+        subtitle={t('about.goeBadge')}
+        headerRight={
+          goeLink?.url ? (
             <a
               href={goeLink.url}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => void recordCommunityLinkClick('goe')}
-              className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#d4af5a]/18 border border-[#d4af5a]/50 hover:bg-[#d4af5a]/28 text-xs font-bold text-[#f2cc4d] inline-flex items-center gap-1.5 shrink-0 transition-colors"
+              className="min-h-[34px] px-3 py-1 rounded-xl bg-[#d4af5a]/18 border border-[#d4af5a]/50 hover:bg-[#d4af5a]/28 text-[11px] font-bold text-[#f2cc4d] inline-flex items-center gap-1 transition-colors"
             >
-              {t('about.goeCta')}
+              <span className="hidden sm:inline">{t('about.goeCta')}</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
-          )}
+          ) : undefined
+        }
+      >
+        <div className="rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)]/50 p-3.5 flex flex-col gap-2">
+          <p className="text-sm font-bold text-[#f2cc4d]">{t('about.goeMotto')}</p>
+          <p className="text-xs text-[var(--md-on-surface)]/90 leading-relaxed">{t('about.goeBio')}</p>
+          <p className="text-xs italic text-[var(--md-on-surface-variant)]">{t('about.goeNote')}</p>
         </div>
+      </CollapsibleCard>
 
-        <div className="rounded-2xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)]/50 p-4 flex flex-col gap-2">
-          <p className="text-sm font-bold text-[#f2cc4d]">
-            {t('about.goeMotto')}
-          </p>
-          <p className="text-xs sm:text-sm text-[var(--md-on-surface)]/90 leading-relaxed">
-            {t('about.goeBio')}
-          </p>
-          <p className="text-xs italic text-[var(--md-on-surface-variant)]">
-            {t('about.goeNote')}
-          </p>
-        </div>
-      </section>
-
-      {/* Social Links & Community (moved from Novidades) */}
-      <section className="rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container)] p-5 sm:p-6 flex flex-col gap-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] flex items-center justify-center shrink-0">
-              <Users className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-xl font-bold text-[var(--md-on-surface)]">
-                {t('about.socialTitle')}
-              </h2>
-              <p className="text-xs text-[var(--md-on-surface-variant)] mt-0.5 leading-relaxed">
-                {t('about.socialSub')}
-              </p>
-            </div>
+      {/* Social Links & Community — Collapsible */}
+      <CollapsibleCard
+        icon={
+          <div className="w-9 h-9 rounded-xl bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] flex items-center justify-center">
+            <Users className="w-4 h-4" />
           </div>
+        }
+        title={t('about.socialTitle')}
+        subtitle={t('about.socialSub')}
+        badge={
+          <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface-variant)] tabular-nums">
+            {COMMUNITY_LINKS.filter((item) => item.url).length}
+          </span>
+        }
+        bodyClassName="flex flex-col gap-3.5"
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void handleCopyAppLink()}
+            className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[#d4af5a]/18 border border-[#d4af5a]/50 hover:bg-[#d4af5a]/28 text-xs font-bold text-[#f2cc4d] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+          >
+            {linkCopied ? (
+              <>
+                <Check className="w-3.5 h-3.5" />
+                {t('about.linkCopied')}
+              </>
+            ) : (
+              <>
+                <Copy className="w-3.5 h-3.5" />
+                {t('about.copyLink')}
+              </>
+            )}
+          </button>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => void handleCopyAppLink()}
-              className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#d4af5a]/18 border border-[#d4af5a]/50 hover:bg-[#d4af5a]/28 text-xs font-bold text-[#f2cc4d] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
-            >
-              {linkCopied ? (
-                <>
-                  <Check className="w-3.5 h-3.5" />
-                  {t('about.linkCopied')}
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3.5 h-3.5" />
-                  {t('about.copyLink')}
-                </>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenGlossary}
-              className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-xs font-semibold text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)] inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              <BookOpen className="w-3.5 h-3.5 text-[var(--md-primary)]" />
-              {t('about.natoGlossary')}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onOpenGlossary}
+            className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-xs font-semibold text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)] inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <BookOpen className="w-3.5 h-3.5 text-[var(--md-primary)]" />
+            {t('about.natoGlossary')}
+          </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           {COMMUNITY_LINKS.map((item) =>
             item.url ? (
               <a
@@ -258,13 +252,13 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onOpenGlossary
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => void recordCommunityLinkClick(item.id)}
-                className="p-4 rounded-2xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)]/60 hover:bg-[var(--md-surface-container-high)] flex items-center justify-between gap-3 transition-colors"
+                className="p-3.5 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)]/60 hover:bg-[var(--md-surface-container-high)] flex items-center justify-between gap-3 transition-colors"
               >
                 <div className="min-w-0">
-                  <div className="text-sm font-bold text-[var(--md-on-surface)] truncate">
+                  <div className="text-xs sm:text-sm font-bold text-[var(--md-on-surface)] truncate">
                     {item.label}
                   </div>
-                  <div className="text-xs text-[var(--md-on-surface-variant)] truncate mt-0.5">
+                  <div className="text-[11px] text-[var(--md-on-surface-variant)] truncate mt-0.5">
                     {localizeCommunitySubtitle(item.id, lang, item.subtitle)}
                   </div>
                 </div>
@@ -273,43 +267,53 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onOpenGlossary
             ) : null
           )}
         </div>
-      </section>
+      </CollapsibleCard>
 
-      {/* Independent Project Disclaimer, Calculators Guidance & Privacy Policy */}
-      <AboutLegalSections />
+      {/* Calculators Guidance, Privacy Policy & Analytics Toggle */}
+      <AboutLegalSections mode="rest" />
 
-      {/* Live Anonymous Install Counter (moved from Novidades) */}
+      {/* Live Anonymous Install Counter */}
       <InstallCounterCard />
 
-      {/* What the app does */}
-      <section className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-          <h2 className="text-base font-bold text-[var(--md-on-surface)]">
-            {t('about.featuresTitle')}
-          </h2>
+      {/* What the app does — Collapsible */}
+      <CollapsibleCard
+        icon={
+          <div className="w-9 h-9 rounded-xl bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] flex items-center justify-center">
+            <Award className="w-4 h-4" />
+          </div>
+        }
+        title={t('about.featuresTitle')}
+        badge={
+          <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface-variant)] tabular-nums">
+            {APP_PILLARS.length}
+          </span>
+        }
+        bodyClassName="flex flex-col gap-3"
+      >
+        <div className="flex justify-end">
           <button
             type="button"
             onClick={onOpenGlossary}
-            className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] text-xs font-semibold text-[var(--md-primary)] hover:bg-[var(--md-surface-container-high)] inline-flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[34px] px-3 py-1.5 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-xs font-semibold text-[var(--md-primary)] hover:bg-[var(--md-surface-container-high)] inline-flex items-center gap-1.5 cursor-pointer"
           >
             <BookOpen className="w-3.5 h-3.5" />
             {t('about.glossaryProtocolBtn')}
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {APP_PILLARS.map((item) => {
             const Icon = item.icon;
             return (
               <article
                 key={item.titleKey}
-                className="rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container)] p-5 flex flex-col gap-3"
+                className="rounded-xl border border-[var(--md-outline-variant)]/70 bg-[var(--md-surface-container-low)] p-4 flex flex-col gap-2.5"
               >
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] flex items-center justify-center shrink-0">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] flex items-center justify-center shrink-0">
                     <Icon className="w-4 h-4" />
                   </div>
-                  <h3 className="text-sm font-bold text-[var(--md-on-surface)]">{t(item.titleKey)}</h3>
+                  <h3 className="text-xs sm:text-sm font-bold text-[var(--md-on-surface)]">{t(item.titleKey)}</h3>
                 </div>
                 <p className="text-xs text-[var(--md-on-surface-variant)] leading-relaxed flex-1">
                   {t(item.descKey)}
@@ -325,137 +329,167 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onOpenGlossary
             );
           })}
         </div>
-      </section>
+      </CollapsibleCard>
 
-      {/* Included Forces */}
-      <section className="rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container)] p-5 sm:p-6 flex flex-col gap-4">
-        <div>
-          <h2 className="text-base font-bold text-[var(--md-on-surface)]">
-            {t('about.forcesTitle', { count: FORCES.length })}
-          </h2>
-          <p className="text-xs text-[var(--md-on-surface-variant)] mt-0.5 leading-relaxed">
-            {t('about.forcesSub')}
-          </p>
-        </div>
-
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-2">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-[#f2cc4d]">
-              🇵🇹 {countryName('PT')} ({PT_FORCES.length} {t('common.structures')})
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {PT_FORCES.map((force) => (
-                <div
-                  key={force.id}
-                  className="rounded-xl bg-[var(--md-surface-container-low)] border border-[#d4af5a]/20 p-3 flex items-center gap-3"
+      {/* Included Forces — Collapsible section AND nested collapsible countries */}
+      <CollapsibleCard
+        icon={
+          <div className="w-9 h-9 rounded-xl bg-[#d4af5a]/15 border border-[#d4af5a]/35 text-[#f2cc4d] flex items-center justify-center">
+            <Shield className="w-4 h-4" />
+          </div>
+        }
+        title={t('about.forcesTitle', { count: FORCES.length })}
+        subtitle={t('about.forcesSub')}
+        badge={
+          <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-[#d4af5a]/15 border border-[#d4af5a]/35 text-[#f2cc4d] tabular-nums">
+            {FORCES.length}
+          </span>
+        }
+        bodyClassName="flex flex-col gap-2.5"
+      >
+        <CollapsibleCard
+          compact
+          title={`🇵🇹 ${countryName('PT')}`}
+          badge={
+            <span className="font-mono text-[10px] font-bold text-[#f2cc4d]">
+              {PT_FORCES.length} {t('common.structures')}
+            </span>
+          }
+          className="!rounded-xl !bg-[var(--md-surface-container-low)] !border-[#d4af5a]/25"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {PT_FORCES.map((force) => (
+              <div
+                key={force.id}
+                className="rounded-xl bg-[var(--md-surface-container)] border border-[#d4af5a]/20 p-2.5 flex items-center gap-3"
+              >
+                <span
+                  className="font-mono text-[11px] font-bold px-2 py-1 rounded-lg text-white shrink-0 min-w-[50px] text-center"
+                  style={{ backgroundColor: force.badgeBgHex }}
                 >
-                  <span
-                    className="font-mono text-xs font-bold px-2.5 py-1.5 rounded-lg text-white shrink-0 min-w-[54px] text-center"
-                    style={{ backgroundColor: force.badgeBgHex }}
-                  >
-                    {force.acronym}
-                  </span>
-                  <div className="min-w-0">
-                    <div className="text-xs font-bold text-[var(--md-on-surface)] truncate">
-                      {force.name}
-                    </div>
-                    <div className="text-[11px] text-[var(--md-on-surface-variant)] truncate">
-                      {natureLabel(force.nature)}
-                    </div>
+                  {force.acronym}
+                </span>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-[var(--md-on-surface)] truncate">
+                    {force.name}
+                  </div>
+                  <div className="text-[11px] text-[var(--md-on-surface-variant)] truncate">
+                    {natureLabel(force.nature)}
                   </div>
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
+        </CollapsibleCard>
 
-          <div className="flex flex-col gap-2">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
-              🇧🇷 {countryName('BR')} ({BR_FORCES.length} {t('common.structures')})
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {BR_FORCES.map((force) => (
-                <div
-                  key={force.id}
-                  className="rounded-xl bg-[#1f3123] border border-emerald-400/35 p-3 flex items-center gap-3"
+        <CollapsibleCard
+          compact
+          title={`🇧🇷 ${countryName('BR')}`}
+          badge={
+            <span className="font-mono text-[10px] font-bold text-emerald-300">
+              {BR_FORCES.length} {t('common.structures')}
+            </span>
+          }
+          className="!rounded-xl !bg-[#1a2b1e] !border-emerald-400/30"
+          chevronClassName="text-emerald-300"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {BR_FORCES.map((force) => (
+              <div
+                key={force.id}
+                className="rounded-xl bg-[#1f3123] border border-emerald-400/30 p-2.5 flex items-center gap-3"
+              >
+                <span
+                  className="font-mono text-[11px] font-bold px-2 py-1 rounded-lg text-white shrink-0 min-w-[50px] text-center"
+                  style={{ backgroundColor: force.badgeBgHex }}
                 >
-                  <span
-                    className="font-mono text-xs font-bold px-2.5 py-1.5 rounded-lg text-white shrink-0 min-w-[54px] text-center"
-                    style={{ backgroundColor: force.badgeBgHex }}
-                  >
-                    {force.acronym}
-                  </span>
-                  <div className="min-w-0">
-                    <div className="text-xs font-bold text-[var(--md-on-surface)] truncate">
-                      {force.name}
-                    </div>
-                    <div className="text-[11px] text-emerald-200/80 truncate">
-                      {natureLabel(force.nature)}
-                    </div>
+                  {force.acronym}
+                </span>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-[var(--md-on-surface)] truncate">
+                    {force.name}
+                  </div>
+                  <div className="text-[11px] text-emerald-200/80 truncate">
+                    {natureLabel(force.nature)}
                   </div>
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
+        </CollapsibleCard>
 
-          <div className="flex flex-col gap-2">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-rose-300">
-              🇪🇸 {countryName('ES')} ({ES_FORCES.length} {t('common.structures')})
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {ES_FORCES.map((force) => (
-                <div
-                  key={force.id}
-                  className="rounded-xl bg-[#321d20] border border-rose-400/35 p-3 flex items-center gap-3"
+        <CollapsibleCard
+          compact
+          title={`🇪🇸 ${countryName('ES')}`}
+          badge={
+            <span className="font-mono text-[10px] font-bold text-rose-300">
+              {ES_FORCES.length} {t('common.structures')}
+            </span>
+          }
+          className="!rounded-xl !bg-[#2b181b] !border-rose-400/30"
+          chevronClassName="text-rose-300"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {ES_FORCES.map((force) => (
+              <div
+                key={force.id}
+                className="rounded-xl bg-[#321d20] border border-rose-400/30 p-2.5 flex items-center gap-3"
+              >
+                <span
+                  className="font-mono text-[11px] font-bold px-2 py-1 rounded-lg text-white shrink-0 min-w-[50px] text-center"
+                  style={{ backgroundColor: force.badgeBgHex }}
                 >
-                  <span
-                    className="font-mono text-xs font-bold px-2.5 py-1.5 rounded-lg text-white shrink-0 min-w-[54px] text-center"
-                    style={{ backgroundColor: force.badgeBgHex }}
-                  >
-                    {force.acronym}
-                  </span>
-                  <div className="min-w-0">
-                    <div className="text-xs font-bold text-[var(--md-on-surface)] truncate">
-                      {force.name}
-                    </div>
-                    <div className="text-[11px] text-rose-200/80 truncate">
-                      {natureLabel(force.nature)}
-                    </div>
+                  {force.acronym}
+                </span>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-[var(--md-on-surface)] truncate">
+                    {force.name}
+                  </div>
+                  <div className="text-[11px] text-rose-200/80 truncate">
+                    {natureLabel(force.nature)}
                   </div>
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
+        </CollapsibleCard>
 
-          <div className="flex flex-col gap-2">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-sky-300">
-              🇺🇸 {countryName('US')} ({US_FORCES.length} {t('common.structures')})
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {US_FORCES.map((force) => (
-                <div
-                  key={force.id}
-                  className="rounded-xl bg-[#18293b] border border-sky-400/35 p-3 flex items-center gap-3"
+        <CollapsibleCard
+          compact
+          title={`🇺🇸 ${countryName('US')}`}
+          badge={
+            <span className="font-mono text-[10px] font-bold text-sky-300">
+              {US_FORCES.length} {t('common.structures')}
+            </span>
+          }
+          className="!rounded-xl !bg-[#152436] !border-sky-400/30"
+          chevronClassName="text-sky-300"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {US_FORCES.map((force) => (
+              <div
+                key={force.id}
+                className="rounded-xl bg-[#18293b] border border-sky-400/30 p-2.5 flex items-center gap-3"
+              >
+                <span
+                  className="font-mono text-[11px] font-bold px-2 py-1 rounded-lg text-white shrink-0 min-w-[50px] text-center"
+                  style={{ backgroundColor: force.badgeBgHex }}
                 >
-                  <span
-                    className="font-mono text-xs font-bold px-2.5 py-1.5 rounded-lg text-white shrink-0 min-w-[54px] text-center"
-                    style={{ backgroundColor: force.badgeBgHex }}
-                  >
-                    {force.acronym}
-                  </span>
-                  <div className="min-w-0">
-                    <div className="text-xs font-bold text-[var(--md-on-surface)] truncate">
-                      {force.name}
-                    </div>
-                    <div className="text-[11px] text-sky-200/80 truncate">
-                      {natureLabel(force.nature)}
-                    </div>
+                  {force.acronym}
+                </span>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-[var(--md-on-surface)] truncate">
+                    {force.name}
+                  </div>
+                  <div className="text-[11px] text-sky-200/80 truncate">
+                    {natureLabel(force.nature)}
                   </div>
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
-        </div>
-      </section>
+        </CollapsibleCard>
+      </CollapsibleCard>
     </div>
   );
 };

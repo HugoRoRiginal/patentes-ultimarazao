@@ -8,6 +8,7 @@ import { RankInsignia } from './RankInsignia';
 import { useI18n } from '../i18n/I18nContext';
 import { localizeSubCategory } from '../i18n/contentTranslations';
 import type { TranslationKey } from '../i18n/translations';
+import { CollapsibleCard } from './CollapsibleCard';
 
 interface CompareViewProps {
   onOpenRank: (rank: Rank) => void;
@@ -231,22 +232,28 @@ export const CompareView: React.FC<CompareViewProps> = ({ onOpenRank }) => {
           </div>
         </div>
 
-        <div className="rounded-2xl bg-[var(--md-secondary-container)] text-[var(--md-on-secondary-container)] p-3.5 text-xs flex items-start gap-2.5 leading-relaxed">
-          <Info className="w-4 h-4 shrink-0 mt-0.5" />
-          <span>
+        <CollapsibleCard
+          compact
+          className="!bg-[var(--md-secondary-container)] !border-[var(--md-outline-variant)]/60"
+          icon={<Info className="w-4 h-4 text-[var(--md-on-secondary-container)]" />}
+          title={t('compare.eyebrow')}
+        >
+          <p className="text-xs text-[var(--md-on-secondary-container)] leading-relaxed">
             {t('compare.note')}
-          </span>
-        </div>
+          </p>
+        </CollapsibleCard>
       </section>
 
-      {/* Aligned Comparison Bands */}
-      <div className="flex flex-col gap-5">
-        {bands.map((band) => (
-          <section
+      {/* Aligned Comparison Bands (minimizable) */}
+      <div className="flex flex-col gap-3.5">
+        {bands.map((band, bandIdx) => (
+          <CollapsibleCard
             key={band.id}
-            className="rounded-3xl bg-[var(--md-surface-container)] p-4 sm:p-5 flex flex-col gap-4"
+            defaultOpen={categoryFilter !== 'all' || bandIdx === 0}
+            className="!rounded-3xl"
+            title={t(band.labelKey)}
+            bodyClassName="flex flex-col gap-3"
           >
-            <h2 className="text-sm font-bold text-[var(--md-on-surface)] px-1">{t(band.labelKey)}</h2>
 
             <div
               className={`grid gap-3 ${
@@ -315,7 +322,7 @@ export const CompareView: React.FC<CompareViewProps> = ({ onOpenRank }) => {
                 );
               })}
             </div>
-          </section>
+          </CollapsibleCard>
         ))}
       </div>
     </div>

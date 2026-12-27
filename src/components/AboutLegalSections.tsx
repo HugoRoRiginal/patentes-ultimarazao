@@ -8,7 +8,7 @@ import {
   subscribeAnalyticsConsent,
 } from '../services/analyticsConsent';
 
-const LEGAL_COPY: Record<
+export const LEGAL_COPY: Record<
   AppLanguage,
   {
     disclaimerTitle: string;
@@ -169,7 +169,11 @@ const LEGAL_COPY: Record<
   },
 };
 
-export const AboutLegalSections: React.FC = () => {
+interface AboutLegalSectionsProps {
+  mode?: 'full' | 'disclaimer-only' | 'rest';
+}
+
+export const AboutLegalSections: React.FC<AboutLegalSectionsProps> = ({ mode = 'full' }) => {
   const { lang } = useI18n();
   const c = LEGAL_COPY[lang];
   const [statsEnabled, setStatsEnabled] = useState<boolean>(() => isAnalyticsEnabled());
@@ -182,22 +186,34 @@ export const AboutLegalSections: React.FC = () => {
     setAnalyticsEnabled(!statsEnabled);
   };
 
+  const showDisclaimer = mode === 'full' || mode === 'disclaimer-only';
+  const showRest = mode === 'full' || mode === 'rest';
+
   return (
     <div className="flex flex-col gap-3">
-      {/* Always visible Independent Project Disclaimer */}
-      <section className="rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-secondary-container)]/75 text-[var(--md-on-secondary-container)] p-5 flex items-start gap-3">
-        <Info className="w-5 h-5 text-[var(--md-primary)] shrink-0 mt-0.5" />
-        <div className="text-xs leading-relaxed flex flex-col gap-2">
-          <h2 className="text-sm font-bold text-[var(--md-on-surface)]">
-            {c.disclaimerTitle}
-          </h2>
-          <p>{c.disclaimerP1}</p>
-          <p>{c.disclaimerP2}</p>
-        </div>
-      </section>
+      {/* Collapsible Independent Project Disclaimer */}
+      {showDisclaimer && (
+        <details className="group rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-secondary-container)]/75 text-[var(--md-on-secondary-container)] overflow-hidden">
+          <summary className="list-none px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 cursor-pointer hover:bg-white/5 transition-colors">
+            <div className="flex items-center gap-3 min-w-0">
+              <Info className="w-5 h-5 text-[var(--md-primary)] shrink-0" />
+              <span className="text-sm font-bold text-[var(--md-on-surface)]">
+                {c.disclaimerTitle}
+              </span>
+            </div>
+            <ChevronDown className="w-4 h-4 text-[var(--md-on-surface-variant)] shrink-0 transition-transform group-open:rotate-180" />
+          </summary>
+          <div className="px-4 sm:px-5 pb-4 pt-2 text-xs leading-relaxed flex flex-col gap-2 border-t border-[var(--md-outline-variant)]/40">
+            <p>{c.disclaimerP1}</p>
+            <p>{c.disclaimerP2}</p>
+          </div>
+        </details>
+      )}
 
       {/* Expandable Guidance Note for Calculators & Simulators */}
-      <details className="group rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container)] overflow-hidden">
+      {showRest && (
+        <>
+          <details className="group rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container)] overflow-hidden">
         <summary className="list-none px-5 py-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-[var(--md-surface-container-high)] transition-colors">
           <div className="flex items-center gap-3 min-w-0">
             <Scale className="w-5 h-5 text-[#f2cc4d] shrink-0" />
@@ -311,6 +327,8 @@ export const AboutLegalSections: React.FC = () => {
           </span>
         </button>
       </div>
+        </>
+      )}
     </div>
   );
 };

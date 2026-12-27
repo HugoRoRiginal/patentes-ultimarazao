@@ -1,7 +1,9 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Award,
   BarChart3,
+  ChevronLeft,
+  ChevronRight,
   GitCompareArrows,
   History,
   Info,
@@ -21,7 +23,7 @@ import { applyMilitaryTheme } from './utils/theme';
 import { ExploreView } from './components/ExploreView';
 import { CompareView } from './components/CompareView';
 import { QuizView } from './components/QuizView';
-import { ToolsView } from './components/ToolsView';
+import { ToolsView, type ToolSectionId } from './components/ToolsView';
 import { ProfileView } from './components/ProfileView';
 import { CommunityView } from './components/CommunityView';
 import { InstallTutorialView } from './components/InstallTutorialView';
@@ -32,8 +34,12 @@ import { GlossarySheet } from './components/GlossarySheet';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { UpdateToast } from './components/UpdateToast';
+import { UnofficialNoticeModal } from './components/UnofficialNoticeModal';
 import { LanguageSelector } from './components/LanguageSelector';
 import { MiniCompass } from './components/MiniCompass';
+import { MiniStepCounter } from './components/MiniStepCounter';
+import { MiniWeatherClock } from './components/MiniWeatherClock';
+import { MobileNavSwipeHint } from './components/MobileNavSwipeHint';
 import { useI18n } from './i18n/I18nContext';
 import type { TranslationKey } from './i18n/translations';
 import { getYesterdayDateKey } from './utils/dailyChallenge';
@@ -47,6 +53,7 @@ import { initVisitTracking } from './services/visitTracker';
 import { getUpdateState, subscribeUpdateState } from './services/pwaUpdate';
 
 const STORAGE_PROGRESS_KEY = 'postospt:progress';
+const STORAGE_NAV_SWIPE_KEY = 'postospt:nav-swipe-hint-done';
 
 const DEFAULT_PROGRESS: UserProgress = {
   favorites: [],
@@ -154,16 +161,53 @@ function loadProgress(): UserProgress {
 }
 
 export default function App() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [activeTab, setActiveTab] = useState<AppTab>(getInitialTab);
   const [selectedForce, setSelectedForce] = useState<ForceId>('exercito');
   const [openRank, setOpenRank] = useState<Rank | null>(null);
   const [progress, setProgress] = useState<UserProgress>(loadProgress);
   const [feedbackPrefs, setFeedbackPrefs] = useState<FeedbackPrefs>(loadFeedbackPrefs);
   const [glossaryOpen, setGlossaryOpen] = useState(false);
+  const [requestedTool, setRequestedTool] = useState<{ id: ToolSectionId; nonce: number } | null>(null);
   const [hasUpdateReady, setHasUpdateReady] = useState(
     () => getUpdateState().status === 'update-ready'
   );
+  const mobileNavRef = useRef<HTMLDivElement | null>(null);
+  const [navCanScrollLeft, setNavCanScrollLeft] = useState(false);
+  const [navCanScrollRight, setNavCanScrollRight] = useState(true);
+  const [showNavSwipeHint, setShowNavSwipeHint] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return window.localStorage.getItem(STORAGE_NAV_SWIPE_KEY) !== '1';
+    } catch {
+      return true;
+    }
+  });
+
+  const dismissNavSwipeHint = useCallback(() => {
+    setShowNavSwipeHint(false);
+    try {
+      window.localStorage.setItem(STORAGE_NAV_SWIPE_KEY, '1');
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const updateNavScrollEdges = useCallback(() => {
+    const el = mobileNavRef.current;
+    if (!el) return;
+    setNavCanScrollLeft(el.scrollLeft > 4);
+    setNavCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+    if (el.scrollLeft > 16) {
+      dismissNavSwipeHint();
+    }
+  }, [dismissNavSwipeHint]);
+
+  useEffect(() => {
+    updateNavScrollEdges();
+    window.addEventListener('resize', updateNavScrollEdges);
+    return () => window.removeEventListener('resize', updateNavScrollEdges);
+  }, [updateNavScrollEdges]);
 
   useEffect(() => {
     applyMilitaryTheme();
@@ -434,7 +478,13 @@ export default function App() {
       </header>
 
       <OfflineIndicator />
-      <MiniCompass />
+      <div className="fixed left-1/2 -translate-x-1/2 top-[calc(env(safe-area-inset-top,0px)+51px)] lg:top-[61px] z-20 pointer-events-none">
+        <div className="relative inline-flex items-center rounded-full bg-[#1e3448]/95 border border-[#5b9bd5]/45 shadow-lg backdrop-blur-md divide-x divide-[#5b9bd5]/25 overflow-visible">
+          <MiniCompass />
+          <MiniStepCounter />
+          <MiniWeatherClock />
+        </div>
+      </div>
 
       {/* Main Content */}
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-11 pb-24 lg:pb-12">
@@ -465,7 +515,7 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'tools' && <ToolsView />}
+        {activeTab === 'tools' && <ToolsView requestedTool={requestedTool} />}
 
         {activeTab === 'polls' && <PollsView />}
 
@@ -493,50 +543,86 @@ export default function App() {
       </main>
 
       {/* Mobile Bottom Navigation Bar */}
+      <MobileNavSwipeHint visible={showNavSwipeHint} onDismiss={dismissNavSwipeHint} />
       <nav
         aria-label={t('nav.bottomAria')}
         className="lg:hidden fixed inset-x-0 bottom-0 z-30 border-t border-[var(--md-outline-variant)] bg-[var(--md-surface-container-low)]/96 backdrop-blur-md"
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
-        <div className="flex overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-h-[60px] px-1">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleSelectTab(item.id)}
-                aria-current={isActive ? 'page' : undefined}
-                className="flex flex-col items-center justify-center gap-1 py-1.5 min-h-[58px] min-w-[68px] flex-1 shrink-0 px-2.5 cursor-pointer"
-              >
-                <span
-                  className={`relative w-8 h-6 rounded-full flex items-center justify-center transition-colors ${
-                    isActive
-                      ? 'bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]'
-                      : 'text-[var(--md-on-surface-variant)]'
-                  }`}
+        <div className="relative">
+          {navCanScrollLeft && (
+            <button
+              type="button"
+              aria-label={lang === 'en' ? 'Scroll left' : lang === 'es' ? 'Desplazar a la izquierda' : 'Deslizar para a esquerda'}
+              onClick={() => mobileNavRef.current?.scrollBy({ left: -180, behavior: 'smooth' })}
+              className="absolute inset-y-0 left-0 z-10 w-8 flex items-center justify-start pl-0.5 bg-gradient-to-r from-[var(--md-surface-container-low)] via-[var(--md-surface-container-low)]/90 to-transparent text-[#f2cc4d] cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4 drop-shadow" />
+            </button>
+          )}
+          {navCanScrollRight && (
+            <button
+              type="button"
+              aria-label={lang === 'en' ? 'Scroll right' : lang === 'es' ? 'Desplazar a la derecha' : 'Deslizar para a direita'}
+              onClick={() => mobileNavRef.current?.scrollBy({ left: 180, behavior: 'smooth' })}
+              className="absolute inset-y-0 right-0 z-10 w-8 flex items-center justify-end pr-0.5 bg-gradient-to-l from-[var(--md-surface-container-low)] via-[var(--md-surface-container-low)]/90 to-transparent text-[#f2cc4d] cursor-pointer"
+            >
+              <ChevronRight className="w-4 h-4 drop-shadow" />
+            </button>
+          )}
+
+          <div
+            ref={mobileNavRef}
+            onScroll={updateNavScrollEdges}
+            className="flex overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-h-[60px] px-2"
+          >
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+              const mobileLabel =
+                item.id === 'polls'
+                  ? lang === 'en'
+                    ? 'Polls'
+                    : lang === 'es'
+                      ? 'Encuestas'
+                      : 'Sondagens'
+                  : t(item.labelKey);
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleSelectTab(item.id)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className="flex flex-col items-center justify-center gap-1 py-1.5 min-h-[58px] min-w-[68px] shrink-0 px-2.5 cursor-pointer"
                 >
-                  <Icon className="w-[16px] h-[16px]" />
-                  {item.id === 'community' && hasUpdateReady && (
-                    <span
-                      aria-label={t('nav.updateReadyAria')}
-                      className="absolute -top-0.5 right-0.5 w-2 h-2 rounded-full bg-[#f2cc4d] ring-2 ring-[var(--md-surface-container-low)]"
-                    />
-                  )}
-                </span>
-                <span
-                  className={`text-[9px] font-medium leading-none tracking-tighter whitespace-nowrap ${
-                    isActive
-                      ? 'text-[var(--md-on-surface)] font-semibold'
-                      : 'text-[var(--md-on-surface-variant)]'
-                  }`}
-                >
-                  {t(item.labelKey)}
-                </span>
-              </button>
-            );
-          })}
+                  <span
+                    className={`relative w-8 h-6 rounded-full flex items-center justify-center transition-colors ${
+                      isActive
+                        ? 'bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]'
+                        : 'text-[var(--md-on-surface-variant)]'
+                    }`}
+                  >
+                    <Icon className="w-[16px] h-[16px]" />
+                    {item.id === 'community' && hasUpdateReady && (
+                      <span
+                        aria-label={t('nav.updateReadyAria')}
+                        className="absolute -top-0.5 right-0.5 w-2 h-2 rounded-full bg-[#f2cc4d] ring-2 ring-[var(--md-surface-container-low)]"
+                      />
+                    )}
+                  </span>
+                  <span
+                    className={`text-[9.5px] font-medium leading-none tracking-tight whitespace-nowrap ${
+                      isActive
+                        ? 'text-[var(--md-on-surface)] font-semibold'
+                        : 'text-[var(--md-on-surface-variant)]'
+                    }`}
+                  >
+                    {mobileLabel}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </nav>
 
@@ -551,6 +637,12 @@ export default function App() {
 
       <GlossarySheet open={glossaryOpen} onClose={() => setGlossaryOpen(false)} />
       <UpdateToast />
+      <UnofficialNoticeModal
+        onOpenPack={() => {
+          setRequestedTool({ id: 'pack', nonce: Date.now() });
+          handleSelectTab('tools');
+        }}
+      />
     </div>
   );
 }

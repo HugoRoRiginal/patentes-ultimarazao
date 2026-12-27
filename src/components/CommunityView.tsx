@@ -26,6 +26,7 @@ import {
   localizeChangelogEntries,
   localizeFeatureDirectory,
 } from '../i18n/contentTranslations';
+import { CollapsibleCard } from './CollapsibleCard';
 
 export const CommunityView: React.FC = () => {
   const { t, lang, locale } = useI18n();
@@ -177,65 +178,68 @@ export const CommunityView: React.FC = () => {
           )}
         </div>
 
-        {/* New App Icon Reinstall Tip */}
-        <div className="rounded-2xl bg-[#d4af5a]/10 border border-[#d4af5a]/40 p-3.5 sm:p-4 flex items-center gap-3.5">
-          <img
-            src="/pwa-192x192.png"
-            alt="PostosPT"
-            className="w-12 h-12 rounded-xl border border-[#d4af5a]/50 shrink-0 shadow-sm object-cover"
-          />
-          <div className="min-w-0 text-xs leading-relaxed">
-            <div className="font-bold text-[#f2cc4d]">
-              {t('comm.iconTipTitle')}
-            </div>
-            <p className="text-[#e5c86b] mt-0.5">
-              {t('comm.iconTipBody')}
-            </p>
-          </div>
-        </div>
+        {/* New App Icon Reinstall Tip (minimizable) */}
+        <CollapsibleCard
+          compact
+          className="!rounded-2xl !bg-[#d4af5a]/10 !border-[#d4af5a]/40"
+          icon={
+            <img
+              src="/pwa-192x192.png"
+              alt="PostosPT"
+              className="w-8 h-8 rounded-lg border border-[#d4af5a]/50 shrink-0 shadow-sm object-cover"
+            />
+          }
+          title={<span className="text-[#f2cc4d]">{t('comm.iconTipTitle')}</span>}
+        >
+          <p className="text-xs text-[#e5c86b] leading-relaxed">
+            {t('comm.iconTipBody')}
+          </p>
+        </CollapsibleCard>
 
         {changelogTab === 'history' ? (
-          <div className="flex flex-col gap-3">
-            {localizedChangelog.map((entry) => (
-              <article
+          <div className="flex flex-col gap-2.5">
+            {localizedChangelog.map((entry, entryIdx) => (
+              <CollapsibleCard
                 key={entry.version}
-                className="rounded-2xl bg-[var(--md-surface-container-low)] border border-[#d4af5a]/25 p-4 sm:p-5 flex flex-col gap-2.5"
-              >
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs font-bold tabular-nums px-2.5 py-0.5 rounded-lg bg-[#d4af5a]/20 border border-[#d4af5a]/45 text-[#f2cc4d]">
+                defaultOpen={entryIdx === 0}
+                compact
+                className="!rounded-2xl !bg-[var(--md-surface-container-low)] !border-[#d4af5a]/25"
+                title={<span className="text-[#f2cc4d]">{entry.title}</span>}
+                badge={
+                  <span className="font-mono text-[10.5px] font-bold tabular-nums px-2 py-0.5 rounded-md bg-[#d4af5a]/20 border border-[#d4af5a]/45 text-[#f2cc4d]">
                     v{entry.version}
                   </span>
-                  <span className="text-xs font-medium text-[#e5c86b]">
-                    {entry.dateLabel}
-                  </span>
-                </div>
-                <h3 className="text-sm font-bold text-[#f2cc4d]">
-                  {entry.title}
-                </h3>
+                }
+                subtitle={<span className="text-[#e5c86b]/85">{entry.dateLabel}</span>}
+              >
                 <ul className="space-y-1.5 text-xs text-[#e5c86b] leading-relaxed list-disc pl-4 marker:text-[#f2cc4d]">
                   {entry.highlights.map((item, idx) => (
                     <li key={idx}>{item}</li>
                   ))}
                 </ul>
-              </article>
+              </CollapsibleCard>
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
             {localizedDirectory.map((group) => (
-              <section
+              <CollapsibleCard
                 key={group.section}
-                className="rounded-2xl bg-[var(--md-surface-container-low)] border border-[#d4af5a]/20 p-4 flex flex-col gap-2"
+                compact
+                className="!rounded-2xl !bg-[var(--md-surface-container-low)] !border-[#d4af5a]/20"
+                title={<span className="text-[#f2cc4d]">{group.section}</span>}
+                badge={
+                  <span className="font-mono text-[10px] font-bold text-[#e5c86b]/80 tabular-nums">
+                    {group.items.length}
+                  </span>
+                }
               >
-                <h3 className="text-sm font-bold text-[#f2cc4d]">
-                  {group.section}
-                </h3>
                 <ul className="space-y-1.5 text-xs text-[#e5c86b] leading-relaxed list-disc pl-4 marker:text-[#f2cc4d]">
                   {group.items.map((item, idx) => (
                     <li key={idx}>{item}</li>
                   ))}
                 </ul>
-              </section>
+              </CollapsibleCard>
             ))}
           </div>
         )}
