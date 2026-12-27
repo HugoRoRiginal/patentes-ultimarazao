@@ -1,4 +1,5 @@
 import type { Rank } from '../types/ranks';
+import { US_RANKS } from './usRanks';
 
 const GOLD = '#E5B94E';
 const GOLD_SOFT = '#D4A843';
@@ -2920,6 +2921,7 @@ export const RANKS: Rank[] = [
     description: 'Executa missões de combate, segurança e operações de paz internacionais.',
     insignia: { bg: ET_BG, trim: ET_TRIM, metal: BRONZE, style: 'chevron', chevrons: 1 },
   },
+  ...US_RANKS,
 ];
 
 export function getRanksByForce(forceId: Rank['forceId']): Rank[] {

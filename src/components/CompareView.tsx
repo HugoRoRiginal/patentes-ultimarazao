@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Info, Share2 } from 'lucide-react';
 import type { ForceId, Rank, RankCategory } from '../types/ranks';
-import { BR_FORCES, COUNTRY_META, ES_FORCES, FORCE_MAP, PT_FORCES } from '../data/forces';
+import { BR_FORCES, COUNTRY_META, ES_FORCES, FORCE_MAP, PT_FORCES, US_FORCES } from '../data/forces';
 import { RANKS } from '../data/ranks';
 import { shareOrDownloadCompareCard } from '../utils/shareCompareCard';
 import { RankInsignia } from './RankInsignia';
@@ -206,6 +206,29 @@ export const CompareView: React.FC<CompareViewProps> = ({ onOpenRank }) => {
               );
             })}
           </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-sky-300 mr-1">
+              🇺🇸 {countryName('US')}
+            </span>
+            {US_FORCES.map((force) => {
+              const active = selectedForces.includes(force.id);
+              return (
+                <button
+                  key={force.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => toggleForce(force.id)}
+                  className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer border ${
+                    active
+                      ? 'bg-sky-600/35 text-sky-100 border-sky-300/75'
+                      : 'bg-[#132538]/80 text-sky-100/80 border-sky-400/25 hover:text-white'
+                  }`}
+                >
+                  {force.shortName}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="rounded-2xl bg-[var(--md-secondary-container)] text-[var(--md-on-secondary-container)] p-3.5 text-xs flex items-start gap-2.5 leading-relaxed">
@@ -245,7 +268,9 @@ export const CompareView: React.FC<CompareViewProps> = ({ onOpenRank }) => {
                         ? 'bg-[#213325] border-emerald-400/30'
                         : force.country === 'ES'
                           ? 'bg-[#321d20] border-rose-400/30'
-                          : 'bg-[var(--md-surface-container-low)] border-transparent'
+                          : force.country === 'US'
+                            ? 'bg-[#18293b] border-sky-400/30'
+                            : 'bg-[var(--md-surface-container-low)] border-transparent'
                     }`}
                   >
                     <div className="text-xs font-semibold text-[var(--md-on-surface-variant)] pb-2 border-b border-[var(--md-outline-variant)] flex items-center justify-between gap-2">

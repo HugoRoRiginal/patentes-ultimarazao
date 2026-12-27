@@ -157,6 +157,38 @@ export function getFormOfAddress(rank: Rank): string {
     return 'Sr. Policía / Agente';
   }
 
+  if (
+    rank.forceId === 'us-army' ||
+    rank.forceId === 'us-air-force' ||
+    rank.forceId === 'us-marines'
+  ) {
+    if (n.includes('general')) return 'Sir / Ma’am · General';
+    if (n.includes('colonel')) return 'Sir / Ma’am · Colonel';
+    if (n.includes('major') && !n.includes('sergeant major')) return 'Sir / Ma’am · Major';
+    if (n.includes('captain')) return 'Sir / Ma’am · Captain';
+    if (n.includes('lieutenant')) return 'Sir / Ma’am · Lieutenant';
+    if (n.includes('sergeant major')) return 'Sergeant Major';
+    if (n.includes('first sergeant')) return 'First Sergeant';
+    if (n.includes('gunnery sergeant')) return 'Gunny / Gunnery Sergeant';
+    if (n.includes('sergeant')) return 'Sergeant';
+    if (n.includes('corporal')) return 'Corporal';
+    if (n.includes('specialist')) return 'Specialist';
+    if (n.includes('airman')) return 'Airman';
+    return 'Private';
+  }
+
+  if (rank.forceId === 'us-navy') {
+    if (n.includes('admiral')) return 'Sir / Ma’am · Admiral';
+    if (n.includes('captain')) return 'Sir / Ma’am · Captain';
+    if (n.includes('commander')) return 'Sir / Ma’am · Commander';
+    if (n.includes('lieutenant') || n.includes('ensign')) return 'Sir / Ma’am · Lieutenant / Ensign';
+    if (n.includes('master chief')) return 'Master Chief';
+    if (n.includes('senior chief')) return 'Senior Chief';
+    if (n.includes('chief petty')) return 'Chief';
+    if (n.includes('petty officer')) return `Petty Officer / ${base}`;
+    return 'Seaman';
+  }
+
   return `Sr. ${base}`;
 }
 

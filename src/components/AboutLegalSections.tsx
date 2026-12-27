@@ -44,7 +44,7 @@ const LEGAL_COPY: Record<
   pt: {
     disclaimerTitle: 'Aviso de Projeto Independente e Não Oficial',
     disclaimerP1:
-      'A PostosPT é uma aplicação educativa, gratuita e de código aberto desenvolvida no âmbito do projeto independente Última Razão. Não tem qualquer afiliação, patrocínio, aprovação ou ligação institucional com a GNR, PSP, PJ, Polícia Marítima, Forças Armadas, Bombeiros Sapadores, ANEPC ou quaisquer instituições e forças de segurança de Portugal, Brasil ou Espanha.',
+      'A PostosPT é uma aplicação educativa, gratuita e de código aberto desenvolvida no âmbito do projeto independente Última Razão. Não tem qualquer afiliação, patrocínio, aprovação ou ligação institucional com a GNR, PSP, PJ, Polícia Marítima, Forças Armadas, Bombeiros Sapadores, ANEPC ou quaisquer instituições e forças de segurança de Portugal, Brasil, Espanha ou Estados Unidos.',
     disclaimerP2:
       'Todas as denominações, estruturas hierárquicas e conteúdos apresentados baseiam-se exclusivamente em fontes públicas. As ilustrações vetoriais, insígnias, boinas e condecorações têm caráter meramente esquemático e informativo, não constituindo representações oficiais nem devendo ser utilizadas para fins que induzam em erro quanto à titularidade ou autoridade pública.',
     toolsTitle: 'Nota Orientativa — Calculadoras e Simuladores',
@@ -86,7 +86,7 @@ const LEGAL_COPY: Record<
   en: {
     disclaimerTitle: 'Independent & Unofficial Project Notice',
     disclaimerP1:
-      'PostosPT is a free, open-source educational app developed under the independent Última Razão project. It has no affiliation, sponsorship, endorsement or official link with GNR, PSP, PJ, Maritime Police, Armed Forces, Sapper Firefighters, ANEPC or any institution of Portugal, Brazil or Spain.',
+      'PostosPT is a free, open-source educational app developed under the independent Última Razão project. It has no affiliation, sponsorship, endorsement or official link with GNR, PSP, PJ, Maritime Police, Armed Forces, Sapper Firefighters, ANEPC or any institution of Portugal, Brazil, Spain or the United States.',
     disclaimerP2:
       'All rank names, hierarchies and content rely solely on public sources. Vector illustrations, insignia, berets and decorations are schematic and informational only, not official representations, and must not be used to mislead regarding rank or public authority.',
     toolsTitle: 'Guidance Note — Calculators & Simulators',
@@ -128,7 +128,7 @@ const LEGAL_COPY: Record<
   es: {
     disclaimerTitle: 'Aviso de Proyecto Independiente y No Oficial',
     disclaimerP1:
-      'PostosPT es una aplicación educativa, gratuita y de código abierto desarrollada en el ámbito del proyecto independiente Última Razão. No tiene afiliación, patrocinio, aprobación ni relación oficial con la GNR, PSP, PJ, Policía Marítima, Fuerzas Armadas, Bomberos, ANEPC ni ninguna institución de Portugal, Brasil o España.',
+      'PostosPT es una aplicación educativa, gratuita y de código abierto desarrollada en el ámbito del proyecto independiente Última Razão. No tiene afiliación, patrocinio, aprobación ni relación oficial con la GNR, PSP, PJ, Policía Marítima, Fuerzas Armadas, Bomberos, ANEPC ni ninguna institución de Portugal, Brasil, España o Estados Unidos.',
     disclaimerP2:
       'Todas las denominaciones, jerarquías y contenidos se basan exclusivamente en fuentes públicas. Las ilustraciones vectoriales, insignias, boinas y condecoraciones tienen carácter meramente esquemático e informativo y no deben utilizarse para inducir a error sobre autoridad pública.',
     toolsTitle: 'Nota Orientativa — Calculadoras y Simuladores',

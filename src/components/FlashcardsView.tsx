@@ -8,7 +8,7 @@ import {
   Shuffle,
 } from 'lucide-react';
 import type { ForceId, Rank, RankCategory } from '../types/ranks';
-import { BR_FORCES, ES_FORCES, FORCE_MAP, PT_FORCES } from '../data/forces';
+import { BR_FORCES, ES_FORCES, FORCE_MAP, PT_FORCES, US_FORCES } from '../data/forces';
 import { RANKS } from '../data/ranks';
 import { getFormOfAddress } from '../data/protocol';
 import { RankInsignia } from './RankInsignia';
@@ -148,6 +148,13 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
             {ES_FORCES.map((f) => (
               <option key={f.id} value={f.id}>
                 🇪🇸 {f.name}
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label={`🇺🇸 ${countryName('US')}`}>
+            {US_FORCES.map((f) => (
+              <option key={f.id} value={f.id}>
+                🇺🇸 {f.name}
               </option>
             ))}
           </optgroup>

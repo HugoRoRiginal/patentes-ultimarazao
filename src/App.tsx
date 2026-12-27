@@ -33,6 +33,7 @@ import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { UpdateToast } from './components/UpdateToast';
 import { LanguageSelector } from './components/LanguageSelector';
+import { MiniCompass } from './components/MiniCompass';
 import { useI18n } from './i18n/I18nContext';
 import type { TranslationKey } from './i18n/translations';
 import { getYesterdayDateKey } from './utils/dailyChallenge';
@@ -433,9 +434,10 @@ export default function App() {
       </header>
 
       <OfflineIndicator />
+      <MiniCompass />
 
       {/* Main Content */}
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 pb-24 lg:pb-12">
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-14 sm:pt-14 pb-24 lg:pb-12">
         {activeTab === 'explore' && (
           <ExploreView
             selectedForce={selectedForce}

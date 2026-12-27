@@ -15,7 +15,7 @@ import {
   Users,
 } from 'lucide-react';
 import type { AppTab } from '../types/ranks';
-import { BR_FORCES, ES_FORCES, FORCES, PT_FORCES } from '../data/forces';
+import { BR_FORCES, ES_FORCES, FORCES, PT_FORCES, US_FORCES } from '../data/forces';
 import { RANKS } from '../data/ranks';
 import { APP_VERSION } from '../data/changelog';
 import { COMMUNITY_LINKS } from '../data/community';
@@ -418,6 +418,35 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onOpenGlossary
                       {force.name}
                     </div>
                     <div className="text-[11px] text-rose-200/80 truncate">
+                      {natureLabel(force.nature)}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-sky-300">
+              🇺🇸 {countryName('US')} ({US_FORCES.length} {t('common.structures')})
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {US_FORCES.map((force) => (
+                <div
+                  key={force.id}
+                  className="rounded-xl bg-[#18293b] border border-sky-400/35 p-3 flex items-center gap-3"
+                >
+                  <span
+                    className="font-mono text-xs font-bold px-2.5 py-1.5 rounded-lg text-white shrink-0 min-w-[54px] text-center"
+                    style={{ backgroundColor: force.badgeBgHex }}
+                  >
+                    {force.acronym}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-[var(--md-on-surface)] truncate">
+                      {force.name}
+                    </div>
+                    <div className="text-[11px] text-sky-200/80 truncate">
                       {natureLabel(force.nature)}
                     </div>
                   </div>

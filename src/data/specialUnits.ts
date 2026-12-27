@@ -158,4 +158,49 @@ export const SPECIAL_UNITS: SpecialUnitItem[] = [
       'Comando conjunto das operações especiais do Ejército de Tierra (base em Alicante), com capacidade para missões estratégicas em qualquer teatro de operações.',
     badgeBgHex: '#4A1D1D',
   },
+  // Estados Unidos
+  {
+    id: 'us-seals',
+    acronym: 'SEAL',
+    name: 'U.S. Navy SEALs',
+    country: 'US',
+    parentForce: 'U.S. Navy · Naval Special Warfare',
+    mottoOrRole: 'The Only Easy Day Was Yesterday',
+    mission:
+      'Força de operações especiais da Marinha dos EUA (Sea, Air, and Land), referência mundial em contraterrorismo marítimo, reconhecimento especial e ação direta.',
+    badgeBgHex: '#0D1F3B',
+  },
+  {
+    id: 'us-green-berets',
+    acronym: 'SF',
+    name: 'U.S. Army Special Forces (Green Berets)',
+    country: 'US',
+    parentForce: 'U.S. Army · USASOC',
+    mottoOrRole: 'De Oppresso Liber',
+    mission:
+      'Forças especiais do Exército dos EUA dedicadas a guerra não convencional, defesa interna estrangeira, reconhecimento profundo e ação direta.',
+    badgeBgHex: '#2A3621',
+  },
+  {
+    id: 'us-rangers',
+    acronym: '75th',
+    name: '75th Ranger Regiment',
+    country: 'US',
+    parentForce: 'U.S. Army · USASOC',
+    mottoOrRole: 'Rangers Lead the Way',
+    mission:
+      'Regimento de infantaria leve de operações especiais do Exército dos EUA, focado em assaltos diretos, tomada de aeródromos e intervenção rápida global.',
+    badgeBgHex: '#2A3621',
+  },
+  {
+    id: 'us-marsoc',
+    acronym: 'MARSOC',
+    name: 'Marine Raiders (MARSOC)',
+    country: 'US',
+    parentForce: 'U.S. Marine Corps · SOCOM',
+    mottoOrRole: 'Sempre Fidelis · Sempre Fortis',
+    mission:
+      'Comando de operações especiais do Corpo de Fuzileiros Navais dos EUA, focado em missões anfíbias complexas, reconhecimento especial e ação direta.',
+    badgeBgHex: '#381212',
+  },
 ];

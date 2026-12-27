@@ -31,6 +31,13 @@ export const COUNTRY_META: Record<
     badgeClass: 'bg-rose-500/20 text-rose-200 border border-rose-400/45',
     chipBorderClass: 'border-rose-400/45',
   },
+  US: {
+    code: 'US',
+    name: 'Estados Unidos',
+    flag: '🇺🇸',
+    badgeClass: 'bg-sky-500/20 text-sky-200 border border-sky-400/45',
+    chipBorderClass: 'border-sky-400/45',
+  },
 };
 
 export const FORCES: ForceInfo[] = [
@@ -322,11 +329,84 @@ export const FORCES: ForceInfo[] = [
       'Ramo terrestre das Forças Armadas Espanholas, que inclui a Legião Espanhola e o Mando de Operaciones Especiales (MOE). Escala alinhada com os códigos OTAN (OF/OR).',
     statuteNote: 'Espanha · Fuerzas Armadas · Escala OTAN OF-10 a OR-1.',
   },
+  {
+    id: 'us-army',
+    country: 'US',
+    name: 'U.S. Army (Exército EUA)',
+    shortName: 'U.S. Army',
+    acronym: 'USA',
+    nature: 'Militar',
+    accentHex: '#4A5D3B',
+    badgeBgHex: '#2A3621',
+    categoryLabels: {
+      oficiais: 'Officers',
+      sargentos: 'NCOs (Sgt)',
+      pracas: 'Enlisted',
+    },
+    description:
+      'Ramo terrestre das Forças Armadas dos Estados Unidos, integrando unidades de elite como Rangers, Green Berets e Delta Force. Estrutura alinhada com os escalões O/E e códigos OTAN.',
+    statuteNote: 'EUA · U.S. Armed Forces · Escalas O-1–O-10 / E-1–E-9 (OTAN OF/OR).',
+  },
+  {
+    id: 'us-navy',
+    country: 'US',
+    name: 'U.S. Navy (Marinha / SEALs)',
+    shortName: 'U.S. Navy',
+    acronym: 'USN',
+    nature: 'Militar',
+    accentHex: '#1C3D6E',
+    badgeBgHex: '#0D1F3B',
+    categoryLabels: {
+      oficiais: 'Officers',
+      sargentos: 'Petty / Chief',
+      pracas: 'Seamen',
+    },
+    description:
+      'Força naval dos Estados Unidos, incluindo a Naval Special Warfare (Navy SEALs). Oficiais usam designações navais e galões dourados de manga/platina.',
+    statuteNote: 'EUA · U.S. Armed Forces · Escalas O-1–O-10 / E-1–E-9 (OTAN OF/OR).',
+  },
+  {
+    id: 'us-air-force',
+    country: 'US',
+    name: 'U.S. Air Force (Força Aérea EUA)',
+    shortName: 'U.S. Air Force',
+    acronym: 'USAF',
+    nature: 'Militar',
+    accentHex: '#345E8A',
+    badgeBgHex: '#192F47',
+    categoryLabels: {
+      oficiais: 'Officers',
+      sargentos: 'NCOs / SNCOs',
+      pracas: 'Airmen',
+    },
+    description:
+      'Ramo aéreo das Forças Armadas dos Estados Unidos, incluindo Pararescue (PJs) e Combat Controllers. Oficiais partilham designações com o Army; praças usam a carreira de Airmen.',
+    statuteNote: 'EUA · U.S. Armed Forces · Escalas O-1–O-10 / E-1–E-9 (OTAN OF/OR).',
+  },
+  {
+    id: 'us-marines',
+    country: 'US',
+    name: 'U.S. Marine Corps (Fuzileiros EUA)',
+    shortName: 'U.S. Marines',
+    acronym: 'USMC',
+    nature: 'Militar',
+    accentHex: '#7A2424',
+    badgeBgHex: '#381212',
+    categoryLabels: {
+      oficiais: 'Officers',
+      sargentos: 'NCOs / SNCOs',
+      pracas: 'Enlisted',
+    },
+    description:
+      'Corpo de Fuzileiros Navais dos Estados Unidos (MARSOC / Force Recon), força anfíbia de resposta rápida integrada no Department of the Navy. Conhecidos pelo lema Semper Fidelis.',
+    statuteNote: 'EUA · U.S. Armed Forces · Escalas O-1–O-10 / E-1–E-9 (OTAN OF/OR).',
+  },
 ];
 
 export const PT_FORCES: ForceInfo[] = FORCES.filter((f) => f.country === 'PT');
 export const BR_FORCES: ForceInfo[] = FORCES.filter((f) => f.country === 'BR');
 export const ES_FORCES: ForceInfo[] = FORCES.filter((f) => f.country === 'ES');
+export const US_FORCES: ForceInfo[] = FORCES.filter((f) => f.country === 'US');
 
 export const FORCE_MAP: Record<ForceId, ForceInfo> = FORCES.reduce(
   (acc, force) => {

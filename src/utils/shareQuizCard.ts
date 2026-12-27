@@ -189,8 +189,8 @@ export async function generateQuizResultBlob(payload: ShareCardPayload): Promise
 
   ctx.fillStyle = '#c3d4e4';
   ctx.font = '500 28px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText('🇵🇹 Portugal · 🇧🇷 Brasil · 🇪🇸 Espanha', W / 2, 1620);
-  ctx.fillText('16 Estruturas · 234 Postos e Insígnias', W / 2, 1666);
+  ctx.fillText('🇵🇹 PT · 🇧🇷 BR · 🇪🇸 ES · 🇺🇸 US', W / 2, 1620);
+  ctx.fillText('20 Estruturas · 313 Postos e Insígnias', W / 2, 1666);
 
   ctx.fillStyle = 'rgba(212,175,90,0.85)';
   ctx.font = '600 24px "JetBrains Mono", monospace';

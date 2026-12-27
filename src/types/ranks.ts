@@ -14,11 +14,15 @@ export type ForceId =
   | 'fab-br'
   | 'guardia-civil-es'
   | 'policia-nacional-es'
-  | 'ejercito-tierra-es';
+  | 'ejercito-tierra-es'
+  | 'us-army'
+  | 'us-navy'
+  | 'us-air-force'
+  | 'us-marines';
 
 export type RankCategory = 'oficiais' | 'sargentos' | 'pracas';
 
-export type ForceCountry = 'PT' | 'BR' | 'ES';
+export type ForceCountry = 'PT' | 'BR' | 'ES' | 'US';
 
 export type ForceNature =
   | 'Militar'

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { BookOpen, X } from 'lucide-react';
-import { BR_FORCES, ES_FORCES, FORCES, PT_FORCES } from '../data/forces';
+import { BR_FORCES, ES_FORCES, FORCES, PT_FORCES, US_FORCES } from '../data/forces';
 import {
   NATO_OF_GLOSSARY,
   NATO_OR_GLOSSARY,
@@ -251,6 +251,36 @@ export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) =
                   </div>
                 ))}
               </div>
+
+              <div className="flex flex-col gap-2">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-sky-300 px-1">
+                  🇺🇸 {countryName('US')} ({US_FORCES.length} {t('common.structures')})
+                </div>
+                {US_FORCES.map((f) => (
+                  <div
+                    key={f.id}
+                    className="rounded-2xl bg-[#18293b] border border-sky-400/35 p-3.5 flex items-start gap-3"
+                  >
+                    <span
+                      className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg text-white shrink-0"
+                      style={{ backgroundColor: f.badgeBgHex }}
+                    >
+                      {f.acronym}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold text-[var(--md-on-surface)]">
+                        {f.name}
+                      </div>
+                      <div className="text-[11px] font-medium text-sky-300 mt-0.5">
+                        {natureLabel(f.nature)}
+                      </div>
+                      <div className="text-xs text-[var(--md-on-surface-variant)] mt-1 leading-relaxed">
+                        {localizeForce(f.id, lang, f).description}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
@@ -282,6 +312,13 @@ export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) =
                     headingClass: 'text-rose-300',
                     cardClass: 'bg-[#321d20] border-rose-400/35',
                     roleClass: 'text-rose-300',
+                  },
+                  {
+                    code: 'US' as const,
+                    title: `🇺🇸 ${countryName('US')}`,
+                    headingClass: 'text-sky-300',
+                    cardClass: 'bg-[#18293b] border-sky-400/35',
+                    roleClass: 'text-sky-300',
                   },
                 ]
               ).map((group) => {

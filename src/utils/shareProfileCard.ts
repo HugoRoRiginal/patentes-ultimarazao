@@ -224,8 +224,8 @@ export async function generateProfileCardBlob(
 
   ctx.fillStyle = '#c3d4e4';
   ctx.font = '500 26px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText('🇵🇹 Portugal · 🇧🇷 Brasil · 🇪🇸 Espanha', W / 2, 1682);
-  ctx.fillText('16 Estruturas · 234 Postos e Insígnias', W / 2, 1724);
+  ctx.fillText('🇵🇹 PT · 🇧🇷 BR · 🇪🇸 ES · 🇺🇸 US', W / 2, 1682);
+  ctx.fillText('20 Estruturas · 313 Postos e Insígnias', W / 2, 1724);
 
   ctx.fillStyle = 'rgba(242,204,77,0.85)';
   ctx.font = '600 23px "JetBrains Mono", monospace';

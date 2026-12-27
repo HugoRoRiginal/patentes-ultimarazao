@@ -441,6 +441,46 @@ export const SPECIAL_UNIT_TRANSLATIONS: Record<
       mission: 'Mando conjunto de operaciones especiales del Ejército de Tierra (base en Alicante), con capacidad para misiones estratégicas en cualquier teatro.',
     },
   },
+  'us-seals': {
+    en: {
+      mottoOrRole: 'The Only Easy Day Was Yesterday',
+      mission: 'U.S. Navy special operations force (Sea, Air, and Land), specializing in maritime counterterrorism, special recon and direct action.',
+    },
+    es: {
+      mottoOrRole: 'The Only Easy Day Was Yesterday',
+      mission: 'Fuerza de operaciones especiales de la Armada de EE. UU. (Mar, Aire y Tierra), centrada en contraterrorismo marítimo y acción directa.',
+    },
+  },
+  'us-green-berets': {
+    en: {
+      mottoOrRole: 'De Oppresso Liber',
+      mission: 'U.S. Army Special Forces focused on unconventional warfare, foreign internal defense, deep reconnaissance and direct action.',
+    },
+    es: {
+      mottoOrRole: 'De Oppresso Liber',
+      mission: 'Fuerzas Especiales del Ejército de EE. UU. dedicadas a guerra no convencional, reconocimiento profundo y acción directa.',
+    },
+  },
+  'us-rangers': {
+    en: {
+      mottoOrRole: 'Rangers Lead the Way',
+      mission: 'Premier light infantry special operations regiment of the U.S. Army, specializing in airfield seizures and rapid direct-action raids.',
+    },
+    es: {
+      mottoOrRole: 'Rangers Lead the Way',
+      mission: 'Regimiento de infantería ligera de operaciones especiales del Ejército de EE. UU., especializado en asaltos rápidos y toma de aeródromos.',
+    },
+  },
+  'us-marsoc': {
+    en: {
+      mottoOrRole: 'Semper Fidelis · Semper Fortis',
+      mission: 'U.S. Marine Corps special operations command focusing on amphibious reconnaissance, counterterrorism and direct action.',
+    },
+    es: {
+      mottoOrRole: 'Semper Fidelis · Semper Fortis',
+      mission: 'Mando de operaciones especiales del Cuerpo de Marines de EE. UU., centrado en reconocimiento anfibio y acción directa.',
+    },
+  },
 };
 
 // --- Forces metadata ---
@@ -642,6 +682,54 @@ export const FORCE_TRANSLATIONS: Record<
       description: 'Rama terrestre de las Fuerzas Armadas españolas, con la Legión y el Mando de Operaciones Especiales (MOE). Escala OTAN (OF/OR).',
       statuteNote: 'España · Fuerzas Armadas · Escala OTAN OF-10 a OR-1.',
       categoryLabels: { oficiais: 'Oficiales', sargentos: 'Suboficiales', pracas: 'Tropa' },
+    },
+  },
+  'us-army': {
+    en: {
+      description: 'Land service branch of the U.S. Armed Forces, including Rangers, Green Berets and Delta Force. Aligned with O/E pay grades and NATO codes.',
+      statuteNote: 'USA · U.S. Armed Forces · O-1–O-10 / E-1–E-9 (NATO OF/OR).',
+      categoryLabels: { oficiais: 'Officers', sargentos: 'NCOs (Sgt)', pracas: 'Enlisted' },
+    },
+    es: {
+      description: 'Rama terrestre de las Fuerzas Armadas de EE. UU., incluyendo Rangers, Boinas Verdes y Delta Force. Escalas O/E y códigos OTAN.',
+      statuteNote: 'EE. UU. · Fuerzas Armadas · O-1–O-10 / E-1–E-9 (OTAN OF/OR).',
+      categoryLabels: { oficiais: 'Oficiales', sargentos: 'Suboficiales (NCO)', pracas: 'Tropa (Enlisted)' },
+    },
+  },
+  'us-navy': {
+    en: {
+      description: 'Naval service branch of the United States, home to Naval Special Warfare (Navy SEALs). Distinct naval officer ranks and gold sleeve stripes.',
+      statuteNote: 'USA · U.S. Armed Forces · O-1–O-10 / E-1–E-9 (NATO OF/OR).',
+      categoryLabels: { oficiais: 'Officers', sargentos: 'Petty / Chief', pracas: 'Seamen' },
+    },
+    es: {
+      description: 'Armada de los Estados Unidos, hogar de los Navy SEALs. Emplea denominaciones navales propias y galones dorados.',
+      statuteNote: 'EE. UU. · Fuerzas Armadas · O-1–O-10 / E-1–E-9 (OTAN OF/OR).',
+      categoryLabels: { oficiais: 'Oficiales', sargentos: 'Petty / Chief', pracas: 'Marinería' },
+    },
+  },
+  'us-air-force': {
+    en: {
+      description: 'Aerial service branch of the U.S. Armed Forces, including Pararescue (PJs) and Combat Controllers.',
+      statuteNote: 'USA · U.S. Armed Forces · O-1–O-10 / E-1–E-9 (NATO OF/OR).',
+      categoryLabels: { oficiais: 'Officers', sargentos: 'NCOs / SNCOs', pracas: 'Airmen' },
+    },
+    es: {
+      description: 'Rama aérea de las Fuerzas Armadas de EE. UU., incluyendo Pararescue (PJs) y Controladores de Combate.',
+      statuteNote: 'EE. UU. · Fuerzas Armadas · O-1–O-10 / E-1–E-9 (OTAN OF/OR).',
+      categoryLabels: { oficiais: 'Oficiales', sargentos: 'NCOs / SNCOs', pracas: 'Aviadores' },
+    },
+  },
+  'us-marines': {
+    en: {
+      description: 'United States Marine Corps (MARSOC / Force Recon), rapid-response amphibious force within the Department of the Navy. Motto: Semper Fidelis.',
+      statuteNote: 'USA · U.S. Armed Forces · O-1–O-10 / E-1–E-9 (NATO OF/OR).',
+      categoryLabels: { oficiais: 'Officers', sargentos: 'NCOs / SNCOs', pracas: 'Enlisted' },
+    },
+    es: {
+      description: 'Cuerpo de Marines de EE. UU. (MARSOC / Force Recon), fuerza anfibia de respuesta rápida. Lema: Semper Fidelis.',
+      statuteNote: 'EE. UU. · Fuerzas Armadas · O-1–O-10 / E-1–E-9 (OTAN OF/OR).',
+      categoryLabels: { oficiais: 'Oficiales', sargentos: 'NCOs / SNCOs', pracas: 'Tropa' },
     },
   },
 };

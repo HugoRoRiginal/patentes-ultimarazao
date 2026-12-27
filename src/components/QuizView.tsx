@@ -24,7 +24,7 @@ import type {
   RankCategory,
   UserProgress,
 } from '../types/ranks';
-import { BR_FORCES, COUNTRY_META, ES_FORCES, FORCE_MAP, PT_FORCES } from '../data/forces';
+import { BR_FORCES, COUNTRY_META, ES_FORCES, FORCE_MAP, PT_FORCES, US_FORCES } from '../data/forces';
 import { getEquivalentRanks, RANKS } from '../data/ranks';
 import { getUserRankStatus } from '../data/progression';
 import { shareOrDownloadQuizCard } from '../utils/shareQuizCard';
@@ -699,13 +699,14 @@ export const QuizView: React.FC<QuizViewProps> = ({
             <span className="text-xs font-semibold text-[var(--md-on-surface-variant)]">
               {t('quiz.countryLabel')}
             </span>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
               {(
                 [
                   { id: 'all' as const, label: t('quiz.allCountriesShort'), activeClass: 'bg-[#f2cc4d] text-[#162433] border-[#f2cc4d]' },
                   { id: 'PT' as const, label: `🇵🇹 ${countryName('PT')}`, activeClass: 'bg-[#d4af5a]/25 text-[#f2cc4d] border-[#f2cc4d]/70' },
                   { id: 'BR' as const, label: `🇧🇷 ${countryName('BR')}`, activeClass: 'bg-emerald-600/35 text-emerald-100 border-emerald-300/75' },
                   { id: 'ES' as const, label: `🇪🇸 ${countryName('ES')}`, activeClass: 'bg-rose-600/35 text-rose-100 border-rose-300/75' },
+                  { id: 'US' as const, label: `🇺🇸 ${countryName('US')}`, activeClass: 'bg-sky-600/35 text-sky-100 border-sky-300/75' },
                 ]
               ).map((c) => {
                 const active = countryFilter === c.id;
@@ -779,6 +780,15 @@ export const QuizView: React.FC<QuizViewProps> = ({
                     {ES_FORCES.map((f) => (
                       <option key={f.id} value={f.id}>
                         🇪🇸 {f.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+                {(countryFilter === 'all' || countryFilter === 'US') && (
+                  <optgroup label={`🇺🇸 ${countryName('US')}`}>
+                    {US_FORCES.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        🇺🇸 {f.name}
                       </option>
                     ))}
                   </optgroup>

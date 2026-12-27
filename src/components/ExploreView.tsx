@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { BookOpen, Bookmark, ChevronRight, ExternalLink, Eye, Gamepad2, Music2, Search, Users, X } from 'lucide-react';
 import type { ForceCountry, ForceId, Rank, RankCategory } from '../types/ranks';
-import { BR_FORCES, COUNTRY_META, ES_FORCES, FORCE_MAP, FORCES, PT_FORCES } from '../data/forces';
+import { BR_FORCES, COUNTRY_META, ES_FORCES, FORCE_MAP, FORCES, PT_FORCES, US_FORCES } from '../data/forces';
 import { RANKS } from '../data/ranks';
 import { COMMUNITY_LINKS } from '../data/community';
 import { recordCommunityLinkClick } from '../services/linkClickTracker';
@@ -53,6 +53,8 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
       onSelectForce(BR_FORCES[0].id);
     } else if (next === 'ES' && activeForce.country !== 'ES') {
       onSelectForce(ES_FORCES[0].id);
+    } else if (next === 'US' && activeForce.country !== 'US') {
+      onSelectForce(US_FORCES[0].id);
     }
   };
 
@@ -84,7 +86,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
           const ca = FORCE_MAP[a.forceId].country;
           const cb = FORCE_MAP[b.forceId].country;
           if (ca !== cb) {
-            const order: Record<ForceCountry, number> = { PT: 0, BR: 1, ES: 2 };
+            const order: Record<ForceCountry, number> = { PT: 0, BR: 1, ES: 2, US: 3 };
             return order[ca] - order[cb];
           }
           if (a.forceId !== b.forceId) return a.forceId.localeCompare(b.forceId);
@@ -266,6 +268,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
               { id: 'PT', label: `🇵🇹 ${countryName('PT')} (${PT_FORCES.length})` },
               { id: 'BR', label: `🇧🇷 ${countryName('BR')} (${BR_FORCES.length})` },
               { id: 'ES', label: `🇪🇸 ${countryName('ES')} (${ES_FORCES.length})` },
+              { id: 'US', label: `🇺🇸 ${countryName('US')} (${US_FORCES.length})` },
             ] as const
           ).map((item) => {
             const active = countryView === item.id;
@@ -280,7 +283,9 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                       ? 'bg-emerald-600 text-white'
                       : item.id === 'ES'
                         ? 'bg-rose-600 text-white'
-                        : 'bg-[var(--md-primary)] text-[var(--md-on-primary)]'
+                        : item.id === 'US'
+                          ? 'bg-sky-600 text-white'
+                          : 'bg-[var(--md-primary)] text-[var(--md-on-primary)]'
                     : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
                 }`}
               >
@@ -395,6 +400,41 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
               </div>
             </div>
           )}
+
+          {(countryView === 'all' || countryView === 'US') && (
+            <div className={`rounded-2xl border border-sky-400/40 bg-sky-950/30 p-3 flex flex-col gap-2.5 ${countryView === 'all' ? 'lg:col-span-2' : ''}`}>
+              <div className="flex items-center justify-between gap-2 px-1">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-sky-300">
+                  {t('explore.usGroupTitle')}
+                </span>
+                <span className="text-[10px] font-mono text-sky-200/80 whitespace-nowrap shrink-0">
+                  {US_FORCES.length} {t('common.structures')}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 overflow-x-auto pb-0.5 sm:flex-wrap">
+                {US_FORCES.map((force) => {
+                  const active = selectedForce === force.id && !search.trim();
+                  return (
+                    <button
+                      key={force.id}
+                      type="button"
+                      onClick={() => {
+                        onSelectForce(force.id);
+                        if (search.trim()) setSearch('');
+                      }}
+                      className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer border ${
+                        active
+                          ? 'bg-sky-600/35 text-sky-100 border-sky-300/75'
+                          : 'bg-[#132538]/80 text-sky-100/80 border-sky-400/20 hover:text-white hover:bg-sky-800/40'
+                      }`}
+                    >
+                      {force.shortName}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Active Force Brief + Category Filter */}
@@ -499,7 +539,9 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                     ? 'bg-[#213325] hover:bg-[#29402d] border-emerald-400/30'
                     : force.country === 'ES'
                       ? 'bg-[#321d20] hover:bg-[#3f2428] border-rose-400/30'
-                      : 'bg-[var(--md-surface-container)] hover:bg-[var(--md-surface-container-high)] border-transparent'
+                      : force.country === 'US'
+                        ? 'bg-[#18293b] hover:bg-[#20364d] border-sky-400/30'
+                        : 'bg-[var(--md-surface-container)] hover:bg-[var(--md-surface-container-high)] border-transparent'
                 }`}
               >
                 <button
