@@ -12,6 +12,11 @@ import {
 } from '../data/protocol';
 import { RankInsignia } from './RankInsignia';
 import { useI18n } from '../i18n/I18nContext';
+import {
+  localizeColorLabel,
+  localizeEmblemLabel,
+  localizeStyleLabel,
+} from '../i18n/contentTranslations';
 
 interface VisualIdentifierPanelProps {
   onClose: () => void;
@@ -22,7 +27,7 @@ export const VisualIdentifierPanel: React.FC<VisualIdentifierPanelProps> = ({
   onClose,
   onOpenRank,
 }) => {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [colorId, setColorId] = useState<ColorFilterId>('all');
   const [styleId, setStyleId] = useState<'all' | Rank['insignia']['style']>('all');
   const [emblemId, setEmblemId] = useState<EmblemFilterId>('all');
@@ -107,7 +112,7 @@ export const VisualIdentifierPanel: React.FC<VisualIdentifierPanelProps> = ({
                   className="w-3.5 h-3.5 rounded-full border border-white/25 shrink-0"
                   style={{ background: preset.swatch }}
                 />
-                <span>{preset.label}</span>
+                <span>{localizeColorLabel(preset.id, lang, preset.label)}</span>
               </button>
             );
           })}
@@ -131,7 +136,7 @@ export const VisualIdentifierPanel: React.FC<VisualIdentifierPanelProps> = ({
           >
             {INSIGNIA_STYLE_FILTERS.map((opt) => (
               <option key={opt.id} value={opt.id}>
-                {opt.label}
+                {localizeStyleLabel(opt.id, lang, opt.label)}
               </option>
             ))}
           </select>
@@ -152,7 +157,7 @@ export const VisualIdentifierPanel: React.FC<VisualIdentifierPanelProps> = ({
           >
             {INSIGNIA_EMBLEM_FILTERS.map((opt) => (
               <option key={opt.id} value={opt.id}>
-                {opt.label}
+                {localizeEmblemLabel(opt.id, lang, opt.label)}
               </option>
             ))}
           </select>

@@ -8,6 +8,13 @@ import {
 } from '../data/protocol';
 import { SPECIAL_UNITS } from '../data/specialUnits';
 import { useI18n } from '../i18n/I18nContext';
+import {
+  localizeForce,
+  NATO_OF_TRANSLATIONS,
+  NATO_OR_TRANSLATIONS,
+  PROTOCOL_TRANSLATIONS,
+  SPECIAL_UNIT_TRANSLATIONS,
+} from '../i18n/contentTranslations';
 
 interface GlossarySheetProps {
   open: boolean;
@@ -15,7 +22,7 @@ interface GlossarySheetProps {
 }
 
 export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) => {
-  const { t, countryName, natureLabel } = useI18n();
+  const { t, lang, countryName, natureLabel } = useI18n();
   const [tab, setTab] = useState<'of' | 'or' | 'forces' | 'units' | 'protocol'>('of');
 
   useEffect(() => {
@@ -97,7 +104,9 @@ export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) =
               <p className="text-xs text-[var(--md-on-surface-variant)] leading-relaxed pb-1">
                 {t('glossary.ofIntro')}
               </p>
-              {NATO_OF_GLOSSARY.map((item) => (
+              {NATO_OF_GLOSSARY.map((item) => {
+                const tr = lang === 'pt' ? null : NATO_OF_TRANSLATIONS[item.code]?.[lang];
+                return (
                 <div
                   key={item.code}
                   className="rounded-2xl bg-[var(--md-surface-container-low)] p-3.5 flex items-start gap-3"
@@ -107,14 +116,15 @@ export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) =
                   </span>
                   <div className="min-w-0">
                     <div className="text-sm font-semibold text-[var(--md-on-surface)]">
-                      {item.label}
+                      {tr?.label ?? item.label}
                     </div>
                     <div className="text-xs text-[var(--md-on-surface-variant)] mt-0.5 leading-relaxed">
-                      {item.description}
+                      {tr?.description ?? item.description}
                     </div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </>
           )}
 
@@ -123,7 +133,9 @@ export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) =
               <p className="text-xs text-[var(--md-on-surface-variant)] leading-relaxed pb-1">
                 {t('glossary.orIntro')}
               </p>
-              {NATO_OR_GLOSSARY.map((item) => (
+              {NATO_OR_GLOSSARY.map((item) => {
+                const tr = lang === 'pt' ? null : NATO_OR_TRANSLATIONS[item.code]?.[lang];
+                return (
                 <div
                   key={item.code}
                   className="rounded-2xl bg-[var(--md-surface-container-low)] p-3.5 flex items-start gap-3"
@@ -133,14 +145,15 @@ export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) =
                   </span>
                   <div className="min-w-0">
                     <div className="text-sm font-semibold text-[var(--md-on-surface)]">
-                      {item.label}
+                      {tr?.label ?? item.label}
                     </div>
                     <div className="text-xs text-[var(--md-on-surface-variant)] mt-0.5 leading-relaxed">
-                      {item.description}
+                      {tr?.description ?? item.description}
                     </div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
               <p className="text-[11px] text-[var(--md-on-surface-variant)] pt-1 leading-relaxed">
                 {t('glossary.orNote')}
               </p>
@@ -172,7 +185,7 @@ export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) =
                         {natureLabel(f.nature)}
                       </div>
                       <div className="text-xs text-[var(--md-on-surface-variant)] mt-1 leading-relaxed">
-                        {f.description}
+                        {localizeForce(f.id, lang, f).description}
                       </div>
                     </div>
                   </div>
@@ -202,7 +215,7 @@ export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) =
                         {natureLabel(f.nature)}
                       </div>
                       <div className="text-xs text-[var(--md-on-surface-variant)] mt-1 leading-relaxed">
-                        {f.description}
+                        {localizeForce(f.id, lang, f).description}
                       </div>
                     </div>
                   </div>
@@ -232,7 +245,7 @@ export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) =
                         {natureLabel(f.nature)}
                       </div>
                       <div className="text-xs text-[var(--md-on-surface-variant)] mt-1 leading-relaxed">
-                        {f.description}
+                        {localizeForce(f.id, lang, f).description}
                       </div>
                     </div>
                   </div>
@@ -278,7 +291,9 @@ export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) =
                     <div className={`text-[11px] font-bold uppercase tracking-wider px-1 ${group.headingClass}`}>
                       {group.title} ({items.length})
                     </div>
-                    {items.map((unit) => (
+                    {items.map((unit) => {
+                      const tr = lang === 'pt' ? null : SPECIAL_UNIT_TRANSLATIONS[unit.id]?.[lang];
+                      return (
                       <article
                         key={unit.id}
                         className={`rounded-2xl border p-3.5 flex items-start gap-3 ${group.cardClass}`}
@@ -294,14 +309,15 @@ export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) =
                             {unit.name}
                           </div>
                           <div className={`text-[11px] font-medium mt-0.5 ${group.roleClass}`}>
-                            {unit.parentForce} · {unit.mottoOrRole}
+                            {unit.parentForce} · {tr?.mottoOrRole ?? unit.mottoOrRole}
                           </div>
                           <p className="text-xs text-[var(--md-on-surface-variant)] mt-1 leading-relaxed">
-                            {unit.mission}
+                            {tr?.mission ?? unit.mission}
                           </p>
                         </div>
                       </article>
-                    ))}
+                      );
+                    })}
                   </div>
                 );
               })}
@@ -310,19 +326,24 @@ export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) =
 
           {tab === 'protocol' && (
             <div className="flex flex-col gap-3">
-              {PROTOCOL_GUIDE_SECTIONS.map((section) => (
+              {PROTOCOL_GUIDE_SECTIONS.map((section) => {
+                const tr = lang === 'pt' ? null : PROTOCOL_TRANSLATIONS[section.id]?.[lang];
+                const title = tr?.title ?? section.title;
+                const summary = tr?.summary ?? section.summary;
+                const points = tr?.points ?? section.points;
+                return (
                 <article
                   key={section.id}
                   className="rounded-2xl bg-[var(--md-surface-container-low)] p-4 flex flex-col gap-2"
                 >
                   <h3 className="text-sm font-bold text-[var(--md-on-surface)]">
-                    {section.title}
+                    {title}
                   </h3>
                   <p className="text-xs text-[var(--md-on-surface-variant)] leading-relaxed">
-                    {section.summary}
+                    {summary}
                   </p>
                   <ul className="flex flex-col gap-1.5 pt-1">
-                    {section.points.map((pt) => (
+                    {points.map((pt) => (
                       <li
                         key={pt}
                         className="text-xs text-[var(--md-on-surface)] leading-relaxed flex items-start gap-2"
@@ -336,7 +357,8 @@ export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) =
                     ))}
                   </ul>
                 </article>
-              ))}
+                );
+              })}
               <p className="text-[11px] text-[var(--md-on-surface-variant)] leading-relaxed pt-1">
                 {t('glossary.protocolNote')}
               </p>

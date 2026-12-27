@@ -10,12 +10,23 @@ export interface FeatureDirectoryGroup {
   items: string[];
 }
 
-export const APP_VERSION = '2.9.0';
+export const APP_VERSION = '3.0.0';
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.0.0',
+    dateLabel: 'Versão estável',
+    title: 'PostosPT v3.0 Estável — PT / EN / ES completo e polimento final',
+    highlights: [
+      'Saída oficial da fase Beta: as 16 forças, 234 postos, PWA offline, Comparador, Quiz, Sondagens, Estatísticas, Tutorial e Changelog consolidados na v3.0.0 estável.',
+      'Cobertura multilingue completa (PT / EN / ES) estendida às ilustrações do tutorial, glossário OTAN, guia de Protocolo, Unidades Especiais, descrições de forças, links da comunidade, conquistas, subcategorias/notas de patentes e histórico de versões.',
+      'Guia de instalação verificado para Android (Chrome) e iPhone (Safari), aviso flutuante de novas atualizações e funcionamento 100% offline.',
+      'Os títulos oficiais das patentes e descrições regulamentares permanecem no idioma original para manter rigor histórico e militar.',
+    ],
+  },
+  {
     version: '2.9.0',
-    dateLabel: 'Atualização atual',
+    dateLabel: 'Atualização anterior',
     title: 'Idioma da aplicação: Português, Inglês e Espanhol (PT / EN / ES)',
     highlights: [
       'Novo seletor de idioma no topo da aplicação (desktop e telemóvel) e na aba Perfil para alternar instantaneamente entre 🇵🇹 Português, 🇬🇧 English e 🇪🇸 Español.',

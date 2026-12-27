@@ -6,6 +6,7 @@ import { RANKS } from '../data/ranks';
 import { shareOrDownloadCompareCard } from '../utils/shareCompareCard';
 import { RankInsignia } from './RankInsignia';
 import { useI18n } from '../i18n/I18nContext';
+import { localizeSubCategory } from '../i18n/contentTranslations';
 import type { TranslationKey } from '../i18n/translations';
 
 interface CompareViewProps {
@@ -28,7 +29,7 @@ const TIER_BANDS: Array<{
 ];
 
 export const CompareView: React.FC<CompareViewProps> = ({ onOpenRank }) => {
-  const { t, countryName } = useI18n();
+  const { t, lang, countryName } = useI18n();
   const [selectedForces, setSelectedForces] = useState<ForceId[]>([
     'exercito',
     'marinha',
@@ -278,7 +279,7 @@ export const CompareView: React.FC<CompareViewProps> = ({ onOpenRank }) => {
                                 {rank.shortName || rank.name}
                               </div>
                               <div className="text-[11px] font-mono tabular-nums text-[var(--md-on-surface-variant)]">
-                                {rank.natoCode ?? rank.subCategory}
+                                {rank.natoCode ?? localizeSubCategory(rank.subCategory, lang)}
                               </div>
                             </div>
                           </button>

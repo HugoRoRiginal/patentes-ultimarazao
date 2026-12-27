@@ -33,6 +33,7 @@ import { playAnswerFeedback, type FeedbackPrefs } from '../utils/feedback';
 import { RankInsignia } from './RankInsignia';
 import { FlashcardsView } from './FlashcardsView';
 import { useI18n } from '../i18n/I18nContext';
+import { localizeForce, localizeSubCategory } from '../i18n/contentTranslations';
 import type { TranslationKey } from '../i18n/translations';
 
 interface QuizViewProps {
@@ -267,7 +268,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
   onRecordCorrectRank,
   onMarkFlashcardKnown,
 }) => {
-  const { t, countryName } = useI18n();
+  const { t, lang, countryName } = useI18n();
   const [selectedMode, setSelectedMode] = useState<MainQuizMode>('insignia');
   const [activeMode, setActiveMode] = useState<QuizMode>('insignia');
   const [countryFilter, setCountryFilter] = useState<'all' | ForceCountry>('all');
@@ -356,7 +357,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
   const categoryLabels =
     forceFilter === 'all'
       ? { oficiais: t('common.officers'), sargentos: t('common.ncos'), pracas: t('common.enlisted') }
-      : FORCE_MAP[forceFilter].categoryLabels;
+      : localizeForce(forceFilter, lang, FORCE_MAP[forceFilter]).categoryLabels;
 
   const handleDailyAnswer = (optionId: string) => {
     if (dailyCompleted || dailyChoiceId !== null) return;
@@ -1113,7 +1114,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
                           {opt.shortName || opt.name}
                         </span>
                         <span className="text-[10px] font-mono opacity-80">
-                          {opt.natoCode || opt.subCategory}
+                          {opt.natoCode || localizeSubCategory(opt.subCategory, lang)}
                         </span>
                         <span className="mt-1">
                           {isRight ? (

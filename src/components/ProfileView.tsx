@@ -28,6 +28,7 @@ import type { FeedbackPrefs } from '../utils/feedback';
 import { RankInsignia } from './RankInsignia';
 import { LanguageSelector } from './LanguageSelector';
 import { useI18n } from '../i18n/I18nContext';
+import { ACHIEVEMENT_TRANSLATIONS } from '../i18n/contentTranslations';
 
 interface ProfileViewProps {
   progress: UserProgress;
@@ -46,7 +47,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   onResetProgress,
   onImportProgress,
 }) => {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const rankSvgRef = useRef<SVGSVGElement | null>(null);
   const [sharingProfile, setSharingProfile] = useState(false);
   const [shareProfileMsg, setShareProfileMsg] = useState<string | null>(null);
@@ -236,41 +237,50 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-          {achievements.map((item) => (
-            <div
-              key={item.id}
-              className={`rounded-xl p-3.5 border flex items-start gap-3 transition-colors ${
-                item.unlocked
-                  ? 'bg-[var(--md-primary-container)]/35 border-[var(--md-primary)]/50'
-                  : 'bg-[var(--md-surface-container-low)] border-[var(--md-outline-variant)]/50 opacity-75'
-              }`}
-            >
+          {achievements.map((item) => {
+            const tr = lang !== 'pt' ? ACHIEVEMENT_TRANSLATIONS[item.id]?.[lang] : undefined;
+            const title = tr?.title ?? item.title;
+            const description = tr?.description ?? item.description;
+            const progressText =
+              tr?.unit
+                ? `${item.progressLabel.split(' ')[0]} ${tr.unit}`
+                : item.progressLabel;
+            return (
               <div
-                className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                key={item.id}
+                className={`rounded-xl p-3.5 border flex items-start gap-3 transition-colors ${
                   item.unlocked
-                    ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)]'
-                    : 'bg-[var(--md-surface-container-high)] text-[var(--md-on-surface-variant)]'
+                    ? 'bg-[var(--md-primary-container)]/35 border-[var(--md-primary)]/50'
+                    : 'bg-[var(--md-surface-container-low)] border-[var(--md-outline-variant)]/50 opacity-75'
                 }`}
               >
-                <Medal className="w-4 h-4" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="text-xs font-bold text-[var(--md-on-surface)] truncate">
-                  {item.title}
-                </div>
-                <p className="text-[11px] text-[var(--md-on-surface-variant)] leading-snug mt-0.5">
-                  {item.description}
-                </p>
                 <div
-                  className={`text-[10px] font-mono tabular-nums mt-1.5 font-semibold ${
-                    item.unlocked ? 'text-[var(--md-primary)]' : 'text-[var(--md-on-surface-variant)]'
+                  className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                    item.unlocked
+                      ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)]'
+                      : 'bg-[var(--md-surface-container-high)] text-[var(--md-on-surface-variant)]'
                   }`}
                 >
-                  {item.unlocked ? t('profile.unlocked') : item.progressLabel}
+                  <Medal className="w-4 h-4" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs font-bold text-[var(--md-on-surface)] truncate">
+                    {title}
+                  </div>
+                  <p className="text-[11px] text-[var(--md-on-surface-variant)] leading-snug mt-0.5">
+                    {description}
+                  </p>
+                  <div
+                    className={`text-[10px] font-mono tabular-nums mt-1.5 font-semibold ${
+                      item.unlocked ? 'text-[var(--md-primary)]' : 'text-[var(--md-on-surface-variant)]'
+                    }`}
+                  >
+                    {item.unlocked ? t('profile.unlocked') : progressText}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 

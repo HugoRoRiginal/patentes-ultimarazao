@@ -19,6 +19,7 @@ import {
   type LinkClicksSnapshot,
 } from '../services/linkClickTracker';
 import { useI18n } from '../i18n/I18nContext';
+import { localizeCommunitySubtitle } from '../i18n/contentTranslations';
 
 const LINK_ICONS: Record<
   CommunityLinkItem['id'],
@@ -32,7 +33,7 @@ const LINK_ICONS: Record<
 };
 
 export const LinkClicksCard: React.FC = () => {
-  const { t, locale } = useI18n();
+  const { t, lang, locale } = useI18n();
   const [state, setState] = useState<LinkClicksSnapshot>(getLinkClicksState);
 
   useEffect(() => {
@@ -137,7 +138,7 @@ export const LinkClicksCard: React.FC = () => {
                     {item.label}
                   </div>
                   <div className="text-[11px] text-[var(--md-on-surface-variant)] truncate">
-                    {item.subtitle}
+                    {localizeCommunitySubtitle(item.id, lang, item.subtitle)}
                   </div>
                 </div>
               </div>

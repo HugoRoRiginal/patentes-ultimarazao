@@ -4,6 +4,15 @@ Todas as alterações e novidades da aplicação **PostosPT** (Guia Interativo d
 
 ---
 
+## v3.0.0 — PostosPT Estável (PT / EN / ES completo e polimento final)
+
+- **Saída oficial da fase Beta:** as 16 forças, 234 postos, PWA offline, Comparador, Quiz, Sondagens, Estatísticas, Tutorial e Changelog consolidados na **v3.0.0 estável**.
+- **Tradução interna completa (PT / EN / ES):** estendida às ilustrações do tutorial (Android e iPhone), glossário OTAN (OF/OR), guia de Protocolo, Unidades Especiais, descrições de forças, filtros do identificador visual, links da comunidade, conquistas, subcategorias/notas de patentes e histórico de versões.
+- **Rigor histórico preservado:** nomes oficiais das patentes e descrições regulamentares permanecem no idioma original, com nota explicativa discreta quando a app está em EN ou ES.
+- **Offline e instalação consolidados:** guia passo a passo para Android (Chrome) e iPhone (Safari), verificação manual e aviso flutuante automático de atualizações.
+
+---
+
 ## v2.9.0 — Idioma da aplicação: Português, Inglês e Espanhol (PT / EN / ES)
 
 - **Seletor de idioma:** disponível no topo da aplicação (desktop e telemóvel) e na aba **Perfil** para alternar instantaneamente entre **🇵🇹 Português**, **🇬🇧 English** e **🇪🇸 Español**.

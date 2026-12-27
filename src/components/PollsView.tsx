@@ -34,9 +34,11 @@ import {
 import { VisitsDashboardCard } from './VisitsDashboardCard';
 import { LinkClicksCard } from './LinkClicksCard';
 import { useI18n } from '../i18n/I18nContext';
+import { POLL_ADMIN_COPY } from '../i18n/contentTranslations';
 
 export const PollsView: React.FC = () => {
-  const { t, locale } = useI18n();
+  const { t, lang, locale } = useI18n();
+  const adminCopy = POLL_ADMIN_COPY[lang];
   const [polls, setPolls] = useState<PollView[]>([]);
   const [status, setStatus] = useState<PollsLoadStatus>('loading');
   const [userVotes, setUserVotes] = useState<Record<string, string>>({});
@@ -454,7 +456,7 @@ export const PollsView: React.FC = () => {
                               type="button"
                               disabled={adminBusy}
                               onClick={() => setConfirmDeletePollId(poll.id)}
-                              aria-label="Apagar sondagem"
+                              aria-label={adminCopy.deletePollAria}
                               className="p-1.5 rounded-lg bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface-variant)] hover:text-rose-300 cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -738,7 +740,7 @@ export const PollsView: React.FC = () => {
                 maxLength={160}
                 value={newQuestion}
                 onChange={(e) => setNewQuestion(e.target.value)}
-                placeholder="Ex.: Que força queres ver adicionada a seguir?"
+                placeholder={adminCopy.questionPlaceholder}
                 className="rounded-xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] px-3.5 py-2.5 text-sm text-[var(--md-on-surface)] placeholder:text-[var(--md-on-surface-variant)]/60 focus:outline-none focus:border-[#f2cc4d]"
               />
             </div>
@@ -752,7 +754,7 @@ export const PollsView: React.FC = () => {
                 maxLength={140}
                 value={newSourceNote}
                 onChange={(e) => setNewSourceNote(e.target.value)}
-                placeholder="Ex.: Sondagem do canal Quartel-General"
+                placeholder={adminCopy.sourcePlaceholder}
                 className="rounded-xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] px-3.5 py-2 text-xs text-[var(--md-on-surface)] placeholder:text-[var(--md-on-surface-variant)]/60 focus:outline-none focus:border-[#f2cc4d]"
               />
             </div>
@@ -774,7 +776,7 @@ export const PollsView: React.FC = () => {
                         prev.map((item, i) => (i === idx ? val : item))
                       );
                     }}
-                    placeholder={`Opção ${idx + 1}`}
+                    placeholder={adminCopy.optionPlaceholder(idx + 1)}
                     className="flex-1 rounded-xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] px-3.5 py-2 text-sm text-[var(--md-on-surface)] placeholder:text-[var(--md-on-surface-variant)]/60 focus:outline-none focus:border-[#f2cc4d]"
                   />
                   {newOptions.length > 2 && (
@@ -783,7 +785,7 @@ export const PollsView: React.FC = () => {
                       onClick={() =>
                         setNewOptions((prev) => prev.filter((_, i) => i !== idx))
                       }
-                      aria-label={`Remover opção ${idx + 1}`}
+                      aria-label={adminCopy.removeOptionAria(idx + 1)}
                       className="p-2 rounded-lg text-[var(--md-on-surface-variant)] hover:text-rose-300 cursor-pointer"
                     >
                       <X className="w-4 h-4" />

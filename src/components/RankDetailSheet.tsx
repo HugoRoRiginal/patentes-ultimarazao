@@ -15,6 +15,12 @@ import { getFormOfAddress } from '../data/protocol';
 import { shareOrDownloadRankCard } from '../utils/shareRankCard';
 import { RankInsignia } from './RankInsignia';
 import { useI18n } from '../i18n/I18nContext';
+import {
+  RANK_DESC_LANG_NOTE,
+  localizeForce,
+  localizeRankNote,
+  localizeSubCategory,
+} from '../i18n/contentTranslations';
 
 interface RankDetailSheetProps {
   rank: Rank | null;
@@ -31,7 +37,7 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
   onToggleFavorite,
   onSelectRank,
 }) => {
-  const { t, natureLabel } = useI18n();
+  const { t, lang, natureLabel } = useI18n();
   const [fullscreenOpen, setFullscreenOpen] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [shareFeedback, setShareFeedback] = useState<string | null>(null);
@@ -60,6 +66,8 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
   if (!rank) return null;
 
   const force = FORCE_MAP[rank.forceId];
+  const localizedForce = localizeForce(force.id, lang, force);
+  const descLangNote = RANK_DESC_LANG_NOTE[lang];
   const siblings = getRanksByForce(rank.forceId);
   const idx = siblings.findIndex((r) => r.id === rank.id);
   const higherRank = idx > 0 ? siblings[idx - 1] : null;
@@ -108,7 +116,7 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
                 {COUNTRY_META[force.country].flag} {COUNTRY_META[force.country].code}
               </span>
               <span className="truncate">
-                {force.shortName} · {rank.subCategory}
+                {force.shortName} · {localizeSubCategory(rank.subCategory, lang)}
                 {rank.natoCode ? (
                   <>
                     {' '}· <span className="font-mono tabular-nums">{rank.natoCode}</span>
@@ -203,10 +211,15 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
             <p className="text-sm leading-relaxed text-[var(--md-on-surface)]">
               {rank.description}
             </p>
+            {descLangNote && (
+              <p className="text-[11px] italic text-[var(--md-on-surface-variant)] leading-relaxed">
+                {descLangNote}
+              </p>
+            )}
             {rank.note && (
               <div className="mt-1 rounded-2xl bg-[var(--md-secondary-container)] text-[var(--md-on-secondary-container)] p-3.5 text-xs flex items-start gap-2.5 leading-relaxed">
                 <Info className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{rank.note}</span>
+                <span>{localizeRankNote(rank.note, lang)}</span>
               </div>
             )}
           </div>
@@ -226,7 +239,7 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
             <div>
               <div className="text-[11px] text-[var(--md-on-surface-variant)]">{t('detail.category')}</div>
               <div className="text-xs font-semibold text-[var(--md-on-surface)] mt-0.5 truncate">
-                {force.categoryLabels[rank.category]}
+                {localizedForce.categoryLabels[rank.category]}
               </div>
             </div>
             <div>

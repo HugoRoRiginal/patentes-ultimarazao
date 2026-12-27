@@ -22,6 +22,7 @@ import { COMMUNITY_LINKS } from '../data/community';
 import { recordCommunityLinkClick } from '../services/linkClickTracker';
 import { InstallCounterCard } from './InstallCounterCard';
 import { useI18n } from '../i18n/I18nContext';
+import { localizeCommunitySubtitle } from '../i18n/contentTranslations';
 import type { TranslationKey } from '../i18n/translations';
 
 interface AboutViewProps {
@@ -81,7 +82,7 @@ const APP_PILLARS: Array<{
 ];
 
 export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onOpenGlossary }) => {
-  const { t, countryName, natureLabel } = useI18n();
+  const { t, lang, countryName, natureLabel } = useI18n();
   const [linkCopied, setLinkCopied] = useState(false);
 
   const handleCopyAppLink = async () => {
@@ -213,7 +214,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onOpenGlossary
                     {item.label}
                   </div>
                   <div className="text-xs text-[var(--md-on-surface-variant)] truncate mt-0.5">
-                    {item.subtitle}
+                    {localizeCommunitySubtitle(item.id, lang, item.subtitle)}
                   </div>
                 </div>
                 <ExternalLink className="w-4 h-4 text-[var(--md-primary)] shrink-0" />

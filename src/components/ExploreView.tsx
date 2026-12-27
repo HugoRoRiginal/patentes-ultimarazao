@@ -9,6 +9,7 @@ import { RankInsignia } from './RankInsignia';
 import { VisualIdentifierPanel } from './VisualIdentifierPanel';
 import { InstallHeroBanner } from './InstallHeroBanner';
 import { useI18n } from '../i18n/I18nContext';
+import { localizeForce, localizeSubCategory } from '../i18n/contentTranslations';
 
 interface ExploreViewProps {
   selectedForce: ForceId;
@@ -29,7 +30,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   onOpenGlossary,
   onOpenTutorial,
 }) => {
-  const { t, countryName, natureLabel } = useI18n();
+  const { t, lang, countryName, natureLabel } = useI18n();
   const [countryView, setCountryView] = useState<'all' | ForceCountry>('all');
   const [category, setCategory] = useState<'all' | RankCategory>('all');
   const [search, setSearch] = useState('');
@@ -37,6 +38,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   const [showIdentifier, setShowIdentifier] = useState(false);
 
   const activeForce = FORCE_MAP[selectedForce];
+  const localizedActiveForce = localizeForce(activeForce.id, lang, activeForce);
   const activeCountryMeta = COUNTRY_META[activeForce.country];
   const facebookLink = COMMUNITY_LINKS.find((item) => item.id === 'goe');
   const tiktokLink = COMMUNITY_LINKS.find((item) => item.id === 'tiktok');
@@ -414,7 +416,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                       count: filteredRanks.length,
                       country: countryName(countryView),
                     })
-                : `${natureLabel(activeForce.nature)} · ${activeForce.statuteNote}`}
+                : `${natureLabel(activeForce.nature)} · ${localizedActiveForce.statuteNote}`}
             </p>
           </div>
 
@@ -423,9 +425,9 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
               {(
                 [
                   { id: 'all', label: t('common.all') },
-                  { id: 'oficiais', label: search.trim() ? t('common.officers') : activeForce.categoryLabels.oficiais },
-                  { id: 'sargentos', label: search.trim() ? t('common.ncos') : activeForce.categoryLabels.sargentos },
-                  { id: 'pracas', label: search.trim() ? t('common.enlisted') : activeForce.categoryLabels.pracas },
+                  { id: 'oficiais', label: search.trim() ? t('common.officers') : localizedActiveForce.categoryLabels.oficiais },
+                  { id: 'sargentos', label: search.trim() ? t('common.ncos') : localizedActiveForce.categoryLabels.sargentos },
+                  { id: 'pracas', label: search.trim() ? t('common.enlisted') : localizedActiveForce.categoryLabels.pracas },
                 ] as const
               ).map((tab) => {
                 const active = category === tab.id;
@@ -513,7 +515,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                       </span>
                       <span className="truncate">
                         {search.trim() ? `${force.shortName} · ` : ''}
-                        {rank.subCategory}
+                        {localizeSubCategory(rank.subCategory, lang)}
                         {rank.natoCode ? (
                           <>
                             {' '}· <span className="font-mono tabular-nums">{rank.natoCode}</span>

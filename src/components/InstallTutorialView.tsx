@@ -22,8 +22,10 @@ import { PWAInstallButton } from './PWAInstallButton';
 import { InstallCounterCard } from './InstallCounterCard';
 import { useI18n } from '../i18n/I18nContext';
 import type { TranslationKey } from '../i18n/translations';
+import { TUTORIAL_MOCKUP_COPY } from '../i18n/contentTranslations';
 
 type Platform = 'android' | 'ios';
+type MockupCopy = (typeof TUTORIAL_MOCKUP_COPY)['pt'];
 
 interface TutorialStep {
   titleKey: TranslationKey;
@@ -37,7 +39,8 @@ function getInitialPlatform(): Platform {
   return /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase()) ? 'ios' : 'android';
 }
 
-const ANDROID_STEPS: TutorialStep[] = [
+function buildAndroidSteps(m: MockupCopy): TutorialStep[] {
+  return [
   {
     titleKey: 'tut.and1.title',
     bodyKey: 'tut.and1.body',
@@ -45,17 +48,17 @@ const ANDROID_STEPS: TutorialStep[] = [
     visual: (
       <div className="w-full max-w-[260px] rounded-2xl bg-[#111d28] border border-[var(--md-outline-variant)] overflow-hidden shadow-lg">
         <div className="px-3 py-2 bg-[#182939] border-b border-white/10 flex items-center justify-between text-[11px] text-[var(--md-on-surface-variant)]">
-          <span className="truncate font-medium">Facebook · Navegador interno</span>
+          <span className="truncate font-medium">{m.inAppBrowser}</span>
           <span className="w-7 h-7 rounded-full bg-[#d4af5a]/20 border border-[#d4af5a]/60 text-[#f2cc4d] flex items-center justify-center shrink-0">
             <MoreVertical className="w-4 h-4" />
           </span>
         </div>
         <div className="p-3 flex flex-col gap-1.5 text-left">
           <div className="px-2.5 py-1.5 rounded-lg text-[11px] text-[var(--md-on-surface-variant)] opacity-55">
-            Copiar ligação
+            {m.copyLink}
           </div>
           <div className="px-2.5 py-2 rounded-lg bg-[#d4af5a]/20 border border-[#d4af5a]/60 text-xs font-bold text-[#f2cc4d] flex items-center justify-between">
-            <span>Abrir no Chrome</span>
+            <span>{m.openInChrome}</span>
             <CheckCircle2 className="w-4 h-4" />
           </div>
         </div>
@@ -78,10 +81,10 @@ const ANDROID_STEPS: TutorialStep[] = [
         <div className="p-3 flex flex-col gap-2 text-left">
           <div className="px-2.5 py-2 rounded-lg bg-[#d4af5a]/20 border border-[#d4af5a]/60 text-xs font-bold text-[#f2cc4d] flex items-center gap-2">
             <Download className="w-4 h-4 shrink-0" />
-            <span>Instalar aplicação</span>
+            <span>{m.installApp}</span>
           </div>
           <div className="px-2.5 py-1.5 rounded-lg text-[11px] text-[var(--md-on-surface-variant)] opacity-55">
-            Ou toca no botão «Instalar» no topo da app
+            {m.orTapTopBtn}
           </div>
         </div>
       </div>
@@ -95,18 +98,18 @@ const ANDROID_STEPS: TutorialStep[] = [
         <div className="rounded-xl bg-emerald-500/15 border border-emerald-500/50 px-3.5 py-3 flex items-start gap-2.5">
           <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
           <div>
-            <div className="text-xs font-bold text-emerald-300">Instalar aplicação</div>
+            <div className="text-xs font-bold text-emerald-300">{m.installApp}</div>
             <div className="text-[11px] text-[var(--md-on-surface-variant)] mt-0.5">
-              Ecrã inteiro · funciona sem internet
+              {m.fullscreenOffline}
             </div>
           </div>
         </div>
         <div className="rounded-xl bg-rose-500/12 border border-rose-500/40 px-3.5 py-3 flex items-start gap-2.5 opacity-90">
           <XCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
           <div>
-            <div className="text-xs font-bold text-rose-300">Adicionar ao ecrã / Criar atalho</div>
+            <div className="text-xs font-bold text-rose-300">{m.addShortcut}</div>
             <div className="text-[11px] text-[var(--md-on-surface-variant)] mt-0.5">
-              Evita esta opção — abre só como atalho web
+              {m.avoidShortcut}
             </div>
           </div>
         </div>
@@ -124,14 +127,16 @@ const ANDROID_STEPS: TutorialStep[] = [
         <div className="text-sm font-bold text-[var(--md-on-surface)]">PostosPT</div>
         <div className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 px-3 py-1.5 text-[11px] font-medium text-emerald-300">
           <RefreshCw className="w-3.5 h-3.5" />
-          <span>Atualizações automáticas</span>
+          <span>{m.autoUpdates}</span>
         </div>
       </div>
     ),
   },
-];
+  ];
+}
 
-const IOS_STEPS: TutorialStep[] = [
+function buildIosSteps(m: MockupCopy): TutorialStep[] {
+  return [
   {
     titleKey: 'tut.ios1.title',
     bodyKey: 'tut.ios1.body',
@@ -142,7 +147,7 @@ const IOS_STEPS: TutorialStep[] = [
         </div>
         <div className="text-xs font-bold text-[#f2cc4d]">Facebook / Chrome → Safari</div>
         <div className="text-[11px] text-[var(--md-on-surface-variant)] text-center">
-          Usa o Safari para instalar a app no ecrã principal.
+          {m.useSafariHint}
         </div>
       </div>
     ),
@@ -153,7 +158,7 @@ const IOS_STEPS: TutorialStep[] = [
     visual: (
       <div className="w-full max-w-[260px] rounded-2xl bg-[#111d28] border border-[var(--md-outline-variant)] overflow-hidden shadow-lg">
         <div className="p-5 text-center text-[11px] text-[var(--md-on-surface-variant)]">
-          Barra inferior do Safari
+          {m.safariBottomBar}
         </div>
         <div className="px-4 py-2.5 bg-[#182939] border-t border-white/10 flex items-center justify-around">
           <ChevronLeft className="w-4 h-4 text-[var(--md-on-surface-variant)] opacity-45" />
@@ -172,14 +177,14 @@ const IOS_STEPS: TutorialStep[] = [
     visual: (
       <div className="w-full max-w-[260px] rounded-2xl bg-[#111d28] border border-[var(--md-outline-variant)] p-3 flex flex-col gap-2 text-left shadow-lg">
         <div className="px-3 py-1.5 rounded-lg text-[11px] text-[var(--md-on-surface-variant)] opacity-55">
-          Copiar
+          {m.copy}
         </div>
         <div className="px-3 py-2.5 rounded-xl bg-[#d4af5a]/20 border border-[#d4af5a]/60 text-xs font-bold text-[#f2cc4d] flex items-center justify-between gap-2">
-          <span>Adicionar ao ecrã principal</span>
+          <span>{m.addHomeScreen}</span>
           <PlusSquare className="w-4 h-4 shrink-0" />
         </div>
         <div className="px-3 py-1.5 rounded-lg text-[11px] text-[var(--md-on-surface-variant)] opacity-55">
-          Adicionar marcador
+          {m.addBookmark}
         </div>
       </div>
     ),
@@ -195,12 +200,13 @@ const IOS_STEPS: TutorialStep[] = [
         <div className="text-sm font-bold text-[var(--md-on-surface)]">PostosPT</div>
         <div className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 px-3 py-1.5 text-[11px] font-medium text-emerald-300">
           <RefreshCw className="w-3.5 h-3.5" />
-          <span>Atualizações automáticas</span>
+          <span>{m.autoUpdates}</span>
         </div>
       </div>
     ),
   },
-];
+  ];
+}
 
 const APP_QUICK_TIPS: Array<{
   icon: React.ComponentType<{ className?: string }>;
@@ -219,11 +225,12 @@ const FAQ_ITEMS: Array<{ qKey: TranslationKey; aKey: TranslationKey }> = [
 ];
 
 export const InstallTutorialView: React.FC = () => {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [platform, setPlatform] = useState<Platform>(getInitialPlatform);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  const steps = platform === 'android' ? ANDROID_STEPS : IOS_STEPS;
+  const mockup = TUTORIAL_MOCKUP_COPY[lang];
+  const steps = platform === 'android' ? buildAndroidSteps(mockup) : buildIosSteps(mockup);
 
   return (
     <div className="max-w-4xl mx-auto w-full flex flex-col gap-6">

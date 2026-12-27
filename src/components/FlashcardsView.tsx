@@ -13,6 +13,7 @@ import { RANKS } from '../data/ranks';
 import { getFormOfAddress } from '../data/protocol';
 import { RankInsignia } from './RankInsignia';
 import { useI18n } from '../i18n/I18nContext';
+import { localizeForce } from '../i18n/contentTranslations';
 
 interface FlashcardsViewProps {
   initialForce?: 'all' | ForceId;
@@ -38,7 +39,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
   onMarkKnown,
   onMarkReview,
 }) => {
-  const { t, countryName } = useI18n();
+  const { t, lang, countryName } = useI18n();
   const [forceFilter, setForceFilter] = useState<'all' | ForceId>(initialForce);
   const [categoryFilter, setCategoryFilter] = useState<'all' | RankCategory>(initialCategory);
   const [seed, setSeed] = useState(0);
@@ -61,7 +62,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
   const categoryLabels =
     forceFilter === 'all'
       ? { oficiais: t('common.officers'), sargentos: t('common.ncos'), pracas: t('common.enlisted') }
-      : FORCE_MAP[forceFilter].categoryLabels;
+      : localizeForce(forceFilter, lang, FORCE_MAP[forceFilter]).categoryLabels;
 
   const card = deck[index] ?? deck[0];
   const force = card ? FORCE_MAP[card.forceId] : null;

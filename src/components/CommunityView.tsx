@@ -22,9 +22,15 @@ import {
   type UpdateCheckState,
 } from '../services/pwaUpdate';
 import { useI18n } from '../i18n/I18nContext';
+import {
+  localizeChangelogEntries,
+  localizeFeatureDirectory,
+} from '../i18n/contentTranslations';
 
 export const CommunityView: React.FC = () => {
-  const { t, locale } = useI18n();
+  const { t, lang, locale } = useI18n();
+  const localizedChangelog = localizeChangelogEntries(CHANGELOG_ENTRIES, lang);
+  const localizedDirectory = localizeFeatureDirectory(FEATURE_DIRECTORY, lang);
   const [changelogTab, setChangelogTab] = useState<'history' | 'all'>('history');
   const [updateState, setUpdateState] = useState<UpdateCheckState>(getUpdateState);
 
@@ -190,7 +196,7 @@ export const CommunityView: React.FC = () => {
 
         {changelogTab === 'history' ? (
           <div className="flex flex-col gap-3">
-            {CHANGELOG_ENTRIES.map((entry) => (
+            {localizedChangelog.map((entry) => (
               <article
                 key={entry.version}
                 className="rounded-2xl bg-[var(--md-surface-container-low)] border border-[#d4af5a]/25 p-4 sm:p-5 flex flex-col gap-2.5"
@@ -216,7 +222,7 @@ export const CommunityView: React.FC = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {FEATURE_DIRECTORY.map((group) => (
+            {localizedDirectory.map((group) => (
               <section
                 key={group.section}
                 className="rounded-2xl bg-[var(--md-surface-container-low)] border border-[#d4af5a]/20 p-4 flex flex-col gap-2"
