@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Info } from 'lucide-react';
 import type { ForceId, Rank, RankCategory } from '../types/ranks';
-import { FORCE_MAP, FORCES } from '../data/forces';
+import { BR_FORCES, COUNTRY_META, FORCE_MAP, PT_FORCES } from '../data/forces';
 import { RANKS } from '../data/ranks';
 import { RankInsignia } from './RankInsignia';
 
@@ -94,26 +94,54 @@ export const CompareView: React.FC<CompareViewProps> = ({ onOpenRank }) => {
           </div>
         </div>
 
-        {/* Force Multi-selector */}
-        <div className="flex flex-wrap items-center gap-2">
-          {FORCES.map((force) => {
-            const active = selectedForces.includes(force.id);
-            return (
-              <button
-                key={force.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => toggleForce(force.id)}
-                className={`min-h-[42px] px-3.5 py-2 rounded-2xl text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                  active
-                    ? 'bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]'
-                    : 'bg-[var(--md-surface-container-high)] text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
-                }`}
-              >
-                {force.shortName}
-              </button>
-            );
-          })}
+        {/* Force Multi-selector split by Country */}
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#f2cc4d] mr-1">
+              🇵🇹 Portugal
+            </span>
+            {PT_FORCES.map((force) => {
+              const active = selectedForces.includes(force.id);
+              return (
+                <button
+                  key={force.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => toggleForce(force.id)}
+                  className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer border ${
+                    active
+                      ? 'bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] border-[#d4af5a]/65'
+                      : 'bg-[var(--md-surface-container-high)] text-[var(--md-on-surface-variant)] border-transparent hover:text-[var(--md-on-surface)]'
+                  }`}
+                >
+                  {force.shortName}
+                </button>
+              );
+            })}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-300 mr-1">
+              🇧🇷 Brasil
+            </span>
+            {BR_FORCES.map((force) => {
+              const active = selectedForces.includes(force.id);
+              return (
+                <button
+                  key={force.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => toggleForce(force.id)}
+                  className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer border ${
+                    active
+                      ? 'bg-emerald-600/35 text-emerald-100 border-emerald-300/75'
+                      : 'bg-[#1a281d]/80 text-emerald-100/80 border-emerald-400/25 hover:text-white'
+                  }`}
+                >
+                  {force.shortName}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="rounded-2xl bg-[var(--md-secondary-container)] text-[var(--md-on-secondary-container)] p-3.5 text-xs flex items-start gap-2.5 leading-relaxed">
@@ -140,6 +168,7 @@ export const CompareView: React.FC<CompareViewProps> = ({ onOpenRank }) => {
             >
               {selectedForces.map((forceId) => {
                 const force = FORCE_MAP[forceId];
+                const cMeta = COUNTRY_META[force.country];
                 const ranksInBand = RANKS.filter(
                   (r) => r.forceId === forceId && r.tier >= band.min && r.tier <= band.max
                 ).sort((a, b) => b.tier - a.tier);
@@ -147,11 +176,22 @@ export const CompareView: React.FC<CompareViewProps> = ({ onOpenRank }) => {
                 return (
                   <div
                     key={forceId}
-                    className="rounded-2xl bg-[var(--md-surface-container-low)] p-3.5 flex flex-col gap-2.5"
+                    className={`rounded-2xl p-3.5 flex flex-col gap-2.5 border ${
+                      force.country === 'BR'
+                        ? 'bg-[#213325] border-emerald-400/30'
+                        : 'bg-[var(--md-surface-container-low)] border-transparent'
+                    }`}
                   >
-                    <div className="text-xs font-semibold text-[var(--md-on-surface-variant)] pb-2 border-b border-[var(--md-outline-variant)] flex items-center justify-between">
-                      <span>{force.shortName}</span>
-                      <span className="font-mono tabular-nums">{ranksInBand.length}</span>
+                    <div className="text-xs font-semibold text-[var(--md-on-surface-variant)] pb-2 border-b border-[var(--md-outline-variant)] flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
+                        <span
+                          className={`text-[9.5px] font-bold px-1.5 py-0.5 rounded shrink-0 ${cMeta.badgeClass}`}
+                        >
+                          {cMeta.flag} {cMeta.code}
+                        </span>
+                        <span className="truncate">{force.shortName}</span>
+                      </span>
+                      <span className="font-mono tabular-nums shrink-0">{ranksInBand.length}</span>
                     </div>
 
                     {ranksInBand.length === 0 ? (

@@ -1,18 +1,19 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Award,
+  BarChart3,
   GitCompareArrows,
-  Moon,
+  History,
+  Info,
   Shield,
   SlidersHorizontal,
-  Sun,
+  Smartphone,
 } from 'lucide-react';
 import type {
   AppTab,
   ForceId,
   QuizMode,
   Rank,
-  ThemeSettings,
   UserProgress,
 } from './types/ranks';
 import { applyMilitaryTheme } from './utils/theme';
@@ -20,25 +21,41 @@ import { ExploreView } from './components/ExploreView';
 import { CompareView } from './components/CompareView';
 import { QuizView } from './components/QuizView';
 import { ProfileView } from './components/ProfileView';
+import { CommunityView } from './components/CommunityView';
+import { InstallTutorialView } from './components/InstallTutorialView';
+import { AboutView } from './components/AboutView';
+import { PollsView } from './components/PollsView';
 import { RankDetailSheet } from './components/RankDetailSheet';
+import { GlossarySheet } from './components/GlossarySheet';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { getYesterdayDateKey } from './utils/dailyChallenge';
+import {
+  loadFeedbackPrefs,
+  saveFeedbackPrefs,
+  type FeedbackPrefs,
+} from './utils/feedback';
+import { initInstallTracking } from './services/installTracker';
 
-const STORAGE_THEME_KEY = 'postospt:theme';
 const STORAGE_PROGRESS_KEY = 'postospt:progress';
-
-const DEFAULT_THEME: ThemeSettings = {
-  mode: 'dark',
-};
 
 const DEFAULT_PROGRESS: UserProgress = {
   favorites: [],
   bestScoreInsignia: 0,
   bestScoreEquivalence: 0,
+  bestScoreSuperior: 0,
   bestStreak: 0,
+  bestSuddenDeath: 0,
+  bestTimeAttack: 0,
   totalQuizzes: 0,
   totalCorrect: 0,
   totalAnswered: 0,
+  missedCounts: {},
+  flashcardsReviewed: 0,
+  dailyStreak: 0,
+  dailyBestStreak: 0,
+  dailyLastDate: null,
+  dailyLastCorrect: null,
 };
 
 const NAV_ITEMS: Array<{
@@ -50,29 +67,29 @@ const NAV_ITEMS: Array<{
   { id: 'explore', label: 'Patentes', pageTitle: 'PostosPT', icon: Shield },
   { id: 'compare', label: 'Comparar', pageTitle: 'Comparar Forças', icon: GitCompareArrows },
   { id: 'quiz', label: 'Quiz', pageTitle: 'Quiz de Treino', icon: Award },
+  { id: 'polls', label: 'Sondagens', pageTitle: 'Sondagens da Comunidade', icon: BarChart3 },
   { id: 'profile', label: 'Perfil', pageTitle: 'Guardados e Perfil', icon: SlidersHorizontal },
+  { id: 'community', label: 'Novidades', pageTitle: 'Changelog e Redes', icon: History },
+  { id: 'tutorial', label: 'Tutorial', pageTitle: 'Tutorial de Instalação', icon: Smartphone },
+  { id: 'about', label: 'Sobre', pageTitle: 'Sobre o PostosPT', icon: Info },
 ];
 
 function getInitialTab(): AppTab {
   if (typeof window === 'undefined') return 'explore';
   const param = new URLSearchParams(window.location.search).get('tab');
-  if (param === 'explore' || param === 'compare' || param === 'quiz' || param === 'profile') {
+  if (
+    param === 'explore' ||
+    param === 'compare' ||
+    param === 'quiz' ||
+    param === 'polls' ||
+    param === 'profile' ||
+    param === 'community' ||
+    param === 'tutorial' ||
+    param === 'about'
+  ) {
     return param;
   }
   return 'explore';
-}
-
-function loadTheme(): ThemeSettings {
-  if (typeof window === 'undefined') return DEFAULT_THEME;
-  try {
-    const raw = window.localStorage.getItem(STORAGE_THEME_KEY);
-    if (!raw) return DEFAULT_THEME;
-    const parsed = JSON.parse(raw) as Partial<ThemeSettings>;
-    const mode = parsed.mode === 'light' || parsed.mode === 'dark' ? parsed.mode : DEFAULT_THEME.mode;
-    return { mode };
-  } catch {
-    return DEFAULT_THEME;
-  }
 }
 
 function loadProgress(): UserProgress {
@@ -81,6 +98,14 @@ function loadProgress(): UserProgress {
     const raw = window.localStorage.getItem(STORAGE_PROGRESS_KEY);
     if (!raw) return DEFAULT_PROGRESS;
     const parsed = JSON.parse(raw) as Partial<UserProgress>;
+    const safeMissed: Record<string, number> = {};
+    if (parsed.missedCounts && typeof parsed.missedCounts === 'object') {
+      for (const [k, v] of Object.entries(parsed.missedCounts)) {
+        if (typeof v === 'number' && Number.isFinite(v) && v > 0) {
+          safeMissed[k] = Math.floor(v);
+        }
+      }
+    }
     return {
       favorites: Array.isArray(parsed.favorites)
         ? parsed.favorites.filter((item): item is string => typeof item === 'string')
@@ -89,10 +114,28 @@ function loadProgress(): UserProgress {
         typeof parsed.bestScoreInsignia === 'number' ? parsed.bestScoreInsignia : 0,
       bestScoreEquivalence:
         typeof parsed.bestScoreEquivalence === 'number' ? parsed.bestScoreEquivalence : 0,
+      bestScoreSuperior:
+        typeof parsed.bestScoreSuperior === 'number' ? parsed.bestScoreSuperior : 0,
       bestStreak: typeof parsed.bestStreak === 'number' ? parsed.bestStreak : 0,
+      bestSuddenDeath:
+        typeof parsed.bestSuddenDeath === 'number' ? parsed.bestSuddenDeath : 0,
+      bestTimeAttack:
+        typeof parsed.bestTimeAttack === 'number' ? parsed.bestTimeAttack : 0,
       totalQuizzes: typeof parsed.totalQuizzes === 'number' ? parsed.totalQuizzes : 0,
       totalCorrect: typeof parsed.totalCorrect === 'number' ? parsed.totalCorrect : 0,
       totalAnswered: typeof parsed.totalAnswered === 'number' ? parsed.totalAnswered : 0,
+      missedCounts: safeMissed,
+      flashcardsReviewed:
+        typeof parsed.flashcardsReviewed === 'number' ? parsed.flashcardsReviewed : 0,
+      dailyStreak: typeof parsed.dailyStreak === 'number' ? parsed.dailyStreak : 0,
+      dailyBestStreak:
+        typeof parsed.dailyBestStreak === 'number' ? parsed.dailyBestStreak : 0,
+      dailyLastDate:
+        typeof parsed.dailyLastDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(parsed.dailyLastDate)
+          ? parsed.dailyLastDate
+          : null,
+      dailyLastCorrect:
+        typeof parsed.dailyLastCorrect === 'boolean' ? parsed.dailyLastCorrect : null,
     };
   } catch {
     return DEFAULT_PROGRESS;
@@ -103,17 +146,18 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<AppTab>(getInitialTab);
   const [selectedForce, setSelectedForce] = useState<ForceId>('exercito');
   const [openRank, setOpenRank] = useState<Rank | null>(null);
-  const [theme, setTheme] = useState<ThemeSettings>(loadTheme);
   const [progress, setProgress] = useState<UserProgress>(loadProgress);
+  const [feedbackPrefs, setFeedbackPrefs] = useState<FeedbackPrefs>(loadFeedbackPrefs);
+  const [glossaryOpen, setGlossaryOpen] = useState(false);
 
   useEffect(() => {
-    applyMilitaryTheme(theme);
+    applyMilitaryTheme();
     try {
-      window.localStorage.setItem(STORAGE_THEME_KEY, JSON.stringify(theme));
+      window.localStorage.removeItem('postospt:theme');
     } catch {
-      // Ignore storage quota errors
+      // Ignore storage errors
     }
-  }, [theme]);
+  }, []);
 
   useEffect(() => {
     try {
@@ -123,6 +167,12 @@ export default function App() {
     }
   }, [progress]);
 
+  useEffect(() => {
+    saveFeedbackPrefs(feedbackPrefs);
+  }, [feedbackPrefs]);
+
+  useEffect(() => initInstallTracking(), []);
+
   const handleSelectTab = useCallback((tab: AppTab) => {
     setActiveTab(tab);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -131,13 +181,6 @@ export default function App() {
       url.searchParams.set('tab', tab);
       window.history.replaceState({}, '', url.toString());
     }
-  }, []);
-
-  const handleToggleThemeMode = useCallback(() => {
-    setTheme((prev) => ({
-      ...prev,
-      mode: prev.mode === 'dark' ? 'light' : 'dark',
-    }));
   }, []);
 
   const handleToggleFavorite = useCallback((rankId: string) => {
@@ -164,6 +207,18 @@ export default function App() {
           payload.mode === 'equivalence'
             ? Math.max(prev.bestScoreEquivalence, payload.score)
             : prev.bestScoreEquivalence,
+        bestScoreSuperior:
+          payload.mode === 'superior'
+            ? Math.max(prev.bestScoreSuperior, payload.score)
+            : prev.bestScoreSuperior,
+        bestSuddenDeath:
+          payload.mode === 'sudden-death'
+            ? Math.max(prev.bestSuddenDeath, payload.score)
+            : prev.bestSuddenDeath,
+        bestTimeAttack:
+          payload.mode === 'time-attack'
+            ? Math.max(prev.bestTimeAttack, payload.score)
+            : prev.bestTimeAttack,
         bestStreak: Math.max(prev.bestStreak, payload.maxStreak),
         totalQuizzes: prev.totalQuizzes + 1,
         totalCorrect: prev.totalCorrect + payload.score,
@@ -173,14 +228,117 @@ export default function App() {
     []
   );
 
+  const handleRecordMistake = useCallback((rankId: string) => {
+    setProgress((prev) => ({
+      ...prev,
+      missedCounts: {
+        ...prev.missedCounts,
+        [rankId]: (prev.missedCounts[rankId] ?? 0) + 1,
+      },
+    }));
+  }, []);
+
+  const handleRecordCorrectRank = useCallback((rankId: string) => {
+    setProgress((prev) => {
+      const current = prev.missedCounts[rankId];
+      if (!current) return prev;
+      const nextMissed = { ...prev.missedCounts };
+      if (current <= 1) {
+        delete nextMissed[rankId];
+      } else {
+        nextMissed[rankId] = current - 1;
+      }
+      return { ...prev, missedCounts: nextMissed };
+    });
+  }, []);
+
+  const handleMarkFlashcardKnown = useCallback((rankId: string) => {
+    setProgress((prev) => {
+      const nextMissed = { ...prev.missedCounts };
+      if (nextMissed[rankId]) {
+        if (nextMissed[rankId] <= 1) {
+          delete nextMissed[rankId];
+        } else {
+          nextMissed[rankId] -= 1;
+        }
+      }
+      return {
+        ...prev,
+        missedCounts: nextMissed,
+        flashcardsReviewed: prev.flashcardsReviewed + 1,
+      };
+    });
+  }, []);
+
+  const handleRecordDailyChallenge = useCallback(
+    (payload: { dateKey: string; isCorrect: boolean; rankId: string }) => {
+      const yesterdayKey = getYesterdayDateKey();
+      setProgress((prev) => {
+        if (prev.dailyLastDate === payload.dateKey) return prev;
+        const nextDailyStreak =
+          prev.dailyLastDate === yesterdayKey ? prev.dailyStreak + 1 : 1;
+        const nextMissed = { ...prev.missedCounts };
+        if (payload.isCorrect) {
+          if (nextMissed[payload.rankId]) {
+            if (nextMissed[payload.rankId] <= 1) {
+              delete nextMissed[payload.rankId];
+            } else {
+              nextMissed[payload.rankId] -= 1;
+            }
+          }
+        } else {
+          nextMissed[payload.rankId] = (nextMissed[payload.rankId] ?? 0) + 1;
+        }
+        return {
+          ...prev,
+          dailyStreak: nextDailyStreak,
+          dailyBestStreak: Math.max(prev.dailyBestStreak, nextDailyStreak),
+          dailyLastDate: payload.dateKey,
+          dailyLastCorrect: payload.isCorrect,
+          totalCorrect: prev.totalCorrect + (payload.isCorrect ? 1 : 0),
+          totalAnswered: prev.totalAnswered + 1,
+          missedCounts: nextMissed,
+        };
+      });
+    },
+    []
+  );
+
+  const handleImportProgress = useCallback((next: UserProgress) => {
+    setProgress(next);
+  }, []);
+
   const handleResetProgress = useCallback(() => {
     setProgress(DEFAULT_PROGRESS);
+  }, []);
+
+  const handleChangeFeedbackPrefs = useCallback((next: FeedbackPrefs) => {
+    setFeedbackPrefs(next);
   }, []);
 
   const currentNavItem = NAV_ITEMS.find((n) => n.id === activeTab) ?? NAV_ITEMS[0];
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[var(--md-surface)] text-[var(--md-on-surface)]">
+    <div className="relative isolate min-h-dvh flex flex-col bg-transparent text-[var(--md-on-surface)]">
+      {/* Subtle global atmospheric backdrop */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 -z-10 pointer-events-none overflow-hidden"
+      >
+        <img
+          src="/assets/aistudio/photo_2026-12-26_18-30-23_00d8798b.jpg"
+          alt=""
+          className="w-full h-full object-cover object-center opacity-20"
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 18%, transparent 0%, rgba(38, 53, 38, 0.72) 60%, var(--md-surface) 100%)',
+          }}
+        />
+      </div>
+
       {/* Desktop Top Header (3 balanced zones) */}
       <header className="hidden lg:block sticky top-0 z-30 border-b border-[var(--md-outline-variant)] bg-[var(--md-surface)]/92 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
@@ -192,7 +350,7 @@ export default function App() {
             PostosPT
           </button>
 
-          <nav aria-label="Navegação principal" className="flex items-center gap-8">
+          <nav aria-label="Navegação principal" className="flex items-center gap-6">
             {NAV_ITEMS.map((item) => {
               const isActive = activeTab === item.id;
               return (
@@ -220,18 +378,7 @@ export default function App() {
           </nav>
 
           <div className="flex items-center shrink-0">
-            <button
-              type="button"
-              onClick={handleToggleThemeMode}
-              aria-label={theme.mode === 'dark' ? 'Mudar para modo claro' : 'Mudar para modo escuro'}
-              className="h-10 w-10 rounded-full flex items-center justify-center bg-[var(--md-surface-container-high)] text-[var(--md-on-surface)] hover:bg-[var(--md-secondary-container)] transition-colors cursor-pointer"
-            >
-              {theme.mode === 'dark' ? (
-                <Sun className="w-4.5 h-4.5" />
-              ) : (
-                <Moon className="w-4.5 h-4.5" />
-              )}
-            </button>
+            <PWAInstallButton variant="compact" />
           </div>
         </div>
       </header>
@@ -245,20 +392,8 @@ export default function App() {
           <span className="text-base font-bold tracking-tight text-[var(--md-on-surface)] truncate">
             {currentNavItem.pageTitle}
           </span>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center shrink-0">
             <PWAInstallButton variant="compact" />
-            <button
-              type="button"
-              onClick={handleToggleThemeMode}
-              aria-label={theme.mode === 'dark' ? 'Mudar para modo claro' : 'Mudar para modo escuro'}
-              className="h-11 w-11 rounded-full flex items-center justify-center text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)] transition-colors cursor-pointer"
-            >
-              {theme.mode === 'dark' ? (
-                <Sun className="w-4.5 h-4.5" />
-              ) : (
-                <Moon className="w-4.5 h-4.5" />
-              )}
-            </button>
           </div>
         </div>
       </header>
@@ -274,22 +409,48 @@ export default function App() {
             favorites={progress.favorites}
             onToggleFavorite={handleToggleFavorite}
             onOpenRank={setOpenRank}
+            onOpenGlossary={() => setGlossaryOpen(true)}
           />
         )}
 
         {activeTab === 'compare' && <CompareView onOpenRank={setOpenRank} />}
 
         {activeTab === 'quiz' && (
-          <QuizView progress={progress} onRecordResult={handleRecordQuizResult} />
+          <QuizView
+            progress={progress}
+            feedbackPrefs={feedbackPrefs}
+            onChangeFeedbackPrefs={handleChangeFeedbackPrefs}
+            onRecordResult={handleRecordQuizResult}
+            onRecordDailyChallenge={handleRecordDailyChallenge}
+            onRecordMistake={handleRecordMistake}
+            onRecordCorrectRank={handleRecordCorrectRank}
+            onMarkFlashcardKnown={handleMarkFlashcardKnown}
+          />
         )}
+
+        {activeTab === 'polls' && <PollsView />}
 
         {activeTab === 'profile' && (
           <ProfileView
-            theme={theme}
-            onChangeTheme={setTheme}
             progress={progress}
+            feedbackPrefs={feedbackPrefs}
+            onChangeFeedbackPrefs={handleChangeFeedbackPrefs}
             onOpenRank={setOpenRank}
             onResetProgress={handleResetProgress}
+            onImportProgress={handleImportProgress}
+          />
+        )}
+
+        {activeTab === 'community' && (
+          <CommunityView onOpenGlossary={() => setGlossaryOpen(true)} />
+        )}
+
+        {activeTab === 'tutorial' && <InstallTutorialView />}
+
+        {activeTab === 'about' && (
+          <AboutView
+            onNavigate={handleSelectTab}
+            onOpenGlossary={() => setGlossaryOpen(true)}
           />
         )}
       </main>
@@ -300,7 +461,7 @@ export default function App() {
         className="lg:hidden fixed inset-x-0 bottom-0 z-30 border-t border-[var(--md-outline-variant)] bg-[var(--md-surface-container-low)]/96 backdrop-blur-md"
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
-        <div className="grid grid-cols-4 min-h-[60px]">
+        <div className="flex overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-8 min-h-[60px]">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -310,19 +471,19 @@ export default function App() {
                 type="button"
                 onClick={() => handleSelectTab(item.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className="flex flex-col items-center justify-center gap-1 py-1.5 min-h-[58px] cursor-pointer"
+                className="flex flex-col items-center justify-center gap-1 py-1.5 min-h-[58px] min-w-[64px] sm:min-w-0 flex-1 shrink-0 px-1 cursor-pointer"
               >
                 <span
-                  className={`w-14 h-8 rounded-full flex items-center justify-center transition-colors ${
+                  className={`w-8 h-6 rounded-full flex items-center justify-center transition-colors ${
                     isActive
                       ? 'bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]'
                       : 'text-[var(--md-on-surface-variant)]'
                   }`}
                 >
-                  <Icon className="w-5 h-5" />
+                  <Icon className="w-[16px] h-[16px]" />
                 </span>
                 <span
-                  className={`text-[11px] font-medium leading-none whitespace-nowrap ${
+                  className={`text-[9px] font-medium leading-none tracking-tighter whitespace-nowrap ${
                     isActive
                       ? 'text-[var(--md-on-surface)] font-semibold'
                       : 'text-[var(--md-on-surface-variant)]'
@@ -344,6 +505,8 @@ export default function App() {
         onToggleFavorite={handleToggleFavorite}
         onSelectRank={setOpenRank}
       />
+
+      <GlossarySheet open={glossaryOpen} onClose={() => setGlossaryOpen(false)} />
     </div>
   );
 }

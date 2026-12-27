@@ -1,18 +1,47 @@
-import React, { useMemo, useState } from 'react';
-import { Award, CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
-import type { ForceId, QuizMode, Rank, UserProgress } from '../types/ranks';
-import { FORCE_MAP, FORCES } from '../data/forces';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AlertTriangle,
+  Award,
+  Bookmark,
+  CalendarCheck2,
+  CheckCircle2,
+  Flame,
+  Layers,
+  RotateCcw,
+  Share2,
+  Timer,
+  Volume2,
+  VolumeX,
+  XCircle,
+} from 'lucide-react';
+import type { ForceId, QuizMode, Rank, RankCategory, UserProgress } from '../types/ranks';
+import { BR_FORCES, COUNTRY_META, FORCE_MAP, PT_FORCES } from '../data/forces';
 import { getEquivalentRanks, RANKS } from '../data/ranks';
+import { getUserRankStatus } from '../data/progression';
+import { shareOrDownloadQuizCard } from '../utils/shareQuizCard';
+import { getDailyChallenge, getLocalDateKey, getYesterdayDateKey } from '../utils/dailyChallenge';
+import { playAnswerFeedback, type FeedbackPrefs } from '../utils/feedback';
 import { RankInsignia } from './RankInsignia';
+import { FlashcardsView } from './FlashcardsView';
 
 interface QuizViewProps {
   progress: UserProgress;
+  feedbackPrefs: FeedbackPrefs;
+  onChangeFeedbackPrefs: (next: FeedbackPrefs) => void;
   onRecordResult: (payload: {
     mode: QuizMode;
     score: number;
     maxStreak: number;
     total: number;
   }) => void;
+  onRecordDailyChallenge: (payload: {
+    dateKey: string;
+    isCorrect: boolean;
+    rankId: string;
+  }) => void;
+  onRecordMistake: (rankId: string) => void;
+  onRecordCorrectRank: (rankId: string) => void;
+  onMarkFlashcardKnown: (rankId: string) => void;
 }
 
 interface QuizQuestion {
@@ -21,9 +50,11 @@ interface QuizQuestion {
   options: Rank[];
   correctId: string;
   explanation: string;
+  isDuel?: boolean;
 }
 
 const ROUND_LENGTH = 10;
+const TIME_ATTACK_SECONDS = 60;
 
 function shuffle<T>(arr: T[]): T[] {
   const copy = [...arr];
@@ -34,22 +65,112 @@ function shuffle<T>(arr: T[]): T[] {
   return copy;
 }
 
-function buildRound(mode: QuizMode, forceFilter: 'all' | ForceId): QuizQuestion[] {
-  const pool =
-    forceFilter === 'all' ? RANKS : RANKS.filter((r) => r.forceId === forceFilter);
+function makeInsigniaQuestion(target: Rank): QuizQuestion {
+  const sameForce = RANKS.filter((r) => r.forceId === target.forceId && r.id !== target.id);
+  const distractors = shuffle(sameForce).slice(0, 3);
+  return {
+    target,
+    promptLabel: `Identifica este posto de ${FORCE_MAP[target.forceId].shortName}`,
+    options: shuffle([target, ...distractors]),
+    correctId: target.id,
+    explanation: `${target.name}${target.natoCode ? ` (${target.natoCode})` : ''} — ${target.roleSummary}`,
+  };
+}
+
+function filterPool(
+  forceFilter: 'all' | ForceId,
+  categoryFilter: 'all' | RankCategory
+): Rank[] {
+  return RANKS.filter((r) => {
+    if (forceFilter !== 'all' && r.forceId !== forceFilter) return false;
+    if (categoryFilter !== 'all' && r.category !== categoryFilter) return false;
+    return true;
+  });
+}
+
+function buildDuelQuestions(pool: Rank[]): QuizQuestion[] {
+  if (pool.length < 2) return [];
+  const shuffledPool = shuffle(pool);
+  const questions: QuizQuestion[] = [];
+  const usedPairs = new Set<string>();
+
+  for (let attempt = 0; attempt < 250 && questions.length < ROUND_LENGTH; attempt++) {
+    const first = shuffledPool[attempt % shuffledPool.length];
+    const candidates = pool.filter(
+      (r) => r.id !== first.id && Math.abs(r.tier - first.tier) >= 3
+    );
+    if (candidates.length === 0) continue;
+
+    // Prefer somewhat challenging close comparisons 60% of the time
+    const closeCandidates = candidates.filter((r) => Math.abs(r.tier - first.tier) <= 32);
+    const pickFrom =
+      closeCandidates.length > 0 && Math.random() < 0.6 ? closeCandidates : candidates;
+    const second = pickFrom[Math.floor(Math.random() * pickFrom.length)];
+    const pairKey = [first.id, second.id].sort().join('|');
+    if (usedPairs.has(pairKey)) continue;
+    usedPairs.add(pairKey);
+
+    const higher = first.tier > second.tier ? first : second;
+    const lower = first.tier > second.tier ? second : first;
+    const ordered = Math.random() < 0.5 ? [first, second] : [second, first];
+    const sameForce = first.forceId === second.forceId;
+
+    questions.push({
+      target: higher,
+      promptLabel: sameForce
+        ? `Qual destas patentes de ${FORCE_MAP[first.forceId].shortName} é superior?`
+        : 'Entre estas duas forças, qual patente tem maior graduação?',
+      options: ordered,
+      correctId: higher.id,
+      isDuel: true,
+      explanation: `${higher.shortName || higher.name} (${FORCE_MAP[higher.forceId].shortName}${higher.natoCode ? ` · ${higher.natoCode}` : ''}) é hierarquicamente superior a ${lower.shortName || lower.name} (${FORCE_MAP[lower.forceId].shortName}${lower.natoCode ? ` · ${lower.natoCode}` : ''}).`,
+    });
+  }
+
+  return questions;
+}
+
+function buildRound(
+  mode: QuizMode,
+  forceFilter: 'all' | ForceId,
+  categoryFilter: 'all' | RankCategory,
+  missedCounts: Record<string, number>,
+  favorites: string[]
+): QuizQuestion[] {
+  const pool = filterPool(forceFilter, categoryFilter);
+
+  if (mode === 'favorites') {
+    const favRanks = favorites
+      .map((id) => RANKS.find((r) => r.id === id))
+      .filter((r): r is Rank => Boolean(r));
+    return shuffle(favRanks).slice(0, ROUND_LENGTH).map(makeInsigniaQuestion);
+  }
+
+  if (mode === 'superior') {
+    return buildDuelQuestions(pool);
+  }
+
+  if (mode === 'review-weak') {
+    const weakRanks = Object.entries(missedCounts)
+      .filter(([, count]) => count > 0)
+      .sort((a, b) => b[1] - a[1])
+      .map(([id]) => RANKS.find((r) => r.id === id))
+      .filter((r): r is Rank => Boolean(r));
+    const chosen = shuffle(weakRanks.length > 0 ? weakRanks : pool).slice(0, ROUND_LENGTH);
+    return chosen.map(makeInsigniaQuestion);
+  }
 
   if (mode === 'equivalence') {
-    const eligible = shuffle(
-      pool.filter((r) => getEquivalentRanks(r).length > 0)
-    ).slice(0, ROUND_LENGTH);
+    const eligible = shuffle(pool.filter((r) => getEquivalentRanks(r).length > 0)).slice(
+      0,
+      ROUND_LENGTH
+    );
 
     return eligible.map((target) => {
       const equivs = getEquivalentRanks(target);
       const correct = equivs[Math.floor(Math.random() * equivs.length)];
       const distractors = shuffle(
-        RANKS.filter(
-          (r) => r.forceId === correct.forceId && r.id !== correct.id
-        )
+        RANKS.filter((r) => r.forceId === correct.forceId && r.id !== correct.id)
       ).slice(0, 3);
       return {
         target,
@@ -61,129 +182,430 @@ function buildRound(mode: QuizMode, forceFilter: 'all' | ForceId): QuizQuestion[
     });
   }
 
+  if (mode === 'sudden-death' || mode === 'time-attack') {
+    return shuffle(pool).map(makeInsigniaQuestion);
+  }
+
   const targets = shuffle(pool).slice(0, Math.min(ROUND_LENGTH, pool.length));
-  return targets.map((target) => {
-    const sameForce = RANKS.filter((r) => r.forceId === target.forceId && r.id !== target.id);
-    const distractors = shuffle(sameForce).slice(0, 3);
-    return {
-      target,
-      promptLabel: `Identifica este posto de ${FORCE_MAP[target.forceId].shortName}`,
-      options: shuffle([target, ...distractors]),
-      correctId: target.id,
-      explanation: `${target.name}${target.natoCode ? ` (${target.natoCode})` : ''} — ${target.roleSummary}`,
-    };
-  });
+  return targets.map(makeInsigniaQuestion);
 }
 
-export const QuizView: React.FC<QuizViewProps> = ({ progress, onRecordResult }) => {
-  const [mode, setMode] = useState<QuizMode>('insignia');
+type MainQuizMode = Exclude<QuizMode, 'review-weak' | 'favorites'>;
+
+const MODE_CARDS: Array<{
+  id: MainQuizMode;
+  title: string;
+  desc: string;
+  tag: string;
+}> = [
+  {
+    id: 'insignia',
+    title: 'Insígnia → Posto',
+    desc: 'Observa o galão vetorial e escolhe a patente correta.',
+    tag: '10 perguntas',
+  },
+  {
+    id: 'equivalence',
+    title: 'Equivalências',
+    desc: 'Encontra o posto correspondente noutra instituição.',
+    tag: '10 perguntas',
+  },
+  {
+    id: 'superior',
+    title: 'Qual é o superior?',
+    desc: 'Duas insígnias frente a frente: escolhe quem tem maior graduação.',
+    tag: '10 duelos',
+  },
+  {
+    id: 'sudden-death',
+    title: 'Morte Súbita',
+    desc: 'Continua a responder sem falhar até ao primeiro erro.',
+    tag: 'Sem limite',
+  },
+  {
+    id: 'time-attack',
+    title: 'Contra-Relógio',
+    desc: 'Acerta o máximo de patentes possível antes do tempo acabar.',
+    tag: '60 segundos',
+  },
+];
+
+export const QuizView: React.FC<QuizViewProps> = ({
+  progress,
+  feedbackPrefs,
+  onChangeFeedbackPrefs,
+  onRecordResult,
+  onRecordDailyChallenge,
+  onRecordMistake,
+  onRecordCorrectRank,
+  onMarkFlashcardKnown,
+}) => {
+  const [selectedMode, setSelectedMode] = useState<MainQuizMode>('insignia');
+  const [activeMode, setActiveMode] = useState<QuizMode>('insignia');
   const [forceFilter, setForceFilter] = useState<'all' | ForceId>('all');
+  const [categoryFilter, setCategoryFilter] = useState<'all' | RankCategory>('all');
+  const [showFlashcards, setShowFlashcards] = useState(false);
+  const [dailyChoiceId, setDailyChoiceId] = useState<string | null>(null);
+
   const [questions, setQuestions] = useState<QuizQuestion[] | null>(null);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [score, setScore] = useState(0);
+  const [answeredCount, setAnsweredCount] = useState(0);
   const [streak, setStreak] = useState(0);
   const [maxStreak, setMaxStreak] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(TIME_ATTACK_SECONDS);
+  const [shareStatus, setShareStatus] = useState<string | null>(null);
+  const [sharing, setSharing] = useState(false);
+
+  const resultRecordedRef = useRef(false);
+  const autoAdvanceTimerRef = useRef<number | null>(null);
+  const scoreRef = useRef(0);
+  const maxStreakRef = useRef(0);
+  const answeredRef = useRef(0);
+
+  useEffect(() => {
+    scoreRef.current = score;
+  }, [score]);
+  useEffect(() => {
+    maxStreakRef.current = maxStreak;
+  }, [maxStreak]);
+  useEffect(() => {
+    answeredRef.current = answeredCount;
+  }, [answeredCount]);
+
+  const clearAutoAdvance = () => {
+    if (autoAdvanceTimerRef.current !== null) {
+      window.clearTimeout(autoAdvanceTimerRef.current);
+      autoAdvanceTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => () => clearAutoAdvance(), []);
+
+  const weakCount = useMemo(
+    () => Object.values(progress.missedCounts || {}).filter((c) => c > 0).length,
+    [progress.missedCounts]
+  );
 
   const accuracy = useMemo(() => {
     if (progress.totalAnswered === 0) return 0;
     return Math.round((progress.totalCorrect / progress.totalAnswered) * 100);
   }, [progress.totalCorrect, progress.totalAnswered]);
 
-  const startQuiz = () => {
-    const round = buildRound(mode, forceFilter);
+  const rankStatus = useMemo(
+    () => getUserRankStatus(progress.totalCorrect),
+    [progress.totalCorrect]
+  );
+
+  const todayKey = getLocalDateKey();
+  const yesterdayKey = getYesterdayDateKey();
+  const dailyChallenge = useMemo(() => getDailyChallenge(todayKey), [todayKey]);
+  const dailyCompleted = progress.dailyLastDate === todayKey;
+  const activeDailyStreak =
+    progress.dailyLastDate === todayKey || progress.dailyLastDate === yesterdayKey
+      ? progress.dailyStreak
+      : 0;
+
+  const availablePool = useMemo(
+    () => filterPool(forceFilter, categoryFilter),
+    [forceFilter, categoryFilter]
+  );
+  const eligibleCount = useMemo(() => {
+    if (selectedMode === 'equivalence') {
+      return availablePool.filter((r) => getEquivalentRanks(r).length > 0).length;
+    }
+    if (selectedMode === 'superior') {
+      const tiers = new Set(availablePool.map((r) => r.tier));
+      return availablePool.length >= 2 && tiers.size >= 2 ? availablePool.length : 0;
+    }
+    return availablePool.length;
+  }, [availablePool, selectedMode]);
+
+  const categoryLabels =
+    forceFilter === 'all'
+      ? { oficiais: 'Oficiais', sargentos: 'Sargentos / Chefes', pracas: 'Praças / Base' }
+      : FORCE_MAP[forceFilter].categoryLabels;
+
+  const handleDailyAnswer = (optionId: string) => {
+    if (dailyCompleted || dailyChoiceId !== null) return;
+    setDailyChoiceId(optionId);
+    const isCorrect = optionId === dailyChallenge.target.id;
+    playAnswerFeedback(isCorrect, feedbackPrefs);
+    onRecordDailyChallenge({
+      dateKey: todayKey,
+      isCorrect,
+      rankId: dailyChallenge.target.id,
+    });
+  };
+
+  const finishRound = useCallback(
+    (modeToSave: QuizMode, finalScore: number, finalStreak: number, finalTotal: number) => {
+      clearAutoAdvance();
+      setFinished(true);
+      if (!resultRecordedRef.current) {
+        resultRecordedRef.current = true;
+        onRecordResult({
+          mode: modeToSave,
+          score: finalScore,
+          maxStreak: finalStreak,
+          total: Math.max(finalTotal, 1),
+        });
+      }
+    },
+    [onRecordResult]
+  );
+
+  // Countdown timer for Time Attack
+  useEffect(() => {
+    if (!questions || finished || activeMode !== 'time-attack') return;
+    const id = window.setInterval(() => {
+      setTimeLeft((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(id);
+          finishRound(
+            'time-attack',
+            scoreRef.current,
+            maxStreakRef.current,
+            answeredRef.current
+          );
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [questions, finished, activeMode, finishRound]);
+
+  const startQuiz = (modeToStart: QuizMode = selectedMode) => {
+    clearAutoAdvance();
+    const round = buildRound(
+      modeToStart,
+      forceFilter,
+      modeToStart === 'review-weak' || modeToStart === 'favorites' ? 'all' : categoryFilter,
+      progress.missedCounts || {},
+      progress.favorites || []
+    );
+    if (round.length === 0) return;
+    resultRecordedRef.current = false;
+    setActiveMode(modeToStart);
     setQuestions(round);
     setCurrentIdx(0);
     setSelectedId(null);
     setScore(0);
+    setAnsweredCount(0);
     setStreak(0);
     setMaxStreak(0);
+    setTimeLeft(TIME_ATTACK_SECONDS);
     setFinished(false);
+    setShareStatus(null);
   };
 
+  const advanceQuestion = useCallback(
+    (nextScore: number, nextStreak: number, nextAnswered: number, wrongInSudden: boolean) => {
+      if (!questions) return;
+      if (wrongInSudden && activeMode === 'sudden-death') {
+        finishRound(activeMode, nextScore, nextStreak, nextAnswered);
+        return;
+      }
+      if (currentIdx + 1 >= questions.length) {
+        finishRound(activeMode, nextScore, nextStreak, nextAnswered);
+        return;
+      }
+      setCurrentIdx((i) => i + 1);
+      setSelectedId(null);
+    },
+    [questions, activeMode, currentIdx, finishRound]
+  );
+
   const handleAnswer = (optionId: string) => {
-    if (!questions || selectedId !== null) return;
+    if (!questions || selectedId !== null || finished) return;
     const q = questions[currentIdx];
     const isCorrect = optionId === q.correctId;
     setSelectedId(optionId);
+
+    const nextAnswered = answeredCount + 1;
+    const nextScore = isCorrect ? score + 1 : score;
+    const nextStreak = isCorrect ? streak + 1 : 0;
+    const nextMaxStreak = Math.max(maxStreak, nextStreak);
+
+    setAnsweredCount(nextAnswered);
+    playAnswerFeedback(isCorrect, feedbackPrefs);
     if (isCorrect) {
-      setScore((s) => s + 1);
-      setStreak((st) => {
-        const next = st + 1;
-        setMaxStreak((m) => Math.max(m, next));
-        return next;
-      });
+      setScore(nextScore);
+      setStreak(nextStreak);
+      setMaxStreak(nextMaxStreak);
+      onRecordCorrectRank(q.target.id);
     } else {
       setStreak(0);
+      onRecordMistake(q.target.id);
+    }
+
+    if (activeMode === 'time-attack') {
+      autoAdvanceTimerRef.current = window.setTimeout(() => {
+        advanceQuestion(nextScore, nextMaxStreak, nextAnswered, false);
+      }, 420);
     }
   };
 
   const handleNext = () => {
     if (!questions) return;
-    if (currentIdx + 1 >= questions.length) {
-      setFinished(true);
-      onRecordResult({
-        mode,
-        score,
-        maxStreak,
-        total: questions.length,
-      });
-      return;
-    }
-    setCurrentIdx((i) => i + 1);
-    setSelectedId(null);
+    const q = questions[currentIdx];
+    const wrong = selectedId !== null && selectedId !== q.correctId;
+    advanceQuestion(score, maxStreak, answeredCount, wrong);
   };
+
+  const handleShare = async () => {
+    if (sharing) return;
+    setSharing(true);
+    setShareStatus(null);
+    const catLabel =
+      categoryFilter === 'all' ? '' : ` · ${categoryLabels[categoryFilter]}`;
+    const forceLabel =
+      (forceFilter === 'all' ? 'Todas as forças' : FORCE_MAP[forceFilter].name) + catLabel;
+    const result = await shareOrDownloadQuizCard({
+      mode: activeMode,
+      score,
+      total: activeMode === 'sudden-death' || activeMode === 'time-attack' ? answeredCount : (questions?.length ?? 10),
+      maxStreak,
+      userRankTitle: rankStatus.current.title,
+      forceLabel,
+    });
+    setSharing(false);
+    if (result === 'shared') {
+      setShareStatus('Pronto para partilhar!');
+    } else if (result === 'downloaded') {
+      setShareStatus('Imagem guardada no dispositivo.');
+    } else {
+      setShareStatus('Não foi possível gerar a imagem agora.');
+    }
+  };
+
+  if (showFlashcards) {
+    return (
+      <FlashcardsView
+        initialForce={forceFilter}
+        initialCategory={categoryFilter}
+        onBack={() => setShowFlashcards(false)}
+        onMarkKnown={onMarkFlashcardKnown}
+        onMarkReview={onRecordMistake}
+      />
+    );
+  }
 
   if (!questions) {
     return (
-      <div className="max-w-3xl mx-auto w-full flex flex-col gap-6">
-        <section className="rounded-3xl bg-[var(--md-surface-container)] p-6 sm:p-8 flex flex-col gap-6">
+      <div className="max-w-3xl mx-auto w-full flex flex-col gap-5">
+        {/* Daily Challenge Card */}
+        <section className="rounded-3xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] p-5 sm:p-6 flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] flex items-center justify-center shrink-0">
+                <CalendarCheck2 className="w-4 h-4" />
+              </div>
+              <div>
+                <h2 className="text-sm font-bold text-[var(--md-on-surface)]">
+                  Desafio do dia
+                </h2>
+                <p className="text-[11px] text-[var(--md-on-surface-variant)]">
+                  Uma pergunta igual para todos · {dailyChallenge.promptLabel}
+                </p>
+              </div>
+            </div>
+            <div className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)]/60 px-3 py-1.5 text-xs font-mono tabular-nums text-[var(--md-on-surface)]">
+              <Flame className={`w-3.5 h-3.5 ${activeDailyStreak > 0 ? 'text-amber-400' : 'text-[var(--md-on-surface-variant)]'}`} />
+              <span>{activeDailyStreak} {activeDailyStreak === 1 ? 'dia' : 'dias'}</span>
+            </div>
+          </div>
+
+          {dailyCompleted ? (
+            <div className="rounded-2xl bg-[var(--md-surface-container-low)] p-4 flex flex-col sm:flex-row sm:items-center gap-4">
+              <div className="flex items-center justify-center shrink-0">
+                <RankInsignia spec={dailyChallenge.target.insignia} size="sm" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className={`text-xs font-bold inline-flex items-center gap-1.5 ${progress.dailyLastCorrect ? 'text-emerald-400' : 'text-rose-400'}`}>
+                  {progress.dailyLastCorrect ? (
+                    <>
+                      <CheckCircle2 className="w-4 h-4" />
+                      Acertaste o desafio de hoje!
+                    </>
+                  ) : (
+                    <>
+                      <XCircle className="w-4 h-4" />
+                      Já tentaste o desafio de hoje.
+                    </>
+                  )}
+                </div>
+                <p className="text-xs text-[var(--md-on-surface)] mt-1 leading-relaxed">
+                  {dailyChallenge.explanation}
+                </p>
+                <p className="text-[11px] text-[var(--md-on-surface-variant)] mt-1">
+                  Volta amanhã para manter a sequência (recorde: {progress.dailyBestStreak}{' '}
+                  {progress.dailyBestStreak === 1 ? 'dia' : 'dias'}).
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col sm:flex-row items-center gap-4">
+              <div className="rounded-2xl bg-[var(--md-surface-container-low)] px-6 py-4 flex items-center justify-center shrink-0">
+                <RankInsignia spec={dailyChallenge.target.insignia} size="md" />
+              </div>
+              <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {dailyChallenge.options.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => handleDailyAnswer(opt.id)}
+                    className="min-h-[46px] px-3.5 py-2.5 rounded-xl bg-[var(--md-surface-container-low)] hover:bg-[var(--md-surface-container-high)] border border-[var(--md-outline-variant)]/50 text-xs font-semibold text-[var(--md-on-surface)] text-left transition-colors cursor-pointer"
+                  >
+                    {opt.shortName || opt.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+
+        <section className="rounded-3xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] p-6 sm:p-7 flex flex-col gap-5">
           <div>
             <div className="text-xs text-[var(--md-on-surface-variant)]">
-              Treino rápido · Rondas de 10 perguntas
+              Treino rápido · Rondas clássicas, Morte Súbita, Contra-Relógio e Flashcards
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--md-on-surface)] mt-1.5 text-balance">
               Quiz de patentes e equivalências
             </h1>
             <p className="text-sm text-[var(--md-on-surface-variant)] mt-2 leading-relaxed">
-              Ideal para preparar concursos, provas de ingresso ou testar o reconhecimento de insígnias entre ramos militares e civis.
+              Ideal para preparar concursos, subir de patente no perfil e partilhar resultados com amigos.
             </p>
           </div>
 
-          {/* Mode Selector */}
+          {/* Mode Grid */}
           <div className="flex flex-col gap-2.5">
             <span className="text-xs font-semibold text-[var(--md-on-surface-variant)]">
-              Modo de treino
+              Modo de jogo
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {(
-                [
-                  {
-                    id: 'insignia' as const,
-                    title: 'Insígnia → Posto',
-                    desc: 'Observa o galão vetorial e escolhe a patente correta.',
-                  },
-                  {
-                    id: 'equivalence' as const,
-                    title: 'Equivalências entre forças',
-                    desc: 'Encontra o posto correspondente noutra instituição.',
-                  },
-                ]
-              ).map((item) => {
-                const active = mode === item.id;
+              {MODE_CARDS.map((item) => {
+                const active = selectedMode === item.id;
                 return (
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => setMode(item.id)}
+                    onClick={() => setSelectedMode(item.id)}
                     className={`p-4 rounded-2xl text-left transition-colors cursor-pointer ${
                       active
-                        ? 'bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]'
+                        ? 'bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] ring-1 ring-[var(--md-primary)]'
                         : 'bg-[var(--md-surface-container-low)] text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]'
                     }`}
                   >
-                    <div className="text-sm font-bold">{item.title}</div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-bold">{item.title}</span>
+                      <span className="text-[11px] font-mono tabular-nums opacity-80 shrink-0">
+                        {item.tag}
+                      </span>
+                    </div>
                     <div className="text-xs opacity-85 mt-1 leading-relaxed">{item.desc}</div>
                   </button>
                 );
@@ -191,52 +613,144 @@ export const QuizView: React.FC<QuizViewProps> = ({ progress, onRecordResult }) 
             </div>
           </div>
 
-          {/* Force Selector */}
-          <div className="flex flex-col gap-2.5">
-            <label htmlFor="quiz-force" className="text-xs font-semibold text-[var(--md-on-surface-variant)]">
-              Força / Instituição
-            </label>
-            <select
-              id="quiz-force"
-              value={forceFilter}
-              onChange={(e) => setForceFilter(e.target.value as 'all' | ForceId)}
-              className="w-full min-h-[48px] px-4 rounded-2xl bg-[var(--md-surface-container-high)] text-sm text-[var(--md-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--md-primary)]"
-            >
-              <option value="all">Todas as forças (misturado)</option>
-              {FORCES.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.name}
-                </option>
-              ))}
-            </select>
+          {/* Force & Category Selectors */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="flex flex-col gap-2">
+              <label
+                htmlFor="quiz-force"
+                className="text-xs font-semibold text-[var(--md-on-surface-variant)]"
+              >
+                Força / Instituição
+              </label>
+              <select
+                id="quiz-force"
+                value={forceFilter}
+                onChange={(e) => setForceFilter(e.target.value as 'all' | ForceId)}
+                className="w-full min-h-[48px] px-4 rounded-2xl bg-[var(--md-surface-container-high)] text-sm text-[var(--md-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--md-primary)]"
+              >
+                <option value="all">Todas as forças (🇵🇹 Portugal + 🇧🇷 Brasil)</option>
+                <optgroup label="🇵🇹 Portugal">
+                  {PT_FORCES.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      🇵🇹 {f.name}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="🇧🇷 Brasil">
+                  {BR_FORCES.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      🇧🇷 {f.name}
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <label
+                htmlFor="quiz-category"
+                className="text-xs font-semibold text-[var(--md-on-surface-variant)]"
+              >
+                Categoria
+              </label>
+              <select
+                id="quiz-category"
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value as 'all' | RankCategory)}
+                className="w-full min-h-[48px] px-4 rounded-2xl bg-[var(--md-surface-container-high)] text-sm text-[var(--md-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--md-primary)]"
+              >
+                <option value="all">Todas as categorias ({availablePool.length})</option>
+                <option value="oficiais">{categoryLabels.oficiais}</option>
+                <option value="sargentos">{categoryLabels.sargentos}</option>
+                <option value="pracas">{categoryLabels.pracas}</option>
+              </select>
+            </div>
           </div>
+
+          {eligibleCount === 0 && (
+            <p className="text-xs text-amber-400 -mt-2">
+              Não existem postos suficientes para esta combinação de força, categoria e modo. Escolhe outra opção.
+            </p>
+          )}
 
           <button
             type="button"
-            onClick={startQuiz}
-            className="w-full min-h-[52px] rounded-2xl bg-[var(--md-primary)] text-[var(--md-on-primary)] text-sm font-bold transition-transform active:scale-[0.99] cursor-pointer"
+            disabled={eligibleCount === 0}
+            onClick={() => startQuiz(selectedMode)}
+            className="w-full min-h-[52px] rounded-2xl bg-[var(--md-primary)] text-[var(--md-on-primary)] text-sm font-bold transition-transform active:scale-[0.99] disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed"
           >
-            Começar ronda
+            Começar {MODE_CARDS.find((m) => m.id === selectedMode)?.title}
+            {eligibleCount > 0 ? ` (${eligibleCount} postos)` : ''}
           </button>
+
+          {/* Secondary study actions: Flashcards + Review Weak Points + Favorites */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-[var(--md-outline-variant)]">
+            <button
+              type="button"
+              onClick={() => setShowFlashcards(true)}
+              className="min-h-[46px] px-3.5 rounded-2xl bg-[var(--md-surface-container-low)] hover:bg-[var(--md-surface-container-high)] text-xs font-semibold text-[var(--md-on-surface)] inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+            >
+              <Layers className="w-4 h-4 text-[var(--md-primary)] shrink-0" />
+              <span>Flashcards</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={progress.favorites.length === 0}
+              onClick={() => startQuiz('favorites')}
+              className="min-h-[46px] px-3.5 rounded-2xl bg-[var(--md-surface-container-low)] hover:bg-[var(--md-surface-container-high)] disabled:opacity-45 text-xs font-semibold text-[var(--md-on-surface)] inline-flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed transition-colors"
+            >
+              <Bookmark className="w-4 h-4 text-[var(--md-primary)] shrink-0" />
+              <span>
+                {progress.favorites.length > 0
+                  ? `Favoritos (${progress.favorites.length})`
+                  : 'Sem favoritos'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              disabled={weakCount === 0}
+              onClick={() => startQuiz('review-weak')}
+              className="min-h-[46px] px-3.5 rounded-2xl bg-[var(--md-surface-container-low)] hover:bg-[var(--md-surface-container-high)] disabled:opacity-45 text-xs font-semibold text-[var(--md-on-surface)] inline-flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed transition-colors"
+            >
+              <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
+              <span>
+                {weakCount > 0 ? `Pontos fracos (${weakCount})` : 'Sem pontos fracos'}
+              </span>
+            </button>
+          </div>
         </section>
 
         {/* Local Stats Strip */}
-        <div className="grid grid-cols-3 gap-3">
-          <div className="rounded-3xl bg-[var(--md-surface-container)] p-4 text-center">
-            <div className="text-[11px] text-[var(--md-on-surface-variant)]">Melhor Pontuação</div>
-            <div className="text-2xl font-mono font-bold tabular-nums text-[var(--md-on-surface)] mt-1">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div className="rounded-3xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] p-4 text-center">
+            <div className="text-[11px] text-[var(--md-on-surface-variant)]">Clássico</div>
+            <div className="text-xl font-mono font-bold tabular-nums text-[var(--md-on-surface)] mt-1">
               {Math.max(progress.bestScoreInsignia, progress.bestScoreEquivalence)}/10
             </div>
           </div>
-          <div className="rounded-3xl bg-[var(--md-surface-container)] p-4 text-center">
-            <div className="text-[11px] text-[var(--md-on-surface-variant)]">Melhor Sequência</div>
-            <div className="text-2xl font-mono font-bold tabular-nums text-[var(--md-on-surface)] mt-1">
-              {progress.bestStreak}
+          <div className="rounded-3xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] p-4 text-center">
+            <div className="text-[11px] text-[var(--md-on-surface-variant)]">Superior</div>
+            <div className="text-xl font-mono font-bold tabular-nums text-[var(--md-on-surface)] mt-1">
+              {progress.bestScoreSuperior}/10
             </div>
           </div>
-          <div className="rounded-3xl bg-[var(--md-surface-container)] p-4 text-center">
+          <div className="rounded-3xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] p-4 text-center">
+            <div className="text-[11px] text-[var(--md-on-surface-variant)]">Morte Súbita</div>
+            <div className="text-xl font-mono font-bold tabular-nums text-[var(--md-on-surface)] mt-1">
+              {progress.bestSuddenDeath}
+            </div>
+          </div>
+          <div className="rounded-3xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] p-4 text-center">
+            <div className="text-[11px] text-[var(--md-on-surface-variant)]">60 Segundos</div>
+            <div className="text-xl font-mono font-bold tabular-nums text-[var(--md-on-surface)] mt-1">
+              {progress.bestTimeAttack}
+            </div>
+          </div>
+          <div className="rounded-3xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] p-4 text-center col-span-2 sm:col-span-1">
             <div className="text-[11px] text-[var(--md-on-surface-variant)]">Acerto Global</div>
-            <div className="text-2xl font-mono font-bold tabular-nums text-[var(--md-on-surface)] mt-1">
+            <div className="text-xl font-mono font-bold tabular-nums text-[var(--md-on-surface)] mt-1">
               {accuracy}%
             </div>
           </div>
@@ -246,17 +760,49 @@ export const QuizView: React.FC<QuizViewProps> = ({ progress, onRecordResult }) 
   }
 
   if (finished) {
-    const pct = Math.round((score / questions.length) * 100);
+    const isEndless = activeMode === 'sudden-death' || activeMode === 'time-attack';
+    const pct = questions.length > 0 ? Math.round((score / (isEndless ? Math.max(answeredCount, 1) : questions.length)) * 100) : 0;
+    const personalBest =
+      activeMode === 'insignia'
+        ? `${progress.bestScoreInsignia}/10`
+        : activeMode === 'equivalence'
+          ? `${progress.bestScoreEquivalence}/10`
+          : activeMode === 'superior'
+            ? `${progress.bestScoreSuperior}/10`
+            : activeMode === 'sudden-death'
+              ? String(progress.bestSuddenDeath)
+              : activeMode === 'time-attack'
+                ? String(progress.bestTimeAttack)
+                : `${score}/${questions.length}`;
+
     return (
-      <div className="max-w-xl mx-auto w-full rounded-3xl bg-[var(--md-surface-container)] p-7 sm:p-8 text-center flex flex-col items-center gap-5">
+      <div className="max-w-xl mx-auto w-full rounded-3xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] p-7 sm:p-8 text-center flex flex-col items-center gap-5">
         <div className="w-16 h-16 rounded-full bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] flex items-center justify-center">
           <Award className="w-8 h-8" />
         </div>
         <div>
-          <h2 className="text-2xl font-bold text-[var(--md-on-surface)]">Ronda concluída</h2>
+          <h2 className="text-2xl font-bold text-[var(--md-on-surface)]">
+            {activeMode === 'time-attack'
+              ? 'Tempo esgotado!'
+              : activeMode === 'sudden-death'
+                ? 'Fim da sequência!'
+                : 'Ronda concluída'}
+          </h2>
           <p className="text-sm text-[var(--md-on-surface-variant)] mt-1">
-            Acertaste <strong className="text-[var(--md-on-surface)] font-mono tabular-nums">{score}</strong> de{' '}
-            <span className="font-mono tabular-nums">{questions.length}</span> perguntas ({pct}%).
+            {activeMode === 'time-attack' ? (
+              <>
+                Acertaste <strong className="text-[var(--md-on-surface)] font-mono tabular-nums">{score}</strong> em 60 segundos ({answeredCount} respondidas).
+              </>
+            ) : activeMode === 'sudden-death' ? (
+              <>
+                Conseguiste <strong className="text-[var(--md-on-surface)] font-mono tabular-nums">{score}</strong> resposta(s) certa(s) seguida(s).
+              </>
+            ) : (
+              <>
+                Acertaste <strong className="text-[var(--md-on-surface)] font-mono tabular-nums">{score}</strong> de{' '}
+                <span className="font-mono tabular-nums">{questions.length}</span> perguntas ({pct}%).
+              </>
+            )}
           </p>
         </div>
 
@@ -268,17 +814,31 @@ export const QuizView: React.FC<QuizViewProps> = ({ progress, onRecordResult }) 
             </div>
           </div>
           <div className="rounded-2xl bg-[var(--md-surface-container-low)] p-4">
-            <div className="text-xs text-[var(--md-on-surface-variant)]">Recorde pessoal</div>
+            <div className="text-xs text-[var(--md-on-surface-variant)]">Recorde do modo</div>
             <div className="text-xl font-mono font-bold tabular-nums text-[var(--md-on-surface)] mt-1">
-              {mode === 'insignia' ? progress.bestScoreInsignia : progress.bestScoreEquivalence}/10
+              {personalBest}
             </div>
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-3 w-full pt-2">
+        {/* Share result card button */}
+        <button
+          type="button"
+          onClick={handleShare}
+          disabled={sharing}
+          className="w-full min-h-[50px] rounded-2xl bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] border border-[var(--md-primary)]/40 text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+        >
+          <Share2 className="w-4 h-4" />
+          {sharing ? 'A gerar cartão...' : 'Partilhar resultado (Stories)'}
+        </button>
+        {shareStatus && (
+          <p className="text-xs font-medium text-[var(--md-primary)] -mt-2">{shareStatus}</p>
+        )}
+
+        <div className="flex flex-col sm:flex-row gap-3 w-full pt-1">
           <button
             type="button"
-            onClick={startQuiz}
+            onClick={() => startQuiz(activeMode)}
             className="flex-1 min-h-[48px] rounded-2xl bg-[var(--md-primary)] text-[var(--md-on-primary)] text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" />
@@ -289,7 +849,7 @@ export const QuizView: React.FC<QuizViewProps> = ({ progress, onRecordResult }) 
             onClick={() => setQuestions(null)}
             className="flex-1 min-h-[48px] rounded-2xl bg-[var(--md-surface-container-high)] text-[var(--md-on-surface)] text-sm font-semibold cursor-pointer"
           >
-            Mudar opções
+            Mudar modo
           </button>
         </div>
       </div>
@@ -297,90 +857,210 @@ export const QuizView: React.FC<QuizViewProps> = ({ progress, onRecordResult }) 
   }
 
   const q = questions[currentIdx];
-  const progressPct = ((currentIdx + (selectedId ? 1 : 0)) / questions.length) * 100;
+  const progressPct =
+    activeMode === 'time-attack'
+      ? (timeLeft / TIME_ATTACK_SECONDS) * 100
+      : ((currentIdx + (selectedId ? 1 : 0)) / questions.length) * 100;
   const targetForce = FORCE_MAP[q.target.forceId];
 
   return (
     <div className="max-w-2xl mx-auto w-full flex flex-col gap-5">
       {/* Progress Header */}
       <div className="flex items-center justify-between text-xs font-mono tabular-nums text-[var(--md-on-surface-variant)]">
-        <span>
-          Pergunta {currentIdx + 1} / {questions.length}
+        <span className="inline-flex items-center gap-1.5">
+          {activeMode === 'time-attack' ? (
+            <>
+              <Timer className={`w-4 h-4 ${timeLeft <= 10 ? 'text-rose-500' : 'text-[var(--md-primary)]'}`} />
+              <strong className={timeLeft <= 10 ? 'text-rose-500' : 'text-[var(--md-on-surface)]'}>
+                {timeLeft}s
+              </strong>
+            </>
+          ) : activeMode === 'sudden-death' ? (
+            <>
+              <Flame className="w-4 h-4 text-amber-500" />
+              <span>Morte Súbita · #{currentIdx + 1}</span>
+            </>
+          ) : (
+            <span>
+              Pergunta {currentIdx + 1} / {questions.length}
+            </span>
+          )}
         </span>
-        <span>
-          Pontos: <strong className="text-[var(--md-on-surface)]">{score}</strong>
-          {streak > 1 ? ` · Sequência ${streak}` : ''}
+        <span className="inline-flex items-center gap-2">
+          <span>
+            Pontos: <strong className="text-[var(--md-on-surface)]">{score}</strong>
+            {streak > 1 ? ` · Sequência ${streak}` : ''}
+          </span>
+          <button
+            type="button"
+            onClick={() =>
+              onChangeFeedbackPrefs({
+                ...feedbackPrefs,
+                soundEnabled: !feedbackPrefs.soundEnabled,
+              })
+            }
+            aria-label={feedbackPrefs.soundEnabled ? 'Desativar som' : 'Ativar som'}
+            className="w-8 h-8 rounded-full bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] flex items-center justify-center text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] cursor-pointer"
+          >
+            {feedbackPrefs.soundEnabled ? (
+              <Volume2 className="w-3.5 h-3.5 text-[var(--md-primary)]" />
+            ) : (
+              <VolumeX className="w-3.5 h-3.5" />
+            )}
+          </button>
         </span>
       </div>
       <div className="w-full h-2 rounded-full bg-[var(--md-surface-container-high)] overflow-hidden">
         <div
-          className="h-full bg-[var(--md-primary)] transition-transform duration-300 origin-left"
-          style={{ transform: `scaleX(${Math.max(0.05, progressPct / 100)})` }}
+          className={`h-full transition-transform duration-300 origin-left ${
+            activeMode === 'time-attack' && timeLeft <= 10
+              ? 'bg-rose-500'
+              : 'bg-[var(--md-primary)]'
+          }`}
+          style={{ transform: `scaleX(${Math.max(0.02, progressPct / 100)})` }}
         />
       </div>
 
       {/* Question Card */}
-      <section className="rounded-3xl bg-[var(--md-surface-container)] p-5 sm:p-7 flex flex-col gap-6">
-        <div className="flex flex-col items-center text-center gap-4">
-          <div className="text-xs font-medium text-[var(--md-on-surface-variant)]">
-            {q.promptLabel}
-          </div>
-
-          <div className="rounded-3xl bg-[var(--md-surface-container-low)] px-10 py-6 flex flex-col items-center gap-2">
-            <RankInsignia spec={q.target.insignia} size="lg" />
-            {mode === 'equivalence' && (
-              <div className="mt-1">
-                <div className="text-base font-bold text-[var(--md-on-surface)]">
-                  {q.target.shortName || q.target.name}
-                </div>
-                <div className="text-xs text-[var(--md-on-surface-variant)]">
-                  {targetForce.shortName}
-                  {q.target.natoCode ? ` · ${q.target.natoCode}` : ''}
-                </div>
+      <section className="rounded-3xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] p-5 sm:p-7 flex flex-col gap-6">
+        {q.isDuel ? (
+          <>
+            <div className="text-center text-xs font-medium text-[var(--md-on-surface-variant)]">
+              {q.promptLabel}
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+              {q.options.map((opt) => {
+                const isChosen = selectedId === opt.id;
+                const isRight = opt.id === q.correctId;
+                const optForce = FORCE_MAP[opt.forceId];
+                let cardClasses =
+                  'bg-[var(--md-surface-container-low)] hover:bg-[var(--md-surface-container-high)] border border-[var(--md-outline-variant)]/60 text-[var(--md-on-surface)]';
+                if (selectedId !== null) {
+                  if (isRight) {
+                    cardClasses =
+                      'bg-emerald-600/18 border border-emerald-500 text-emerald-200 ring-1 ring-emerald-500';
+                  } else if (isChosen && !isRight) {
+                    cardClasses =
+                      'bg-rose-600/18 border border-rose-500 text-rose-200 ring-1 ring-rose-500';
+                  } else {
+                    cardClasses =
+                      'bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)]/40 opacity-60 text-[var(--md-on-surface)]';
+                  }
+                }
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    disabled={selectedId !== null}
+                    onClick={() => handleAnswer(opt.id)}
+                    className={`rounded-3xl p-4 sm:p-5 flex flex-col items-center gap-3 text-center transition-colors cursor-pointer disabled:cursor-default ${cardClasses}`}
+                  >
+                    <span
+                      className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${COUNTRY_META[optForce.country].badgeClass}`}
+                    >
+                      {COUNTRY_META[optForce.country].flag} {optForce.shortName}
+                    </span>
+                    <RankInsignia spec={opt.insignia} size="md" />
+                    {selectedId !== null ? (
+                      <div className="flex flex-col items-center gap-0.5">
+                        <span className="text-xs sm:text-sm font-bold leading-snug">
+                          {opt.shortName || opt.name}
+                        </span>
+                        <span className="text-[10px] font-mono opacity-80">
+                          {opt.natoCode || opt.subCategory}
+                        </span>
+                        <span className="mt-1">
+                          {isRight ? (
+                            <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                          ) : isChosen ? (
+                            <XCircle className="w-5 h-5 text-rose-400" />
+                          ) : null}
+                        </span>
+                      </div>
+                    ) : (
+                      <span className="text-xs font-semibold text-[var(--md-on-surface-variant)]">
+                        Escolher esta
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="flex flex-col items-center text-center gap-4">
+              <div className="text-xs font-medium text-[var(--md-on-surface-variant)]">
+                {q.promptLabel}
               </div>
-            )}
-          </div>
-        </div>
 
-        {/* Options */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {q.options.map((opt) => {
-            const isChosen = selectedId === opt.id;
-            const isRight = opt.id === q.correctId;
-            let stateClasses =
-              'bg-[var(--md-surface-container-low)] hover:bg-[var(--md-surface-container-high)] text-[var(--md-on-surface)]';
-            if (selectedId !== null) {
-              if (isRight) {
-                stateClasses = 'bg-emerald-600/20 text-emerald-800 dark:text-emerald-200 ring-2 ring-emerald-500';
-              } else if (isChosen && !isRight) {
-                stateClasses = 'bg-rose-600/20 text-rose-800 dark:text-rose-200 ring-2 ring-rose-500';
-              } else {
-                stateClasses = 'bg-[var(--md-surface-container-low)] opacity-55 text-[var(--md-on-surface)]';
-              }
-            }
-
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                disabled={selectedId !== null}
-                onClick={() => handleAnswer(opt.id)}
-                className={`min-h-[56px] px-4 py-3 rounded-2xl text-left text-sm font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer disabled:cursor-default ${stateClasses}`}
-              >
-                <span className="leading-snug">{opt.shortName || opt.name}</span>
-                {selectedId !== null && isRight && (
-                  <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
+              <div className="rounded-3xl bg-[var(--md-surface-container-low)] px-10 py-6 flex flex-col items-center gap-2">
+                <RankInsignia spec={q.target.insignia} size="lg" />
+                {activeMode === 'equivalence' && (
+                  <div className="mt-1">
+                    <div className="text-base font-bold text-[var(--md-on-surface)]">
+                      {q.target.shortName || q.target.name}
+                    </div>
+                    <div className="text-xs text-[var(--md-on-surface-variant)] inline-flex items-center gap-1.5 mt-0.5">
+                      <span
+                        className={`text-[9.5px] font-bold px-1.5 py-0.5 rounded ${COUNTRY_META[targetForce.country].badgeClass}`}
+                      >
+                        {COUNTRY_META[targetForce.country].flag} {COUNTRY_META[targetForce.country].code}
+                      </span>
+                      <span>
+                        {targetForce.shortName}
+                        {q.target.natoCode ? ` · ${q.target.natoCode}` : ''}
+                      </span>
+                    </div>
+                  </div>
                 )}
-                {selectedId !== null && isChosen && !isRight && (
-                  <XCircle className="w-5 h-5 text-rose-500 shrink-0" />
-                )}
-              </button>
-            );
-          })}
-        </div>
+              </div>
+            </div>
 
-        {/* Explanation + Next */}
-        {selectedId !== null && (
+            {/* Options */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {q.options.map((opt) => {
+                const isChosen = selectedId === opt.id;
+                const isRight = opt.id === q.correctId;
+                let stateClasses =
+                  'bg-[var(--md-surface-container-low)] hover:bg-[var(--md-surface-container-high)] text-[var(--md-on-surface)]';
+                if (selectedId !== null) {
+                  if (isRight) {
+                    stateClasses =
+                      'bg-emerald-600/20 text-emerald-800 dark:text-emerald-200 ring-2 ring-emerald-500';
+                  } else if (isChosen && !isRight) {
+                    stateClasses =
+                      'bg-rose-600/20 text-rose-800 dark:text-rose-200 ring-2 ring-rose-500';
+                  } else {
+                    stateClasses =
+                      'bg-[var(--md-surface-container-low)] opacity-55 text-[var(--md-on-surface)]';
+                  }
+                }
+
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    disabled={selectedId !== null}
+                    onClick={() => handleAnswer(opt.id)}
+                    className={`min-h-[56px] px-4 py-3 rounded-2xl text-left text-sm font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer disabled:cursor-default ${stateClasses}`}
+                  >
+                    <span className="leading-snug">{opt.shortName || opt.name}</span>
+                    {selectedId !== null && isRight && (
+                      <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
+                    )}
+                    {selectedId !== null && isChosen && !isRight && (
+                      <XCircle className="w-5 h-5 text-rose-500 shrink-0" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
+
+        {/* Explanation + Next (hidden during snappy Time Attack auto-advance) */}
+        {selectedId !== null && activeMode !== 'time-attack' && (
           <div className="rounded-2xl bg-[var(--md-secondary-container)] text-[var(--md-on-secondary-container)] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div className="text-xs leading-relaxed">
               <strong className="font-semibold">
@@ -393,7 +1073,11 @@ export const QuizView: React.FC<QuizViewProps> = ({ progress, onRecordResult }) 
               onClick={handleNext}
               className="min-h-[44px] px-5 py-2 rounded-xl bg-[var(--md-primary)] text-[var(--md-on-primary)] text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer"
             >
-              {currentIdx + 1 >= questions.length ? 'Ver resultado' : 'Próxima'}
+              {activeMode === 'sudden-death' && selectedId !== q.correctId
+                ? 'Ver resultado'
+                : currentIdx + 1 >= questions.length
+                  ? 'Ver resultado'
+                  : 'Próxima'}
             </button>
           </div>
         )}

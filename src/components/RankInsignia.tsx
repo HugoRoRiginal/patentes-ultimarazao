@@ -3,8 +3,9 @@ import type { InsigniaSpec } from '../types/ranks';
 
 interface RankInsigniaProps {
   spec: InsigniaSpec;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
   className?: string;
+  svgRef?: React.Ref<SVGSVGElement>;
 }
 
 function StarShape({ cx, cy, r, fill }: { cx: number; cy: number; r: number; fill: string }) {
@@ -21,19 +22,23 @@ export const RankInsignia: React.FC<RankInsigniaProps> = ({
   spec,
   size = 'md',
   className = '',
+  svgRef,
 }) => {
   const dims =
     size === 'sm'
       ? 'w-12 h-14'
       : size === 'lg'
         ? 'w-28 h-36'
-        : 'w-16 h-20';
+        : size === 'xl'
+          ? 'w-56 h-72 sm:w-64 sm:h-80'
+          : 'w-16 h-20';
 
   const metal = spec.metal;
   const secondary = spec.secondaryMetal || metal;
 
   return (
     <svg
+      ref={svgRef}
       viewBox="0 0 80 100"
       className={`${dims} shrink-0 drop-shadow-sm select-none ${className}`}
       aria-hidden="true"
@@ -94,6 +99,16 @@ export const RankInsignia: React.FC<RankInsigniaProps> = ({
         <g transform="translate(40,30)">
           <circle cx="0" cy="0" r="6" fill="none" stroke={secondary} strokeWidth="1.8" />
           <circle cx="0" cy="0" r="2" fill={secondary} />
+        </g>
+      )}
+
+      {spec.hasSkull && (
+        <g transform="translate(40,31)" fill={secondary} opacity="0.94">
+          <path d="M -6 -1 A 6 6 0 1 1 6 -1 L 5 3 L 3.5 3 L 3.5 6 L -3.5 6 L -3.5 3 L -5 3 Z" />
+          <circle cx="-2.3" cy="-0.5" r="1.4" fill={spec.bg} />
+          <circle cx="2.3" cy="-0.5" r="1.4" fill={spec.bg} />
+          <rect x="-1" y="3.2" width="0.8" height="2" fill={spec.bg} />
+          <rect x="0.6" y="3.2" width="0.8" height="2" fill={spec.bg} />
         </g>
       )}
 

@@ -5,10 +5,13 @@ export type ForceId =
   | 'psp'
   | 'gnr'
   | 'bombeiros-sapadores'
-  | 'bombeiros-voluntarios'
-  | 'protecao-civil';
+  | 'protecao-civil'
+  | 'exercito-brasileiro'
+  | 'bope-br';
 
 export type RankCategory = 'oficiais' | 'sargentos' | 'pracas';
+
+export type ForceCountry = 'PT' | 'BR';
 
 export type ForceNature =
   | 'Militar'
@@ -18,6 +21,7 @@ export type ForceNature =
 
 export interface ForceInfo {
   id: ForceId;
+  country: ForceCountry;
   name: string;
   shortName: string;
   acronym: string;
@@ -55,6 +59,7 @@ export interface InsigniaSpec {
   hasCross?: boolean;     // Estrela / escudo estilizado (PSP / GNR)
   hasHelmet?: boolean;    // Insígnia bombeiros estilizada
   hasTriangle?: boolean;  // Triângulo Proteção Civil
+  hasSkull?: boolean;     // Emblema estilizado BOPE (Caveira)
 }
 
 export interface Rank {
@@ -76,20 +81,40 @@ export interface Rank {
   insignia: InsigniaSpec;
 }
 
-export type AppTab = 'explore' | 'compare' | 'quiz' | 'profile';
+export type AppTab =
+  | 'explore'
+  | 'compare'
+  | 'quiz'
+  | 'polls'
+  | 'profile'
+  | 'community'
+  | 'tutorial'
+  | 'about';
 
-export type QuizMode = 'insignia' | 'equivalence';
-
-export interface ThemeSettings {
-  mode: 'dark' | 'light';
-}
+export type QuizMode =
+  | 'insignia'
+  | 'equivalence'
+  | 'superior'
+  | 'sudden-death'
+  | 'time-attack'
+  | 'review-weak'
+  | 'favorites';
 
 export interface UserProgress {
   favorites: string[];
   bestScoreInsignia: number;
   bestScoreEquivalence: number;
+  bestScoreSuperior: number;
   bestStreak: number;
+  bestSuddenDeath: number;
+  bestTimeAttack: number;
   totalQuizzes: number;
   totalCorrect: number;
   totalAnswered: number;
+  missedCounts: Record<string, number>;
+  flashcardsReviewed: number;
+  dailyStreak: number;
+  dailyBestStreak: number;
+  dailyLastDate: string | null;
+  dailyLastCorrect: boolean | null;
 }

@@ -1,0 +1,188 @@
+{
+  "entities": {
+    "AppStats": {
+      "title": "AppStats",
+      "description": "Public aggregate counter of anonymous application installations.",
+      "type": "object",
+      "properties": {
+        "installCount": {
+          "type": "integer",
+          "description": "Total number of recorded unique device installations."
+        },
+        "lastInstallId": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Anonymous identifier of the most recently recorded install document, used to enforce atomic paired writes."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest recorded installation."
+        }
+      },
+      "required": ["installCount", "lastInstallId", "updatedAt"]
+    },
+    "InstallRecord": {
+      "title": "InstallRecord",
+      "description": "Anonymous write-once record created once per installed device/browser to deduplicate install counts.",
+      "type": "object",
+      "properties": {
+        "platform": {
+          "type": "string",
+          "enum": ["android", "ios", "desktop", "other"],
+          "description": "Coarse platform family derived from the browser user agent."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["appinstalled", "standalone"],
+          "description": "How the installation was detected."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the installation was recorded."
+        }
+      },
+      "required": ["platform", "source", "createdAt"]
+    },
+    "Poll": {
+      "title": "Poll",
+      "description": "Community poll visible to all PostosPT users. Managed by the administrator.",
+      "type": "object",
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160,
+          "description": "Poll question text shown to users."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "closed"],
+          "description": "Whether the poll accepts new votes."
+        },
+        "sourceNote": {
+          "type": "string",
+          "maxLength": 140,
+          "description": "Optional note describing poll origin (e.g. Messenger channel baseline)."
+        },
+        "order": {
+          "type": "integer",
+          "description": "Display ordering index (lower appears first)."
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "UID of the admin user who created the poll."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the poll was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the poll was last updated."
+        }
+      },
+      "required": ["question", "status", "sourceNote", "order", "createdBy", "createdAt", "updatedAt"]
+    },
+    "PollOption": {
+      "title": "PollOption",
+      "description": "Selectable option inside a community poll with public aggregate vote counter.",
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Display label for the poll option."
+        },
+        "baseVotes": {
+          "type": "integer",
+          "description": "Initial baseline votes imported from external community channels (e.g. Messenger)."
+        },
+        "votes": {
+          "type": "integer",
+          "description": "Total anonymous votes submitted inside PostosPT."
+        },
+        "order": {
+          "type": "integer",
+          "description": "Display ordering index."
+        },
+        "lastVoteId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^(|[a-zA-Z0-9_\\-]{16,64})$",
+          "description": "Most recent vote marker ID used to enforce atomic paired vote writes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the option was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the option was last updated."
+        }
+      },
+      "required": ["label", "baseVotes", "votes", "order", "lastVoteId", "createdAt", "updatedAt"]
+    },
+    "PollVote": {
+      "title": "PollVote",
+      "description": "Write-once anonymous vote marker per device per poll to prevent duplicate voting.",
+      "type": "object",
+      "properties": {
+        "optionId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID of the option chosen by the voter."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the vote was cast."
+        }
+      },
+      "required": ["optionId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/stats/{statId}": {
+      "schema": {
+        "$ref": "#/entities/AppStats"
+      },
+      "description": "Global public read-only KPI document (/stats/app) storing the aggregate install count."
+    },
+    "/installs/{installId}": {
+      "schema": {
+        "$ref": "#/entities/InstallRecord"
+      },
+      "description": "Write-once anonymous installation markers keyed by client-generated random ID. Never readable or listable from clients."
+    },
+    "/polls/{pollId}": {
+      "schema": {
+        "$ref": "#/entities/Poll"
+      },
+      "description": "Publicly readable community polls; create/update/delete restricted to verified admin."
+    },
+    "/polls/{pollId}/options/{optionId}": {
+      "schema": {
+        "$ref": "#/entities/PollOption"
+      },
+      "description": "Poll options with public aggregate vote counts incremented atomically with /polls/{pollId}/votes/{voteId}."
+    },
+    "/polls/{pollId}/votes/{voteId}": {
+      "schema": {
+        "$ref": "#/entities/PollVote"
+      },
+      "description": "Write-once anonymous vote markers keyed by per-device random ID. Never readable or listable from clients."
+    }
+  }
+}

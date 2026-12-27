@@ -1,0 +1,292 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 4.1: Default-deny global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() == 'hugor671@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidInstallId(id) {
+      return id is string && id.size() >= 16 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidPollId(id) {
+      return id is string && id.size() >= 3 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidOptionId(id) {
+      return id is string && id.size() >= 2 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidVoteId(id) {
+      return id is string && id.size() >= 16 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isBuiltInPoll(pollId) {
+      return pollId == 'conteudos-pausa';
+    }
+
+    function isBuiltInOption(pollId, optionId) {
+      return pollId == 'conteudos-pausa'
+        && optionId in ['psp-eir', 'goe-arquivo', 'historia-equipamento'];
+    }
+
+    function isPollOpenForVoting(pollId) {
+      return (exists(/databases/$(database)/documents/polls/$(pollId))
+          && get(/databases/$(database)/documents/polls/$(pollId)).data.status == 'open')
+        || (!exists(/databases/$(database)/documents/polls/$(pollId))
+          && isBuiltInPoll(pollId));
+    }
+
+    // --- Validation Blueprints (Pillar 2) ---
+    function isValidInstall(data) {
+      return data.keys().hasAll(['platform', 'source', 'createdAt'])
+        && data.keys().hasOnly(['platform', 'source', 'createdAt'])
+        && data.platform is string
+        && data.platform.size() <= 16
+        && data.platform in ['android', 'ios', 'desktop', 'other']
+        && data.source is string
+        && data.source.size() <= 16
+        && data.source in ['appinstalled', 'standalone']
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    function isValidAppStats(data) {
+      return data.keys().hasAll(['installCount', 'lastInstallId', 'updatedAt'])
+        && data.keys().hasOnly(['installCount', 'lastInstallId', 'updatedAt'])
+        && data.installCount is int
+        && data.installCount >= 1
+        && data.installCount <= 100000000
+        && isValidInstallId(data.lastInstallId)
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidPoll(data) {
+      return data.keys().hasAll(['question', 'status', 'sourceNote', 'order', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['question', 'status', 'sourceNote', 'order', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.question is string
+        && data.question.size() >= 5
+        && data.question.size() <= 160
+        && data.status is string
+        && data.status.size() <= 12
+        && data.status in ['open', 'closed']
+        && data.sourceNote is string
+        && data.sourceNote.size() <= 140
+        && data.order is int
+        && data.order >= 0
+        && data.order <= 10000
+        && data.createdBy is string
+        && data.createdBy.size() >= 1
+        && data.createdBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPollOption(data) {
+      return data.keys().hasAll(['label', 'baseVotes', 'votes', 'order', 'lastVoteId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['label', 'baseVotes', 'votes', 'order', 'lastVoteId', 'createdAt', 'updatedAt'])
+        && data.label is string
+        && data.label.size() >= 1
+        && data.label.size() <= 100
+        && data.baseVotes is int
+        && data.baseVotes >= 0
+        && data.baseVotes <= 1000000
+        && data.votes is int
+        && data.votes >= 0
+        && data.votes <= 100000000
+        && data.order is int
+        && data.order >= 0
+        && data.order <= 50
+        && data.lastVoteId is string
+        && (data.lastVoteId == '' || isValidVoteId(data.lastVoteId))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPollVote(data) {
+      return data.keys().hasAll(['optionId', 'createdAt'])
+        && data.keys().hasOnly(['optionId', 'createdAt'])
+        && isValidOptionId(data.optionId)
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    // --- Public Aggregate Counter (/stats/app) ---
+    match /stats/{statId} {
+      allow get: if isValidId(statId) && statId == 'app';
+      allow list: if false;
+
+      // First install initializes /stats/app atomically alongside /installs/{lastInstallId}
+      allow create: if isValidId(statId)
+        && statId == 'app'
+        && isValidAppStats(incoming())
+        && incoming().installCount == 1
+        && !exists(/databases/$(database)/documents/installs/$(incoming().lastInstallId))
+        && existsAfter(/databases/$(database)/documents/installs/$(incoming().lastInstallId));
+
+      // Subsequent installs increment installCount by exactly +1 atomically with a new install doc
+      allow update: if isValidId(statId)
+        && statId == 'app'
+        && isValidAppStats(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['installCount', 'lastInstallId', 'updatedAt'])
+        && incoming().installCount == existing().installCount + 1
+        && !exists(/databases/$(database)/documents/installs/$(incoming().lastInstallId))
+        && existsAfter(/databases/$(database)/documents/installs/$(incoming().lastInstallId));
+
+      allow delete: if false;
+    }
+
+    // --- Anonymous Write-Once Install Markers (/installs/{installId}) ---
+    match /installs/{installId} {
+      allow get: if false;
+      allow list: if false;
+
+      allow create: if isValidInstallId(installId)
+        && isValidInstall(incoming())
+        && !exists(/databases/$(database)/documents/installs/$(installId))
+        && getAfter(/databases/$(database)/documents/stats/app).data.lastInstallId == installId
+        && (
+          (!exists(/databases/$(database)/documents/stats/app)
+            && getAfter(/databases/$(database)/documents/stats/app).data.installCount == 1)
+          || (exists(/databases/$(database)/documents/stats/app)
+            && getAfter(/databases/$(database)/documents/stats/app).data.installCount == get(/databases/$(database)/documents/stats/app).data.installCount + 1)
+        );
+
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // --- Community Polls (/polls/{pollId}) ---
+    match /polls/{pollId} {
+      allow get: if isValidPollId(pollId);
+      allow list: if resource.data.status in ['open', 'closed'];
+
+      allow create: if isAdmin()
+        && isValidPollId(pollId)
+        && isValidPoll(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidPollId(pollId)
+        && isValidPoll(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['question', 'status', 'sourceNote', 'order', 'updatedAt'])
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isAdmin() && isValidPollId(pollId);
+
+      // --- Poll Options (/polls/{pollId}/options/{optionId}) ---
+      match /options/{optionId} {
+        allow get: if isValidPollId(pollId) && isValidOptionId(optionId);
+        allow list: if resource.data.votes >= 0;
+
+        // Admin creates option, OR first anonymous vote initializes a built-in option doc atomically
+        allow create: if (
+          isAdmin()
+          && isValidPollId(pollId)
+          && isValidOptionId(optionId)
+          && isValidPollOption(incoming())
+          && incoming().votes == 0
+          && incoming().lastVoteId == ''
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+        ) || (
+          isValidPollId(pollId)
+          && isValidOptionId(optionId)
+          && isBuiltInOption(pollId, optionId)
+          && isValidPollOption(incoming())
+          && incoming().baseVotes == 0
+          && incoming().votes == 1
+          && isValidVoteId(incoming().lastVoteId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isPollOpenForVoting(pollId)
+          && !exists(/databases/$(database)/documents/polls/$(pollId)/votes/$(incoming().lastVoteId))
+          && existsAfter(/databases/$(database)/documents/polls/$(pollId)/votes/$(incoming().lastVoteId))
+        );
+
+        // Public anonymous vote (+1 atomically paired with /votes/{lastVoteId}) OR Admin edit
+        allow update: if (
+          isValidPollId(pollId)
+          && isValidOptionId(optionId)
+          && isValidPollOption(incoming())
+          && incoming().diff(existing()).affectedKeys().hasOnly(['votes', 'lastVoteId', 'updatedAt'])
+          && incoming().label == existing().label
+          && incoming().baseVotes == existing().baseVotes
+          && incoming().order == existing().order
+          && incoming().createdAt == existing().createdAt
+          && incoming().votes == existing().votes + 1
+          && isValidVoteId(incoming().lastVoteId)
+          && incoming().updatedAt == request.time
+          && isPollOpenForVoting(pollId)
+          && !exists(/databases/$(database)/documents/polls/$(pollId)/votes/$(incoming().lastVoteId))
+          && existsAfter(/databases/$(database)/documents/polls/$(pollId)/votes/$(incoming().lastVoteId))
+        ) || (
+          isAdmin()
+          && isValidPollId(pollId)
+          && isValidOptionId(optionId)
+          && isValidPollOption(incoming())
+          && incoming().diff(existing()).affectedKeys().hasOnly(['label', 'baseVotes', 'order', 'updatedAt'])
+          && incoming().votes == existing().votes
+          && incoming().lastVoteId == existing().lastVoteId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+        );
+
+        allow delete: if isAdmin() && isValidPollId(pollId) && isValidOptionId(optionId);
+      }
+
+      // --- Anonymous Write-Once Vote Markers (/polls/{pollId}/votes/{voteId}) ---
+      match /votes/{voteId} {
+        allow get: if false;
+        allow list: if false;
+
+        allow create: if isValidPollId(pollId)
+          && isValidVoteId(voteId)
+          && isValidPollVote(incoming())
+          && isPollOpenForVoting(pollId)
+          && !exists(/databases/$(database)/documents/polls/$(pollId)/votes/$(voteId))
+          && getAfter(/databases/$(database)/documents/polls/$(pollId)/options/$(incoming().optionId)).data.lastVoteId == voteId
+          && (
+            (!exists(/databases/$(database)/documents/polls/$(pollId)/options/$(incoming().optionId))
+              && isBuiltInOption(pollId, incoming().optionId)
+              && getAfter(/databases/$(database)/documents/polls/$(pollId)/options/$(incoming().optionId)).data.votes == 1)
+            || (exists(/databases/$(database)/documents/polls/$(pollId)/options/$(incoming().optionId))
+              && getAfter(/databases/$(database)/documents/polls/$(pollId)/options/$(incoming().optionId)).data.votes
+                == get(/databases/$(database)/documents/polls/$(pollId)/options/$(incoming().optionId)).data.votes + 1)
+          );
+
+        allow update: if false;
+        allow delete: if false;
+      }
+    }
+  }
+}

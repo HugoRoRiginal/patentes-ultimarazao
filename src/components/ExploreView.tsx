@@ -1,9 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { Bookmark, ChevronRight, Search, X } from 'lucide-react';
-import type { ForceId, Rank, RankCategory } from '../types/ranks';
-import { FORCE_MAP, FORCES } from '../data/forces';
+import { BookOpen, Bookmark, ChevronRight, ExternalLink, Eye, Music2, Search, Users, X } from 'lucide-react';
+import type { ForceCountry, ForceId, Rank, RankCategory } from '../types/ranks';
+import { BR_FORCES, COUNTRY_META, FORCE_MAP, FORCES, PT_FORCES } from '../data/forces';
 import { RANKS } from '../data/ranks';
+import { COMMUNITY_LINKS } from '../data/community';
 import { RankInsignia } from './RankInsignia';
+import { VisualIdentifierPanel } from './VisualIdentifierPanel';
 
 interface ExploreViewProps {
   selectedForce: ForceId;
@@ -11,6 +13,7 @@ interface ExploreViewProps {
   favorites: string[];
   onToggleFavorite: (rankId: string) => void;
   onOpenRank: (rank: Rank) => void;
+  onOpenGlossary: () => void;
 }
 
 export const ExploreView: React.FC<ExploreViewProps> = ({
@@ -19,16 +22,35 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   favorites,
   onToggleFavorite,
   onOpenRank,
+  onOpenGlossary,
 }) => {
+  const [countryView, setCountryView] = useState<'all' | ForceCountry>('all');
   const [category, setCategory] = useState<'all' | RankCategory>('all');
   const [search, setSearch] = useState('');
   const [onlyFavorites, setOnlyFavorites] = useState(false);
+  const [showIdentifier, setShowIdentifier] = useState(false);
 
   const activeForce = FORCE_MAP[selectedForce];
+  const activeCountryMeta = COUNTRY_META[activeForce.country];
+  const facebookLink = COMMUNITY_LINKS.find((item) => item.id === 'goe');
+  const tiktokLink = COMMUNITY_LINKS.find((item) => item.id === 'tiktok');
+
+  const handleSelectCountry = (next: 'all' | ForceCountry) => {
+    setCountryView(next);
+    if (next === 'PT' && activeForce.country !== 'PT') {
+      onSelectForce(PT_FORCES[0].id);
+    } else if (next === 'BR' && activeForce.country !== 'BR') {
+      onSelectForce(BR_FORCES[0].id);
+    }
+  };
 
   const filteredRanks = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const base = q ? RANKS : RANKS.filter((r) => r.forceId === selectedForce);
+    const base = q
+      ? RANKS.filter((r) =>
+          countryView === 'all' ? true : FORCE_MAP[r.forceId].country === countryView
+        )
+      : RANKS.filter((r) => r.forceId === selectedForce);
 
     return base
       .filter((r) => {
@@ -46,10 +68,15 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         );
       })
       .sort((a, b) => {
-        if (q && a.forceId !== b.forceId) return a.forceId.localeCompare(b.forceId);
+        if (q) {
+          const ca = FORCE_MAP[a.forceId].country;
+          const cb = FORCE_MAP[b.forceId].country;
+          if (ca !== cb) return ca === 'PT' ? -1 : 1;
+          if (a.forceId !== b.forceId) return a.forceId.localeCompare(b.forceId);
+        }
         return b.tier - a.tier;
       });
-  }, [selectedForce, category, search, onlyFavorites, favorites]);
+  }, [selectedForce, countryView, category, search, onlyFavorites, favorites]);
 
   const clearFilters = () => {
     setCategory('all');
@@ -61,42 +88,90 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Intro Hero Surface */}
-      <section className="rounded-3xl bg-[var(--md-surface-container)] p-5 sm:p-6 flex flex-col gap-5">
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-          <div className="max-w-2xl">
-            <div className="text-xs text-[var(--md-on-surface-variant)]">
-              Forças Armadas · PSP · GNR · Bombeiros · Proteção Civil
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--md-on-surface)] mt-1.5 text-balance">
-              Patentes e hierarquias de Portugal
-            </h1>
-            <p className="text-sm text-[var(--md-on-surface-variant)] mt-2 leading-relaxed">
-              Consulta as insígnias, códigos OTAN e funções típicas de cada posto — tudo disponível offline no telemóvel.
-            </p>
+      {/* Intro Hero Cover Banner */}
+      <section className="relative overflow-hidden rounded-3xl bg-[#0e120e] min-h-[240px] sm:min-h-[290px] p-5 sm:p-7 flex flex-col justify-between gap-6 border border-white/10 shadow-lg">
+        <img
+          src="/assets/aistudio/photo_2026-12-26_18-30-23_00d8798b.jpg"
+          alt="Capa PostosPT"
+          className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-center sm:object-[center_38%]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0a0d0a]/90 via-[#0a0d0a]/55 to-[#0a0d0a]/25"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0a0d0a]/92 via-transparent to-[#0a0d0a]/30"
+        />
+
+        <div className="relative z-10 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="sr-only">PostosPT — Patentes e hierarquias de Portugal</h1>
+            {facebookLink?.url && (
+              <a
+                href={facebookLink.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-3 rounded-2xl bg-[#101410]/75 hover:bg-[#1a201a]/88 backdrop-blur-md border border-[#d4af5a]/50 px-4 py-3 text-[#f4f5f0] transition-colors shadow-md"
+              >
+                <span className="w-10 h-10 rounded-xl bg-[#d4af5a]/20 border border-[#d4af5a]/45 text-[#d4af5a] flex items-center justify-center shrink-0">
+                  <Users className="w-5 h-5" />
+                </span>
+                <span className="min-w-0 text-left">
+                  <span className="block text-sm font-bold leading-tight text-[#f4f5f0]">
+                    {facebookLink.label} · Facebook
+                  </span>
+                  <span className="block text-xs text-[#d5dad0] mt-0.5 leading-tight">
+                    Ligação rápida ao grupo da comunidade
+                  </span>
+                </span>
+                <ExternalLink className="w-4 h-4 text-[#d4af5a] shrink-0 ml-1" />
+              </a>
+            )}
+            {tiktokLink?.url && (
+              <a
+                href={tiktokLink.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-3 rounded-2xl bg-[#101410]/75 hover:bg-[#1a201a]/88 backdrop-blur-md border border-[#d4af5a]/50 px-4 py-3 text-[#f4f5f0] transition-colors shadow-md"
+              >
+                <span className="w-10 h-10 rounded-xl bg-[#d4af5a]/20 border border-[#d4af5a]/45 text-[#d4af5a] flex items-center justify-center shrink-0">
+                  <Music2 className="w-5 h-5" />
+                </span>
+                <span className="min-w-0 text-left">
+                  <span className="block text-sm font-bold leading-tight text-[#f4f5f0]">
+                    TikTok · @g.o.e.tuga
+                  </span>
+                  <span className="block text-xs text-[#d5dad0] mt-0.5 leading-tight">
+                    Vídeos sobre patentes
+                  </span>
+                </span>
+                <ExternalLink className="w-4 h-4 text-[#d4af5a] shrink-0 ml-1" />
+              </a>
+            )}
           </div>
 
-          <div className="text-xs font-mono tabular-nums text-[var(--md-on-surface-variant)] shrink-0">
-            {RANKS.length} postos · {FORCES.length} estruturas
+          <div className="text-xs font-mono tabular-nums text-[#e6e9e1] bg-black/45 backdrop-blur-sm border border-white/12 px-3 py-1.5 rounded-xl shrink-0 self-start md:self-auto">
+            🇵🇹 {PT_FORCES.length} PT · 🇧🇷 {BR_FORCES.length} BR · {RANKS.length} postos
           </div>
         </div>
 
         {/* Search Input */}
-        <div className="relative">
-          <Search className="w-4 h-4 text-[var(--md-on-surface-variant)] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <div className="relative z-10">
+          <Search className="w-4 h-4 text-[#d5dad0] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Pesquisar posto em todas as forças (ex.: Coronel, OF-5, Comissário, Sapador)"
-            className="w-full min-h-[48px] pl-11 pr-11 rounded-2xl bg-[var(--md-surface-container-high)] text-sm text-[var(--md-on-surface)] placeholder:text-[var(--md-on-surface-variant)]/75 focus:outline-none focus:ring-2 focus:ring-[var(--md-primary)]"
+            className="w-full min-h-[48px] pl-11 pr-11 rounded-2xl bg-[#101410]/75 backdrop-blur-md border border-white/15 text-sm text-[#f4f5f0] placeholder:text-[#c7cec1] focus:outline-none focus:ring-2 focus:ring-[#d4af5a]"
           />
           {search && (
             <button
               type="button"
               aria-label="Limpar pesquisa"
               onClick={() => setSearch('')}
-              className="absolute right-2 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] rounded-full flex items-center justify-center text-[var(--md-on-surface-variant)] hover:bg-[var(--md-surface-container)] cursor-pointer"
+              className="absolute right-2 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] rounded-full flex items-center justify-center text-[#d5dad0] hover:bg-white/10 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -104,40 +179,159 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         </div>
       </section>
 
-      {/* Force Switcher (Horizontal scroll on mobile, clean wrapped grid on desktop) */}
-      <section aria-label="Selecionar força" className="flex flex-col gap-3">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap">
-          {FORCES.map((force) => {
-            const active = selectedForce === force.id && !search.trim();
+      {/* Quick Tools: Visual Identifier & NATO Glossary */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button
+          type="button"
+          onClick={() => setShowIdentifier((v) => !v)}
+          aria-expanded={showIdentifier}
+          className={`min-h-[48px] px-4 py-2.5 rounded-2xl text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+            showIdentifier
+              ? 'bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] ring-1 ring-[var(--md-primary)]'
+              : 'bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]'
+          }`}
+        >
+          <Eye className="w-4 h-4 text-[var(--md-primary)]" />
+          <span>Que patente vi? (Identificador visual)</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenGlossary}
+          className="min-h-[48px] px-4 py-2.5 rounded-2xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] hover:bg-[var(--md-surface-container-high)] text-xs font-semibold text-[var(--md-on-surface)] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+        >
+          <BookOpen className="w-4 h-4 text-[var(--md-primary)]" />
+          <span>Glossário OTAN (OF/OR) e siglas</span>
+        </button>
+      </div>
+
+      {showIdentifier && (
+        <VisualIdentifierPanel
+          onClose={() => setShowIdentifier(false)}
+          onOpenRank={onOpenRank}
+        />
+      )}
+
+      {/* Country Tabs + Separated Portugal & Brasil Force Groups */}
+      <section aria-label="Selecionar país e força" className="flex flex-col gap-4">
+        <div className="inline-flex p-1 rounded-2xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] self-start max-w-full overflow-x-auto">
+          {(
+            [
+              { id: 'all', label: `Todos (${FORCES.length})` },
+              { id: 'PT', label: `🇵🇹 Portugal (${PT_FORCES.length})` },
+              { id: 'BR', label: `🇧🇷 Brasil (${BR_FORCES.length})` },
+            ] as const
+          ).map((item) => {
+            const active = countryView === item.id;
             return (
               <button
-                key={force.id}
+                key={item.id}
                 type="button"
-                onClick={() => {
-                  onSelectForce(force.id);
-                  if (search.trim()) setSearch('');
-                }}
-                className={`min-h-[44px] px-4 py-2 rounded-2xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                onClick={() => handleSelectCountry(item.id)}
+                className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                   active
-                    ? 'bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]'
-                    : 'bg-[var(--md-surface-container)] text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]'
+                    ? item.id === 'BR'
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-[var(--md-primary)] text-[var(--md-on-primary)]'
+                    : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
                 }`}
               >
-                {force.shortName}
+                {item.label}
               </button>
             );
           })}
         </div>
 
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-3">
+          {countryView !== 'BR' && (
+            <div className="rounded-2xl border border-[#d4af5a]/30 bg-[var(--md-surface-container)]/80 p-3 flex flex-col gap-2.5">
+              <div className="flex items-center justify-between gap-2 px-1">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#f2cc4d]">
+                  🇵🇹 Portugal · Forças e Estruturas
+                </span>
+                <span className="text-[10px] font-mono text-[var(--md-on-surface-variant)]">
+                  {PT_FORCES.length} estruturas
+                </span>
+              </div>
+              <div className="flex items-center gap-2 overflow-x-auto pb-0.5 sm:flex-wrap">
+                {PT_FORCES.map((force) => {
+                  const active = selectedForce === force.id && !search.trim();
+                  return (
+                    <button
+                      key={force.id}
+                      type="button"
+                      onClick={() => {
+                        onSelectForce(force.id);
+                        if (search.trim()) setSearch('');
+                      }}
+                      className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer border ${
+                        active
+                          ? 'bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] border-[#d4af5a]/70'
+                          : 'bg-[var(--md-surface-container-low)] text-[var(--md-on-surface-variant)] border-transparent hover:text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]'
+                      }`}
+                    >
+                      {force.shortName}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {countryView !== 'PT' && (
+            <div className="rounded-2xl border border-emerald-400/40 bg-emerald-950/35 p-3 flex flex-col gap-2.5">
+              <div className="flex items-center justify-between gap-2 px-1">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+                  🇧🇷 Brasil · Tropas Especiais
+                </span>
+                <span className="text-[10px] font-mono text-emerald-200/80">
+                  {BR_FORCES.length} estruturas
+                </span>
+              </div>
+              <div className="flex items-center gap-2 overflow-x-auto pb-0.5 sm:flex-wrap">
+                {BR_FORCES.map((force) => {
+                  const active = selectedForce === force.id && !search.trim();
+                  return (
+                    <button
+                      key={force.id}
+                      type="button"
+                      onClick={() => {
+                        onSelectForce(force.id);
+                        if (search.trim()) setSearch('');
+                      }}
+                      className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer border ${
+                        active
+                          ? 'bg-emerald-600/35 text-emerald-100 border-emerald-300/75'
+                          : 'bg-[#1a281d]/80 text-emerald-100/80 border-emerald-400/20 hover:text-white hover:bg-emerald-800/40'
+                      }`}
+                    >
+                      {force.shortName}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+
         {/* Active Force Brief + Category Filter */}
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pt-1">
           <div className="min-w-0">
-            <h2 className="text-lg font-bold text-[var(--md-on-surface)]">
-              {search.trim() ? `Resultados para "${search.trim()}"` : activeForce.name}
-            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              {!search.trim() && (
+                <span
+                  className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md shrink-0 ${activeCountryMeta.badgeClass}`}
+                >
+                  {activeCountryMeta.flag} {activeCountryMeta.name.toUpperCase()}
+                </span>
+              )}
+              <h2 className="text-lg font-bold text-[var(--md-on-surface)] truncate">
+                {search.trim() ? `Resultados para "${search.trim()}"` : activeForce.name}
+              </h2>
+            </div>
             <p className="text-xs text-[var(--md-on-surface-variant)] mt-0.5 leading-relaxed">
               {search.trim()
-                ? `${filteredRanks.length} posto(s) encontrado(s) em todas as forças.`
+                ? `${filteredRanks.length} posto(s) encontrado(s)${countryView === 'all' ? ' em Portugal e Brasil' : ` em ${COUNTRY_META[countryView].name}`}.`
                 : `${activeForce.nature} · ${activeForce.statuteNote}`}
             </p>
           </div>
@@ -207,11 +401,16 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
           {filteredRanks.map((rank) => {
             const force = FORCE_MAP[rank.forceId];
+            const cMeta = COUNTRY_META[force.country];
             const isFav = favorites.includes(rank.id);
             return (
               <div
                 key={rank.id}
-                className="group rounded-3xl bg-[var(--md-surface-container)] hover:bg-[var(--md-surface-container-high)] p-4 flex items-center gap-4 transition-colors"
+                className={`group rounded-3xl p-4 flex items-center gap-4 transition-colors border ${
+                  force.country === 'BR'
+                    ? 'bg-[#213325] hover:bg-[#29402d] border-emerald-400/30'
+                    : 'bg-[var(--md-surface-container)] hover:bg-[var(--md-surface-container-high)] border-transparent'
+                }`}
               >
                 <button
                   type="button"
@@ -222,14 +421,21 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                     <RankInsignia spec={rank.insignia} size="md" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="text-[11px] text-[var(--md-on-surface-variant)] truncate">
-                      {search.trim() ? `${force.shortName} · ` : ''}
-                      {rank.subCategory}
-                      {rank.natoCode ? (
-                        <>
-                          {' '}· <span className="font-mono tabular-nums">{rank.natoCode}</span>
-                        </>
-                      ) : null}
+                    <div className="text-[11px] text-[var(--md-on-surface-variant)] flex items-center gap-1.5 min-w-0">
+                      <span
+                        className={`text-[9.5px] font-bold px-1.5 py-0.5 rounded shrink-0 ${cMeta.badgeClass}`}
+                      >
+                        {cMeta.flag} {cMeta.code}
+                      </span>
+                      <span className="truncate">
+                        {search.trim() ? `${force.shortName} · ` : ''}
+                        {rank.subCategory}
+                        {rank.natoCode ? (
+                          <>
+                            {' '}· <span className="font-mono tabular-nums">{rank.natoCode}</span>
+                          </>
+                        ) : null}
+                      </span>
                     </div>
                     <div className="text-[15px] font-semibold text-[var(--md-on-surface)] leading-snug mt-0.5 truncate">
                       {rank.shortName || rank.name}

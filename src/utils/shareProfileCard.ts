@@ -1,0 +1,254 @@
+import type { UserProgress } from '../types/ranks';
+import { getUserRankStatus } from '../data/progression';
+import { getAchievements } from '../data/achievements';
+
+function loadImage(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+function drawRoundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+async function svgElementToImage(svgEl: SVGSVGElement): Promise<HTMLImageElement | null> {
+  try {
+    const clone = svgEl.cloneNode(true) as SVGSVGElement;
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    clone.setAttribute('width', '360');
+    clone.setAttribute('height', '450');
+    clone.removeAttribute('class');
+    const serialized = new XMLSerializer().serializeToString(clone);
+    const dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(serialized)}`;
+    return await loadImage(dataUrl);
+  } catch {
+    return null;
+  }
+}
+
+export async function generateProfileCardBlob(
+  progress: UserProgress,
+  insigniaSvgEl: SVGSVGElement | null
+): Promise<Blob | null> {
+  const W = 1080;
+  const H = 1920;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  const status = getUserRankStatus(progress.totalCorrect);
+  const achievements = getAchievements(progress);
+  const unlockedCount = achievements.filter((a) => a.unlocked).length;
+  const accuracy =
+    progress.totalAnswered > 0
+      ? Math.round((progress.totalCorrect / progress.totalAnswered) * 100)
+      : 0;
+
+  // Background
+  ctx.fillStyle = '#0e130e';
+  ctx.fillRect(0, 0, W, H);
+
+  const cover = await loadImage('/assets/aistudio/photo_2026-12-26_18-30-23_00d8798b.jpg');
+  if (cover) {
+    ctx.save();
+    ctx.globalAlpha = 0.28;
+    const scale = Math.max(W / cover.width, H / cover.height);
+    const dw = cover.width * scale;
+    const dh = cover.height * scale;
+    ctx.drawImage(cover, (W - dw) / 2, (H - dh) / 2 - 100, dw, dh);
+    ctx.restore();
+  }
+
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, 'rgba(14,19,14,0.90)');
+  grad.addColorStop(0.35, 'rgba(14,19,14,0.62)');
+  grad.addColorStop(0.7, 'rgba(14,19,14,0.90)');
+  grad.addColorStop(1, 'rgba(11,14,11,0.98)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Gold frame
+  ctx.strokeStyle = 'rgba(212,175,90,0.45)';
+  ctx.lineWidth = 4;
+  drawRoundedRect(ctx, 58, 58, W - 116, H - 116, 48);
+  ctx.stroke();
+
+  // Header
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#D4AF5A';
+  ctx.font = '700 44px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.fillText('POSTOSPT', W / 2, 195);
+
+  ctx.fillStyle = '#C9D0C4';
+  ctx.font = '500 28px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.fillText('Patente de Perfil · Forças Portuguesas', W / 2, 248);
+
+  // Level badge
+  const levelText = `NÍVEL ${status.levelIndex} DE ${status.totalLevels}`;
+  ctx.font = '700 26px "JetBrains Mono", monospace';
+  const badgeW = Math.max(320, ctx.measureText(levelText).width + 72);
+  drawRoundedRect(ctx, (W - badgeW) / 2, 315, badgeW, 66, 33);
+  ctx.fillStyle = 'rgba(54, 61, 38, 0.92)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(212,175,90,0.6)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = '#EFE3B8';
+  ctx.fillText(levelText, W / 2, 357);
+
+  // Main Card
+  drawRoundedRect(ctx, 106, 430, W - 212, 1080, 48);
+  ctx.fillStyle = 'rgba(23, 28, 22, 0.90)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Insignia frame
+  drawRoundedRect(ctx, (W - 390) / 2, 490, 390, 460, 36);
+  ctx.fillStyle = 'rgba(14, 18, 13, 0.92)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(212,175,90,0.28)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  if (insigniaSvgEl) {
+    const svgImg = await svgElementToImage(insigniaSvgEl);
+    if (svgImg) {
+      ctx.drawImage(svgImg, (W - 296) / 2, 535, 296, 370);
+    }
+  }
+
+  // Rank title
+  ctx.fillStyle = '#ECEEE8';
+  ctx.font = '700 74px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.fillText(status.current.title, W / 2, 1055);
+
+  ctx.fillStyle = '#D4AF5A';
+  ctx.font = '600 32px "JetBrains Mono", monospace';
+  ctx.fillText(`${progress.totalCorrect} acertos acumulados`, W / 2, 1112);
+
+  // Progress bar
+  const barW = W - 340;
+  const barX = (W - barW) / 2;
+  drawRoundedRect(ctx, barX, 1152, barW, 20, 10);
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  ctx.fill();
+  const fillW = Math.max(20, (barW * status.progressPct) / 100);
+  drawRoundedRect(ctx, barX, 1152, fillW, 20, 10);
+  ctx.fillStyle = '#D4AF5A';
+  ctx.fill();
+
+  // Stats grid inside card (2x2)
+  const stats = [
+    { label: 'TAXA DE ACERTO', value: `${accuracy}%` },
+    { label: 'SEQUÊNCIA DIÁRIA', value: `${Math.max(progress.dailyStreak, progress.dailyBestStreak)}d` },
+    { label: 'MELHOR MORTE SÚBITA', value: String(progress.bestSuddenDeath) },
+    { label: 'MEDALHAS', value: `${unlockedCount}/${achievements.length}` },
+  ];
+
+  const colW = (W - 316) / 2;
+  stats.forEach((s, idx) => {
+    const col = idx % 2;
+    const row = Math.floor(idx / 2);
+    const sx = 148 + col * (colW + 20);
+    const sy = 1225 + row * 124;
+    drawRoundedRect(ctx, sx, sy, colW, 104, 24);
+    ctx.fillStyle = 'rgba(14, 18, 13, 0.72)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = '#AEB5A8';
+    ctx.font = '600 21px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.fillText(s.label, sx + colW / 2, sy + 40);
+
+    ctx.fillStyle = '#ECEEE8';
+    ctx.font = '700 40px "JetBrains Mono", monospace';
+    ctx.fillText(s.value, sx + colW / 2, sy + 86);
+  });
+
+  // Footer
+  ctx.fillStyle = '#D4AF5A';
+  ctx.font = '700 34px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.fillText('Qual é a tua patente no PostosPT?', W / 2, 1625);
+
+  ctx.fillStyle = '#AEB5A8';
+  ctx.font = '500 26px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.fillText('Exército · Marinha · Força Aérea · PSP · GNR', W / 2, 1682);
+  ctx.fillText('Bombeiros Sapadores · Proteção Civil', W / 2, 1724);
+
+  ctx.fillStyle = 'rgba(212,175,90,0.85)';
+  ctx.font = '600 23px "JetBrains Mono", monospace';
+  ctx.fillText('POSTOSPT · GUIA OFFLINE', W / 2, 1805);
+
+  return new Promise((resolve) => {
+    canvas.toBlob((blob) => resolve(blob), 'image/png', 0.94);
+  });
+}
+
+export async function shareOrDownloadProfileCard(
+  progress: UserProgress,
+  insigniaSvgEl: SVGSVGElement | null
+): Promise<'shared' | 'downloaded' | 'error'> {
+  try {
+    const status = getUserRankStatus(progress.totalCorrect);
+    const blob = await generateProfileCardBlob(progress, insigniaSvgEl);
+    if (!blob) return 'error';
+    const fileName = `postospt-perfil-${status.current.id}.png`;
+    const file = new File([blob], fileName, { type: 'image/png' });
+
+    if (
+      typeof navigator !== 'undefined' &&
+      typeof navigator.canShare === 'function' &&
+      navigator.canShare({ files: [file] })
+    ) {
+      await navigator.share({
+        title: `Patente ${status.current.title} — PostosPT`,
+        text: `Cheguei a ${status.current.title} (Nível ${status.levelIndex}/${status.totalLevels}) no PostosPT!`,
+        files: [file],
+      });
+      return 'shared';
+    }
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return 'downloaded';
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      return 'shared';
+    }
+    return 'error';
+  }
+}

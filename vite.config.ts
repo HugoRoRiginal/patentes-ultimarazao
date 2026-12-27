@@ -26,8 +26,8 @@ export default defineConfig(() => {
           description:
             'Guia interativo das patentes, insígnias e equivalências das Forças Armadas, PSP, GNR, Bombeiros e Proteção Civil em Portugal.',
           lang: 'pt',
-          theme_color: '#111511',
-          background_color: '#111511',
+          theme_color: '#263526',
+          background_color: '#263526',
           display: 'standalone',
           orientation: 'portrait-primary',
           start_url: '/',
@@ -78,7 +78,8 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2}'],
+          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+          globPatterns: ['**/*.{js,css,html,ico,png,jpg,svg,webp,woff2}'],
           navigateFallbackDenylist: [/^\/api\//],
           runtimeCaching: [
             {

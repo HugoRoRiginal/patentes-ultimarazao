@@ -1,14 +1,18 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Bookmark,
   ChevronLeft,
   ChevronRight,
   Info,
+  Maximize2,
+  Share2,
   X,
 } from 'lucide-react';
 import type { Rank } from '../types/ranks';
-import { FORCE_MAP } from '../data/forces';
+import { COUNTRY_META, FORCE_MAP } from '../data/forces';
 import { getEquivalentRanks, getRanksByForce } from '../data/ranks';
+import { getFormOfAddress } from '../data/protocol';
+import { shareOrDownloadRankCard } from '../utils/shareRankCard';
 import { RankInsignia } from './RankInsignia';
 
 interface RankDetailSheetProps {
@@ -26,14 +30,30 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
   onToggleFavorite,
   onSelectRank,
 }) => {
+  const [fullscreenOpen, setFullscreenOpen] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const [shareFeedback, setShareFeedback] = useState<string | null>(null);
+  const insigniaSvgRef = useRef<SVGSVGElement | null>(null);
+
+  useEffect(() => {
+    setFullscreenOpen(false);
+    setShareFeedback(null);
+  }, [rank?.id]);
+
   useEffect(() => {
     if (!rank) return;
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        if (fullscreenOpen) {
+          setFullscreenOpen(false);
+        } else {
+          onClose();
+        }
+      }
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [rank, onClose]);
+  }, [rank, fullscreenOpen, onClose]);
 
   if (!rank) return null;
 
@@ -43,6 +63,21 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
   const higherRank = idx > 0 ? siblings[idx - 1] : null;
   const lowerRank = idx >= 0 && idx < siblings.length - 1 ? siblings[idx + 1] : null;
   const equivalents = getEquivalentRanks(rank);
+
+  const handleShareCard = async () => {
+    if (sharing) return;
+    setSharing(true);
+    setShareFeedback(null);
+    const result = await shareOrDownloadRankCard(rank, insigniaSvgRef.current);
+    setSharing(false);
+    if (result === 'shared') {
+      setShareFeedback('Pronto para partilhar!');
+    } else if (result === 'downloaded') {
+      setShareFeedback('Imagem da ficha guardada no dispositivo.');
+    } else {
+      setShareFeedback('Não foi possível gerar a imagem agora.');
+    }
+  };
 
   return (
     <div
@@ -64,13 +99,20 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
         {/* Sheet Header */}
         <div className="px-5 pt-3 lg:pt-5 pb-4 border-b border-[var(--md-outline-variant)] flex items-center justify-between gap-3 shrink-0">
           <div className="min-w-0">
-            <div className="text-xs text-[var(--md-on-surface-variant)] truncate">
-              {force.shortName} · {rank.subCategory}
-              {rank.natoCode ? (
-                <>
-                  {' '}· <span className="font-mono tabular-nums">{rank.natoCode}</span>
-                </>
-              ) : null}
+            <div className="text-xs text-[var(--md-on-surface-variant)] flex items-center gap-1.5 min-w-0">
+              <span
+                className={`text-[9.5px] font-bold px-1.5 py-0.5 rounded shrink-0 ${COUNTRY_META[force.country].badgeClass}`}
+              >
+                {COUNTRY_META[force.country].flag} {COUNTRY_META[force.country].code}
+              </span>
+              <span className="truncate">
+                {force.shortName} · {rank.subCategory}
+                {rank.natoCode ? (
+                  <>
+                    {' '}· <span className="font-mono tabular-nums">{rank.natoCode}</span>
+                  </>
+                ) : null}
+              </span>
             </div>
             <h2
               id="rank-detail-title"
@@ -107,8 +149,15 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto px-5 py-5 flex flex-col gap-6">
           {/* Large Insignia Showcase */}
-          <div className="rounded-3xl bg-[var(--md-surface-container-low)] py-7 px-5 flex flex-col items-center justify-center gap-3">
-            <RankInsignia spec={rank.insignia} size="lg" />
+          <div className="rounded-3xl bg-[var(--md-surface-container-low)] py-6 px-5 flex flex-col items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => setFullscreenOpen(true)}
+              aria-label="Ver insígnia em ecrã inteiro"
+              className="group relative rounded-2xl p-2 transition-transform active:scale-[0.98] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--md-primary)]"
+            >
+              <RankInsignia spec={rank.insignia} size="lg" svgRef={insigniaSvgRef} />
+            </button>
             <div className="text-center">
               <div className="text-sm font-semibold text-[var(--md-on-surface)]">
                 {rank.roleSummary}
@@ -117,6 +166,31 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
                 {force.name} · {force.nature}
               </div>
             </div>
+
+            <div className="w-full grid grid-cols-2 gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setFullscreenOpen(true)}
+                className="min-h-[42px] px-3 rounded-xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] text-xs font-semibold text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)] inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+              >
+                <Maximize2 className="w-3.5 h-3.5 text-[var(--md-primary)]" />
+                Ampliar
+              </button>
+              <button
+                type="button"
+                disabled={sharing}
+                onClick={() => void handleShareCard()}
+                className="min-h-[42px] px-3 rounded-xl bg-[var(--md-primary-container)] border border-[var(--md-primary)]/35 text-xs font-semibold text-[var(--md-on-primary-container)] hover:opacity-90 disabled:opacity-60 inline-flex items-center justify-center gap-1.5 cursor-pointer transition-opacity"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                {sharing ? 'A gerar...' : 'Partilhar ficha'}
+              </button>
+            </div>
+            {shareFeedback && (
+              <p className="text-[11px] font-medium text-[var(--md-primary)]">
+                {shareFeedback}
+              </p>
+            )}
           </div>
 
           {/* Description */}
@@ -133,6 +207,16 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
                 <span>{rank.note}</span>
               </div>
             )}
+          </div>
+
+          {/* Form of Address */}
+          <div className="rounded-2xl bg-[var(--md-surface-container-low)] px-4 py-3 flex items-center justify-between gap-3">
+            <span className="text-xs text-[var(--md-on-surface-variant)] shrink-0">
+              Tratamento habitual
+            </span>
+            <span className="text-xs font-semibold text-[var(--md-on-surface)] text-right">
+              {getFormOfAddress(rank)}
+            </span>
           </div>
 
           {/* Key Metadata Row (clean unboxed text) */}
@@ -214,6 +298,56 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Fullscreen Insignia Viewer */}
+      {fullscreenOpen && (
+        <div
+          className="fixed inset-0 z-[60] bg-[#0b0e0b]/96 backdrop-blur-sm flex flex-col items-center justify-center p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Insígnia ampliada de ${rank.name}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            setFullscreenOpen(false);
+          }}
+        >
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setFullscreenOpen(false);
+            }}
+            aria-label="Fechar ecrã inteiro"
+            className="absolute top-5 right-5 min-w-[44px] min-h-[44px] rounded-full bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface)] flex items-center justify-center cursor-pointer hover:bg-[var(--md-surface-container-high)]"
+          >
+            <X className="w-5 h-5" />
+          </button>
+
+          <div
+            className="flex flex-col items-center gap-5 text-center max-w-sm"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="rounded-3xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)]/70 p-8 sm:p-10 shadow-2xl">
+              <RankInsignia spec={rank.insignia} size="xl" />
+            </div>
+            <div>
+              <div className="text-xs font-mono tabular-nums text-[var(--md-primary)]">
+                {force.shortName}
+                {rank.natoCode ? ` · ${rank.natoCode}` : ''}
+              </div>
+              <h3 className="text-2xl font-bold text-[var(--md-on-surface)] mt-1">
+                {rank.name}
+              </h3>
+              <p className="text-xs text-[var(--md-on-surface-variant)] mt-1.5">
+                Tratamento: <strong className="text-[var(--md-on-surface)]">{getFormOfAddress(rank)}</strong>
+              </p>
+            </div>
+            <p className="text-[11px] text-[var(--md-on-surface-variant)]">
+              Toca fora ou prime Esc para fechar
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

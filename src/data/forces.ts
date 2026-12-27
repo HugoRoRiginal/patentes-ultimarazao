@@ -1,8 +1,35 @@
-import type { ForceId, ForceInfo } from '../types/ranks';
+import type { ForceCountry, ForceId, ForceInfo } from '../types/ranks';
+
+export const COUNTRY_META: Record<
+  ForceCountry,
+  {
+    code: ForceCountry;
+    name: string;
+    flag: string;
+    badgeClass: string;
+    chipBorderClass: string;
+  }
+> = {
+  PT: {
+    code: 'PT',
+    name: 'Portugal',
+    flag: '🇵🇹',
+    badgeClass: 'bg-[#d4af5a]/18 text-[#f2cc4d] border border-[#d4af5a]/40',
+    chipBorderClass: 'border-[#d4af5a]/35',
+  },
+  BR: {
+    code: 'BR',
+    name: 'Brasil',
+    flag: '🇧🇷',
+    badgeClass: 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/45',
+    chipBorderClass: 'border-emerald-400/45',
+  },
+};
 
 export const FORCES: ForceInfo[] = [
   {
     id: 'exercito',
+    country: 'PT',
     name: 'Exército Português',
     shortName: 'Exército',
     acronym: 'EP',
@@ -20,6 +47,7 @@ export const FORCES: ForceInfo[] = [
   },
   {
     id: 'marinha',
+    country: 'PT',
     name: 'Marinha Portuguesa',
     shortName: 'Marinha',
     acronym: 'MP',
@@ -37,6 +65,7 @@ export const FORCES: ForceInfo[] = [
   },
   {
     id: 'forca-aerea',
+    country: 'PT',
     name: 'Força Aérea Portuguesa',
     shortName: 'Força Aérea',
     acronym: 'FAP',
@@ -54,6 +83,7 @@ export const FORCES: ForceInfo[] = [
   },
   {
     id: 'psp',
+    country: 'PT',
     name: 'Polícia de Segurança Pública',
     shortName: 'PSP',
     acronym: 'PSP',
@@ -71,6 +101,7 @@ export const FORCES: ForceInfo[] = [
   },
   {
     id: 'gnr',
+    country: 'PT',
     name: 'Guarda Nacional Republicana',
     shortName: 'GNR',
     acronym: 'GNR',
@@ -88,6 +119,7 @@ export const FORCES: ForceInfo[] = [
   },
   {
     id: 'bombeiros-sapadores',
+    country: 'PT',
     name: 'Bombeiros Sapadores e Profissionais',
     shortName: 'Sapadores',
     acronym: 'BS',
@@ -104,24 +136,8 @@ export const FORCES: ForceInfo[] = [
     statuteNote: 'Carreira técnica civil (DL n.º 106/2002) · Alinhamento visual aproximado.',
   },
   {
-    id: 'bombeiros-voluntarios',
-    name: 'Bombeiros Voluntários',
-    shortName: 'Voluntários',
-    acronym: 'BV',
-    nature: 'Emergência e Proteção Civil',
-    accentHex: '#9E2A2B',
-    badgeBgHex: '#451213',
-    categoryLabels: {
-      oficiais: 'Comando',
-      sargentos: 'Chefias',
-      pracas: 'Bombeiros',
-    },
-    description:
-      'Corpos mistos e voluntários integrados em Associações Humanitárias sob enquadramento operacional da ANEPC, organizados do Bombeiro de 3.ª Classe até ao Comandante.',
-    statuteNote: 'Regime jurídico dos corpos de bombeiros · Alinhamento visual aproximado.',
-  },
-  {
     id: 'protecao-civil',
+    country: 'PT',
     name: 'Proteção Civil (ANEPC)',
     shortName: 'Proteção Civil',
     acronym: 'ANEPC',
@@ -137,7 +153,46 @@ export const FORCES: ForceInfo[] = [
       'Autoridade Nacional de Emergência e Proteção Civil, responsável pela coordenação nacional, regional e sub-regional de operações de socorro e pela Força Especial de Proteção Civil.',
     statuteNote: 'Estrutura de comando operacional (SCOS) · Não equivale a patente militar.',
   },
+  {
+    id: 'exercito-brasileiro',
+    country: 'BR',
+    name: 'Exército Brasileiro (Forças Especiais)',
+    shortName: 'Exército BR',
+    acronym: 'EB',
+    nature: 'Militar',
+    accentHex: '#437A30',
+    badgeBgHex: '#213D18',
+    categoryLabels: {
+      oficiais: 'Oficiais',
+      sargentos: 'Subten./Sargentos',
+      pracas: 'Cabos/Soldados',
+    },
+    description:
+      'Ramo terrestre das Forças Armadas do Brasil, incluindo as tropas de elite (Comando de Operações Especiais / Forças Especiais e Comandos). Organiza-se segundo o Estatuto dos Militares brasileiro.',
+    statuteNote: 'Brasil · Estatuto dos Militares (Lei n.º 6.880/1980).',
+  },
+  {
+    id: 'bope-br',
+    country: 'BR',
+    name: 'BOPE — Operações Especiais (Brasil)',
+    shortName: 'BOPE (BR)',
+    acronym: 'BOPE',
+    nature: 'Segurança Militar',
+    accentHex: '#4B525A',
+    badgeBgHex: '#16191D',
+    categoryLabels: {
+      oficiais: 'Oficiais PM',
+      sargentos: 'Subten./Sargentos',
+      pracas: 'Praças PM',
+    },
+    description:
+      'Batalhão de Operações Policiais Especiais da Polícia Militar do Rio de Janeiro (PMERJ). Tropa especial de referência no Brasil, conhecida pela farda preta e insígnia da Caveira, seguindo a hierarquia militar da PM.',
+    statuteNote: 'Brasil · Hierarquia da Polícia Militar (PMERJ).',
+  },
 ];
+
+export const PT_FORCES: ForceInfo[] = FORCES.filter((f) => f.country === 'PT');
+export const BR_FORCES: ForceInfo[] = FORCES.filter((f) => f.country === 'BR');
 
 export const FORCE_MAP: Record<ForceId, ForceInfo> = FORCES.reduce(
   (acc, force) => {
