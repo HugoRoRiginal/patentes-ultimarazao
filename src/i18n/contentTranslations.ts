@@ -970,18 +970,68 @@ export function localizeChangelogEntries(
     pt: {},
     en: {
       'Versão estável': 'Stable release',
+      'Versão anterior': 'Previous version',
       'Atualização atual': 'Current release',
       'Atualização anterior': 'Previous update',
       'Versão base': 'Base release',
     },
     es: {
       'Versão estável': 'Versión estable',
+      'Versão anterior': 'Versión anterior',
       'Atualização atual': 'Actualización actual',
       'Atualização anterior': 'Actualización anterior',
       'Versão base': 'Versión base',
     },
   };
   const overrides: Record<string, LocalizedPair<{ title: string; highlights: string[] }>> = {
+    '3.2.0': {
+      en: {
+        title: 'United States (20 forces / 313 ranks), Tactical Bar, Community Pack & Minimizable UI',
+        highlights: [
+          '🇺🇸 United States added (+4 branches, 79 ranks): US Army, US Navy, US Air Force and US Marines — plus special units (Navy SEALs, Green Berets, Rangers and MARSOC), bringing the total to 20 structures and 313 ranks.',
+          'New compact tactical top bar (visible on every tab): compass (degrees, NATO mils & manual mode), daily step counter (km & kcal), live weather (Open-Meteo with optional GPS & offline cache) and local clock.',
+          'New «Community Pack» in Tools (exclusive to installed PWA): 6 original animated stickers (.gif & transparent .png) and 3 vertical wallpapers (1080×1920).',
+          'Cleaner minimizable layout across the whole app: legal notices, descriptions, 20 forces (and each country), ephemeris, comparison bands, older polls, stats, profile, older versions and tutorial sections now start collapsed.',
+          'Interactive mobile bottom-bar swipe tutorial, dismissible swipe tooltip, gold edge scroll arrows and compact «Polls» label on mobile.',
+          'Floating unofficial-project notice modal on entry (with direct shortcut to Community Pack), anonymous statistics opt-out toggle in About and guidance notes for tools.',
+          'G.O.E Facebook page follower count updated to 18,154 followers.',
+        ],
+      },
+      es: {
+        title: 'Estados Unidos (20 fuerzas / 313 rangos), Barra Táctica, Pack Comunidad y UI Minimizable',
+        highlights: [
+          '🇺🇸 Estados Unidos añadidos (+4 ramas, 79 rangos): US Army, US Navy, US Air Force y US Marines — con unidades especiales (Navy SEALs, Green Berets, Rangers y MARSOC), sumando 20 estructuras y 313 rangos.',
+          'Nueva barra táctica compacta en la parte superior (visible en todas las pestañas): brújula (grados, mils OTAN y ajuste manual), contador de pasos diario (km y kcal), el tiempo (Open-Meteo con GPS opcional y caché offline) y reloj local.',
+          'Nuevo «Pack Comunidad» en Herramientas (exclusivo de la app instalada): 6 stickers animados originales (.gif y .png transparente) y 3 fondos verticales (1080×1920).',
+          'Diseño más limpio y minimizable en toda la app: aviso legal, descripción, 20 fuerzas (y cada país), efeméride, comparador, encuestas antiguas, estadísticas, perfil, novedades y tutorial comienzan plegados.',
+          'Tutorial interactivo de la barra inferior deslizable, aviso flotante al inicio, flechas doradas en los bordes y etiqueta compacta «Encuestas» en móvil.',
+          'Aviso flotante de proyecto independiente y no oficial al entrar (con acceso directo al Pack Comunidad), interruptor de estadísticas anónimas en Acerca de y notas orientativas.',
+          'Contador de seguidores de la página G.O.E en Facebook actualizado a 18.154 seguidores.',
+        ],
+      },
+    },
+    '3.1.0': {
+      en: {
+        title: 'New «Tools» tab (7 offline modules) and «On This Day» Ephemeris',
+        highlights: [
+          'Physical Fitness Calculator (PAF) for Army, Navy, Air Force, GNR and PSP with indicative 0–20 score and Pass/Fail status.',
+          'Portuguese Ribbon Rack & Decorations Simulator with automatic precedence sorting and PNG export.',
+          'Offline Field Kit: NATO phonetic alphabet, audio Morse code, unit converter (knots, NM, feet, mils) and WGS84 coordinates (DMS/UTM).',
+          'Instant dictionary of 55+ acronyms, visual Berets & Courses SVG guide, offline synthesized bugle calls and flag protocol.',
+          'Exam Prep quiz mode and discreet «On This Day» historical milestone card on the Ranks tab.',
+        ],
+      },
+      es: {
+        title: 'Nueva pestaña «Herramientas» (7 módulos offline) y Efemérides «En este día»',
+        highlights: [
+          'Calculadora de Pruebas Físicas (PAF) para Ejército, Armada, Fuerza Aérea, GNR y PSP con estimación 0–20 y Apto/No apto.',
+          'Simulador de pasadores y condecoraciones portuguesas con orden automático de precedencia y exportación PNG.',
+          'Kit de terreno offline: alfabeto fonético OTAN, código Morse con audio, conversor de unidades y coordenadas WGS84 (DMS/UTM).',
+          'Diccionario de 55+ siglas, guía visual de Boinas y Cursos (SVG), toques de clarín sintetizados y protocolo de banderas.',
+          'Modo Estudio para oposiciones y tarjeta discreta de efemérides históricas en la pestaña Rangos.',
+        ],
+      },
+    },
     '3.0.0': {
       en: {
         title: 'PostosPT v3.0 Stable — Complete PT / EN / ES & final polish',

@@ -10,12 +10,26 @@ export interface FeatureDirectoryGroup {
   items: string[];
 }
 
-export const APP_VERSION = '3.1.0';
+export const APP_VERSION = '3.2.0';
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
-    version: '3.1.0',
+    version: '3.2.0',
     dateLabel: 'Atualização atual',
+    title: 'Estados Unidos (20 estruturas / 313 postos), Barra Tática, Pack da Comunidade e Visual Minimizável',
+    highlights: [
+      '🇺🇸 Estados Unidos adicionados (+4 ramos, 79 postos): US Army, US Navy, US Air Force e US Marines — incluindo unidades especiais (Navy SEALs, Green Berets, Rangers e MARSOC), passando para 20 estruturas e 313 postos no total.',
+      'Nova barra tática compacta centrada no topo (visível em todas as abas): bússola (graus, mils OTAN e ajuste manual), contador de passos diário (km e kcal), estado do tempo (Open-Meteo com botão GPS e cache offline) e horas locais.',
+      'Novo «Pack da Comunidade» em Ferramentas (exclusivo para a app instalada): 6 stickers animados originais (.gif e .png transparente) e 3 fundos de ecrã verticais (1080×1920) com marca discreta PostosPT · Última Razão.',
+      'Visual mais limpo e blocos minimizáveis em toda a aplicação: aviso legal, descrição, 20 forças (e cada país), efeméride, faixas de comparação, sondagens antigas, estatísticas, perfil, novidades antigas e tutorial abrem agora recolhidos.',
+      'Tutorial interativo da barra inferior deslizante no telemóvel, aviso flutuante discreto à entrada (que some ao deslizar), setas douradas nos cantos do menu e rótulo compacto «Sondagens» no ecrã móvel.',
+      'Aviso flutuante de projeto independente e não oficial ao abrir a aplicação (com atalho direto para o Pack Comunidade), interruptor para ativar/desativar estatísticas anónimas no Sobre e nota orientativa nas ferramentas.',
+      'Contador de seguidores da página G.O.E no Facebook atualizado para 18.154 seguidores.',
+    ],
+  },
+  {
+    version: '3.1.0',
+    dateLabel: 'Versão anterior',
     title: 'Nova aba «Ferramentas» (7 módulos offline) e Efemérides «Neste Dia»',
     highlights: [
       'Calculadora de Provas Físicas (PAF) para Exército, Marinha, Força Aérea, GNR e PSP com estimativa de nota (0–20) e estado Apto/Inapto.',
@@ -294,12 +308,13 @@ export const FEATURE_DIRECTORY: FeatureDirectoryGroup[] = [
     section: 'Patentes (Explorar)',
     items: [
       'Foto de capa com ligações rápidas para o Facebook (Página G.O.E), TikTok (@g.o.e.tuga) e Discord · Base Gaming',
-      'Filtro por país (Todos / Portugal / Brasil / Espanha) com separação visual dourado/esmeralda/vermelho-bordo e bandeiras PT/BR/ES',
+      'Filtro por país (Todos / Portugal / Brasil / Espanha / EUA) com separação visual dourado/esmeralda/vermelho-bordo/azul e bandeiras PT/BR/ES/US',
       'Pesquisa global por nome, código OTAN, função ou força',
-      'Filtro por força (16 estruturas: 9 de Portugal, 4 do Brasil e 3 de Espanha — 234 postos no total)',
+      'Filtro por força (20 estruturas: 9 de Portugal, 4 do Brasil, 3 de Espanha e 4 dos EUA — 313 postos no total)',
       'Filtros por categoria adaptados a cada instituição e filtro só de Favoritos',
       'Identificador visual «Que patente vi?» (cor incl. Preto BOPE, elemento e símbolo incl. Caveira)',
-      'Atalho rápido para o Glossário OTAN (OF/OR), siglas das 16 forças e Protocolo',
+      'Atalho rápido para o Glossário OTAN (OF/OR), siglas das 20 forças e Protocolo',
+      'Barra tática compacta no topo com bússola, contador de passos, meteorologia e horas',
     ],
   },
   {
@@ -381,7 +396,8 @@ export const FEATURE_DIRECTORY: FeatureDirectoryGroup[] = [
       'Redes Sociais & Comunidade (Página G.O.E, Canal Quartel-General, TikTok, Discord Base Gaming e GitHub), botão «Copiar link da app» e Glossário OTAN',
       'Aviso claro de projeto independente e não oficial (Portugal, Brasil e Espanha)',
       'Contador público e anónimo «Instalações da aplicação» com botão de atualização manual',
-      'Lista das 16 estruturas incluídas (234 postos — Portugal, Brasil e Espanha)',
+      'Lista minimizável das 20 estruturas incluídas (313 postos — Portugal, Brasil, Espanha e EUA)',
+      'Interruptor de privacidade para estatísticas anónimas, nota orientativa de calculadoras e política de privacidade',
     ],
   },
   {
