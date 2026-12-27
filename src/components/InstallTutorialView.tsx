@@ -37,8 +37,7 @@ interface TutorialStep {
 }
 
 function getInitialPlatform(): Platform {
-  if (typeof navigator === 'undefined') return 'android';
-  return /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase()) ? 'ios' : 'android';
+  return 'android';
 }
 
 function buildAndroidSteps(m: MockupCopy): TutorialStep[] {
@@ -287,9 +286,6 @@ export const InstallTutorialView: React.FC = () => {
         <InstallCounterCard compact />
       </section>
 
-      {/* Bottom Navigation Bar Horizontal Swipe Tutorial */}
-      <NavSwipeTutorialCard />
-
       {/* Important Warning Banner (minimizable) */}
       <CollapsibleCard
         compact
@@ -334,6 +330,9 @@ export const InstallTutorialView: React.FC = () => {
           </article>
         ))}
       </div>
+
+      {/* Bottom Navigation Bar Horizontal Swipe Tutorial */}
+      <NavSwipeTutorialCard />
 
       {/* Automatic Updates Note (minimizable) */}
       <CollapsibleCard

@@ -48,7 +48,7 @@ import {
   saveFeedbackPrefs,
   type FeedbackPrefs,
 } from './utils/feedback';
-import { initInstallTracking } from './services/installTracker';
+import { initInstallTracking, isRunningInstalled } from './services/installTracker';
 import { initVisitTracking } from './services/visitTracker';
 import { getUpdateState, subscribeUpdateState } from './services/pwaUpdate';
 
@@ -107,7 +107,7 @@ function getInitialTab(): AppTab {
   ) {
     return param;
   }
-  return 'explore';
+  return isRunningInstalled() ? 'explore' : 'tutorial';
 }
 
 function loadProgress(): UserProgress {
