@@ -517,12 +517,12 @@ export default function App() {
           <span className="text-xs sm:text-sm font-bold tracking-tight text-[var(--md-on-surface)] truncate min-w-0 max-w-[28vw] sm:max-w-[34vw]">
             {mobileHeaderTitle}
           </span>
-          <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex items-center justify-center gap-1 sm:gap-1.5">
-            <SkullBrandIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#f2cc4d] shrink-0" />
-            <span className="text-[9px] sm:text-[11px] font-bold tracking-tight text-[#f2cc4d] leading-[1.08] text-center uppercase max-w-[92px] sm:max-w-none sm:whitespace-nowrap">
+          <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex items-center justify-center gap-1.5 sm:gap-2">
+            <SkullBrandIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-[#f2cc4d] shrink-0" />
+            <span className="text-[11px] sm:text-[13px] font-bold tracking-tight text-[#f2cc4d] leading-[1.05] text-center uppercase max-w-[106px] sm:max-w-none sm:whitespace-nowrap">
               Grupo Operações Especiais
             </span>
-            <SkullBrandIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#f2cc4d] shrink-0" />
+            <SkullBrandIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-[#f2cc4d] shrink-0" />
           </div>
           <div className="flex items-center justify-end gap-1.5 shrink-0">
             <LanguageSelector variant="compact" />

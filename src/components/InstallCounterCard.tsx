@@ -12,6 +12,7 @@ import {
   subscribeInstallStats,
   type InstallStatsSnapshot,
 } from '../services/installTracker';
+import { isUserPollAdmin, subscribePollAuth } from '../services/polls';
 import { useI18n } from '../i18n/I18nContext';
 
 interface InstallCounterCardProps {
@@ -22,15 +23,23 @@ export const InstallCounterCard: React.FC<InstallCounterCardProps> = ({
   compact = false,
 }) => {
   const { t, locale } = useI18n();
+  const [isAdmin, setIsAdmin] = useState(false);
   const [stats, setStats] = useState<InstallStatsSnapshot>(getInstallStatsState);
 
   useEffect(() => {
+    return subscribePollAuth((user) => setIsAdmin(isUserPollAdmin(user)));
+  }, []);
+
+  useEffect(() => {
+    if (!isAdmin) return;
     const unsubscribe = subscribeInstallStats(setStats);
     if (getInstallStatsState().count === null && !getInstallStatsState().isRefreshing) {
       void fetchInstallCount();
     }
     return unsubscribe;
-  }, []);
+  }, [isAdmin]);
+
+  if (!isAdmin) return null;
 
   const formattedCount =
     stats.count !== null ? stats.count.toLocaleString(locale) : '—';

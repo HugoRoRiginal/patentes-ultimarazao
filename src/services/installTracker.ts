@@ -425,8 +425,6 @@ export function initInstallTracking(): () => void {
     void recordInstallIfNeeded('standalone');
   } else if (isAnalyticsEnabled() && pending && !isDeviceRecorded()) {
     void recordInstallIfNeeded(pending);
-  } else if (!hasFetchedOnce) {
-    void fetchInstallCount();
   }
 
   const handleAppInstalled = () => {
@@ -438,8 +436,6 @@ export function initInstallTracking(): () => void {
     const retrySource = getPendingSource() ?? (isRunningInstalled() ? 'standalone' : null);
     if (isAnalyticsEnabled() && retrySource && !isDeviceRecorded()) {
       void recordInstallIfNeeded(retrySource);
-    } else {
-      void fetchInstallCount();
     }
   };
 
