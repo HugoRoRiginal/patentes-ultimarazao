@@ -22,6 +22,7 @@ service cloud.firestore {
     function isAdmin() {
       return isSignedIn()
         && request.auth.token.email_verified == true
+        && request.auth.token.email is string
         && request.auth.token.email.lower() == 'hugor671@gmail.com';
     }
 
@@ -93,12 +94,14 @@ service cloud.firestore {
     }
 
     function isBuiltInPoll(pollId) {
-      return pollId == 'conteudos-pausa';
+      return pollId in ['conteudos-pausa', 'proximos-gifs'];
     }
 
     function isBuiltInOption(pollId, optionId) {
-      return pollId == 'conteudos-pausa'
-        && optionId in ['psp-eir', 'goe-arquivo', 'historia-equipamento'];
+      return (pollId == 'conteudos-pausa'
+          && optionId in ['psp-eir', 'goe-arquivo', 'historia-equipamento'])
+        || (pollId == 'proximos-gifs'
+          && optionId in ['alvorada', 'paisana', 'silencio', 'aguardar']);
     }
 
     function isPollOpenForVoting(pollId) {
@@ -572,16 +575,11 @@ service cloud.firestore {
       allow update: if isVerifiedUser()
         && isValidRoomCode(roomId)
         && isValidGpsRoom(incoming())
-        && (
-          isAdmin()
-          || (
-            existing().ownerId == request.auth.uid
-            && incoming().ownerId == existing().ownerId
-            && incoming().createdAt == existing().createdAt
-            && incoming().updatedAt == request.time
-            && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'status', 'updatedAt'])
-          )
-        );
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().ownerId == existing().ownerId
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'status', 'updatedAt'])
+        && (isAdmin() || existing().ownerId == request.auth.uid);
 
       allow delete: if isVerifiedUser()
         && isValidRoomCode(roomId)
