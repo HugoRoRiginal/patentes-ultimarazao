@@ -547,7 +547,7 @@ export default function App() {
       </div>
 
       {/* Main Content */}
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-12 pb-28 lg:pb-12">
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-14 sm:pt-14 pb-28 lg:pb-12">
         {/* Sub-tab switchers for consolidated primary tabs */}
         {(activeTab === 'explore' || activeTab === 'compare') && (
           <div className="mb-5 flex justify-center sm:justify-start">
@@ -625,7 +625,7 @@ export default function App() {
           <div className="mb-5 flex justify-center sm:justify-start">
             <div
               role="tablist"
-              className="inline-flex flex-wrap justify-center p-1 rounded-2xl bg-[#26496b]/82 backdrop-blur-md border border-[#74b4ed]/40 shadow-[0_6px_18px_rgba(10,22,36,0.28)] gap-1"
+              className="inline-flex max-w-full overflow-x-auto no-scrollbar p-1 rounded-2xl bg-[#26496b]/82 backdrop-blur-md border border-[#74b4ed]/40 shadow-[0_6px_18px_rgba(10,22,36,0.28)] gap-1"
             >
               {(
                 [

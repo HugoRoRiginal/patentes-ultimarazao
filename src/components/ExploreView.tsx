@@ -103,7 +103,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
       <InstallHeroBanner onOpenTutorial={onOpenTutorial} />
 
       {/* Compact Intro Hero Cover Banner */}
-      <section className="relative overflow-hidden rounded-3xl bg-[#0d1924] min-h-[152px] sm:min-h-[180px] p-4 sm:p-5 flex flex-col justify-between gap-3.5 border border-white/10 shadow-lg">
+      <section className="relative overflow-hidden rounded-3xl bg-[#0d1924] min-h-[124px] sm:min-h-[156px] p-3.5 sm:p-5 flex flex-col justify-between gap-2.5 sm:gap-3.5 border border-white/10 shadow-lg">
         <img
           src="/assets/aistudio/photo_2026-12-26_18-30-23_00d8798b.jpg"
           alt="Capa PostosPT"
@@ -118,8 +118,8 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0a0d0a]/92 via-transparent to-[#0a0d0a]/35"
         />
 
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="relative z-10 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <h1 className="sr-only">PostosPT — Patentes e hierarquias</h1>
             {facebookLink?.url && (
               <a
@@ -194,28 +194,28 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
       <EphemerisCard />
 
       {/* Quick Tools: Visual Identifier & NATO Glossary */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-2 gap-2.5">
         <button
           type="button"
           onClick={() => setShowIdentifier((v) => !v)}
           aria-expanded={showIdentifier}
-          className={`min-h-[48px] px-4 py-2.5 rounded-2xl text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+          className={`min-h-[46px] px-3 sm:px-4 py-2 rounded-2xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 sm:gap-2 transition-colors cursor-pointer ${
             showIdentifier
               ? 'bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] ring-1 ring-[var(--md-primary)]'
               : 'bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]'
           }`}
         >
-          <Eye className="w-4 h-4 text-[var(--md-primary)]" />
-          <span>{t('explore.visualIdBtn')}</span>
+          <Eye className="w-4 h-4 text-[var(--md-primary)] shrink-0" />
+          <span className="truncate">{t('explore.visualIdBtn')}</span>
         </button>
 
         <button
           type="button"
           onClick={onOpenGlossary}
-          className="min-h-[48px] px-4 py-2.5 rounded-2xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] hover:bg-[var(--md-surface-container-high)] text-xs font-semibold text-[var(--md-on-surface)] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+          className="min-h-[46px] px-3 sm:px-4 py-2 rounded-2xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] hover:bg-[var(--md-surface-container-high)] text-xs font-semibold text-[var(--md-on-surface)] inline-flex items-center justify-center gap-1.5 sm:gap-2 transition-colors cursor-pointer"
         >
-          <BookOpen className="w-4 h-4 text-[var(--md-primary)]" />
-          <span>{t('explore.glossaryBtn')}</span>
+          <BookOpen className="w-4 h-4 text-[var(--md-primary)] shrink-0" />
+          <span className="truncate">{t('explore.glossaryBtn')}</span>
         </button>
       </div>
 
@@ -332,8 +332,8 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <div className="inline-flex max-w-full overflow-x-auto items-center p-1 rounded-2xl bg-[var(--md-surface-container)]">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar max-w-full shrink-0 pb-0.5">
+            <div className="inline-flex items-center p-1 rounded-2xl bg-[var(--md-surface-container)] shrink-0">
               {(
                 [
                   { id: 'all', label: t('common.all') },
@@ -438,12 +438,12 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                   </div>
                 </button>
 
-                <div className="flex flex-col items-center gap-1 shrink-0">
+                <div className="flex flex-col items-center gap-0.5 shrink-0">
                   <button
                     type="button"
                     aria-label={isFav ? t('common.removeFav') : t('common.addFav')}
                     onClick={() => onToggleFavorite(rank.id)}
-                    className={`min-w-[40px] min-h-[40px] rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+                    className={`min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                       isFav
                         ? 'text-[var(--md-primary)]'
                         : 'text-[var(--md-on-surface-variant)] hover:bg-[var(--md-surface-container)]'
@@ -455,7 +455,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                     type="button"
                     aria-label={t('explore.viewDetailsAria', { name: rank.name })}
                     onClick={() => onOpenRank(rank)}
-                    className="min-w-[36px] min-h-[36px] rounded-full flex items-center justify-center text-[var(--md-on-surface-variant)] cursor-pointer"
+                    className="min-w-[44px] min-h-[36px] rounded-full flex items-center justify-center text-[var(--md-on-surface-variant)] hover:text-[var(--md-primary)] cursor-pointer"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
