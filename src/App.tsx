@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import type { User } from 'firebase/auth';
+import { ShieldCheck } from 'lucide-react';
 import {
   SkullAwardIcon,
   SkullBrandIcon,
@@ -24,6 +26,7 @@ import { CommunityView } from './components/CommunityView';
 import { InstallTutorialView } from './components/InstallTutorialView';
 import { AboutView } from './components/AboutView';
 import { PollsView } from './components/PollsView';
+import { AdminView } from './components/AdminView';
 import { RankDetailSheet } from './components/RankDetailSheet';
 import { GlossarySheet } from './components/GlossarySheet';
 import { PWAInstallButton } from './components/PWAInstallButton';
@@ -55,6 +58,11 @@ import {
 import { initInstallTracking, isRunningInstalled } from './services/installTracker';
 import { initVisitTracking } from './services/visitTracker';
 import { getUpdateState, subscribeUpdateState } from './services/pwaUpdate';
+import {
+  isUserPollAdmin,
+  signOutPollAdmin,
+  subscribePollAuth,
+} from './services/polls';
 import { useSwipeTabNavigation } from './hooks/useGestures';
 
 const STORAGE_PROGRESS_KEY = 'postospt:progress';
@@ -97,7 +105,9 @@ function tabToPrimary(tab: AppTab): PrimaryTab {
   if (tab === 'compare') return 'explore';
   if (tab === 'tools') return 'tools';
   if (tab === 'polls' || tab === 'community') return 'community';
-  if (tab === 'profile' || tab === 'tutorial' || tab === 'about') return 'about';
+  if (tab === 'profile' || tab === 'tutorial' || tab === 'about' || tab === 'admin') {
+    return 'about';
+  }
   return tab;
 }
 
@@ -197,6 +207,8 @@ export default function App() {
   const [hasUpdateReady, setHasUpdateReady] = useState(
     () => getUpdateState().status === 'update-ready'
   );
+  const [adminUser, setAdminUser] = useState<User | null>(null);
+  const isAdmin = isUserPollAdmin(adminUser);
 
   useEffect(() => {
     applyMilitaryTheme();
@@ -237,6 +249,8 @@ export default function App() {
     return () => window.removeEventListener('gmp-quota-exceeded', onQuotaExceeded);
   }, []);
 
+  useEffect(() => subscribePollAuth(setAdminUser), []);
+
   const handleSelectTab = useCallback((tab: AppTab) => {
     setActiveTab(tab);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -246,6 +260,12 @@ export default function App() {
       window.history.replaceState({}, '', url.toString());
     }
   }, []);
+
+  useEffect(() => {
+    if (!isAdmin && activeTab === 'admin') {
+      handleSelectTab('about');
+    }
+  }, [isAdmin, activeTab, handleSelectTab]);
 
   const handleToggleFavorite = useCallback((rankId: string) => {
     setProgress((prev) => {
@@ -410,7 +430,9 @@ export default function App() {
                 : lang === 'es'
                   ? 'Encuestas'
                   : 'Sondagens'
-              : t(currentNavItem.titleKey);
+              : activeTab === 'admin'
+                ? 'Admin'
+                : t(currentNavItem.titleKey);
 
   return (
     <div className="relative isolate min-h-dvh flex flex-col bg-transparent text-[var(--md-on-surface)]">
@@ -643,7 +665,10 @@ export default function App() {
           </div>
         )}
 
-        {(activeTab === 'about' || activeTab === 'profile' || activeTab === 'tutorial') && (
+        {(activeTab === 'about' ||
+          activeTab === 'profile' ||
+          activeTab === 'tutorial' ||
+          (isAdmin && activeTab === 'admin')) && (
           <div className="mb-5 flex justify-center sm:justify-start">
             <div
               role="tablist"
@@ -657,6 +682,9 @@ export default function App() {
                     id: 'tutorial' as const,
                     label: lang === 'en' ? 'Install App' : 'Instalar App',
                   },
+                  ...(isAdmin
+                    ? [{ id: 'admin' as const, label: 'Admin', isAdminTab: true }]
+                    : []),
                 ] as const
               ).map((sub) => (
                 <button
@@ -665,13 +693,22 @@ export default function App() {
                   role="tab"
                   aria-selected={activeTab === sub.id}
                   onClick={() => handleSelectTab(sub.id)}
-                  className={`min-h-[36px] px-3.5 sm:px-4 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+                  className={`min-h-[36px] px-3.5 sm:px-4 rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 transition-all cursor-pointer ${
                     activeTab === sub.id
                       ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-sm ring-1 ring-[#fff3c4]/50'
                       : 'text-[#dcebf8] hover:text-white hover:bg-[#335f88]/70'
                   }`}
                 >
-                  {sub.label}
+                  {'isAdminTab' in sub && sub.isAdminTab && (
+                    <ShieldCheck
+                      className={`w-3.5 h-3.5 shrink-0 ${
+                        activeTab === sub.id
+                          ? 'text-[var(--md-on-primary)]'
+                          : 'text-[#f5d04e]'
+                      }`}
+                    />
+                  )}
+                  <span>{sub.label}</span>
                 </button>
               ))}
             </div>
@@ -713,7 +750,11 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'polls' && <PollsView />}
+        {activeTab === 'polls' && (
+          <PollsView
+            onOpenAdmin={isAdmin ? () => handleSelectTab('admin') : undefined}
+          />
+        )}
 
         {activeTab === 'profile' && (
           <ProfileView
@@ -740,6 +781,14 @@ export default function App() {
             onNavigate={handleSelectTab}
             onOpenGlossary={() => setGlossaryOpen(true)}
             onOpenTour={() => setOnboardingOpen(true)}
+          />
+        )}
+
+        {isAdmin && adminUser && activeTab === 'admin' && (
+          <AdminView
+            user={adminUser}
+            onSignOut={() => void signOutPollAdmin()}
+            onOpenPolls={() => handleSelectTab('polls')}
           />
         )}
       </main>

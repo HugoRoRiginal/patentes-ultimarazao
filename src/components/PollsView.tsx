@@ -31,13 +31,15 @@ import {
   type PollsLoadStatus,
   type PollView,
 } from '../services/polls';
-import { VisitsDashboardCard } from './VisitsDashboardCard';
-import { LinkClicksCard } from './LinkClicksCard';
 import { useI18n } from '../i18n/I18nContext';
 import { POLL_ADMIN_COPY } from '../i18n/contentTranslations';
 import { CollapsibleCard } from './CollapsibleCard';
 
-export const PollsView: React.FC = () => {
+interface PollsViewProps {
+  onOpenAdmin?: () => void;
+}
+
+export const PollsView: React.FC<PollsViewProps> = ({ onOpenAdmin }) => {
   const { t, lang, locale } = useI18n();
   const adminCopy = POLL_ADMIN_COPY[lang];
   const [polls, setPolls] = useState<PollView[]>([]);
@@ -657,14 +659,6 @@ export const PollsView: React.FC = () => {
         })}
       </div>
 
-      {/* Live 7-day Visits Dashboard & Community Link Clicks (Admin only) */}
-      {isAdmin && (
-        <>
-          <VisitsDashboardCard />
-          <LinkClicksCard />
-        </>
-      )}
-
       {/* Admin Management Panel (minimizable, discreet at the bottom) */}
       <CollapsibleCard
         icon={<ShieldCheck className="w-5 h-5 text-[#f2cc4d]" />}
@@ -675,7 +669,21 @@ export const PollsView: React.FC = () => {
         <div className="flex flex-wrap items-center justify-end gap-2">
 
           {currentUser ? (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {isAdmin && onOpenAdmin && (
+                <button
+                  type="button"
+                  onClick={onOpenAdmin}
+                  className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#f5d04e]/18 border border-[#f5d04e]/55 text-[#f5d04e] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer hover:bg-[#f5d04e]/25 transition-colors"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  {lang === 'en'
+                    ? 'Open Admin tab'
+                    : lang === 'es'
+                      ? 'Abrir pestaña Admin'
+                      : 'Abrir aba Admin'}
+                </button>
+              )}
               {isAdmin && (
                 <button
                   type="button"

@@ -122,7 +122,8 @@ export type AppTab =
   | 'profile'
   | 'community'
   | 'tutorial'
-  | 'about';
+  | 'about'
+  | 'admin';
 
 export type QuizMode =
   | 'insignia'

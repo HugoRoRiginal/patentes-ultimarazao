@@ -20,7 +20,6 @@ import {
   XCircle,
 } from 'lucide-react';
 import { PWAInstallButton } from './PWAInstallButton';
-import { InstallCounterCard } from './InstallCounterCard';
 import { useI18n } from '../i18n/I18nContext';
 import type { TranslationKey } from '../i18n/translations';
 import { TUTORIAL_MOCKUP_COPY } from '../i18n/contentTranslations';
@@ -320,8 +319,6 @@ export const InstallTutorialView: React.FC<InstallTutorialViewProps> = ({
             )}
           </div>
         </div>
-
-        <InstallCounterCard compact />
       </section>
 
       {/* Important Warning Banner (minimizable) */}

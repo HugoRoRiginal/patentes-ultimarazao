@@ -19,7 +19,6 @@ import { RANKS } from '../data/ranks';
 import { APP_VERSION } from '../data/changelog';
 import { COMMUNITY_LINKS } from '../data/community';
 import { recordCommunityLinkClick } from '../services/linkClickTracker';
-import { InstallCounterCard } from './InstallCounterCard';
 import { AboutLegalSections } from './AboutLegalSections';
 import { CollapsibleCard } from './CollapsibleCard';
 import { useI18n } from '../i18n/I18nContext';
@@ -182,9 +181,6 @@ export const AboutView: React.FC<AboutViewProps> = ({
           </button>
         )}
       </section>
-
-      {/* Live Anonymous Install Counter (directly below Purpose / Hero card) */}
-      <InstallCounterCard />
 
       {/* G.O.E: Última Razão PT — Collapsible Tribute Card */}
       <CollapsibleCard

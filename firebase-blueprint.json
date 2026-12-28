@@ -441,13 +441,13 @@
       "schema": {
         "$ref": "#/entities/GpsRoom"
       },
-      "description": "Private GPS coordination rooms keyed by 8-char uppercase code. Verified get-only; never listable."
+      "description": "Private GPS coordination rooms keyed by 8-char uppercase code. Verified get-only by code; list restricted strictly to verified admin; update/delete restricted to room owner or verified admin."
     },
     "/gpsRooms/{roomId}/members/{memberUid}": {
       "schema": {
         "$ref": "#/entities/GpsMember"
       },
-      "description": "Live member GPS positions scoped strictly to room members and room owner; each member may only write their own doc."
+      "description": "Live member GPS positions scoped strictly to room members, room owner, and verified admin; each member may only write their own doc."
     }
   }
 }

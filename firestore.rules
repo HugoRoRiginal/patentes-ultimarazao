@@ -562,7 +562,7 @@ service cloud.firestore {
     // --- Private Live GPS Squad Rooms (/gpsRooms/{roomId}) ---
     match /gpsRooms/{roomId} {
       allow get: if isVerifiedUser() && isValidRoomCode(roomId);
-      allow list: if false;
+      allow list: if isAdmin();
 
       allow create: if isVerifiedUser()
         && isValidRoomCode(roomId)
@@ -590,10 +590,11 @@ service cloud.firestore {
         allow get: if isVerifiedUser()
           && isValidRoomCode(roomId)
           && isValidId(memberUid)
-          && (memberUid == request.auth.uid || isRoomMember(roomId) || isRoomOwner(roomId));
+          && (memberUid == request.auth.uid || isAdmin() || isRoomMember(roomId) || isRoomOwner(roomId));
 
         allow list: if isVerifiedUser()
-          && (isRoomMember(roomId) || isRoomOwner(roomId));
+          && isValidRoomCode(roomId)
+          && (isAdmin() || isRoomMember(roomId) || isRoomOwner(roomId));
 
         allow create: if isVerifiedUser()
           && isValidRoomCode(roomId)
