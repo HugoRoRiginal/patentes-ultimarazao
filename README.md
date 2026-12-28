@@ -1,9 +1,10 @@
-# PostosPT — Guia Interativo de Patentes e Hierarquias (v3.5.0)
+# PostosPT — Guia Interativo de Patentes e Hierarquias (v3.6.0)
 
 Aplicação web progressiva (**PWA offline-first**) para consulta de patentes, insígnias, códigos OTAN (`OF / WO / OR`), equivalências, unidades especiais e ferramentas práticas de treino e instrução.
 
-- **Versão atual:** `v3.5.0`
-- **Tema visual:** Azul-aço claro (`#26496B` / `#335F88` / `#74B4ED`)
+- **Versão atual:** `v3.6.0`
+- **Tema visual:** Azul-aço claro (`#26496B` / `#335F88` / `#74B4ED`) com fundo atmosférico reforçado
+- **Navegação:** **5 abas principais** (`Patentes` · `Quiz` · `Ferramentas` · `Comunidade` · `Mais`) sem scroll lateral no telemóvel
 - **Cobertura:** **11 países · 41 estruturas · 599 postos · 32 unidades especiais**
 - **Idiomas da interface:** Português (`PT`), English (`EN`) e Español (`ES`)
 - **Histórico de alterações:** ver [`CHANGELOG.md`](./CHANGELOG.md)
@@ -34,8 +35,8 @@ Aplicação web progressiva (**PWA offline-first**) para consulta de patentes, i
 - **Comparador de Equivalências:** comparação lado a lado de 2 ou 3 forças em 6 escalões hierárquicos/protocolares, com exportação vertical (Stories).
 - **Glossário OTAN, Unidades Especiais & Protocolo:** tabelas `OF / WO / OR`, siglas das 41 estruturas, mini-guia de **32 unidades especiais** e formas de tratamento/precedência.
 - **Quiz e Estudo:** Desafio do dia, Insígnia → Posto, Equivalências, «Qual é o superior?», Morte Súbita, Contra-Relógio (60s), Flashcards, Favoritos, Pontos fracos e partilha de resultado.
-- **Ferramentas (12 módulos):** **Onde Estou?** (também acessível em qualquer aba pelo botão GPS no topo, com WGS84, DMS e UTM), **Radar GPS** em tempo real (Google Maps, salas privadas de 8 caracteres, distância e azimute em mils OTAN), Calculadora PAF, Simulador de Barretes, Kit de Terreno (NATO, Morse, WGS84/UTM), Ótica (MOA/MRAD), Dicionário de Siglas, Guia de Boinas & Cursos, Toques de Clarim, Estudo para Concursos, Checklist de Concursos e Pack da Comunidade.
-- **Perfil, Sondagens & PWA:** progressão de 13 níveis, 9 conquistas, backup local sem conta, sondagens comunitárias anónimas, **tour interativo de boas-vindas (10 passos, PT/EN/ES)** na primeira visita e funcionamento offline.
+- **Ferramentas (12 módulos):** **Onde Estou?** (também acessível em qualquer aba pelo botão GPS no topo, com WGS84, DMS e UTM), **Radar GPS** em tempo real (Google Maps, salas privadas de 8 caracteres, distância e azimute em mils OTAN, com mini-tutorial flutuante «Como funciona?»), Calculadora PAF, Simulador de Barretes, Kit de Terreno (NATO, Morse, WGS84/UTM), Ótica (MOA/MRAD), Dicionário de Siglas, Guia de Boinas & Cursos, Toques de Clarim, Estudo para Concursos, Checklist de Concursos e Pack da Comunidade.
+- **Comunidade, Mais & PWA:** Sondagens e Novidades reunidas em **Comunidade**; Sobre, **Perfil** (13 níveis, 9 conquistas, backup local) e Instalar App reunidos em **Mais**; tour de boas-vindas (10 passos, PT/EN/ES), aviso único do novo menu em 5 abas e funcionamento offline.
 
 ---
 

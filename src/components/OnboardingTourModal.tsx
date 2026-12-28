@@ -91,7 +91,7 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
         id: 'compare',
         icon: GitCompareArrows,
         accent: '#74b4ed',
-        badge: 'Tab 2 · Compare',
+        badge: 'Tab 1 · Ranks → Compare',
         title: 'Side-by-Side Rank Equivalences',
         summary: 'Compare 2 or 3 structures across 6 hierarchical tiers.',
         bullets: [
@@ -106,7 +106,7 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
         id: 'quiz',
         icon: Award,
         accent: '#f5d04e',
-        badge: 'Tab 3 · Quiz',
+        badge: 'Tab 2 · Quiz',
         title: 'Train with Quizzes & Flashcards',
         summary: 'Test your recognition with streaks, records, and country filters.',
         bullets: [
@@ -121,7 +121,7 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
         id: 'gps',
         icon: Radio,
         accent: '#34d399',
-        badge: 'Tab 4 · Maps & GPS',
+        badge: 'Tab 3 · Tools (Maps & GPS)',
         title: '"Where Am I?" & Live Squad Radar GPS',
         summary: 'Two real-time Google Maps tools built right into the app.',
         bullets: [
@@ -137,7 +137,7 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
         id: 'tools',
         icon: Wrench,
         accent: '#74b4ed',
-        badge: 'Tab 4 · 10 Offline Tools',
+        badge: 'Tab 3 · 10 Offline Tools',
         title: 'Practical Field & Study Utilities',
         summary: 'Everything else in Tools works 100% offline.',
         bullets: [
@@ -166,7 +166,7 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
         id: 'profile',
         icon: Medal,
         accent: '#f5d04e',
-        badge: 'Tabs 5 & 6 · Profile & Polls',
+        badge: 'Tab 5 · More → Profile & Tab 4 · Community',
         title: 'Progress, Medals & Community Polls',
         summary: 'Track your mastery locally without needing an account.',
         bullets: [
@@ -181,7 +181,7 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
         id: 'pwa',
         icon: Smartphone,
         accent: '#74b4ed',
-        badge: 'Tab 7 · Install App',
+        badge: 'Tab 5 · More → Install App',
         title: 'Install as an Offline Mobile App',
         summary: 'Add PostosPT to your home screen on Android or iPhone.',
         bullets: [
@@ -196,7 +196,7 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
         id: 'about',
         icon: Info,
         accent: '#f5d04e',
-        badge: 'Tabs 8 & 9 · Updates & About',
+        badge: 'Tabs 4 & 5 · Community & More',
         title: 'Changelog & Independent Project Notice',
         summary: 'Stay updated and review the official project disclaimer.',
         bullets: [
@@ -245,7 +245,7 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
         id: 'compare',
         icon: GitCompareArrows,
         accent: '#74b4ed',
-        badge: 'Pestaña 2 · Comparar',
+        badge: 'Pestaña 1 · Rangos → Comparar',
         title: 'Equivalencias Lado a Lado',
         summary: 'Compara 2 o 3 estructuras en 6 escalones jerárquicos.',
         bullets: [
@@ -260,7 +260,7 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
         id: 'quiz',
         icon: Award,
         accent: '#f5d04e',
-        badge: 'Pestaña 3 · Quiz',
+        badge: 'Pestaña 2 · Quiz',
         title: 'Entrena con Quiz y Flashcards',
         summary: 'Pon a prueba tus conocimientos con rachas, récords y filtro por país.',
         bullets: [
@@ -275,7 +275,7 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
         id: 'gps',
         icon: Radio,
         accent: '#34d399',
-        badge: 'Pestaña 4 · Mapas y GPS',
+        badge: 'Pestaña 3 · Herramientas (GPS)',
         title: '«¿Dónde Estoy?» y Radar GPS de Equipo',
         summary: 'Dos herramientas con Google Maps integradas directamente en la app.',
         bullets: [
@@ -291,7 +291,7 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
         id: 'tools',
         icon: Wrench,
         accent: '#74b4ed',
-        badge: 'Pestaña 4 · 10 Herramientas Offline',
+        badge: 'Pestaña 3 · 10 Herramientas Offline',
         title: 'Utilidades de Campo y Estudio',
         summary: 'El resto de herramientas funciona 100% sin conexión.',
         bullets: [
@@ -320,7 +320,7 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
         id: 'profile',
         icon: Medal,
         accent: '#f5d04e',
-        badge: 'Pestañas 5 y 6 · Perfil y Encuestas',
+        badge: 'Pestaña 5 · Más → Perfil y 4 · Comunidad',
         title: 'Progreso, Medallas y Encuestas',
         summary: 'Sigue tu avance localmente sin necesidad de crear cuenta.',
         bullets: [
@@ -335,7 +335,7 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
         id: 'pwa',
         icon: Smartphone,
         accent: '#74b4ed',
-        badge: 'Pestaña 7 · Instalar App',
+        badge: 'Pestaña 5 · Más → Instalar App',
         title: 'Instalar como App Offline',
         summary: 'Añade PostosPT a tu pantalla de inicio en Android o iPhone.',
         bullets: [
@@ -350,7 +350,7 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
         id: 'about',
         icon: Info,
         accent: '#f5d04e',
-        badge: 'Pestañas 8 y 9 · Novedades y Acerca de',
+        badge: 'Pestañas 4 y 5 · Comunidad y Más',
         title: 'Historial y Aviso de Proyecto Independiente',
         summary: 'Mantente al día y revisa el aviso legal del proyecto.',
         bullets: [
@@ -398,7 +398,7 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
       id: 'compare',
       icon: GitCompareArrows,
       accent: '#74b4ed',
-      badge: 'Aba 2 · Comparar',
+      badge: 'Aba 1 · Patentes → Comparar',
       title: 'Comparador de Equivalências Lado a Lado',
       summary: 'Compara 2 ou 3 estruturas nos 6 escalões hierárquicos.',
       bullets: [
@@ -413,7 +413,7 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
       id: 'quiz',
       icon: Award,
       accent: '#f5d04e',
-      badge: 'Aba 3 · Quiz',
+      badge: 'Aba 2 · Quiz',
       title: 'Treinar com Quiz e Flashcards',
       summary: 'Põe à prova o teu conhecimento com recordes, sequências e filtro por país.',
       bullets: [
@@ -428,7 +428,7 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
       id: 'gps',
       icon: Radio,
       accent: '#34d399',
-      badge: 'Aba 4 · Mapas & GPS',
+      badge: 'Aba 3 · Ferramentas (GPS)',
       title: '«Onde Estou?» e Radar GPS da Equipa',
       summary: 'Duas ferramentas em Google Maps integradas diretamente na aplicação.',
       bullets: [
@@ -444,7 +444,7 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
       id: 'tools',
       icon: Wrench,
       accent: '#74b4ed',
-      badge: 'Aba 4 · 10 Ferramentas Offline',
+      badge: 'Aba 3 · 10 Ferramentas Offline',
       title: 'Utilitários de Campo, Estudo e Pack',
       summary: 'Os restantes módulos de Ferramentas funcionam 100% offline.',
       bullets: [
@@ -473,7 +473,7 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
       id: 'profile',
       icon: Medal,
       accent: '#f5d04e',
-      badge: 'Abas 5 e 6 · Perfil & Sondagens',
+      badge: 'Aba 5 · Mais → Perfil & Aba 4 · Comunidade',
       title: 'Progresso, Conquistas e Sondagens',
       summary: 'Acompanha a tua evolução localmente, sem precisar de criar conta.',
       bullets: [
@@ -488,7 +488,7 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
       id: 'pwa',
       icon: Smartphone,
       accent: '#74b4ed',
-      badge: 'Aba 7 · Instalar App',
+      badge: 'Aba 5 · Mais → Instalar App',
       title: 'Instalar no Telemóvel (Offline / PWA)',
       summary: 'Adiciona o PostosPT ao ecrã principal no Android ou iPhone.',
       bullets: [
@@ -503,7 +503,7 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
       id: 'about',
       icon: Info,
       accent: '#f5d04e',
-      badge: 'Abas 8 e 9 · Novidades & Sobre',
+      badge: 'Abas 4 e 5 · Comunidade & Mais',
       title: 'Changelog e Aviso de Projeto Independente',
       summary: 'Fica a par das novidades e consulta a informação legal.',
       bullets: [

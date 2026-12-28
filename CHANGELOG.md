@@ -4,6 +4,17 @@ Todas as alterações e novidades da aplicação **PostosPT** (Guia Interativo d
 
 ---
 
+## v3.6.0 — Menu simplificado (5 abas), Aviso de Mudança, Mini-guia GPS e UI polida
+
+- **Navegação em 5 abas principais (sem scroll lateral no telemóvel):** `Patentes` (Patentes / Comparar), `Quiz`, `Ferramentas`, `Comunidade` (Sondagens / Novidades) e `Mais` (Sobre / Perfil / Instalar App).
+- **Perfil em «Mais»:** movido para junto de **Sobre** e **Instalar App**, deixando a aba **Quiz** mais direta.
+- **Aviso automático «Novo Menu · 9 → 5 Abas»:** modal único em PT/EN/ES para utilizadores habituais, com mapeamento clicável das secções antigas para as novas.
+- **Mini-tutorial flutuante do Radar GPS:** botão «Como funciona?» dentro do Radar GPS explicando login Google, código de sala de 8 caracteres, consentimento GPS e estados táticos.
+- **Imagem de fundo reforçada:** opacidade elevada para 50% com véu azul-aço suavizado, destacando a boina, caveira e brasas sem perder legibilidade.
+- **Polimento visual da UI:** efeito vidro nos cabeçalhos, barra tática e navegação inferior, sub-abas mais nítidas e acessíveis (`tablist`), brilho dourado na aba ativa e título dinâmico no topo do telemóvel.
+
+---
+
 ## v3.5.0 — Radar GPS, «Onde Estou?», Tour de Boas-vindas e Azul-aço mais claro
 
 - **Tour interativo de boas-vindas (10 passos, PT/EN/ES):** abre automaticamente na primeira visita e percorre todas as opções da aplicação, com atalhos diretos e botões para rever em **Tutorial** e **Sobre**.

@@ -10,12 +10,26 @@ export interface FeatureDirectoryGroup {
   items: string[];
 }
 
-export const APP_VERSION = '3.5.0';
+export const APP_VERSION = '3.6.0';
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
-    version: '3.5.0',
+    version: '3.6.0',
     dateLabel: 'Atualização atual',
+    title: 'Menu simplificado (5 abas), Aviso de Mudança, Mini-guia GPS e UI polida',
+    highlights: [
+      '🧭 Navegação reorganizada de 9 para 5 abas principais sem scroll lateral no telemóvel: Patentes (Patentes / Comparar), Quiz, Ferramentas, Comunidade (Sondagens / Novidades) e Mais (Sobre / Perfil / Instalar App).',
+      '👤 Perfil movido para dentro da aba «Mais» (junto a Sobre e Instalar App), deixando a aba Quiz mais limpa e direta.',
+      '📣 Novo aviso «Novo Menu · 9 → 5 Abas» (PT/EN/ES) mostrado automaticamente uma vez a quem já usava a app, explicando onde ficou cada secção com clique direto para abrir.',
+      '📡 Novo botão flutuante «Como funciona?» dentro do Radar GPS com mini-tutorial interativo de 5 passos sobre login Google, código de sala, consentimento GPS e estados táticos.',
+      '🖼️ Imagem de fundo atmosférica (boina, caveira e brasas) com muito maior visibilidade (50%) e véu azul-aço suavizado.',
+      '✨ Polimento visual da UI: cabeçalhos, barra tática e barra inferior com efeito vidro translúcido, sub-abas mais nítidas e acessíveis (`tablist`), destaque dourado na aba ativa e título dinâmico no topo do telemóvel.',
+      '🔄 Tour inicial de boas-vindas atualizado para refletir a nova organização em 5 abas.',
+    ],
+  },
+  {
+    version: '3.5.0',
+    dateLabel: 'Versão anterior',
     title: 'Radar GPS, «Onde Estou?», Tour de Boas-vindas e Azul-aço mais claro',
     highlights: [
       '🧭 Novo tour interativo de boas-vindas (10 passos em PT/EN/ES) que abre automaticamente na primeira visita e percorre todas as opções da app, com atalhos diretos e botões «Tour da App» / «Rever Tour da App» em Tutorial e Sobre.',
@@ -419,7 +433,7 @@ export const FEATURE_DIRECTORY: FeatureDirectoryGroup[] = [
     ],
   },
   {
-    section: 'Perfil',
+    section: 'Perfil (em Mais)',
     items: [
       'Patente do Perfil com 13 níveis de progressão e cartão partilhável (Stories)',
       'Conquistas e Medalhas (9 marcos colecionáveis com progresso)',

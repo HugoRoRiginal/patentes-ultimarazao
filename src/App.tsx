@@ -1,17 +1,9 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  ChevronLeft,
-  ChevronRight,
-} from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   SkullAwardIcon,
   SkullBrandIcon,
-  SkullCompareIcon,
   SkullHistoryIcon,
   SkullInfoIcon,
-  SkullOperatorIcon,
-  SkullPhoneIcon,
-  SkullPollsIcon,
   SkullShieldIcon,
   SkullToolsIcon,
 } from './components/icons/TacticalSkullIcons';
@@ -42,12 +34,16 @@ import {
   OnboardingTourModal,
   shouldOpenOnboardingOnLoad,
 } from './components/OnboardingTourModal';
+import {
+  NavUpdateNoticeModal,
+  markNavUpdateNoticeDone,
+  shouldOpenNavUpdateNotice,
+} from './components/NavUpdateNoticeModal';
 import { LanguageSelector } from './components/LanguageSelector';
 import { MiniCompass } from './components/MiniCompass';
 import { MiniStepCounter } from './components/MiniStepCounter';
 import { MiniWeatherClock } from './components/MiniWeatherClock';
 import { MiniWhereAmI } from './components/MiniWhereAmI';
-import { MobileNavSwipeHint } from './components/MobileNavSwipeHint';
 import { useI18n } from './i18n/I18nContext';
 import type { TranslationKey } from './i18n/translations';
 import { getYesterdayDateKey } from './utils/dailyChallenge';
@@ -61,7 +57,6 @@ import { initVisitTracking } from './services/visitTracker';
 import { getUpdateState, subscribeUpdateState } from './services/pwaUpdate';
 
 const STORAGE_PROGRESS_KEY = 'postospt:progress';
-const STORAGE_NAV_SWIPE_KEY = 'postospt:nav-swipe-hint-done';
 
 const DEFAULT_PROGRESS: UserProgress = {
   favorites: [],
@@ -82,22 +77,28 @@ const DEFAULT_PROGRESS: UserProgress = {
   dailyLastCorrect: null,
 };
 
+type PrimaryTab = 'explore' | 'quiz' | 'tools' | 'community' | 'about';
+
 const NAV_ITEMS: Array<{
-  id: AppTab;
+  id: PrimaryTab;
   labelKey: TranslationKey;
   titleKey: TranslationKey;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
   { id: 'explore', labelKey: 'nav.explore', titleKey: 'nav.exploreTitle', icon: SkullShieldIcon },
-  { id: 'compare', labelKey: 'nav.compare', titleKey: 'nav.compareTitle', icon: SkullCompareIcon },
   { id: 'quiz', labelKey: 'nav.quiz', titleKey: 'nav.quizTitle', icon: SkullAwardIcon },
   { id: 'tools', labelKey: 'nav.tools', titleKey: 'nav.toolsTitle', icon: SkullToolsIcon },
-  { id: 'profile', labelKey: 'nav.profile', titleKey: 'nav.profileTitle', icon: SkullOperatorIcon },
-  { id: 'polls', labelKey: 'nav.polls', titleKey: 'nav.pollsTitle', icon: SkullPollsIcon },
-  { id: 'tutorial', labelKey: 'nav.tutorial', titleKey: 'nav.tutorialTitle', icon: SkullPhoneIcon },
-  { id: 'community', labelKey: 'nav.community', titleKey: 'nav.communityTitle', icon: SkullHistoryIcon },
+  { id: 'community', labelKey: 'nav.community', titleKey: 'nav.pollsTitle', icon: SkullHistoryIcon },
   { id: 'about', labelKey: 'nav.about', titleKey: 'nav.aboutTitle', icon: SkullInfoIcon },
 ];
+
+function tabToPrimary(tab: AppTab): PrimaryTab {
+  if (tab === 'compare') return 'explore';
+  if (tab === 'tools') return 'tools';
+  if (tab === 'polls' || tab === 'community') return 'community';
+  if (tab === 'profile' || tab === 'tutorial' || tab === 'about') return 'about';
+  return tab;
+}
 
 function getInitialTab(): AppTab {
   if (typeof window === 'undefined') return 'explore';
@@ -191,45 +192,10 @@ export default function App() {
   });
   const [gmpQuotaExceeded, setGmpQuotaExceeded] = useState(false);
   const [onboardingOpen, setOnboardingOpen] = useState<boolean>(shouldOpenOnboardingOnLoad);
+  const [navUpdateOpen, setNavUpdateOpen] = useState<boolean>(shouldOpenNavUpdateNotice);
   const [hasUpdateReady, setHasUpdateReady] = useState(
     () => getUpdateState().status === 'update-ready'
   );
-  const mobileNavRef = useRef<HTMLDivElement | null>(null);
-  const [navCanScrollLeft, setNavCanScrollLeft] = useState(false);
-  const [navCanScrollRight, setNavCanScrollRight] = useState(true);
-  const [showNavSwipeHint, setShowNavSwipeHint] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    try {
-      return window.localStorage.getItem(STORAGE_NAV_SWIPE_KEY) !== '1';
-    } catch {
-      return true;
-    }
-  });
-
-  const dismissNavSwipeHint = useCallback(() => {
-    setShowNavSwipeHint(false);
-    try {
-      window.localStorage.setItem(STORAGE_NAV_SWIPE_KEY, '1');
-    } catch {
-      // ignore storage errors
-    }
-  }, []);
-
-  const updateNavScrollEdges = useCallback(() => {
-    const el = mobileNavRef.current;
-    if (!el) return;
-    setNavCanScrollLeft(el.scrollLeft > 4);
-    setNavCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
-    if (el.scrollLeft > 16) {
-      dismissNavSwipeHint();
-    }
-  }, [dismissNavSwipeHint]);
-
-  useEffect(() => {
-    updateNavScrollEdges();
-    window.addEventListener('resize', updateNavScrollEdges);
-    return () => window.removeEventListener('resize', updateNavScrollEdges);
-  }, [updateNavScrollEdges]);
 
   useEffect(() => {
     applyMilitaryTheme();
@@ -413,11 +379,29 @@ export default function App() {
     setFeedbackPrefs(next);
   }, []);
 
-  const currentNavItem = NAV_ITEMS.find((n) => n.id === activeTab) ?? NAV_ITEMS[0];
+  const currentNavItem = NAV_ITEMS.find((n) => n.id === tabToPrimary(activeTab)) ?? NAV_ITEMS[0];
+  const mobileHeaderTitle =
+    activeTab === 'compare'
+      ? t('nav.compare')
+      : activeTab === 'profile'
+        ? t('nav.profile')
+        : activeTab === 'community'
+          ? t('nav.community')
+          : activeTab === 'tutorial'
+            ? lang === 'en'
+              ? 'Install App'
+              : 'Instalar App'
+            : activeTab === 'polls'
+              ? lang === 'en'
+                ? 'Polls'
+                : lang === 'es'
+                  ? 'Encuestas'
+                  : 'Sondagens'
+              : t(currentNavItem.titleKey);
 
   return (
     <div className="relative isolate min-h-dvh flex flex-col bg-transparent text-[var(--md-on-surface)]">
-      {/* Subtle global atmospheric backdrop */}
+      {/* Global atmospheric backdrop */}
       <div
         aria-hidden="true"
         className="fixed inset-0 -z-10 pointer-events-none overflow-hidden"
@@ -425,13 +409,13 @@ export default function App() {
         <img
           src="/assets/aistudio/photo_2026-12-26_18-30-23_00d8798b.jpg"
           alt=""
-          className="w-full h-full object-cover object-center opacity-15"
+          className="w-full h-full object-cover object-center opacity-50"
         />
         <div
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(circle at 50% 18%, rgba(51, 95, 136, 0.25) 0%, rgba(38, 73, 107, 0.58) 58%, var(--md-surface) 100%)',
+              'radial-gradient(circle at 50% 42%, rgba(38, 73, 107, 0.12) 0%, rgba(38, 73, 107, 0.36) 55%, rgba(29, 57, 84, 0.68) 100%)',
           }}
         />
       </div>
@@ -454,7 +438,7 @@ export default function App() {
       )}
 
       {/* Desktop Top Header (3 balanced zones) */}
-      <header className="hidden lg:block sticky top-0 z-30 border-b border-[var(--md-outline-variant)] bg-[var(--md-surface)]/92 backdrop-blur-md">
+      <header className="hidden lg:block sticky top-0 z-30 border-b border-[#74b4ed]/35 bg-[var(--md-surface)]/86 backdrop-blur-lg shadow-[0_6px_24px_rgba(10,22,36,0.28)]">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
           <button
             type="button"
@@ -465,14 +449,31 @@ export default function App() {
             <span>PostosPT</span>
           </button>
 
-          <nav aria-label={t('nav.mainAria')} className="flex items-center gap-3 xl:gap-4">
+          <nav aria-label={t('nav.mainAria')} className="flex items-center gap-5 xl:gap-6">
             {NAV_ITEMS.map((item) => {
-              const isActive = activeTab === item.id;
+              const primaryActive = tabToPrimary(activeTab);
+              const isActive = primaryActive === item.id;
+              const navLabel =
+                item.id === 'community'
+                  ? lang === 'en'
+                    ? 'Community'
+                    : lang === 'es'
+                      ? 'Comunidad'
+                      : 'Comunidade'
+                  : item.id === 'about'
+                    ? lang === 'en'
+                      ? 'More'
+                      : lang === 'es'
+                        ? 'Más'
+                        : 'Mais'
+                    : t(item.labelKey);
               return (
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => handleSelectTab(item.id)}
+                  onClick={() =>
+                    handleSelectTab(item.id === 'community' ? 'polls' : item.id)
+                  }
                   aria-current={isActive ? 'page' : undefined}
                   className={`relative py-2 text-xs xl:text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     isActive
@@ -481,7 +482,7 @@ export default function App() {
                   }`}
                 >
                   <span className="inline-flex items-center gap-1.5">
-                    {t(item.labelKey)}
+                    {navLabel}
                     {item.id === 'community' && hasUpdateReady && (
                       <span
                         aria-label={t('nav.updateReadyAria')}
@@ -492,7 +493,7 @@ export default function App() {
                   {isActive && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-0 -bottom-[17px] h-0.5 rounded-full bg-[var(--md-primary)]"
+                      className="absolute inset-x-0 -bottom-[15px] h-0.5 rounded-full bg-[var(--md-primary)] shadow-[0_0_10px_rgba(245,208,78,0.65)]"
                     />
                   )}
                 </button>
@@ -508,13 +509,13 @@ export default function App() {
       </header>
 
       {/* Mobile Compact Header */}
-      <header className="lg:hidden sticky top-0 z-30 border-b border-[var(--md-outline-variant)] bg-[var(--md-surface)]/95 backdrop-blur-md">
+      <header className="lg:hidden sticky top-0 z-30 border-b border-[#74b4ed]/35 bg-[var(--md-surface)]/88 backdrop-blur-lg shadow-[0_4px_18px_rgba(10,22,36,0.28)]">
         <div
           className="h-14 px-3 sm:px-4 flex items-center justify-between gap-2"
           style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
         >
           <span className="text-xs sm:text-sm font-bold tracking-tight text-[var(--md-on-surface)] truncate min-w-0 flex-1">
-            {t(currentNavItem.titleKey)}
+            {mobileHeaderTitle}
           </span>
           <div className="inline-flex items-center justify-center gap-1 sm:gap-1.5 shrink-0 px-1">
             <SkullBrandIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#f2cc4d] shrink-0" />
@@ -532,7 +533,7 @@ export default function App() {
 
       <OfflineIndicator />
       <div className="fixed left-1/2 -translate-x-1/2 top-[calc(env(safe-area-inset-top,0px)+51px)] lg:top-[61px] z-20 pointer-events-none">
-        <div className="relative inline-flex items-center rounded-full bg-[#26496b]/95 border border-[#74b4ed]/45 shadow-lg backdrop-blur-md divide-x divide-[#74b4ed]/25 overflow-visible">
+        <div className="relative inline-flex items-center rounded-full bg-[#26496b]/90 border border-[#74b4ed]/55 shadow-[0_8px_24px_rgba(10,22,36,0.45)] backdrop-blur-lg divide-x divide-[#74b4ed]/30 overflow-visible">
           <MiniCompass />
           <MiniStepCounter />
           <MiniWeatherClock />
@@ -546,7 +547,115 @@ export default function App() {
       </div>
 
       {/* Main Content */}
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-11 pb-24 lg:pb-12">
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-11 sm:pt-12 pb-28 lg:pb-12">
+        {/* Sub-tab switchers for consolidated primary tabs */}
+        {(activeTab === 'explore' || activeTab === 'compare') && (
+          <div className="mb-5 flex justify-center sm:justify-start">
+            <div
+              role="tablist"
+              className="inline-flex p-1 rounded-2xl bg-[#26496b]/82 backdrop-blur-md border border-[#74b4ed]/40 shadow-[0_6px_18px_rgba(10,22,36,0.28)] gap-1"
+            >
+              {(
+                [
+                  { id: 'explore' as const, label: t('nav.explore') },
+                  { id: 'compare' as const, label: t('nav.compare') },
+                ] as const
+              ).map((sub) => (
+                <button
+                  key={sub.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === sub.id}
+                  onClick={() => handleSelectTab(sub.id)}
+                  className={`min-h-[36px] px-4 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+                    activeTab === sub.id
+                      ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-sm ring-1 ring-[#fff3c4]/50'
+                      : 'text-[#dcebf8] hover:text-white hover:bg-[#335f88]/70'
+                  }`}
+                >
+                  {sub.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {(activeTab === 'polls' || activeTab === 'community') && (
+          <div className="mb-5 flex justify-center sm:justify-start">
+            <div
+              role="tablist"
+              className="inline-flex p-1 rounded-2xl bg-[#26496b]/82 backdrop-blur-md border border-[#74b4ed]/40 shadow-[0_6px_18px_rgba(10,22,36,0.28)] gap-1"
+            >
+              {(
+                [
+                  {
+                    id: 'polls' as const,
+                    label: lang === 'en' ? 'Polls' : lang === 'es' ? 'Encuestas' : 'Sondagens',
+                  },
+                  {
+                    id: 'community' as const,
+                    label: t('nav.community'),
+                    dot: hasUpdateReady,
+                  },
+                ] as const
+              ).map((sub) => (
+                <button
+                  key={sub.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === sub.id}
+                  onClick={() => handleSelectTab(sub.id)}
+                  className={`min-h-[36px] px-4 rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+                    activeTab === sub.id
+                      ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-sm ring-1 ring-[#fff3c4]/50'
+                      : 'text-[#dcebf8] hover:text-white hover:bg-[#335f88]/70'
+                  }`}
+                >
+                  <span>{sub.label}</span>
+                  {'dot' in sub && sub.dot && (
+                    <span className="w-2 h-2 rounded-full bg-[#f5d04e] shrink-0" />
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {(activeTab === 'about' || activeTab === 'profile' || activeTab === 'tutorial') && (
+          <div className="mb-5 flex justify-center sm:justify-start">
+            <div
+              role="tablist"
+              className="inline-flex flex-wrap justify-center p-1 rounded-2xl bg-[#26496b]/82 backdrop-blur-md border border-[#74b4ed]/40 shadow-[0_6px_18px_rgba(10,22,36,0.28)] gap-1"
+            >
+              {(
+                [
+                  { id: 'about' as const, label: t('nav.about') },
+                  { id: 'profile' as const, label: t('nav.profile') },
+                  {
+                    id: 'tutorial' as const,
+                    label: lang === 'en' ? 'Install App' : 'Instalar App',
+                  },
+                ] as const
+              ).map((sub) => (
+                <button
+                  key={sub.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === sub.id}
+                  onClick={() => handleSelectTab(sub.id)}
+                  className={`min-h-[36px] px-3.5 sm:px-4 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+                    activeTab === sub.id
+                      ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-sm ring-1 ring-[#fff3c4]/50'
+                      : 'text-[#dcebf8] hover:text-white hover:bg-[#335f88]/70'
+                  }`}
+                >
+                  {sub.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         {activeTab === 'explore' && (
           <ExploreView
             selectedForce={selectedForce}
@@ -613,87 +722,71 @@ export default function App() {
         )}
       </main>
 
-      {/* Mobile Bottom Navigation Bar */}
-      <MobileNavSwipeHint visible={showNavSwipeHint} onDismiss={dismissNavSwipeHint} />
+      {/* Mobile Bottom Navigation Bar — 5 primary tabs, zero horizontal scroll */}
       <nav
         aria-label={t('nav.bottomAria')}
-        className="lg:hidden fixed inset-x-0 bottom-0 z-30 border-t border-[var(--md-outline-variant)] bg-[var(--md-surface-container-low)]/96 backdrop-blur-md"
+        className="lg:hidden fixed inset-x-0 bottom-0 z-30 border-t border-[#74b4ed]/35 bg-[#26496b]/90 backdrop-blur-lg shadow-[0_-6px_24px_rgba(10,22,36,0.38)]"
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
-        <div className="relative">
-          {navCanScrollLeft && (
-            <button
-              type="button"
-              aria-label={lang === 'en' ? 'Scroll left' : lang === 'es' ? 'Desplazar a la izquierda' : 'Deslizar para a esquerda'}
-              onClick={() => mobileNavRef.current?.scrollBy({ left: -180, behavior: 'smooth' })}
-              className="absolute inset-y-0 left-0 z-10 w-8 flex items-center justify-start pl-0.5 bg-gradient-to-r from-[var(--md-surface-container-low)] via-[var(--md-surface-container-low)]/90 to-transparent text-[#f2cc4d] cursor-pointer"
-            >
-              <ChevronLeft className="w-4 h-4 drop-shadow" />
-            </button>
-          )}
-          {navCanScrollRight && (
-            <button
-              type="button"
-              aria-label={lang === 'en' ? 'Scroll right' : lang === 'es' ? 'Desplazar a la derecha' : 'Deslizar para a direita'}
-              onClick={() => mobileNavRef.current?.scrollBy({ left: 180, behavior: 'smooth' })}
-              className="absolute inset-y-0 right-0 z-10 w-8 flex items-center justify-end pr-0.5 bg-gradient-to-l from-[var(--md-surface-container-low)] via-[var(--md-surface-container-low)]/90 to-transparent text-[#f2cc4d] cursor-pointer"
-            >
-              <ChevronRight className="w-4 h-4 drop-shadow" />
-            </button>
-          )}
-
-          <div
-            ref={mobileNavRef}
-            onScroll={updateNavScrollEdges}
-            className="flex overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-h-[66px] px-2"
-          >
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeTab === item.id;
-              const mobileLabel =
-                item.id === 'polls'
+        <div className="grid grid-cols-5 min-h-[64px] px-1">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const isActive = tabToPrimary(activeTab) === item.id;
+            const mobileLabel =
+              item.id === 'community'
+                ? lang === 'en'
+                  ? 'Community'
+                  : lang === 'es'
+                    ? 'Comunidad'
+                    : 'Comunidade'
+                : item.id === 'about'
                   ? lang === 'en'
-                    ? 'Polls'
+                    ? 'More'
                     : lang === 'es'
-                      ? 'Encuestas'
-                      : 'Sondagens'
-                  : t(item.labelKey);
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleSelectTab(item.id)}
-                  aria-current={isActive ? 'page' : undefined}
-                  className="flex flex-col items-center justify-center gap-1 py-1.5 min-h-[64px] min-w-[72px] shrink-0 px-2.5 cursor-pointer"
+                      ? 'Más'
+                      : 'Mais'
+                  : item.id === 'tools'
+                    ? lang === 'en'
+                      ? 'Tools'
+                      : lang === 'es'
+                        ? 'Herram.'
+                        : 'Ferram.'
+                    : t(item.labelKey);
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleSelectTab(item.id === 'community' ? 'polls' : item.id)}
+                aria-current={isActive ? 'page' : undefined}
+                className="flex flex-col items-center justify-center gap-1 py-1.5 min-h-[64px] min-w-0 active:scale-95 transition-transform cursor-pointer"
+              >
+                <span
+                  className={`relative w-10 h-7 rounded-full flex items-center justify-center transition-all ${
+                    isActive
+                      ? 'bg-[var(--md-primary-container)] text-[#f5d04e] ring-1 ring-[#f5d04e]/45 shadow-[0_2px_10px_rgba(245,208,78,0.22)]'
+                      : 'text-[var(--md-on-surface-variant)]'
+                  }`}
                 >
-                  <span
-                    className={`relative w-9 h-7 rounded-full flex items-center justify-center transition-colors ${
-                      isActive
-                        ? 'bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]'
-                        : 'text-[var(--md-on-surface-variant)]'
-                    }`}
-                  >
-                    <Icon className="w-[22px] h-[22px]" />
-                    {item.id === 'community' && hasUpdateReady && (
-                      <span
-                        aria-label={t('nav.updateReadyAria')}
-                        className="absolute -top-0.5 right-0.5 w-2 h-2 rounded-full bg-[#f2cc4d] ring-2 ring-[var(--md-surface-container-low)]"
-                      />
-                    )}
-                  </span>
-                  <span
-                    className={`text-[9.5px] font-medium leading-none tracking-tight whitespace-nowrap ${
-                      isActive
-                        ? 'text-[var(--md-on-surface)] font-semibold'
-                        : 'text-[var(--md-on-surface-variant)]'
-                    }`}
-                  >
-                    {mobileLabel}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+                  <Icon className="w-[21px] h-[21px]" />
+                  {item.id === 'community' && hasUpdateReady && (
+                    <span
+                      aria-label={t('nav.updateReadyAria')}
+                      className="absolute -top-0.5 right-0.5 w-2 h-2 rounded-full bg-[#f5d04e] ring-2 ring-[#26496b]"
+                    />
+                  )}
+                </span>
+                <span
+                  className={`text-[10px] leading-none tracking-tight whitespace-nowrap truncate max-w-full ${
+                    isActive
+                      ? 'text-[#f5d04e] font-bold'
+                      : 'text-[var(--md-on-surface-variant)] font-medium'
+                  }`}
+                >
+                  {mobileLabel}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </nav>
 
@@ -711,6 +804,7 @@ export default function App() {
       <OnboardingTourModal
         open={onboardingOpen}
         onClose={() => {
+          markNavUpdateNoticeDone();
           try {
             window.sessionStorage.setItem('postospt:notice-dismissed-session', '1');
           } catch {
@@ -719,14 +813,29 @@ export default function App() {
           setOnboardingOpen(false);
         }}
         onNavigate={(tab, tool) => {
+          markNavUpdateNoticeDone();
           if (tool) {
             setRequestedTool({ id: tool, nonce: Date.now() });
           }
           handleSelectTab(tab);
         }}
       />
+      <NavUpdateNoticeModal
+        open={navUpdateOpen && !onboardingOpen}
+        onClose={() => {
+          try {
+            window.sessionStorage.setItem('postospt:notice-dismissed-session', '1');
+          } catch {
+            // ignore storage errors
+          }
+          setNavUpdateOpen(false);
+        }}
+        onNavigate={(tab) => {
+          handleSelectTab(tab);
+        }}
+      />
       <UnofficialNoticeModal
-        suppressed={onboardingOpen}
+        suppressed={onboardingOpen || navUpdateOpen}
         onOpenPack={() => {
           setRequestedTool({ id: 'pack', nonce: Date.now() });
           handleSelectTab('tools');
