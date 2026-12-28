@@ -4,14 +4,15 @@ Todas as alterações e novidades da aplicação **PostosPT** (Guia Interativo d
 
 ---
 
-## v3.6.0 — Menu simplificado (5 abas), Aviso de Mudança, Mini-guia GPS e UI polida
+## v3.6.0 — Menu simplificado (5 abas), Traduções PT/EN/ES, Mini-guia GPS e UI polida
 
+- **Auditoria completa de traduções (PT / EN / ES):** verificadas todas as **513 chaves** sem falhas nem variáveis trocadas; localização dinâmica completa no **Quiz** (Desafio do Dia, troca de idioma a meio da ronda e desafio a amigo).
+- **Cartões partilháveis (Stories PNG) multilingues:** Quiz, Comparador, Perfil e Ficha de Patente agora geram imagem e texto no idioma selecionado (`PT / EN / ES`); Ficha de Patente atualizada para Azul-aço e «11 Países · 41 Estruturas».
 - **Navegação em 5 abas principais (sem scroll lateral no telemóvel):** `Patentes` (Patentes / Comparar), `Quiz`, `Ferramentas`, `Comunidade` (Sondagens / Novidades) e `Mais` (Sobre / Perfil / Instalar App).
 - **Perfil em «Mais»:** movido para junto de **Sobre** e **Instalar App**, deixando a aba **Quiz** mais direta.
 - **Aviso automático «Novo Menu · 9 → 5 Abas»:** modal único em PT/EN/ES para utilizadores habituais, com mapeamento clicável das secções antigas para as novas.
 - **Mini-tutorial flutuante do Radar GPS:** botão «Como funciona?» dentro do Radar GPS explicando login Google, código de sala de 8 caracteres, consentimento GPS e estados táticos.
-- **Imagem de fundo reforçada:** opacidade elevada para 50% com véu azul-aço suavizado, destacando a boina, caveira e brasas sem perder legibilidade.
-- **Polimento visual da UI:** efeito vidro nos cabeçalhos, barra tática e navegação inferior, sub-abas mais nítidas e acessíveis (`tablist`), brilho dourado na aba ativa e título dinâmico no topo do telemóvel.
+- **Imagem de fundo e polimento da UI:** opacidade elevada para 50%, emblema **«GRUPO OPERAÇÕES ESPECIAIS»** centrado no cabeçalho móvel (`grid`), efeito vidro translúcido, sub-abas acessíveis (`tablist`) e título dinâmico no topo do telemóvel.
 
 ---
 

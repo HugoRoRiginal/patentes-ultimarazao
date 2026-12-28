@@ -58,11 +58,12 @@ interface QuizViewProps {
 }
 
 interface QuizQuestion {
+  kind: 'insignia' | 'equivalence' | 'superior';
   target: Rank;
-  promptLabel: string;
   options: Rank[];
   correctId: string;
-  explanation: string;
+  correctRank?: Rank;
+  lowerRank?: Rank;
   isDuel?: boolean;
 }
 
@@ -80,15 +81,55 @@ function shuffle<T>(arr: T[]): T[] {
 
 type TranslateFn = (key: TranslationKey, vars?: Record<string, string | number>) => string;
 
-function makeInsigniaQuestion(target: Rank, t: TranslateFn): QuizQuestion {
+function formatQuestionText(
+  q: QuizQuestion,
+  t: TranslateFn
+): { promptLabel: string; explanation: string } {
+  const targetForceShort = FORCE_MAP[q.target.forceId].shortName;
+
+  if (q.kind === 'superior' && q.lowerRank) {
+    const lowerForceShort = FORCE_MAP[q.lowerRank.forceId].shortName;
+    const sameForce = q.target.forceId === q.lowerRank.forceId;
+    return {
+      promptLabel: sameForce
+        ? t('quiz.promptSuperiorSame', { force: targetForceShort })
+        : t('quiz.promptSuperiorDiff'),
+      explanation: t('quiz.explSuperior', {
+        higher: q.target.shortName || q.target.name,
+        higherForce: `${targetForceShort}${q.target.natoCode ? ` · ${q.target.natoCode}` : ''}`,
+        lower: q.lowerRank.shortName || q.lowerRank.name,
+        lowerForce: `${lowerForceShort}${q.lowerRank.natoCode ? ` · ${q.lowerRank.natoCode}` : ''}`,
+      }),
+    };
+  }
+
+  if (q.kind === 'equivalence' && q.correctRank) {
+    const correctForceShort = FORCE_MAP[q.correctRank.forceId].shortName;
+    return {
+      promptLabel: t('quiz.promptEquivalence', { force: correctForceShort }),
+      explanation: t('quiz.explEquivalence', {
+        target: q.target.shortName || q.target.name,
+        targetForce: targetForceShort,
+        correct: q.correctRank.shortName || q.correctRank.name,
+        correctForce: correctForceShort,
+      }),
+    };
+  }
+
+  return {
+    promptLabel: t('quiz.promptInsignia', { force: targetForceShort }),
+    explanation: `${q.target.name}${q.target.natoCode ? ` (${q.target.natoCode})` : ''} — ${q.target.roleSummary}`,
+  };
+}
+
+function makeInsigniaQuestion(target: Rank): QuizQuestion {
   const sameForce = RANKS.filter((r) => r.forceId === target.forceId && r.id !== target.id);
   const distractors = shuffle(sameForce).slice(0, 3);
   return {
+    kind: 'insignia',
     target,
-    promptLabel: t('quiz.promptInsignia', { force: FORCE_MAP[target.forceId].shortName }),
     options: shuffle([target, ...distractors]),
     correctId: target.id,
-    explanation: `${target.name}${target.natoCode ? ` (${target.natoCode})` : ''} — ${target.roleSummary}`,
   };
 }
 
@@ -105,7 +146,7 @@ function filterPool(
   });
 }
 
-function buildDuelQuestions(pool: Rank[], t: TranslateFn): QuizQuestion[] {
+function buildDuelQuestions(pool: Rank[]): QuizQuestion[] {
   if (pool.length < 2) return [];
   const shuffledPool = shuffle(pool);
   const questions: QuizQuestion[] = [];
@@ -130,22 +171,14 @@ function buildDuelQuestions(pool: Rank[], t: TranslateFn): QuizQuestion[] {
     const higher = first.tier > second.tier ? first : second;
     const lower = first.tier > second.tier ? second : first;
     const ordered = Math.random() < 0.5 ? [first, second] : [second, first];
-    const sameForce = first.forceId === second.forceId;
 
     questions.push({
+      kind: 'superior',
       target: higher,
-      promptLabel: sameForce
-        ? t('quiz.promptSuperiorSame', { force: FORCE_MAP[first.forceId].shortName })
-        : t('quiz.promptSuperiorDiff'),
+      lowerRank: lower,
       options: ordered,
       correctId: higher.id,
       isDuel: true,
-      explanation: t('quiz.explSuperior', {
-        higher: higher.shortName || higher.name,
-        higherForce: `${FORCE_MAP[higher.forceId].shortName}${higher.natoCode ? ` · ${higher.natoCode}` : ''}`,
-        lower: lower.shortName || lower.name,
-        lowerForce: `${FORCE_MAP[lower.forceId].shortName}${lower.natoCode ? ` · ${lower.natoCode}` : ''}`,
-      }),
     });
   }
 
@@ -158,8 +191,7 @@ function buildRound(
   forceFilter: 'all' | ForceId,
   categoryFilter: 'all' | RankCategory,
   missedCounts: Record<string, number>,
-  favorites: string[],
-  t: TranslateFn
+  favorites: string[]
 ): QuizQuestion[] {
   const pool = filterPool(countryFilter, forceFilter, categoryFilter);
 
@@ -167,11 +199,11 @@ function buildRound(
     const favRanks = favorites
       .map((id) => RANKS.find((r) => r.id === id))
       .filter((r): r is Rank => Boolean(r));
-    return shuffle(favRanks).slice(0, ROUND_LENGTH).map((r) => makeInsigniaQuestion(r, t));
+    return shuffle(favRanks).slice(0, ROUND_LENGTH).map((r) => makeInsigniaQuestion(r));
   }
 
   if (mode === 'superior') {
-    return buildDuelQuestions(pool, t);
+    return buildDuelQuestions(pool);
   }
 
   if (mode === 'review-weak') {
@@ -181,7 +213,7 @@ function buildRound(
       .map(([id]) => RANKS.find((r) => r.id === id))
       .filter((r): r is Rank => Boolean(r));
     const chosen = shuffle(weakRanks.length > 0 ? weakRanks : pool).slice(0, ROUND_LENGTH);
-    return chosen.map((r) => makeInsigniaQuestion(r, t));
+    return chosen.map((r) => makeInsigniaQuestion(r));
   }
 
   if (mode === 'equivalence') {
@@ -197,26 +229,21 @@ function buildRound(
         RANKS.filter((r) => r.forceId === correct.forceId && r.id !== correct.id)
       ).slice(0, 3);
       return {
+        kind: 'equivalence',
         target,
-        promptLabel: t('quiz.promptEquivalence', { force: FORCE_MAP[correct.forceId].shortName }),
+        correctRank: correct,
         options: shuffle([correct, ...distractors]),
         correctId: correct.id,
-        explanation: t('quiz.explEquivalence', {
-          target: target.shortName || target.name,
-          targetForce: FORCE_MAP[target.forceId].shortName,
-          correct: correct.shortName || correct.name,
-          correctForce: FORCE_MAP[correct.forceId].shortName,
-        }),
       };
     });
   }
 
   if (mode === 'sudden-death' || mode === 'time-attack') {
-    return shuffle(pool).map((r) => makeInsigniaQuestion(r, t));
+    return shuffle(pool).map((r) => makeInsigniaQuestion(r));
   }
 
   const targets = shuffle(pool).slice(0, Math.min(ROUND_LENGTH, pool.length));
-  return targets.map((r) => makeInsigniaQuestion(r, t));
+  return targets.map((r) => makeInsigniaQuestion(r));
 }
 
 type MainQuizMode = Exclude<QuizMode, 'review-weak' | 'favorites'>;
@@ -336,7 +363,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
 
   const todayKey = getLocalDateKey();
   const yesterdayKey = getYesterdayDateKey();
-  const dailyChallenge = useMemo(() => getDailyChallenge(todayKey), [todayKey]);
+  const dailyChallenge = useMemo(() => getDailyChallenge(todayKey, lang), [todayKey, lang]);
   const dailyCompleted = progress.dailyLastDate === todayKey;
   const activeDailyStreak =
     progress.dailyLastDate === todayKey || progress.dailyLastDate === yesterdayKey
@@ -421,8 +448,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
       forceFilter,
       modeToStart === 'review-weak' || modeToStart === 'favorites' ? 'all' : categoryFilter,
       progress.missedCounts || {},
-      progress.favorites || [],
-      t
+      progress.favorites || []
     );
     if (round.length === 0) return;
     resultRecordedRef.current = false;
@@ -512,6 +538,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
       maxStreak,
       userRankTitle: rankStatus.current.title,
       forceLabel,
+      lang,
       isFounderAdmin,
       founderBadgeLabel: t('profile.founderBadge'),
     });
@@ -535,7 +562,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
         ? FORCE_MAP[forceFilter].shortName
         : countryFilter !== 'all'
           ? `${COUNTRY_META[countryFilter].flag} ${countryName(countryFilter)}`
-          : 'PT · BR · ES';
+          : t('quiz.allCountriesShort');
     const quizUrl =
       typeof window !== 'undefined' ? `${window.location.origin}/?tab=quiz` : '';
     const message = t('quiz.challengeMsg', {
@@ -1001,11 +1028,13 @@ export const QuizView: React.FC<QuizViewProps> = ({
   }
 
   const q = questions[currentIdx];
+  const qText = formatQuestionText(q, t);
   const progressPct =
     activeMode === 'time-attack'
       ? (timeLeft / TIME_ATTACK_SECONDS) * 100
       : ((currentIdx + (selectedId ? 1 : 0)) / questions.length) * 100;
   const targetForce = FORCE_MAP[q.target.forceId];
+  const targetForceShort = targetForce.shortName;
 
   return (
     <div className="max-w-2xl mx-auto w-full flex flex-col gap-5">
@@ -1070,13 +1099,14 @@ export const QuizView: React.FC<QuizViewProps> = ({
         {q.isDuel ? (
           <>
             <div className="text-center text-xs font-medium text-[var(--md-on-surface-variant)]">
-              {q.promptLabel}
+              {qText.promptLabel}
             </div>
             <div className="grid grid-cols-2 gap-3 sm:gap-4">
               {q.options.map((opt) => {
                 const isChosen = selectedId === opt.id;
                 const isRight = opt.id === q.correctId;
                 const optForce = FORCE_MAP[opt.forceId];
+                const optForceShort = optForce.shortName;
                 let cardClasses =
                   'bg-[var(--md-surface-container-low)] hover:bg-[var(--md-surface-container-high)] border border-[var(--md-outline-variant)]/60 text-[var(--md-on-surface)]';
                 if (selectedId !== null) {
@@ -1102,7 +1132,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
                     <span
                       className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${COUNTRY_META[optForce.country].badgeClass}`}
                     >
-                      {COUNTRY_META[optForce.country].flag} {optForce.shortName}
+                      {COUNTRY_META[optForce.country].flag} {optForceShort}
                     </span>
                     <RankInsignia spec={opt.insignia} size="md" />
                     {selectedId !== null ? (
@@ -1135,7 +1165,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
           <>
             <div className="flex flex-col items-center text-center gap-4">
               <div className="text-xs font-medium text-[var(--md-on-surface-variant)]">
-                {q.promptLabel}
+                {qText.promptLabel}
               </div>
 
               <div className="rounded-3xl bg-[var(--md-surface-container-low)] px-10 py-6 flex flex-col items-center gap-2">
@@ -1152,7 +1182,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
                         {COUNTRY_META[targetForce.country].flag} {COUNTRY_META[targetForce.country].code}
                       </span>
                       <span>
-                        {targetForce.shortName}
+                        {targetForceShort}
                         {q.target.natoCode ? ` · ${q.target.natoCode}` : ''}
                       </span>
                     </div>
@@ -1210,7 +1240,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
               <strong className="font-semibold">
                 {selectedId === q.correctId ? t('quiz.correct') : t('quiz.almost')}
               </strong>
-              {q.explanation}
+              {qText.explanation}
             </div>
             <button
               type="button"

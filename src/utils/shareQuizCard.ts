@@ -1,13 +1,95 @@
 import type { QuizMode } from '../types/ranks';
+import type { AppLanguage } from '../i18n/translations';
 
-const MODE_LABELS: Record<QuizMode, string> = {
-  insignia: 'Insígnia → Posto',
-  equivalence: 'Equivalências entre Forças',
-  superior: 'Qual é o superior?',
-  'sudden-death': 'Morte Súbita',
-  'time-attack': 'Contra-Relógio (60s)',
-  'review-weak': 'Rever Pontos Fracos',
-  favorites: 'Quiz dos Favoritos',
+const MODE_LABELS: Record<AppLanguage, Record<QuizMode, string>> = {
+  pt: {
+    insignia: 'Insígnia → Posto',
+    equivalence: 'Equivalências entre Forças',
+    superior: 'Qual é o superior?',
+    'sudden-death': 'Morte Súbita',
+    'time-attack': 'Contra-Relógio (60s)',
+    'review-weak': 'Rever Pontos Fracos',
+    favorites: 'Quiz dos Favoritos',
+  },
+  en: {
+    insignia: 'Insignia → Rank',
+    equivalence: 'Cross-Force Equivalences',
+    superior: 'Who ranks higher?',
+    'sudden-death': 'Sudden Death',
+    'time-attack': 'Time Attack (60s)',
+    'review-weak': 'Review Weak Spots',
+    favorites: 'Favorites Quiz',
+  },
+  es: {
+    insignia: 'Insignia → Rango',
+    equivalence: 'Equivalencias entre Fuerzas',
+    superior: '¿Cuál es superior?',
+    'sudden-death': 'Muerte Súbita',
+    'time-attack': 'Contrarreloj (60s)',
+    'review-weak': 'Repasar Puntos Débiles',
+    favorites: 'Quiz de Favoritos',
+  },
+};
+
+const CARD_COPY: Record<
+  AppLanguage,
+  {
+    subtitle: string;
+    founderDefault: string;
+    suddenSub: string;
+    timeSub: string;
+    pctSuffix: string;
+    bestStreak: string;
+    profileRank: string;
+    cta: string;
+    footerStats: string;
+    footerTag: string;
+    shareTitle: string;
+    shareText: (score: number, modeLabel: string) => string;
+  }
+> = {
+  pt: {
+    subtitle: 'Patentes e Hierarquias · 11 Países · 41 Forças',
+    founderDefault: 'Fundador · Admin',
+    suddenSub: 'respostas certas seguidas',
+    timeSub: 'certas em 60 segundos',
+    pctSuffix: '% de acerto',
+    bestStreak: 'MELHOR SEQUÊNCIA',
+    profileRank: 'PATENTE NO PERFIL',
+    cta: 'Consegues bater este resultado?',
+    footerStats: '41 Estruturas · 599 Postos e Insígnias',
+    footerTag: 'DESAFIO POSTOSPT',
+    shareTitle: 'Resultado no Quiz PostosPT',
+    shareText: (score, modeLabel) => `Fiz ${score} no modo ${modeLabel} no PostosPT!`,
+  },
+  en: {
+    subtitle: 'Ranks & Hierarchies · 11 Countries · 41 Forces',
+    founderDefault: 'Founder · Admin',
+    suddenSub: 'correct answers in a row',
+    timeSub: 'correct in 60 seconds',
+    pctSuffix: '% accuracy',
+    bestStreak: 'BEST STREAK',
+    profileRank: 'PROFILE RANK',
+    cta: 'Can you beat this score?',
+    footerStats: '41 Structures · 599 Ranks & Insignias',
+    footerTag: 'POSTOSPT CHALLENGE',
+    shareTitle: 'PostosPT Quiz Result',
+    shareText: (score, modeLabel) => `I scored ${score} in ${modeLabel} on PostosPT!`,
+  },
+  es: {
+    subtitle: 'Rangos y Jerarquías · 11 Países · 41 Fuerzas',
+    founderDefault: 'Fundador · Admin',
+    suddenSub: 'respuestas correctas seguidas',
+    timeSub: 'aciertos en 60 segundos',
+    pctSuffix: '% de acierto',
+    bestStreak: 'MEJOR RACHA',
+    profileRank: 'RANGO EN PERFIL',
+    cta: '¿Puedes superar este resultado?',
+    footerStats: '41 Estructuras · 599 Rangos e Insignias',
+    footerTag: 'RETO POSTOSPT',
+    shareTitle: 'Resultado en el Quiz PostosPT',
+    shareText: (score, modeLabel) => `¡Hice ${score} en ${modeLabel} en PostosPT!`,
+  },
 };
 
 export interface ShareCardPayload {
@@ -17,6 +99,7 @@ export interface ShareCardPayload {
   maxStreak: number;
   userRankTitle: string;
   forceLabel: string;
+  lang?: AppLanguage;
   isFounderAdmin?: boolean;
   founderBadgeLabel?: string;
 }
@@ -53,6 +136,10 @@ function drawRoundedRect(
 }
 
 export async function generateQuizResultBlob(payload: ShareCardPayload): Promise<Blob | null> {
+  const lang: AppLanguage = payload.lang ?? 'pt';
+  const copy = CARD_COPY[lang];
+  const modeLabel = MODE_LABELS[lang][payload.mode];
+
   const W = 1080;
   const H = 1920;
   const canvas = document.createElement('canvas');
@@ -100,10 +187,10 @@ export async function generateQuizResultBlob(payload: ShareCardPayload): Promise
 
   ctx.fillStyle = '#c3d4e4';
   ctx.font = '500 28px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText('Patentes e Hierarquias · 11 Países · 41 Forças', W / 2, 276);
+  ctx.fillText(copy.subtitle, W / 2, 276);
 
   // Mode badge
-  const modeText = MODE_LABELS[payload.mode].toUpperCase();
+  const modeText = modeLabel.toUpperCase();
   ctx.font = '700 28px "JetBrains Mono", monospace';
   const modeWidth = Math.max(360, ctx.measureText(modeText).width + 80);
   drawRoundedRect(ctx, (W - modeWidth) / 2, 430, modeWidth, 74, 37);
@@ -117,7 +204,7 @@ export async function generateQuizResultBlob(payload: ShareCardPayload): Promise
 
   // Optional verified Founder / Admin badge
   if (payload.isFounderAdmin) {
-    const fText = `★ ${(payload.founderBadgeLabel || 'Fundador · Admin').toUpperCase()} ✓`;
+    const fText = `★ ${(payload.founderBadgeLabel || copy.founderDefault).toUpperCase()} ✓`;
     ctx.font = '700 22px "JetBrains Mono", monospace';
     const fw = Math.max(330, ctx.measureText(fText).width + 64);
     drawRoundedRect(ctx, (W - fw) / 2, 516, fw, 46, 23);
@@ -149,10 +236,10 @@ export async function generateQuizResultBlob(payload: ShareCardPayload): Promise
 
   const subScore =
     payload.mode === 'sudden-death'
-      ? 'respostas certas seguidas'
+      ? copy.suddenSub
       : payload.mode === 'time-attack'
-        ? 'certas em 60 segundos'
-        : `${payload.total > 0 ? Math.round((payload.score / payload.total) * 100) : 0}% de acerto`;
+        ? copy.timeSub
+        : `${payload.total > 0 ? Math.round((payload.score / payload.total) * 100) : 0}${copy.pctSuffix}`;
 
   ctx.fillStyle = '#D4AF5A';
   ctx.font = '600 40px "Plus Jakarta Sans", system-ui, sans-serif';
@@ -173,8 +260,8 @@ export async function generateQuizResultBlob(payload: ShareCardPayload): Promise
   // Bottom mini stats inside card
   ctx.fillStyle = '#AEB5A8';
   ctx.font = '500 24px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText('MELHOR SEQUÊNCIA', W / 2 - 200, 1125);
-  ctx.fillText('PATENTE NO PERFIL', W / 2 + 200, 1125);
+  ctx.fillText(copy.bestStreak, W / 2 - 200, 1125);
+  ctx.fillText(copy.profileRank, W / 2 + 200, 1125);
 
   ctx.fillStyle = '#ECEEE8';
   ctx.font = '700 38px "JetBrains Mono", monospace';
@@ -185,16 +272,16 @@ export async function generateQuizResultBlob(payload: ShareCardPayload): Promise
   // Call to action footer
   ctx.fillStyle = '#D4AF5A';
   ctx.font = '700 36px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText('Consegues bater este resultado?', W / 2, 1520);
+  ctx.fillText(copy.cta, W / 2, 1520);
 
   ctx.fillStyle = '#c3d4e4';
   ctx.font = '500 28px "Plus Jakarta Sans", system-ui, sans-serif';
   ctx.fillText('PT · BR · ES · US · UK · FR · IT · DE · AO · CV · MZ', W / 2, 1620);
-  ctx.fillText('41 Estruturas · 599 Postos e Insígnias', W / 2, 1666);
+  ctx.fillText(copy.footerStats, W / 2, 1666);
 
   ctx.fillStyle = 'rgba(212,175,90,0.85)';
   ctx.font = '600 24px "JetBrains Mono", monospace';
-  ctx.fillText('DESAFIO POSTOSPT', W / 2, 1790);
+  ctx.fillText(copy.footerTag, W / 2, 1790);
 
   return new Promise((resolve) => {
     canvas.toBlob((blob) => resolve(blob), 'image/png', 0.94);
@@ -215,9 +302,11 @@ export async function shareOrDownloadQuizCard(
       typeof navigator.canShare === 'function' &&
       navigator.canShare({ files: [file] })
     ) {
+      const lang: AppLanguage = payload.lang ?? 'pt';
+      const copy = CARD_COPY[lang];
       await navigator.share({
-        title: 'Resultado no Quiz PostosPT',
-        text: `Fiz ${payload.score} no modo ${MODE_LABELS[payload.mode]} no PostosPT!`,
+        title: copy.shareTitle,
+        text: copy.shareText(payload.score, MODE_LABELS[lang][payload.mode]),
         files: [file],
       });
       return 'shared';

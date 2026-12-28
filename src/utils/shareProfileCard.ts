@@ -1,6 +1,7 @@
 import type { UserProgress } from '../types/ranks';
 import { getUserRankStatus } from '../data/progression';
 import { getAchievements } from '../data/achievements';
+import type { AppLanguage } from '../i18n/translations';
 
 function loadImage(src: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
@@ -51,7 +52,69 @@ async function svgElementToImage(svgEl: SVGSVGElement): Promise<HTMLImageElement
 export interface ProfileCardOptions {
   isFounderAdmin?: boolean;
   founderBadgeLabel?: string;
+  lang?: AppLanguage;
 }
+
+const PROFILE_COPY: Record<
+  AppLanguage,
+  {
+    subtitle: string;
+    levelText: (idx: number, total: number) => string;
+    correctSuffix: string;
+    statAcc: string;
+    statStreak: string;
+    statSudden: string;
+    statMedals: string;
+    cta: string;
+    footerStats: string;
+    footerTag: string;
+    shareTitle: (rank: string) => string;
+    shareText: (rank: string, lvl: number, total: number) => string;
+  }
+> = {
+  pt: {
+    subtitle: 'Patente de Perfil · 11 Países · 41 Forças',
+    levelText: (i, t) => `NÍVEL ${i} DE ${t}`,
+    correctSuffix: 'acertos acumulados',
+    statAcc: 'TAXA DE ACERTO',
+    statStreak: 'SEQUÊNCIA DIÁRIA',
+    statSudden: 'MELHOR MORTE SÚBITA',
+    statMedals: 'MEDALHAS',
+    cta: 'Qual é a tua patente no PostosPT?',
+    footerStats: '41 Estruturas · 599 Postos e Insígnias',
+    footerTag: 'POSTOSPT · GUIA OFFLINE',
+    shareTitle: (r) => `Patente ${r} — PostosPT`,
+    shareText: (r, l, t) => `Cheguei a ${r} (Nível ${l}/${t}) no PostosPT!`,
+  },
+  en: {
+    subtitle: 'Profile Rank · 11 Countries · 41 Forces',
+    levelText: (i, t) => `LEVEL ${i} OF ${t}`,
+    correctSuffix: 'total correct answers',
+    statAcc: 'ACCURACY RATE',
+    statStreak: 'DAILY STREAK',
+    statSudden: 'BEST SUDDEN DEATH',
+    statMedals: 'MEDALS',
+    cta: 'What is your rank on PostosPT?',
+    footerStats: '41 Structures · 599 Ranks & Insignias',
+    footerTag: 'POSTOSPT · OFFLINE GUIDE',
+    shareTitle: (r) => `Rank ${r} — PostosPT`,
+    shareText: (r, l, t) => `I reached ${r} (Level ${l}/${t}) on PostosPT!`,
+  },
+  es: {
+    subtitle: 'Rango de Perfil · 11 Países · 41 Fuerzas',
+    levelText: (i, t) => `NIVEL ${i} DE ${t}`,
+    correctSuffix: 'aciertos acumulados',
+    statAcc: 'TASA DE ACIERTO',
+    statStreak: 'RACHA DIARIA',
+    statSudden: 'MEJOR MUERTE SÚBITA',
+    statMedals: 'MEDALLAS',
+    cta: '¿Cuál es tu rango en PostosPT?',
+    footerStats: '41 Estructuras · 599 Rangos e Insignias',
+    footerTag: 'POSTOSPT · GUÍA OFFLINE',
+    shareTitle: (r) => `Rango ${r} — PostosPT`,
+    shareText: (r, l, t) => `¡Llegué a ${r} (Nivel ${l}/${t}) en PostosPT!`,
+  },
+};
 
 export async function generateProfileCardBlob(
   progress: UserProgress,
@@ -112,12 +175,15 @@ export async function generateProfileCardBlob(
   ctx.font = '700 44px "Plus Jakarta Sans", system-ui, sans-serif';
   ctx.fillText('POSTOSPT', W / 2, 185);
 
+  const lang: AppLanguage = options?.lang ?? 'pt';
+  const copy = PROFILE_COPY[lang];
+
   ctx.fillStyle = '#c3d4e4';
   ctx.font = '500 28px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText('Patente de Perfil · 11 Países · 41 Forças', W / 2, 238);
+  ctx.fillText(copy.subtitle, W / 2, 238);
 
   // Level badge
-  const levelText = `NÍVEL ${status.levelIndex} DE ${status.totalLevels}`;
+  const levelText = copy.levelText(status.levelIndex, status.totalLevels);
   ctx.font = '700 26px "JetBrains Mono", monospace';
   const badgeW = Math.max(320, ctx.measureText(levelText).width + 72);
   drawRoundedRect(ctx, (W - badgeW) / 2, 290, badgeW, 64, 32);
@@ -174,7 +240,7 @@ export async function generateProfileCardBlob(
 
   ctx.fillStyle = '#f2cc4d';
   ctx.font = '600 32px "JetBrains Mono", monospace';
-  ctx.fillText(`${progress.totalCorrect} acertos acumulados`, W / 2, 1112);
+  ctx.fillText(`${progress.totalCorrect} ${copy.correctSuffix}`, W / 2, 1112);
 
   // Progress bar
   const barW = W - 340;
@@ -189,10 +255,10 @@ export async function generateProfileCardBlob(
 
   // Stats grid inside card (2x2)
   const stats = [
-    { label: 'TAXA DE ACERTO', value: `${accuracy}%` },
-    { label: 'SEQUÊNCIA DIÁRIA', value: `${Math.max(progress.dailyStreak, progress.dailyBestStreak)}d` },
-    { label: 'MELHOR MORTE SÚBITA', value: String(progress.bestSuddenDeath) },
-    { label: 'MEDALHAS', value: `${unlockedCount}/${achievements.length}` },
+    { label: copy.statAcc, value: `${accuracy}%` },
+    { label: copy.statStreak, value: `${Math.max(progress.dailyStreak, progress.dailyBestStreak)}d` },
+    { label: copy.statSudden, value: String(progress.bestSuddenDeath) },
+    { label: copy.statMedals, value: `${unlockedCount}/${achievements.length}` },
   ];
 
   const colW = (W - 316) / 2;
@@ -220,16 +286,16 @@ export async function generateProfileCardBlob(
   // Footer
   ctx.fillStyle = '#f2cc4d';
   ctx.font = '700 34px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText('Qual é a tua patente no PostosPT?', W / 2, 1625);
+  ctx.fillText(copy.cta, W / 2, 1625);
 
   ctx.fillStyle = '#c3d4e4';
   ctx.font = '500 26px "Plus Jakarta Sans", system-ui, sans-serif';
   ctx.fillText('PT · BR · ES · US · UK · FR · IT · DE · AO · CV · MZ', W / 2, 1682);
-  ctx.fillText('41 Estruturas · 599 Postos e Insígnias', W / 2, 1724);
+  ctx.fillText(copy.footerStats, W / 2, 1724);
 
   ctx.fillStyle = 'rgba(242,204,77,0.85)';
   ctx.font = '600 23px "JetBrains Mono", monospace';
-  ctx.fillText('POSTOSPT · GUIA OFFLINE', W / 2, 1805);
+  ctx.fillText(copy.footerTag, W / 2, 1805);
 
   return new Promise((resolve) => {
     canvas.toBlob((blob) => resolve(blob), 'image/png', 0.94);
@@ -253,9 +319,11 @@ export async function shareOrDownloadProfileCard(
       typeof navigator.canShare === 'function' &&
       navigator.canShare({ files: [file] })
     ) {
+      const lang: AppLanguage = options?.lang ?? 'pt';
+      const copy = PROFILE_COPY[lang];
       await navigator.share({
-        title: `Patente ${status.current.title} — PostosPT`,
-        text: `Cheguei a ${status.current.title} (Nível ${status.levelIndex}/${status.totalLevels}) no PostosPT!`,
+        title: copy.shareTitle(status.current.title),
+        text: copy.shareText(status.current.title, status.levelIndex, status.totalLevels),
         files: [file],
       });
       return 'shared';

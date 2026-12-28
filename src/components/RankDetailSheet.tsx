@@ -78,7 +78,7 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
     if (sharing) return;
     setSharing(true);
     setShareFeedback(null);
-    const result = await shareOrDownloadRankCard(rank, insigniaSvgRef.current);
+    const result = await shareOrDownloadRankCard(rank, insigniaSvgRef.current, lang);
     setSharing(false);
     if (result === 'shared') {
       setShareFeedback(t('common.shareReady'));

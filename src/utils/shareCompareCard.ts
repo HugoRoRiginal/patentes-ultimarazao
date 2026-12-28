@@ -1,24 +1,129 @@
 import type { ForceId, Rank, RankCategory } from '../types/ranks';
 import { COUNTRY_META, FORCE_MAP } from '../data/forces';
 import { RANKS } from '../data/ranks';
+import type { AppLanguage } from '../i18n/translations';
 
 export interface ShareComparePayload {
   forceIds: ForceId[];
   categoryFilter: 'all' | RankCategory;
+  lang?: AppLanguage;
 }
 
+const COMPARE_COPY: Record<
+  AppLanguage,
+  {
+    header: string;
+    allBands: string;
+    catOfficers: string;
+    catNcos: string;
+    catEnlisted: string;
+    footerLine1: string;
+    footerLine2: string;
+    shareTitle: string;
+    shareText: (vs: string) => string;
+  }
+> = {
+  pt: {
+    header: 'POSTOSPT · COMPARADOR',
+    allBands: 'Todos os escalões hierárquicos',
+    catOfficers: 'Categoria: Oficiais',
+    catNcos: 'Categoria: Sargentos / Chefes',
+    catEnlisted: 'Categoria: Praças / Base',
+    footerLine1: 'Equivalências funcionais e códigos OTAN (OF/OR)',
+    footerLine2: 'POSTOSPT · 11 PAÍSES · 41 FORÇAS',
+    shareTitle: 'Comparação PostosPT',
+    shareText: (vs) => `Comparação de patentes: ${vs} no PostosPT!`,
+  },
+  en: {
+    header: 'POSTOSPT · COMPARATOR',
+    allBands: 'All hierarchical tiers',
+    catOfficers: 'Category: Officers',
+    catNcos: 'Category: NCOs / Chiefs',
+    catEnlisted: 'Category: Enlisted / Base',
+    footerLine1: 'Functional equivalences & NATO codes (OF/OR)',
+    footerLine2: 'POSTOSPT · 11 COUNTRIES · 41 FORCES',
+    shareTitle: 'PostosPT Comparison',
+    shareText: (vs) => `Rank comparison: ${vs} on PostosPT!`,
+  },
+  es: {
+    header: 'POSTOSPT · COMPARADOR',
+    allBands: 'Todos los escalones jerárquicos',
+    catOfficers: 'Categoría: Oficiales',
+    catNcos: 'Categoría: Suboficiales / Jefes',
+    catEnlisted: 'Categoría: Tropa / Base',
+    footerLine1: 'Equivalencias funcionales y códigos OTAN (OF/OR)',
+    footerLine2: 'POSTOSPT · 11 PAÍSES · 41 FUERZAS',
+    shareTitle: 'Comparación PostosPT',
+    shareText: (vs) => `Comparación de rangos: ${vs} en PostosPT!`,
+  },
+};
+
 const COMPARE_BANDS: Array<{
-  label: string;
+  labels: Record<AppLanguage, string>;
   category: RankCategory;
   min: number;
   max: number;
 }> = [
-  { label: 'Oficiais Generais / Direção', category: 'oficiais', min: 74, max: 100 },
-  { label: 'Oficiais Superiores / Comando', category: 'oficiais', min: 56, max: 73 },
-  { label: 'Capitães / Intermédios', category: 'oficiais', min: 48, max: 55 },
-  { label: 'Oficiais Subalternos', category: 'oficiais', min: 37, max: 47 },
-  { label: 'Sargentos / Chefes', category: 'sargentos', min: 15, max: 36 },
-  { label: 'Praças / Agentes / Base', category: 'pracas', min: 1, max: 14 },
+  {
+    labels: {
+      pt: 'Oficiais Generais / Direção',
+      en: 'General Officers / Leadership',
+      es: 'Oficiales Generales / Dirección',
+    },
+    category: 'oficiais',
+    min: 74,
+    max: 100,
+  },
+  {
+    labels: {
+      pt: 'Oficiais Superiores / Comando',
+      en: 'Senior Officers / Command',
+      es: 'Oficiales Superiores / Mando',
+    },
+    category: 'oficiais',
+    min: 56,
+    max: 73,
+  },
+  {
+    labels: {
+      pt: 'Capitães / Intermédios',
+      en: 'Captains / Mid-Grade',
+      es: 'Capitanes / Intermedios',
+    },
+    category: 'oficiais',
+    min: 48,
+    max: 55,
+  },
+  {
+    labels: {
+      pt: 'Oficiais Subalternos',
+      en: 'Junior Officers',
+      es: 'Oficiales Subalternos',
+    },
+    category: 'oficiais',
+    min: 37,
+    max: 47,
+  },
+  {
+    labels: {
+      pt: 'Sargentos / Chefes',
+      en: 'NCOs / Chiefs',
+      es: 'Suboficiales / Jefes',
+    },
+    category: 'sargentos',
+    min: 15,
+    max: 36,
+  },
+  {
+    labels: {
+      pt: 'Praças / Agentes / Base',
+      en: 'Enlisted / Agents / Base',
+      es: 'Tropa / Agentes / Base',
+    },
+    category: 'pracas',
+    min: 1,
+    max: 14,
+  },
 ];
 
 function drawRoundedRect(
@@ -56,6 +161,9 @@ function getTopRankLabel(forceId: ForceId, min: number, max: number): string {
 export async function generateCompareCardBlob(
   payload: ShareComparePayload
 ): Promise<Blob | null> {
+  const lang: AppLanguage = payload.lang ?? 'pt';
+  const copy = COMPARE_COPY[lang];
+
   const W = 1080;
   const H = 1920;
   const canvas = document.createElement('canvas');
@@ -82,7 +190,7 @@ export async function generateCompareCardBlob(
   ctx.textAlign = 'center';
   ctx.fillStyle = '#f2cc4d';
   ctx.font = '700 44px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText('POSTOSPT · COMPARADOR', W / 2, 155);
+  ctx.fillText(copy.header, W / 2, 155);
 
   const namesLine = payload.forceIds
     .map((id) => `${COUNTRY_META[FORCE_MAP[id].country].flag} ${FORCE_MAP[id].shortName}`)
@@ -93,12 +201,12 @@ export async function generateCompareCardBlob(
 
   const catText =
     payload.categoryFilter === 'all'
-      ? 'Todos os escalões hierárquicos'
+      ? copy.allBands
       : payload.categoryFilter === 'oficiais'
-        ? 'Categoria: Oficiais'
+        ? copy.catOfficers
         : payload.categoryFilter === 'sargentos'
-          ? 'Categoria: Sargentos / Chefes'
-          : 'Categoria: Praças / Base';
+          ? copy.catNcos
+          : copy.catEnlisted;
   ctx.fillStyle = '#c3d4e4';
   ctx.font = '500 26px "Plus Jakarta Sans", system-ui, sans-serif';
   ctx.fillText(catText, W / 2, 286);
@@ -152,7 +260,7 @@ export async function generateCompareCardBlob(
     ctx.textAlign = 'left';
     ctx.fillStyle = '#f2cc4d';
     ctx.font = '700 24px "Plus Jakarta Sans", system-ui, sans-serif';
-    ctx.fillText(band.label.toUpperCase(), innerX + 6, y + 26);
+    ctx.fillText(band.labels[lang].toUpperCase(), innerX + 6, y + 26);
 
     const cardY = y + 42;
     const cardH = bandHeight - 42;
@@ -217,11 +325,11 @@ export async function generateCompareCardBlob(
   ctx.textAlign = 'center';
   ctx.fillStyle = '#c3d4e4';
   ctx.font = '500 24px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText('Equivalências funcionais e códigos OTAN (OF/OR)', W / 2, H - 155);
+  ctx.fillText(copy.footerLine1, W / 2, H - 155);
 
   ctx.fillStyle = '#f2cc4d';
   ctx.font = '700 24px "JetBrains Mono", monospace';
-  ctx.fillText('POSTOSPT · 11 PAÍSES · 41 FORÇAS', W / 2, H - 104);
+  ctx.fillText(copy.footerLine2, W / 2, H - 104);
 
   return new Promise((resolve) => {
     canvas.toBlob((blob) => resolve(blob), 'image/png', 0.94);
@@ -242,9 +350,12 @@ export async function shareOrDownloadCompareCard(
       typeof navigator.canShare === 'function' &&
       navigator.canShare({ files: [file] })
     ) {
+      const lang: AppLanguage = payload.lang ?? 'pt';
+      const copy = COMPARE_COPY[lang];
+      const vsText = payload.forceIds.map((id) => FORCE_MAP[id].shortName).join(' vs ');
       await navigator.share({
-        title: 'Comparação PostosPT',
-        text: `Comparação de patentes: ${payload.forceIds.map((id) => FORCE_MAP[id].shortName).join(' vs ')} no PostosPT!`,
+        title: copy.shareTitle,
+        text: copy.shareText(vsText),
         files: [file],
       });
       return 'shared';

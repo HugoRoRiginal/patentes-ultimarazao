@@ -669,7 +669,6 @@ export function initVisitTracking(): () => void {
     ) {
       await recordVisitOncePerSession();
     }
-    await fetchVisitStats();
   };
 
   void runInitialSync();

@@ -1238,26 +1238,28 @@ export function localizeChangelogEntries(
   const overrides: Record<string, LocalizedPair<{ title: string; highlights: string[] }>> = {
     '3.6.0': {
       en: {
-        title: 'Simplified 5-Tab Menu, Update Notice, GPS Mini-Guide & UI Polish',
+        title: 'Simplified 5-Tab Menu, Full PT/EN/ES Translations, GPS Mini-Guide & UI Polish',
         highlights: [
+          '🌐 Complete translation audit (513/513 keys across PT/EN/ES with zero missing keys or mismatched placeholders) and full real-time Quiz localization — Daily Challenge, mid-round language switching, and "Challenge a friend" message.',
+          '🖼️ All shareable Stories PNG cards (Quiz, Comparator, Profile, and Rank Sheet) now follow the active language (PT/EN/ES), and the Rank Sheet card was updated to steel-blue with "11 Countries · 41 Structures".',
           '🧭 Navigation simplified from 9 to 5 main tabs with zero horizontal scrolling on phones: Ranks (Ranks / Compare), Quiz, Tools, Community (Polls / Updates), and More (About / Profile / Install App).',
           '👤 Profile moved into the "More" tab alongside About and Install App, keeping Quiz clean and focused.',
           '📣 New "Updated Menu · 9 → 5 Tabs" notice (PT/EN/ES) shown once to returning users, explaining where every section lives with direct jump rows.',
           '📡 New floating "How does it work?" button inside Radar GPS with a 5-step mini-tutorial covering Google sign-in, room codes, GPS consent, and tactical statuses.',
-          '🖼️ Background artwork (beret, skull, and embers) boosted to 50% visibility with a softer steel-blue vignette.',
-          '✨ UI polish: glass depth on headers, tactical bar, and mobile bottom bar, refined accessible sub-tab switchers (`tablist`), golden active indicator, and dynamic mobile header title.',
+          '✨ UI polish: clearer background artwork (50%), dead-center "GRUPO OPERAÇÕES ESPECIAIS" header badge on mobile, glass depth, accessible sub-tab switchers (`tablist`), and dynamic mobile header title.',
           '🔄 Welcome tour updated to match the new 5-tab structure.',
         ],
       },
       es: {
-        title: 'Menú Simplificado (5 pestañas), Aviso de Cambio, Mini-guía GPS y UI Pulida',
+        title: 'Menú Simplificado (5 pestañas), Traducciones PT/EN/ES, Mini-guía GPS y UI Pulida',
         highlights: [
+          '🌐 Auditoría completa de traducciones (513/513 claves en PT/EN/ES sin faltas ni variables desalineadas) y localización total del Quiz en tiempo real — Reto diario, cambio de idioma a mitad de ronda y mensaje «Desafiar a un amigo».',
+          '🖼️ Todas las tarjetas compartibles (Stories PNG — Quiz, Comparador, Perfil y Ficha de Rango) ahora siguen el idioma activo (PT/EN/ES), y la Ficha de Rango pasó a azul acero con «11 Países · 41 Estructuras».',
           '🧭 Navegación simplificada de 9 a 5 pestañas principales sin scroll lateral en el móvil: Rangos (Rangos / Comparar), Quiz, Herramientas, Comunidad (Encuestas / Novedades) y Más (Acerca de / Perfil / Instalar App).',
           '👤 Perfil movido dentro de «Más» junto a Acerca de e Instalar App, dejando Quiz más limpio y directo.',
           '📣 Nuevo aviso «Menú Actualizado · 9 → 5 Pestañas» (PT/EN/ES) mostrado una sola vez a usuarios recurrentes, con acceso directo a cada sección.',
           '📡 Nuevo botón flotante «¿Cómo funciona?» dentro de Radar GPS con mini-tutorial de 5 pasos sobre inicio Google, código de sala, consentimiento GPS y estados tácticos.',
-          '🖼️ Imagen de fondo atmosférica (boina, calavera y brasas) mucho más visible (50%) con velo azul acero suavizado.',
-          '✨ Pulido visual de la UI: efecto cristal en cabeceras, barra táctica y barra inferior, selector de sub-pestañas más nítido y accesible (`tablist`), brillo dorado activo y título móvil dinámico.',
+          '✨ Pulido visual de la UI: imagen de fondo más visible (50%), emblema «GRUPO OPERAÇÕES ESPECIAIS» centrado en el móvil, efecto cristal, selector de sub-pestañas accesible (`tablist`) y título móvil dinámico.',
           '🔄 Recorrido inicial actualizado para reflejar las 5 pestañas.',
         ],
       },

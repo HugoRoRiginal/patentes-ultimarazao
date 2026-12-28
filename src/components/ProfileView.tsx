@@ -75,6 +75,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     const result = await shareOrDownloadProfileCard(progress, rankSvgRef.current, {
       isFounderAdmin,
       founderBadgeLabel: t('profile.founderBadge'),
+      lang,
     });
     setSharingProfile(false);
     if (result === 'shared') {

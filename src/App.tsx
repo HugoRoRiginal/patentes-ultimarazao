@@ -509,22 +509,22 @@ export default function App() {
       </header>
 
       {/* Mobile Compact Header */}
-      <header className="lg:hidden sticky top-0 z-30 border-b border-[#74b4ed]/35 bg-[var(--md-surface)]/88 backdrop-blur-lg shadow-[0_4px_18px_rgba(10,22,36,0.28)]">
-        <div
-          className="h-14 px-3 sm:px-4 flex items-center justify-between gap-2"
-          style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
-        >
-          <span className="text-xs sm:text-sm font-bold tracking-tight text-[var(--md-on-surface)] truncate min-w-0 flex-1">
+      <header
+        className="lg:hidden sticky top-0 z-30 border-b border-[#74b4ed]/35 bg-[var(--md-surface)]/88 backdrop-blur-lg shadow-[0_4px_18px_rgba(10,22,36,0.28)]"
+        style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
+      >
+        <div className="relative h-14 px-3 sm:px-4 flex items-center justify-between gap-2">
+          <span className="text-xs sm:text-sm font-bold tracking-tight text-[var(--md-on-surface)] truncate min-w-0 max-w-[28vw] sm:max-w-[34vw]">
             {mobileHeaderTitle}
           </span>
-          <div className="inline-flex items-center justify-center gap-1 sm:gap-1.5 shrink-0 px-1">
+          <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex items-center justify-center gap-1 sm:gap-1.5">
             <SkullBrandIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#f2cc4d] shrink-0" />
-            <span className="text-[9.5px] sm:text-[11px] font-bold tracking-tight text-[#f2cc4d] leading-tight text-center uppercase max-w-[92px] sm:max-w-none sm:whitespace-nowrap">
+            <span className="text-[9px] sm:text-[11px] font-bold tracking-tight text-[#f2cc4d] leading-[1.08] text-center uppercase max-w-[92px] sm:max-w-none sm:whitespace-nowrap">
               Grupo Operações Especiais
             </span>
             <SkullBrandIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#f2cc4d] shrink-0" />
           </div>
-          <div className="flex items-center justify-end gap-1.5 shrink-0 sm:flex-1">
+          <div className="flex items-center justify-end gap-1.5 shrink-0">
             <LanguageSelector variant="compact" />
             <PWAInstallButton variant="compact" />
           </div>
@@ -547,7 +547,7 @@ export default function App() {
       </div>
 
       {/* Main Content */}
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-11 sm:pt-12 pb-28 lg:pb-12">
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-12 pb-28 lg:pb-12">
         {/* Sub-tab switchers for consolidated primary tabs */}
         {(activeTab === 'explore' || activeTab === 'compare') && (
           <div className="mb-5 flex justify-center sm:justify-start">

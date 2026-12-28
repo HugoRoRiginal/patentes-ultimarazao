@@ -657,11 +657,13 @@ export const PollsView: React.FC = () => {
         })}
       </div>
 
-      {/* Live 7-day Visits Dashboard */}
-      <VisitsDashboardCard />
-
-      {/* Community Link Clicks Analytics */}
-      <LinkClicksCard />
+      {/* Live 7-day Visits Dashboard & Community Link Clicks (Admin only) */}
+      {isAdmin && (
+        <>
+          <VisitsDashboardCard />
+          <LinkClicksCard />
+        </>
+      )}
 
       {/* Admin Management Panel (minimizable, discreet at the bottom) */}
       <CollapsibleCard

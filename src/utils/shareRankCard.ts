@@ -1,6 +1,37 @@
 import type { Rank } from '../types/ranks';
 import { FORCE_MAP } from '../data/forces';
 import { getFormOfAddress } from '../data/protocol';
+import type { AppLanguage } from '../i18n/translations';
+import { localizeForce, localizeSubCategory } from '../i18n/contentTranslations';
+
+const RANK_CARD_COPY: Record<
+  AppLanguage,
+  {
+    subtitle: string;
+    formOfAddress: string;
+    footerDisclaimer: string;
+    footerTag: string;
+  }
+> = {
+  pt: {
+    subtitle: 'Ficha de Patente · 11 Países · 41 Estruturas',
+    formOfAddress: 'TRATAMENTO HABITUAL',
+    footerDisclaimer: 'Projeto informativo e independente',
+    footerTag: 'POSTOSPT · GUIA OFFLINE',
+  },
+  en: {
+    subtitle: 'Rank Sheet · 11 Countries · 41 Structures',
+    formOfAddress: 'FORM OF ADDRESS',
+    footerDisclaimer: 'Independent educational project',
+    footerTag: 'POSTOSPT · OFFLINE GUIDE',
+  },
+  es: {
+    subtitle: 'Ficha de Rango · 11 Países · 41 Estructuras',
+    formOfAddress: 'TRATO HABITUAL',
+    footerDisclaimer: 'Proyecto informativo e independiente',
+    footerTag: 'POSTOSPT · GUÍA OFFLINE',
+  },
+};
 
 function loadImage(src: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
@@ -79,8 +110,10 @@ async function svgElementToImage(svgEl: SVGSVGElement): Promise<HTMLImageElement
 
 export async function generateRankCardBlob(
   rank: Rank,
-  insigniaSvgEl: SVGSVGElement | null
+  insigniaSvgEl: SVGSVGElement | null,
+  lang: AppLanguage = 'pt'
 ): Promise<Blob | null> {
+  const copy = RANK_CARD_COPY[lang];
   const W = 1080;
   const H = 1920;
   const canvas = document.createElement('canvas');
@@ -90,16 +123,17 @@ export async function generateRankCardBlob(
   if (!ctx) return null;
 
   const force = FORCE_MAP[rank.forceId];
+  const locForce = localizeForce(force.id, lang, force);
 
-  // Base background
-  ctx.fillStyle = '#0e130e';
+  // Base background (steel-blue)
+  ctx.fillStyle = '#1d3954';
   ctx.fillRect(0, 0, W, H);
 
   // Subtle cover photo in background
   const cover = await loadImage('/assets/aistudio/photo_2026-12-26_18-30-23_00d8798b.jpg');
   if (cover) {
     ctx.save();
-    ctx.globalAlpha = 0.28;
+    ctx.globalAlpha = 0.30;
     const scale = Math.max(W / cover.width, H / cover.height);
     const dw = cover.width * scale;
     const dh = cover.height * scale;
@@ -107,57 +141,57 @@ export async function generateRankCardBlob(
     ctx.restore();
   }
 
-  // Dark gradient veil
+  // Steel-blue gradient veil
   const grad = ctx.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, 'rgba(14,19,14,0.90)');
-  grad.addColorStop(0.35, 'rgba(14,19,14,0.68)');
-  grad.addColorStop(0.7, 'rgba(14,19,14,0.90)');
-  grad.addColorStop(1, 'rgba(11,14,11,0.98)');
+  grad.addColorStop(0, 'rgba(20,38,54,0.88)');
+  grad.addColorStop(0.35, 'rgba(38,73,107,0.58)');
+  grad.addColorStop(0.7, 'rgba(20,38,54,0.88)');
+  grad.addColorStop(1, 'rgba(14,28,40,0.98)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
 
   // Gold accent border frame
-  ctx.strokeStyle = 'rgba(212,175,90,0.45)';
+  ctx.strokeStyle = 'rgba(245,208,78,0.48)';
   ctx.lineWidth = 4;
   drawRoundedRect(ctx, 58, 58, W - 116, H - 116, 48);
   ctx.stroke();
 
   // Header branding
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#D4AF5A';
+  ctx.fillStyle = '#f5d04e';
   ctx.font = '700 42px "Plus Jakarta Sans", system-ui, sans-serif';
   ctx.fillText('POSTOSPT', W / 2, 185);
 
-  ctx.fillStyle = '#C9D0C4';
+  ctx.fillStyle = '#d2e3f3';
   ctx.font = '500 28px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText('Ficha de Patente · Guia das Forças Portuguesas', W / 2, 238);
+  ctx.fillText(copy.subtitle, W / 2, 238);
 
   // Force label pill-frame
-  const forceText = `${force.shortName.toUpperCase()} · ${force.categoryLabels[rank.category].toUpperCase()}`;
+  const forceText = `${force.shortName.toUpperCase()} · ${locForce.categoryLabels[rank.category].toUpperCase()}`;
   ctx.font = '700 25px "JetBrains Mono", monospace';
   const badgeW = Math.min(W - 180, Math.max(380, ctx.measureText(forceText).width + 72));
   drawRoundedRect(ctx, (W - badgeW) / 2, 300, badgeW, 66, 33);
-  ctx.fillStyle = 'rgba(54, 61, 38, 0.92)';
+  ctx.fillStyle = 'rgba(39, 66, 91, 0.94)';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(212,175,90,0.55)';
+  ctx.strokeStyle = 'rgba(245,208,78,0.6)';
   ctx.lineWidth = 2;
   ctx.stroke();
-  ctx.fillStyle = '#EFE3B8';
+  ctx.fillStyle = '#fff3c4';
   ctx.fillText(forceText, W / 2, 342);
 
   // Central card with insignia
   drawRoundedRect(ctx, 106, 415, W - 212, 1080, 48);
-  ctx.fillStyle = 'rgba(23, 28, 22, 0.90)';
+  ctx.fillStyle = 'rgba(20, 38, 54, 0.90)';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.strokeStyle = 'rgba(116,180,237,0.32)';
   ctx.lineWidth = 2;
   ctx.stroke();
 
   // Insignia frame
   drawRoundedRect(ctx, (W - 430) / 2, 475, 430, 500, 36);
-  ctx.fillStyle = 'rgba(14, 18, 13, 0.92)';
+  ctx.fillStyle = 'rgba(14, 28, 40, 0.92)';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(212,175,90,0.22)';
+  ctx.strokeStyle = 'rgba(245,208,78,0.28)';
   ctx.lineWidth = 2;
   ctx.stroke();
 
@@ -180,11 +214,12 @@ export async function generateRankCardBlob(
   }
 
   // NATO code & subcategory
-  ctx.fillStyle = '#D4AF5A';
+  ctx.fillStyle = '#f5d04e';
   ctx.font = '700 32px "JetBrains Mono", monospace';
+  const subCat = localizeSubCategory(rank.subCategory, lang);
   const metaLine = rank.natoCode
-    ? `${rank.natoCode}  ·  ${rank.subCategory}`
-    : `Civil / SCOS  ·  ${rank.subCategory}`;
+    ? `${rank.natoCode}  ·  ${subCat}`
+    : `Civil / SCOS  ·  ${subCat}`;
   ctx.fillText(metaLine, W / 2, y + 18);
 
   // Divider
@@ -197,16 +232,16 @@ export async function generateRankCardBlob(
   ctx.stroke();
 
   // Form of Address
-  ctx.fillStyle = '#AEB5A8';
+  ctx.fillStyle = '#b9d2ea';
   ctx.font = '500 24px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText('TRATAMENTO HABITUAL', W / 2, dividerY + 52);
+  ctx.fillText(copy.formOfAddress, W / 2, dividerY + 52);
 
-  ctx.fillStyle = '#ECEEE8';
+  ctx.fillStyle = '#f5f9fe';
   ctx.font = '700 36px "Plus Jakarta Sans", system-ui, sans-serif';
   ctx.fillText(getFormOfAddress(rank), W / 2, dividerY + 104);
 
   // Short description
-  ctx.fillStyle = '#C9D0C4';
+  ctx.fillStyle = '#d2e3f3';
   ctx.font = '400 29px "Plus Jakarta Sans", system-ui, sans-serif';
   const descLines = wrapText(ctx, rank.roleSummary, W - 300, 3);
   let dy = dividerY + 170;
@@ -216,14 +251,14 @@ export async function generateRankCardBlob(
   }
 
   // Footer
-  ctx.fillStyle = '#AEB5A8';
+  ctx.fillStyle = '#b9d2ea';
   ctx.font = '500 27px "Plus Jakarta Sans", system-ui, sans-serif';
   ctx.fillText(force.name, W / 2, 1615);
-  ctx.fillText('Projeto informativo e independente', W / 2, 1662);
+  ctx.fillText(copy.footerDisclaimer, W / 2, 1662);
 
-  ctx.fillStyle = 'rgba(212,175,90,0.85)';
+  ctx.fillStyle = 'rgba(245,208,78,0.88)';
   ctx.font = '600 24px "JetBrains Mono", monospace';
-  ctx.fillText('POSTOSPT · GUIA OFFLINE', W / 2, 1775);
+  ctx.fillText(copy.footerTag, W / 2, 1775);
 
   return new Promise((resolve) => {
     canvas.toBlob((blob) => resolve(blob), 'image/png', 0.94);
@@ -232,10 +267,11 @@ export async function generateRankCardBlob(
 
 export async function shareOrDownloadRankCard(
   rank: Rank,
-  insigniaSvgEl: SVGSVGElement | null
+  insigniaSvgEl: SVGSVGElement | null,
+  lang: AppLanguage = 'pt'
 ): Promise<'shared' | 'downloaded' | 'error'> {
   try {
-    const blob = await generateRankCardBlob(rank, insigniaSvgEl);
+    const blob = await generateRankCardBlob(rank, insigniaSvgEl, lang);
     if (!blob) return 'error';
     const fileName = `postospt-ficha-${rank.id}.png`;
     const file = new File([blob], fileName, { type: 'image/png' });

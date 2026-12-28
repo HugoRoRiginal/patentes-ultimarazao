@@ -47,6 +47,7 @@ export const CompareView: React.FC<CompareViewProps> = ({ onOpenRank }) => {
     const result = await shareOrDownloadCompareCard({
       forceIds: selectedForces,
       categoryFilter,
+      lang,
     });
     setSharing(false);
     if (result === 'shared') {

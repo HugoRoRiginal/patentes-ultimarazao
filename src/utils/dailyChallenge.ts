@@ -1,6 +1,7 @@
 import type { Rank } from '../types/ranks';
 import { FORCE_MAP } from '../data/forces';
 import { RANKS } from '../data/ranks';
+import type { AppLanguage } from '../i18n/translations';
 
 export interface DailyChallenge {
   dateKey: string;
@@ -50,7 +51,10 @@ function seededShuffle<T>(arr: T[], rng: () => number): T[] {
   return copy;
 }
 
-export function getDailyChallenge(dateKey: string = getLocalDateKey()): DailyChallenge {
+export function getDailyChallenge(
+  dateKey: string = getLocalDateKey(),
+  lang: AppLanguage = 'pt'
+): DailyChallenge {
   const rng = createRng(hashDateKey(`postospt-daily:${dateKey}`));
   const targetIdx = Math.floor(rng() * RANKS.length);
   const target = RANKS[targetIdx];
@@ -58,12 +62,15 @@ export function getDailyChallenge(dateKey: string = getLocalDateKey()): DailyCha
   const sameForce = RANKS.filter((r) => r.forceId === target.forceId && r.id !== target.id);
   const distractors = seededShuffle(sameForce, rng).slice(0, 3);
   const options = seededShuffle([target, ...distractors], rng);
+  const forceShort = FORCE_MAP[target.forceId].shortName;
+  const labelPrefix =
+    lang === 'en' ? 'Daily Challenge' : lang === 'es' ? 'Reto diario' : 'Desafio do dia';
 
   return {
     dateKey,
     target,
     options,
-    promptLabel: `Desafio do dia · ${FORCE_MAP[target.forceId].shortName}`,
+    promptLabel: `${labelPrefix} · ${forceShort}`,
     explanation: `${target.name}${target.natoCode ? ` (${target.natoCode})` : ''} — ${target.roleSummary}`,
   };
 }
