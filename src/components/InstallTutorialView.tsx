@@ -228,9 +228,13 @@ const FAQ_ITEMS: Array<{ qKey: TranslationKey; aKey: TranslationKey }> = [
 
 interface InstallTutorialViewProps {
   onOpenExplore?: () => void;
+  onOpenTour?: () => void;
 }
 
-export const InstallTutorialView: React.FC<InstallTutorialViewProps> = ({ onOpenExplore }) => {
+export const InstallTutorialView: React.FC<InstallTutorialViewProps> = ({
+  onOpenExplore,
+  onOpenTour,
+}) => {
   const { t, lang } = useI18n();
   const [platform, setPlatform] = useState<Platform>(getInitialPlatform);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
@@ -291,16 +295,30 @@ export const InstallTutorialView: React.FC<InstallTutorialViewProps> = ({ onOpen
             </button>
           </div>
 
-          {onOpenExplore && (
-            <button
-              type="button"
-              onClick={onOpenExplore}
-              className="min-h-[44px] px-4 rounded-2xl border border-[#f2cc4d]/60 bg-[#f2cc4d]/12 hover:bg-[#f2cc4d]/20 text-[#f2cc4d] text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer"
-            >
-              <span>{exploreLabel}</span>
-              <ArrowRight className="w-4 h-4 shrink-0" />
-            </button>
-          )}
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {onOpenTour && (
+              <button
+                type="button"
+                onClick={onOpenTour}
+                className="min-h-[44px] px-4 rounded-2xl border border-[#74b4ed]/50 bg-[var(--md-surface-container-high)] hover:brightness-110 text-[#f5f9fe] text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer"
+              >
+                <Compass className="w-4 h-4 text-[#f5d04e] shrink-0" />
+                <span>
+                  {lang === 'en' ? 'App tour' : lang === 'es' ? 'Tour de la app' : 'Tour da App'}
+                </span>
+              </button>
+            )}
+            {onOpenExplore && (
+              <button
+                type="button"
+                onClick={onOpenExplore}
+                className="min-h-[44px] px-4 rounded-2xl border border-[#f2cc4d]/60 bg-[#f2cc4d]/12 hover:bg-[#f2cc4d]/20 text-[#f2cc4d] text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer"
+              >
+                <span>{exploreLabel}</span>
+                <ArrowRight className="w-4 h-4 shrink-0" />
+              </button>
+            )}
+          </div>
         </div>
 
         <InstallCounterCard compact />

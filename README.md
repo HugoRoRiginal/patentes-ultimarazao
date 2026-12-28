@@ -35,7 +35,7 @@ Aplicação web progressiva (**PWA offline-first**) para consulta de patentes, i
 - **Glossário OTAN, Unidades Especiais & Protocolo:** tabelas `OF / WO / OR`, siglas das 41 estruturas, mini-guia de **32 unidades especiais** e formas de tratamento/precedência.
 - **Quiz e Estudo:** Desafio do dia, Insígnia → Posto, Equivalências, «Qual é o superior?», Morte Súbita, Contra-Relógio (60s), Flashcards, Favoritos, Pontos fracos e partilha de resultado.
 - **Ferramentas (12 módulos):** **Onde Estou?** (também acessível em qualquer aba pelo botão GPS no topo, com WGS84, DMS e UTM), **Radar GPS** em tempo real (Google Maps, salas privadas de 8 caracteres, distância e azimute em mils OTAN), Calculadora PAF, Simulador de Barretes, Kit de Terreno (NATO, Morse, WGS84/UTM), Ótica (MOA/MRAD), Dicionário de Siglas, Guia de Boinas & Cursos, Toques de Clarim, Estudo para Concursos, Checklist de Concursos e Pack da Comunidade.
-- **Perfil, Sondagens & PWA:** progressão de 13 níveis, 9 conquistas, backup local sem conta, sondagens comunitárias anónimas e funcionamento completo offline.
+- **Perfil, Sondagens & PWA:** progressão de 13 níveis, 9 conquistas, backup local sem conta, sondagens comunitárias anónimas, **tour interativo de boas-vindas (10 passos, PT/EN/ES)** na primeira visita e funcionamento offline.
 
 ---
 

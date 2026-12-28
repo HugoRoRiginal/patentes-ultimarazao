@@ -29,6 +29,7 @@ import type { TranslationKey } from '../i18n/translations';
 interface AboutViewProps {
   onNavigate: (tab: AppTab) => void;
   onOpenGlossary: () => void;
+  onOpenTour?: () => void;
 }
 
 const APP_PILLARS: Array<{
@@ -82,7 +83,11 @@ const APP_PILLARS: Array<{
   },
 ];
 
-export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onOpenGlossary }) => {
+export const AboutView: React.FC<AboutViewProps> = ({
+  onNavigate,
+  onOpenGlossary,
+  onOpenTour,
+}) => {
   const { t, lang, countryName, natureLabel } = useI18n();
   const [linkCopied, setLinkCopied] = useState(false);
   const goeLink = COMMUNITY_LINKS.find((item) => item.id === 'goe');
@@ -159,6 +164,23 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onOpenGlossary
             {t('about.body')}
           </p>
         </CollapsibleCard>
+
+        {onOpenTour && (
+          <button
+            type="button"
+            onClick={onOpenTour}
+            className="self-start min-h-[38px] px-4 rounded-xl bg-[var(--md-surface-container-high)] hover:brightness-110 border border-[#74b4ed]/45 text-xs font-bold text-[#f5d04e] inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>
+              {lang === 'en'
+                ? 'Replay app tour'
+                : lang === 'es'
+                  ? 'Ver recorrido de la app'
+                  : 'Rever Tour da App'}
+            </span>
+          </button>
+        )}
       </section>
 
       {/* Live Anonymous Install Counter (directly below Purpose / Hero card) */}

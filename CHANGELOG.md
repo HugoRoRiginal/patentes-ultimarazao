@@ -4,8 +4,9 @@ Todas as alterações e novidades da aplicação **PostosPT** (Guia Interativo d
 
 ---
 
-## v3.5.0 — Radar GPS, «Onde Estou?» e Visual Azul-aço mais claro
+## v3.5.0 — Radar GPS, «Onde Estou?», Tour de Boas-vindas e Azul-aço mais claro
 
+- **Tour interativo de boas-vindas (10 passos, PT/EN/ES):** abre automaticamente na primeira visita e percorre todas as opções da aplicação, com atalhos diretos e botões para rever em **Tutorial** e **Sobre**.
 - **Visual Azul-aço mais claro:** paleta revista para um tom mais luminoso e legível (`#26496B` / `#335F88` / `#74B4ED`) em toda a aplicação, barra tática, modais, cartões de partilha e manifesto PWA.
 - **«Onde Estou?» sempre acessível:** novo botão **GPS** na barra tática do topo (em qualquer aba) e separador próprio em **Ferramentas** — abre o mapa exatamente onde te encontras (sem conta nem sala), com coordenadas `WGS84`, `DMS` e `UTM`, precisão, altitude e partilha rápida.
 - **Radar GPS em tempo real:** novo módulo em **Ferramentas** com mapa interativo Google Maps (Satélite, Mapa e Terreno), marcadores táticos por indicativo e painel de equipa.

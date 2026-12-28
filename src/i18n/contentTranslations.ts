@@ -1238,8 +1238,9 @@ export function localizeChangelogEntries(
   const overrides: Record<string, LocalizedPair<{ title: string; highlights: string[] }>> = {
     '3.5.0': {
       en: {
-        title: 'GPS Radar, "Where Am I?" & Lighter Tactical Blue UI',
+        title: 'GPS Radar, "Where Am I?", Welcome Tour & Lighter Blue UI',
         highlights: [
+          '🧭 New 10-step interactive welcome tour (PT/EN/ES) shown automatically on first visit, covering every feature with direct jump links and replay buttons in Tutorial and About.',
           '🎨 Updated steel-blue theme to a brighter, lighter tone (#26496B / #335F88 / #74B4ED) across the app, top bar, modals, share cards, and PWA manifest.',
           '📍 New "Where Am I?" option always available in the top tactical bar and Tools — opens the map right where you are (no account or room needed) with WGS84, DMS, and UTM coordinates.',
           '📡 New "Radar GPS" module in Tools to track your squad live on Google Maps (Satellite, Map, and Terrain).',
@@ -1250,8 +1251,9 @@ export function localizeChangelogEntries(
         ],
       },
       es: {
-        title: 'Radar GPS, «¿Dónde Estoy?» y Azul Táctico Más Claro',
+        title: 'Radar GPS, «¿Dónde Estoy?», Tour Inicial y Azul Más Claro',
         highlights: [
+          '🧭 Nuevo recorrido interactivo de bienvenida (10 pasos en PT/EN/ES) en la primera visita, con todas las funciones, accesos directos y botón para repetirlo en Tutorial y Acerca de.',
           '🎨 Tema azul acero actualizado a un tono más claro y luminoso (#26496B / #335F88 / #74B4ED) en toda la interfaz, barra superior, modales, tarjetas y manifiesto PWA.',
           '📍 Nueva opción «¿Dónde Estoy?» siempre accesible en la barra táctica superior y en Herramientas — abre el mapa donde te encuentras (sin cuenta ni sala) con coordenadas WGS84, DMS y UTM.',
           '📡 Nuevo módulo «Radar GPS» en Herramientas para seguir a tu equipo en tiempo real sobre Google Maps (Satélite, Mapa y Terreno).',

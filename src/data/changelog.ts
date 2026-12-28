@@ -16,8 +16,9 @@ export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
     version: '3.5.0',
     dateLabel: 'Atualização atual',
-    title: 'Radar GPS, «Onde Estou?» e Visual Azul-aço mais claro',
+    title: 'Radar GPS, «Onde Estou?», Tour de Boas-vindas e Azul-aço mais claro',
     highlights: [
+      '🧭 Novo tour interativo de boas-vindas (10 passos em PT/EN/ES) que abre automaticamente na primeira visita e percorre todas as opções da app, com atalhos diretos e botões «Tour da App» / «Rever Tour da App» em Tutorial e Sobre.',
       '🎨 Paleta Azul-aço atualizada para um tom mais claro e luminoso (#26496B / #335F88 / #74B4ED) em toda a interface, barra tática, modais, cartões de partilha e manifesto PWA.',
       '📍 Nova opção «Onde Estou?» sempre acessível na barra tática do topo e em Ferramentas — abre o mapa exatamente onde te encontras (sem conta nem sala), com coordenadas WGS84, DMS e UTM, precisão, altitude e partilha rápida.',
       '📡 Novo módulo «Radar GPS» em Ferramentas para acompanhar a localização da tua equipa em tempo real sobre Google Maps (Satélite, Mapa e Terreno).',

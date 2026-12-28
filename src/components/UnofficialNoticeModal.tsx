@@ -71,10 +71,12 @@ function shouldShowOnLoad(): boolean {
 
 interface UnofficialNoticeModalProps {
   onOpenPack?: () => void;
+  suppressed?: boolean;
 }
 
 export const UnofficialNoticeModal: React.FC<UnofficialNoticeModalProps> = ({
   onOpenPack,
+  suppressed = false,
 }) => {
   const { lang } = useI18n();
   const legal = LEGAL_COPY[lang];
@@ -96,7 +98,7 @@ export const UnofficialNoticeModal: React.FC<UnofficialNoticeModalProps> = ({
   };
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || suppressed) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') handleClose();
     };
@@ -104,7 +106,7 @@ export const UnofficialNoticeModal: React.FC<UnofficialNoticeModalProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   });
 
-  if (!open) return null;
+  if (!open || suppressed) return null;
 
   return (
     <div

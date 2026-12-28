@@ -38,6 +38,10 @@ import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { UpdateToast } from './components/UpdateToast';
 import { UnofficialNoticeModal } from './components/UnofficialNoticeModal';
+import {
+  OnboardingTourModal,
+  shouldOpenOnboardingOnLoad,
+} from './components/OnboardingTourModal';
 import { LanguageSelector } from './components/LanguageSelector';
 import { MiniCompass } from './components/MiniCompass';
 import { MiniStepCounter } from './components/MiniStepCounter';
@@ -186,6 +190,7 @@ export default function App() {
     return new URLSearchParams(window.location.search).get('room');
   });
   const [gmpQuotaExceeded, setGmpQuotaExceeded] = useState(false);
+  const [onboardingOpen, setOnboardingOpen] = useState<boolean>(shouldOpenOnboardingOnLoad);
   const [hasUpdateReady, setHasUpdateReady] = useState(
     () => getUpdateState().status === 'update-ready'
   );
@@ -593,13 +598,17 @@ export default function App() {
         {activeTab === 'community' && <CommunityView />}
 
         {activeTab === 'tutorial' && (
-          <InstallTutorialView onOpenExplore={() => handleSelectTab('explore')} />
+          <InstallTutorialView
+            onOpenExplore={() => handleSelectTab('explore')}
+            onOpenTour={() => setOnboardingOpen(true)}
+          />
         )}
 
         {activeTab === 'about' && (
           <AboutView
             onNavigate={handleSelectTab}
             onOpenGlossary={() => setGlossaryOpen(true)}
+            onOpenTour={() => setOnboardingOpen(true)}
           />
         )}
       </main>
@@ -699,7 +708,25 @@ export default function App() {
 
       <GlossarySheet open={glossaryOpen} onClose={() => setGlossaryOpen(false)} />
       <UpdateToast />
+      <OnboardingTourModal
+        open={onboardingOpen}
+        onClose={() => {
+          try {
+            window.sessionStorage.setItem('postospt:notice-dismissed-session', '1');
+          } catch {
+            // ignore storage errors
+          }
+          setOnboardingOpen(false);
+        }}
+        onNavigate={(tab, tool) => {
+          if (tool) {
+            setRequestedTool({ id: tool, nonce: Date.now() });
+          }
+          handleSelectTab(tab);
+        }}
+      />
       <UnofficialNoticeModal
+        suppressed={onboardingOpen}
         onOpenPack={() => {
           setRequestedTool({ id: 'pack', nonce: Date.now() });
           handleSelectTab('tools');
