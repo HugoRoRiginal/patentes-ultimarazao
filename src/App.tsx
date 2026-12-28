@@ -55,6 +55,7 @@ import {
 import { initInstallTracking, isRunningInstalled } from './services/installTracker';
 import { initVisitTracking } from './services/visitTracker';
 import { getUpdateState, subscribeUpdateState } from './services/pwaUpdate';
+import { useSwipeTabNavigation } from './hooks/useGestures';
 
 const STORAGE_PROGRESS_KEY = 'postospt:progress';
 
@@ -379,6 +380,18 @@ export default function App() {
     setFeedbackPrefs(next);
   }, []);
 
+  const { swipeDir, swipeHandlers } = useSwipeTabNavigation({
+    activeTab,
+    onSelectTab: handleSelectTab,
+    enabled:
+      feedbackPrefs.gesturesEnabled &&
+      !openRank &&
+      !glossaryOpen &&
+      !onboardingOpen &&
+      !navUpdateOpen,
+    hapticsEnabled: feedbackPrefs.hapticsEnabled,
+  });
+
   const currentNavItem = NAV_ITEMS.find((n) => n.id === tabToPrimary(activeTab)) ?? NAV_ITEMS[0];
   const mobileHeaderTitle =
     activeTab === 'compare'
@@ -547,7 +560,16 @@ export default function App() {
       </div>
 
       {/* Main Content */}
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-14 sm:pt-14 pb-28 lg:pb-12">
+      <main
+        {...swipeHandlers}
+        className={`flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-14 sm:pt-14 pb-28 lg:pb-12 ${
+          swipeDir === 'left'
+            ? 'animate-swipe-left'
+            : swipeDir === 'right'
+              ? 'animate-swipe-right'
+              : ''
+        }`}
+      >
         {/* Sub-tab switchers for consolidated primary tabs */}
         {(activeTab === 'explore' || activeTab === 'compare') && (
           <div className="mb-5 flex justify-center sm:justify-start">
@@ -797,9 +819,16 @@ export default function App() {
         onClose={() => setOpenRank(null)}
         onToggleFavorite={handleToggleFavorite}
         onSelectRank={setOpenRank}
+        gesturesEnabled={feedbackPrefs.gesturesEnabled}
+        hapticsEnabled={feedbackPrefs.hapticsEnabled}
       />
 
-      <GlossarySheet open={glossaryOpen} onClose={() => setGlossaryOpen(false)} />
+      <GlossarySheet
+        open={glossaryOpen}
+        onClose={() => setGlossaryOpen(false)}
+        gesturesEnabled={feedbackPrefs.gesturesEnabled}
+        hapticsEnabled={feedbackPrefs.hapticsEnabled}
+      />
       <UpdateToast />
       <OnboardingTourModal
         open={onboardingOpen}

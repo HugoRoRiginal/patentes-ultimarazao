@@ -15,6 +15,7 @@ import { getFormOfAddress } from '../data/protocol';
 import { shareOrDownloadRankCard } from '../utils/shareRankCard';
 import { RankInsignia } from './RankInsignia';
 import { useI18n } from '../i18n/I18nContext';
+import { useHorizontalSwipe, useSwipeDownDismiss } from '../hooks/useGestures';
 import {
   RANK_DESC_LANG_NOTE,
   localizeForce,
@@ -28,6 +29,8 @@ interface RankDetailSheetProps {
   onClose: () => void;
   onToggleFavorite: (rankId: string) => void;
   onSelectRank: (rank: Rank) => void;
+  gesturesEnabled?: boolean;
+  hapticsEnabled?: boolean;
 }
 
 export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
@@ -36,6 +39,8 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
   onClose,
   onToggleFavorite,
   onSelectRank,
+  gesturesEnabled = true,
+  hapticsEnabled = true,
 }) => {
   const { t, lang, natureLabel } = useI18n();
   const [fullscreenOpen, setFullscreenOpen] = useState(false);
@@ -63,15 +68,29 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
     return () => window.removeEventListener('keydown', handleKey);
   }, [rank, fullscreenOpen, onClose]);
 
+  const siblings = rank ? getRanksByForce(rank.forceId) : [];
+  const idx = rank ? siblings.findIndex((r) => r.id === rank.id) : -1;
+  const higherRank = idx > 0 ? siblings[idx - 1] : null;
+  const lowerRank = idx >= 0 && idx < siblings.length - 1 ? siblings[idx + 1] : null;
+
+  const { dragOffsetY, isDragging, dragHandlers } = useSwipeDownDismiss({
+    onDismiss: onClose,
+    enabled: Boolean(rank) && gesturesEnabled && !fullscreenOpen,
+    hapticsEnabled,
+  });
+
+  const insigniaSwipe = useHorizontalSwipe({
+    onSwipeLeft: lowerRank ? () => onSelectRank(lowerRank) : undefined,
+    onSwipeRight: higherRank ? () => onSelectRank(higherRank) : undefined,
+    enabled: Boolean(rank) && gesturesEnabled && !fullscreenOpen,
+    hapticsEnabled,
+  });
+
   if (!rank) return null;
 
   const force = FORCE_MAP[rank.forceId];
   const localizedForce = localizeForce(force.id, lang, force);
   const descLangNote = RANK_DESC_LANG_NOTE[lang];
-  const siblings = getRanksByForce(rank.forceId);
-  const idx = siblings.findIndex((r) => r.id === rank.id);
-  const higherRank = idx > 0 ? siblings[idx - 1] : null;
-  const lowerRank = idx >= 0 && idx < siblings.length - 1 ? siblings[idx + 1] : null;
   const equivalents = getEquivalentRanks(rank);
 
   const handleShareCard = async () => {
@@ -98,16 +117,29 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-h-[88dvh] lg:max-h-none lg:h-full lg:max-w-md bg-[var(--md-surface-container)] text-[var(--md-on-surface)] rounded-t-3xl lg:rounded-t-none lg:rounded-l-3xl shadow-2xl flex flex-col overflow-hidden"
+        className={`w-full max-h-[88dvh] lg:max-h-none lg:h-full lg:max-w-md bg-[var(--md-surface-container)] text-[var(--md-on-surface)] rounded-t-3xl lg:rounded-t-none lg:rounded-l-3xl shadow-2xl flex flex-col overflow-hidden ${
+          isDragging ? '' : 'transition-transform duration-200 ease-out'
+        }`}
+        style={
+          dragOffsetY > 0
+            ? { transform: `translate3d(0, ${dragOffsetY}px, 0)` }
+            : undefined
+        }
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Mobile drag handle */}
-        <div className="lg:hidden pt-3 pb-1 flex justify-center shrink-0">
-          <div className="w-10 h-1.5 rounded-full bg-[var(--md-outline)] opacity-50" />
+        {/* Mobile drag handle (swipe down to close) */}
+        <div
+          {...dragHandlers}
+          className="lg:hidden pt-3 pb-1 flex justify-center shrink-0 touch-none cursor-grab active:cursor-grabbing"
+        >
+          <div className="w-10 h-1.5 rounded-full bg-[var(--md-outline)] opacity-55" />
         </div>
 
         {/* Sheet Header */}
-        <div className="px-5 pt-3 lg:pt-5 pb-4 border-b border-[var(--md-outline-variant)] flex items-center justify-between gap-3 shrink-0">
+        <div
+          {...dragHandlers}
+          className="px-5 pt-3 lg:pt-5 pb-4 border-b border-[var(--md-outline-variant)] flex items-center justify-between gap-3 shrink-0 touch-none lg:touch-auto"
+        >
           <div className="min-w-0">
             <div className="text-xs text-[var(--md-on-surface-variant)] flex items-center gap-1.5 min-w-0">
               <span
@@ -158,8 +190,12 @@ export const RankDetailSheet: React.FC<RankDetailSheetProps> = ({
 
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto px-5 py-5 flex flex-col gap-6">
-          {/* Large Insignia Showcase */}
-          <div className="rounded-3xl bg-[var(--md-surface-container-low)] py-6 px-5 flex flex-col items-center justify-center gap-3">
+          {/* Large Insignia Showcase (swipe left/right to browse adjacent ranks) */}
+          <div
+            {...insigniaSwipe}
+            data-no-swipe="true"
+            className="rounded-3xl bg-[var(--md-surface-container-low)] py-6 px-5 flex flex-col items-center justify-center gap-3"
+          >
             <button
               type="button"
               onClick={() => setFullscreenOpen(true)}

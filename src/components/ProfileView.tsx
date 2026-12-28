@@ -7,6 +7,7 @@ import {
   Download,
   Flame,
   Globe,
+  Hand,
   Info,
   Medal,
   RotateCcw,
@@ -468,6 +469,46 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               }`}
             >
               {feedbackPrefs.hapticsEnabled ? t('profile.onF') : t('profile.off')}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={feedbackPrefs.gesturesEnabled}
+            onClick={() =>
+              onChangeFeedbackPrefs({
+                ...feedbackPrefs,
+                gesturesEnabled: !feedbackPrefs.gesturesEnabled,
+              })
+            }
+            className="sm:col-span-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] flex items-center justify-between gap-3 cursor-pointer text-left"
+          >
+            <span className="inline-flex items-center gap-2.5 min-w-0">
+              <Hand className="w-4 h-4 text-[var(--md-primary)] shrink-0" />
+              <span className="min-w-0">
+                <span className="block text-xs font-semibold text-[var(--md-on-surface)]">
+                  {lang === 'en'
+                    ? 'Touch gestures'
+                    : lang === 'es'
+                      ? 'Gestos táctiles'
+                      : 'Gestos tácteis'}
+                </span>
+                <span className="block text-[11px] text-[var(--md-on-surface-variant)] truncate">
+                  {lang === 'en'
+                    ? 'Swipe between tabs, browse ranks & pull down to close sheets'
+                    : lang === 'es'
+                      ? 'Desliza entre pestañas, patentes y cierra paneles hacia abajo'
+                      : 'Deslizar entre abas, ver patentes e puxar para fechar painéis'}
+                </span>
+              </span>
+            </span>
+            <span
+              className={`text-[11px] font-mono font-bold shrink-0 ${
+                feedbackPrefs.gesturesEnabled ? 'text-[var(--md-primary)]' : 'text-[var(--md-on-surface-variant)]'
+              }`}
+            >
+              {feedbackPrefs.gesturesEnabled ? t('profile.onM') : t('profile.off')}
             </span>
           </button>
         </div>

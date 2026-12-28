@@ -3,11 +3,13 @@ const PREFS_KEY = 'postospt:feedback-prefs';
 export interface FeedbackPrefs {
   soundEnabled: boolean;
   hapticsEnabled: boolean;
+  gesturesEnabled: boolean;
 }
 
 const DEFAULT_PREFS: FeedbackPrefs = {
   soundEnabled: false,
   hapticsEnabled: true,
+  gesturesEnabled: true,
 };
 
 let audioCtx: AudioContext | null = null;
@@ -41,6 +43,8 @@ export function loadFeedbackPrefs(): FeedbackPrefs {
       soundEnabled: typeof parsed.soundEnabled === 'boolean' ? parsed.soundEnabled : DEFAULT_PREFS.soundEnabled,
       hapticsEnabled:
         typeof parsed.hapticsEnabled === 'boolean' ? parsed.hapticsEnabled : DEFAULT_PREFS.hapticsEnabled,
+      gesturesEnabled:
+        typeof parsed.gesturesEnabled === 'boolean' ? parsed.gesturesEnabled : DEFAULT_PREFS.gesturesEnabled,
     };
   } catch {
     return DEFAULT_PREFS;
@@ -53,6 +57,17 @@ export function saveFeedbackPrefs(prefs: FeedbackPrefs): void {
     window.localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
   } catch {
     // Ignore storage quota errors
+  }
+}
+
+export function triggerGestureTick(hapticsEnabled: boolean): void {
+  if (!hapticsEnabled || typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') {
+    return;
+  }
+  try {
+    navigator.vibrate(10);
+  } catch {
+    // Ignore vibration errors
   }
 }
 

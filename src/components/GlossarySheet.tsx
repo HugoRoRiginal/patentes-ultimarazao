@@ -8,6 +8,7 @@ import {
 } from '../data/protocol';
 import { SPECIAL_UNITS } from '../data/specialUnits';
 import { useI18n } from '../i18n/I18nContext';
+import { useSwipeDownDismiss } from '../hooks/useGestures';
 import {
   localizeForce,
   NATO_OF_TRANSLATIONS,
@@ -19,11 +20,23 @@ import {
 interface GlossarySheetProps {
   open: boolean;
   onClose: () => void;
+  gesturesEnabled?: boolean;
+  hapticsEnabled?: boolean;
 }
 
-export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) => {
+export const GlossarySheet: React.FC<GlossarySheetProps> = ({
+  open,
+  onClose,
+  gesturesEnabled = true,
+  hapticsEnabled = true,
+}) => {
   const { t, lang, countryName, natureLabel } = useI18n();
   const [tab, setTab] = useState<'of' | 'or' | 'forces' | 'units' | 'protocol'>('of');
+  const { dragOffsetY, isDragging, dragHandlers } = useSwipeDownDismiss({
+    onDismiss: onClose,
+    enabled: open && gesturesEnabled,
+    hapticsEnabled,
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -45,10 +58,26 @@ export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) =
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl max-h-[86dvh] rounded-t-3xl lg:rounded-3xl bg-[var(--md-surface-container)] text-[var(--md-on-surface)] border border-[var(--md-outline-variant)] shadow-2xl flex flex-col overflow-hidden"
+        className={`w-full max-w-2xl max-h-[86dvh] rounded-t-3xl lg:rounded-3xl bg-[var(--md-surface-container)] text-[var(--md-on-surface)] border border-[var(--md-outline-variant)] shadow-2xl flex flex-col overflow-hidden ${
+          isDragging ? '' : 'transition-transform duration-200 ease-out'
+        }`}
+        style={
+          dragOffsetY > 0
+            ? { transform: `translate3d(0, ${dragOffsetY}px, 0)` }
+            : undefined
+        }
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-5 py-4 border-b border-[var(--md-outline-variant)] flex items-center justify-between gap-3 shrink-0">
+        <div
+          {...dragHandlers}
+          className="lg:hidden pt-3 pb-1 flex justify-center shrink-0 touch-none cursor-grab active:cursor-grabbing"
+        >
+          <div className="w-10 h-1.5 rounded-full bg-[var(--md-outline)] opacity-55" />
+        </div>
+        <div
+          {...dragHandlers}
+          className="px-5 py-3.5 lg:py-4 border-b border-[var(--md-outline-variant)] flex items-center justify-between gap-3 shrink-0 touch-none lg:touch-auto"
+        >
           <div className="flex items-center gap-2.5">
             <BookOpen className="w-5 h-5 text-[var(--md-primary)]" />
             <div>
