@@ -32,6 +32,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nContext';
+import { RadarGpsMiniGuide } from './RadarGpsMiniGuide';
 import {
   bearingDeg,
   createGpsRoom,
@@ -1547,6 +1548,7 @@ export const TeamGpsTool: React.FC<TeamGpsToolProps> = ({ initialRoomCode }) => 
           {complianceNotice}
         </div>
       )}
+      <RadarGpsMiniGuide />
     </div>
   );
 };
