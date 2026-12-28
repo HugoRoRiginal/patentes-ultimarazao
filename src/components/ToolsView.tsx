@@ -5,6 +5,7 @@ import {
   BookText,
   ClipboardCheck,
   Compass,
+  Crosshair,
   Gift,
   GraduationCap,
   Shield,
@@ -19,6 +20,7 @@ import { BeretsCoursesTool } from './tools/BeretsCoursesTool';
 import { BugleCallsTool } from './tools/BugleCallsTool';
 import { ExamPrepTool } from './tools/ExamPrepTool';
 import { ExamChecklistTool } from './tools/ExamChecklistTool';
+import { OpticsZeroTool } from './tools/OpticsZeroTool';
 import { CommunityPackTool } from './tools/CommunityPackTool';
 import type { UserProgress } from '../types/ranks';
 
@@ -26,6 +28,7 @@ export type ToolSectionId =
   | 'paf'
   | 'barretes'
   | 'terreno'
+  | 'otica'
   | 'siglas'
   | 'boinas'
   | 'toques'
@@ -41,6 +44,7 @@ const TOOL_TABS: Array<{
   { id: 'paf', label: 'Calculadora PAF', icon: Activity },
   { id: 'barretes', label: 'Barretes', icon: Award },
   { id: 'terreno', label: 'Kit Terreno', icon: Compass },
+  { id: 'otica', label: 'Ótica (MOA/MIL)', icon: Crosshair },
   { id: 'siglas', label: 'Siglas', icon: BookText },
   { id: 'boinas', label: 'Boinas & Cursos', icon: Shield },
   { id: 'toques', label: 'Toques & Bandeira', icon: Volume2 },
@@ -102,6 +106,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({ requestedTool, progress })
       {activeTool === 'paf' && <PafCalculatorTool />}
       {activeTool === 'barretes' && <RibbonRackTool />}
       {activeTool === 'terreno' && <FieldKitTool />}
+      {activeTool === 'otica' && <OpticsZeroTool />}
       {activeTool === 'siglas' && <AcronymsTool />}
       {activeTool === 'boinas' && <BeretsCoursesTool />}
       {activeTool === 'toques' && <BugleCallsTool />}

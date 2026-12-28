@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Gift, Info, X } from 'lucide-react';
+import { Footprints, Gift, Info, X } from 'lucide-react';
 import { useI18n } from '../i18n/I18nContext';
 import type { AppLanguage } from '../i18n/translations';
 import { LEGAL_COPY } from './AboutLegalSections';
@@ -16,6 +16,8 @@ const MODAL_COPY: Record<
     packTitle: string;
     packDesc: string;
     packCta: string;
+    stepsTitle: string;
+    stepsDesc: string;
   }
 > = {
   pt: {
@@ -26,6 +28,9 @@ const MODAL_COPY: Record<
     packDesc:
       'Há GIFs animados, stickers PNG e fundos de ecrã gratuitos (desbloqueados na app instalada). Encontra-os em: Ferramentas → Pack Comunidade.',
     packCta: 'Abrir Pack Comunidade',
+    stepsTitle: 'Dica: Contador de passos no topo',
+    stepsDesc:
+      'No Android ativa-se automaticamente quando o telemóvel tem sensor de movimento. No iPhone (ou para pausar), toca no ícone dos passos → «Ativar».',
   },
   en: {
     confirm: 'I understand',
@@ -35,6 +40,9 @@ const MODAL_COPY: Record<
     packDesc:
       'Animated GIFs, PNG stickers and vertical wallpapers (unlocked in the installed app). Find them in: Tools → Community Pack.',
     packCta: 'Open Community Pack',
+    stepsTitle: 'Tip: Top step counter',
+    stepsDesc:
+      'On Android it turns on automatically when a motion sensor is available. On iPhone (or to pause), tap the steps icon → "Start".',
   },
   es: {
     confirm: 'He leído y comprendo',
@@ -44,6 +52,9 @@ const MODAL_COPY: Record<
     packDesc:
       'Hay GIFs animados, stickers PNG y fondos de pantalla gratis (desbloqueados en la app instalada). Encuéntralos en: Herramientas → Pack Comunidad.',
     packCta: 'Abrir Pack Comunidad',
+    stepsTitle: 'Consejo: Contador de pasos',
+    stepsDesc:
+      'En Android se activa automáticamente si hay sensor de movimiento. En iPhone (o para pausar), toca el icono de pasos → "Activar".',
   },
 };
 
@@ -153,6 +164,17 @@ export const UnofficialNoticeModal: React.FC<UnofficialNoticeModalProps> = ({
                 {m.packCta} →
               </button>
             )}
+          </div>
+        </div>
+
+        {/* Step counter activation tip */}
+        <div className="rounded-2xl bg-[#142636] border border-[#5b9bd5]/35 p-3.5 flex items-start gap-3">
+          <span className="w-8 h-8 rounded-xl bg-[#5b9bd5]/15 border border-[#5b9bd5]/40 text-[#8cbeeb] flex items-center justify-center shrink-0 mt-0.5">
+            <Footprints className="w-4 h-4" />
+          </span>
+          <div className="min-w-0 flex-1 flex flex-col gap-1">
+            <p className="text-xs font-bold text-[#8cbeeb]">{m.stepsTitle}</p>
+            <p className="text-[11.5px] leading-snug text-[#d7e4f0]">{m.stepsDesc}</p>
           </div>
         </div>
 

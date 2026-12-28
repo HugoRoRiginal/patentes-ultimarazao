@@ -13,6 +13,7 @@ interface StoredSteps {
 }
 
 const STORAGE_KEY = 'postospt:steps-v1';
+const PAUSED_STORAGE_KEY = 'postospt:steps-paused-v1';
 
 const STEPS_COPY: Record<
   AppLanguage,
@@ -139,7 +140,15 @@ export const MiniStepCounter: React.FC = () => {
 
   const [steps, setSteps] = useState<number>(loadSteps);
   const [open, setOpen] = useState(false);
-  const [tracking, setTracking] = useState(false);
+  const [tracking, setTracking] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || !('DeviceMotionEvent' in window)) return false;
+    if (needsIOSMotionPermission()) return false;
+    try {
+      return window.localStorage.getItem(PAUSED_STORAGE_KEY) !== '1';
+    } catch {
+      return true;
+    }
+  });
   const [sensorStatus, setSensorStatus] = useState<
     'idle' | 'active' | 'denied' | 'unsupported'
   >(() => {
@@ -231,6 +240,11 @@ export const MiniStepCounter: React.FC = () => {
     if (tracking) {
       setTracking(false);
       setSensorStatus('idle');
+      try {
+        window.localStorage.setItem(PAUSED_STORAGE_KEY, '1');
+      } catch {
+        // Ignore storage errors
+      }
       return;
     }
 
@@ -253,6 +267,11 @@ export const MiniStepCounter: React.FC = () => {
       }
     }
 
+    try {
+      window.localStorage.removeItem(PAUSED_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
     setSensorStatus('active');
     setTracking(true);
   };

@@ -984,6 +984,32 @@ export function localizeChangelogEntries(
     },
   };
   const overrides: Record<string, LocalizedPair<{ title: string; highlights: string[] }>> = {
+    '3.3.0': {
+      en: {
+        title: 'Optics (MOA/MRAD), Exam Checklist, Pack Bonus Rewards, Polls & Auto Step Sensor',
+        highlights: [
+          '🎯 New offline «Optics (MOA / MRAD)» tool: interactive target, angular conversion and click calculation for elevation and windage (sport shooting, airsoft and legal optics).',
+          '✅ New offline «Exam Prep Checklist» in Tools for GNR, PSP and Armed Forces, with progress bar, personal reminders and local storage persistence.',
+          '🏆 Community Pack expanded with 4 bonus rewards unlocked by Quiz & Daily Challenge progress: «Bravo Zulu» (10/10), «Veterano» (50 correct), «Foco 7D» (7-day streak) stickers and «Insígnia de Honra» wallpaper (25 correct).',
+          '📊 Two new open community polls: next country/force to add and next GIF & Sticker phrases.',
+          '👟 Step counter now starts automatically on Android (when a motion sensor is present and not manually paused), with a quick tip for iPhone added to the initial notice modal.',
+          '🧭 Browser links open directly on the Android install guide with a quick «Explore Ranks» shortcut, the «Independent and Unofficial Project» notice starts expanded in About, and the G.O.E Facebook count is updated to 20,402 followers.',
+          '🔗 App copy, PWA manifest and link-share previews (`index.html`) synced to 313 ranks, 20 structures and 4 countries (Portugal, Brazil, Spain and United States).',
+        ],
+      },
+      es: {
+        title: 'Óptica (MOA/MRAD), Checklist de Oposiciones, Extras del Pack, Encuestas y Pasos Automáticos',
+        highlights: [
+          '🎯 Nueva herramienta offline «Óptica (MOA / MRAD)»: diana interactiva, conversión angular y cálculo de clics en elevación y deriva (tiro deportivo, airsoft y ópticas legales).',
+          '✅ Nueva «Checklist de Oposiciones» offline en Herramientas para GNR, PSP y Fuerzas Armadas, con barra de progreso, recordatorios personales y guardado local.',
+          '🏆 Pack de la Comunidad ampliado con 4 recompensas extra desbloqueadas con el progreso del Quiz y Desafío Diario: stickers «Bravo Zulu» (10/10), «Veterano» (50 aciertos), «Foco 7D» (racha de 7 días) y fondo «Insígnia de Honra» (25 aciertos).',
+          '📊 Dos nuevas encuestas comunitarias abiertas: próximo país/fuerza a añadir y próximas frases para GIFs y Stickers.',
+          '👟 El contador de pasos ahora se activa automáticamente en Android (si hay sensor y no está en pausa manual), con un consejo rápido para iPhone en el aviso inicial.',
+          '🧭 Los enlaces del navegador abren directamente la guía de Android con acceso rápido «Explorar Rangos», el aviso de proyecto independiente empieza expandido en Acerca de y la página G.O.E se actualiza a 20.402 seguidores.',
+          '🔗 Textos de la app, manifiesto PWA y vista previa al compartir (`index.html`) sincronizados con 313 rangos, 20 estructuras y 4 países (Portugal, Brasil, España y Estados Unidos).',
+        ],
+      },
+    },
     '3.2.0': {
       en: {
         title: 'United States (20 forces / 313 ranks), Tactical Bar, Community Pack & Minimizable UI',

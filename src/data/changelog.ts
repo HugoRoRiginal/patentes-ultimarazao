@@ -10,12 +10,26 @@ export interface FeatureDirectoryGroup {
   items: string[];
 }
 
-export const APP_VERSION = '3.2.0';
+export const APP_VERSION = '3.3.0';
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
-    version: '3.2.0',
+    version: '3.3.0',
     dateLabel: 'Atualização atual',
+    title: 'Ótica (MOA/MRAD), Checklist de Concursos, Bónus no Pack, Sondagens e Passos Automáticos',
+    highlights: [
+      '🎯 Nova ferramenta offline «Ótica (MOA / MRAD)»: alvo interativo, conversão angular e cálculo de cliques em elevação e deriva para tiro desportivo, airsoft e óticas legais.',
+      '✅ Nova «Checklist de Concursos» offline em Ferramentas para GNR, PSP e Forças Armadas, com barra de progresso, lembretes pessoais e gravação local no dispositivo.',
+      '🏆 Pack da Comunidade ampliado com 4 recompensas bónus desbloqueadas pelo progresso no Quiz e no Desafio do Dia: stickers animados «Bravo Zulu» (10/10), «Veterano» (50 acertos), «Foco 7D» (7 dias seguidos) e fundo «Insígnia de Honra» (25 acertos).',
+      '📊 Duas novas sondagens comunitárias abertas: escolha do próximo país/força (Reino Unido, França, Itália ou Alemanha) e próximas frases para o Pack de GIFs e Stickers.',
+      '👟 Contador de passos passa a ativar automaticamente no Android (quando há sensor disponível e sem pausa manual) e o aviso inicial inclui agora dica rápida para o iPhone.',
+      '🧭 Abertura direta no guia Android ao entrar pelo link do navegador com atalho rápido «Explorar Patentes», «Aviso de Projeto Independente e Não Oficial» expandido por defeito em Sobre e contador da página G.O.E atualizado para 20.402 seguidores.',
+      '🔗 Textos da app, manifesto PWA e pré-visualização de partilha (`index.html`) sincronizados para 313 postos, 20 estruturas e 4 países (Portugal, Brasil, Espanha e Estados Unidos).',
+    ],
+  },
+  {
+    version: '3.2.0',
+    dateLabel: 'Versão anterior',
     title: 'Estados Unidos (20 estruturas / 313 postos), Barra Tática, Pack da Comunidade e Visual Minimizável',
     highlights: [
       '🇺🇸 Estados Unidos adicionados (+4 ramos, 79 postos): US Army, US Navy, US Air Force e US Marines — incluindo unidades especiais (Navy SEALs, Green Berets, Rangers e MARSOC), passando para 20 estruturas e 313 postos no total.',
@@ -331,7 +345,7 @@ export const FEATURE_DIRECTORY: FeatureDirectoryGroup[] = [
   {
     section: 'Comparar Forças',
     items: [
-      'Comparação lado a lado de 2 ou 3 forças em simultâneo com bandeiras e siglas PT / BR / ES',
+      'Comparação lado a lado de 2 ou 3 forças em simultâneo com bandeiras e siglas PT / BR / ES / EUA',
       'Botão «Partilhar (Stories)» para gerar imagem vertical da comparação',
       'Agrupamento em 6 escalões hierárquicos/protocolares',
       'Filtro por categoria (Tudo, Oficiais, Sargentos / Chefes, Praças / Base)',
@@ -341,13 +355,23 @@ export const FEATURE_DIRECTORY: FeatureDirectoryGroup[] = [
     section: 'Quiz e Estudo',
     items: [
       'Desafio do dia (igual para todos) com contador de dias seguidos',
-      'Filtro por país (Todos / Portugal / Brasil / Espanha), força e categoria',
+      'Filtro por país (Todos / Portugal / Brasil / Espanha / EUA), força e categoria',
       'Insígnia → Posto e Equivalências (rondas de 10 perguntas)',
       'Modo «Qual é o superior?» (10 duelos frente a frente entre patentes)',
       'Morte Súbita (joga até ao primeiro erro) e Contra-Relógio (60s)',
       'Flashcards, Quiz dos Favoritos e Rever pontos fracos',
       'Efeitos sonoros e vibração tátil opcionais durante o Quiz',
       'Partilhar resultado (Stories) e botão «Desafiar um amigo»',
+    ],
+  },
+  {
+    section: 'Ferramentas (10 módulos offline)',
+    items: [
+      'Calculadora PAF, Simulador de Barretes e Kit de Terreno (NATO, Morse, WGS84/UTM)',
+      'Calculadora de Ótica (MOA / MRAD) com alvo interativo e cliques para tiro desportivo e airsoft',
+      'Dicionário de Siglas, Guia de Boinas & Cursos, Toques de Clarim e Estudo para Concursos',
+      'Checklist offline de Concursos (GNR / PSP / Forças Armadas) com lembretes pessoais',
+      'Pack da Comunidade (GIFs, Stickers PNG e fundos verticais + 4 recompensas bónus do Quiz)',
     ],
   },
   {
