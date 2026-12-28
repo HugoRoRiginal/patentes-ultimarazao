@@ -97,7 +97,7 @@ export const RibbonRackTool: React.FC = () => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    ctx.fillStyle = '#142636';
+    ctx.fillStyle = '#1d3954';
     ctx.fillRect(0, 0, W, H);
     ctx.strokeStyle = 'rgba(242,204,77,0.45)';
     ctx.lineWidth = 3;
@@ -265,7 +265,7 @@ export const RibbonRackTool: React.FC = () => {
               <span
                 className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 border ${
                   active
-                    ? 'bg-[#f2cc4d] border-[#f2cc4d] text-[#142636]'
+                    ? 'bg-[#f2cc4d] border-[#f2cc4d] text-[#1d3954]'
                     : 'border-[var(--md-outline-variant)] text-transparent'
                 }`}
               >

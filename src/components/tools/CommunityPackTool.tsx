@@ -218,7 +218,7 @@ const AnimatedStickerPreview: React.FC<{ id: PackStickerId }> = ({ id }) => {
       ref={canvasRef}
       width={280}
       height={280}
-      className="w-full aspect-square rounded-2xl block bg-[#142636]"
+      className="w-full aspect-square rounded-2xl block bg-[#1d3954]"
     />
   );
 };
@@ -355,7 +355,7 @@ export const CommunityPackTool: React.FC<CommunityPackToolProps> = ({ progress }
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-2 self-start px-3 py-1.5 rounded-xl bg-[#142636] border border-[#f2cc4d]/35 text-[11px] font-semibold text-[#f2cc4d]">
+        <div className="inline-flex items-center gap-2 self-start px-3 py-1.5 rounded-xl bg-[#1d3954] border border-[#f2cc4d]/35 text-[11px] font-semibold text-[#f2cc4d]">
           <Trophy className="w-3.5 h-3.5 shrink-0" />
           <span className="tabular-nums">
             {c.bonusSummary(bonusUnlockedCount, bonusItems.length)}
@@ -363,7 +363,7 @@ export const CommunityPackTool: React.FC<CommunityPackToolProps> = ({ progress }
         </div>
 
         {!installed && (
-          <div className="rounded-2xl bg-[#142636] border border-[#f2cc4d]/45 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="rounded-2xl bg-[#1d3954] border border-[#f2cc4d]/45 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-2.5 min-w-0">
               <Lock className="w-4 h-4 text-[#f2cc4d] shrink-0 mt-0.5" />
               <div className="min-w-0">
@@ -405,7 +405,7 @@ export const CommunityPackTool: React.FC<CommunityPackToolProps> = ({ progress }
                       className={`absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-bold ${
                         unlock.unlocked
                           ? 'bg-emerald-950/85 border-emerald-400/60 text-emerald-300'
-                          : 'bg-[#142636]/90 border-[#f2cc4d]/50 text-[#f2cc4d]'
+                          : 'bg-[#1d3954]/90 border-[#f2cc4d]/50 text-[#f2cc4d]'
                       }`}
                     >
                       <Trophy className="w-3 h-3" />
@@ -433,7 +433,7 @@ export const CommunityPackTool: React.FC<CommunityPackToolProps> = ({ progress }
                     onClick={() => handleDownloadGif(item.id, canDownload)}
                     className={`flex-1 min-h-[36px] px-2.5 rounded-xl text-[11px] font-bold inline-flex items-center justify-center gap-1 transition-colors ${
                       canDownload
-                        ? 'bg-[#f2cc4d] hover:bg-[#f7d86e] text-[#142636] cursor-pointer'
+                        ? 'bg-[#f2cc4d] hover:bg-[#f7d86e] text-[#1d3954] cursor-pointer'
                         : 'bg-[var(--md-surface-container-low)] text-[var(--md-on-surface-variant)]/60 border border-[var(--md-outline-variant)] cursor-not-allowed'
                     }`}
                   >
@@ -447,7 +447,7 @@ export const CommunityPackTool: React.FC<CommunityPackToolProps> = ({ progress }
                     onClick={() => void handleDownloadPng(item.id, canDownload)}
                     className={`flex-1 min-h-[36px] px-2.5 rounded-xl text-[11px] font-semibold inline-flex items-center justify-center gap-1 border transition-colors ${
                       canDownload
-                        ? 'bg-[#27425b] hover:bg-[#315270] text-[#f0f5fa] border-[#5b9bd5]/50 cursor-pointer'
+                        ? 'bg-[#335f88] hover:bg-[#3e709e] text-[#f0f5fa] border-[#74b4ed]/50 cursor-pointer'
                         : 'bg-[var(--md-surface-container-low)] text-[var(--md-on-surface-variant)]/60 border-[var(--md-outline-variant)] cursor-not-allowed'
                     }`}
                   >
@@ -462,7 +462,7 @@ export const CommunityPackTool: React.FC<CommunityPackToolProps> = ({ progress }
                     onClick={() => void handleShareSticker(item.id, item.title, canDownload)}
                     className={`min-h-[36px] w-9 rounded-xl inline-flex items-center justify-center border transition-colors shrink-0 ${
                       canDownload
-                        ? 'bg-[var(--md-surface-container-low)] hover:bg-[#27425b] text-[#f2cc4d] border-[#d4af5a]/45 cursor-pointer'
+                        ? 'bg-[var(--md-surface-container-low)] hover:bg-[#335f88] text-[#f2cc4d] border-[#d4af5a]/45 cursor-pointer'
                         : 'bg-[var(--md-surface-container-low)] text-[var(--md-on-surface-variant)]/50 border-[var(--md-outline-variant)] cursor-not-allowed'
                     }`}
                   >
@@ -500,7 +500,7 @@ export const CommunityPackTool: React.FC<CommunityPackToolProps> = ({ progress }
                       className={`absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-bold ${
                         unlock.unlocked
                           ? 'bg-emerald-950/85 border-emerald-400/60 text-emerald-300'
-                          : 'bg-[#142636]/90 border-[#f2cc4d]/50 text-[#f2cc4d]'
+                          : 'bg-[#1d3954]/90 border-[#f2cc4d]/50 text-[#f2cc4d]'
                       }`}
                     >
                       <Trophy className="w-3 h-3" />
@@ -533,7 +533,7 @@ export const CommunityPackTool: React.FC<CommunityPackToolProps> = ({ progress }
                   onClick={() => void handleDownloadWallpaper(wp.id, canDownload)}
                   className={`w-full min-h-[38px] px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors mt-auto ${
                     canDownload
-                      ? 'bg-[#27425b] hover:bg-[#315270] text-[#f2cc4d] border border-[#f2cc4d]/50 cursor-pointer'
+                      ? 'bg-[#335f88] hover:bg-[#3e709e] text-[#f2cc4d] border border-[#f2cc4d]/50 cursor-pointer'
                       : 'bg-[var(--md-surface-container-low)] text-[var(--md-on-surface-variant)]/60 border border-[var(--md-outline-variant)] cursor-not-allowed'
                   }`}
                 >

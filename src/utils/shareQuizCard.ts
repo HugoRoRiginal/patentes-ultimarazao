@@ -62,7 +62,7 @@ export async function generateQuizResultBlob(payload: ShareCardPayload): Promise
   if (!ctx) return null;
 
   // Base background
-  ctx.fillStyle = '#142636';
+  ctx.fillStyle = '#1d3954';
   ctx.fillRect(0, 0, W, H);
 
   // Subtle cover image in background
@@ -80,7 +80,7 @@ export async function generateQuizResultBlob(payload: ShareCardPayload): Promise
   // Dark steel-blue gradient veil
   const grad = ctx.createLinearGradient(0, 0, 0, H);
   grad.addColorStop(0, 'rgba(20,38,54,0.88)');
-  grad.addColorStop(0.35, 'rgba(30,52,72,0.58)');
+  grad.addColorStop(0.35, 'rgba(38, 73, 107,0.58)');
   grad.addColorStop(0.7, 'rgba(20,38,54,0.88)');
   grad.addColorStop(1, 'rgba(14,28,40,0.98)');
   ctx.fillStyle = grad;
@@ -100,7 +100,7 @@ export async function generateQuizResultBlob(payload: ShareCardPayload): Promise
 
   ctx.fillStyle = '#c3d4e4';
   ctx.font = '500 28px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText('Patentes e Hierarquias · Portugal, Brasil & Espanha', W / 2, 276);
+  ctx.fillText('Patentes e Hierarquias · 11 Países · 41 Forças', W / 2, 276);
 
   // Mode badge
   const modeText = MODE_LABELS[payload.mode].toUpperCase();
@@ -189,8 +189,8 @@ export async function generateQuizResultBlob(payload: ShareCardPayload): Promise
 
   ctx.fillStyle = '#c3d4e4';
   ctx.font = '500 28px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText('🇵🇹 PT · 🇧🇷 BR · 🇪🇸 ES · 🇺🇸 US', W / 2, 1620);
-  ctx.fillText('20 Estruturas · 313 Postos e Insígnias', W / 2, 1666);
+  ctx.fillText('PT · BR · ES · US · UK · FR · IT · DE · AO · CV · MZ', W / 2, 1620);
+  ctx.fillText('41 Estruturas · 599 Postos e Insígnias', W / 2, 1666);
 
   ctx.fillStyle = 'rgba(212,175,90,0.85)';
   ctx.font = '600 24px "JetBrains Mono", monospace';

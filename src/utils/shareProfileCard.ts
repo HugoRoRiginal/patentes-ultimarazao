@@ -78,7 +78,7 @@ export async function generateProfileCardBlob(
       : 0;
 
   // Background (Azul-aço tático)
-  ctx.fillStyle = '#142636';
+  ctx.fillStyle = '#1d3954';
   ctx.fillRect(0, 0, W, H);
 
   const cover = await loadImage('/assets/aistudio/photo_2026-12-26_18-30-23_00d8798b.jpg');
@@ -94,7 +94,7 @@ export async function generateProfileCardBlob(
 
   const grad = ctx.createLinearGradient(0, 0, 0, H);
   grad.addColorStop(0, 'rgba(20,38,54,0.90)');
-  grad.addColorStop(0.35, 'rgba(30,52,72,0.60)');
+  grad.addColorStop(0.35, 'rgba(38, 73, 107,0.60)');
   grad.addColorStop(0.7, 'rgba(20,38,54,0.90)');
   grad.addColorStop(1, 'rgba(14,28,40,0.98)');
   ctx.fillStyle = grad;
@@ -114,7 +114,7 @@ export async function generateProfileCardBlob(
 
   ctx.fillStyle = '#c3d4e4';
   ctx.font = '500 28px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText('Patente de Perfil · Portugal, Brasil & Espanha', W / 2, 238);
+  ctx.fillText('Patente de Perfil · 11 Países · 41 Forças', W / 2, 238);
 
   // Level badge
   const levelText = `NÍVEL ${status.levelIndex} DE ${status.totalLevels}`;
@@ -224,8 +224,8 @@ export async function generateProfileCardBlob(
 
   ctx.fillStyle = '#c3d4e4';
   ctx.font = '500 26px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText('🇵🇹 PT · 🇧🇷 BR · 🇪🇸 ES · 🇺🇸 US', W / 2, 1682);
-  ctx.fillText('20 Estruturas · 313 Postos e Insígnias', W / 2, 1724);
+  ctx.fillText('PT · BR · ES · US · UK · FR · IT · DE · AO · CV · MZ', W / 2, 1682);
+  ctx.fillText('41 Estruturas · 599 Postos e Insígnias', W / 2, 1724);
 
   ctx.fillStyle = 'rgba(242,204,77,0.85)';
   ctx.font = '600 23px "JetBrains Mono", monospace';

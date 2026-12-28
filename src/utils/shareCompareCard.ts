@@ -66,8 +66,8 @@ export async function generateCompareCardBlob(
 
   // Azul-aço tático background gradient
   const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, '#142636');
-  bg.addColorStop(0.5, '#1e3448');
+  bg.addColorStop(0, '#1d3954');
+  bg.addColorStop(0.5, '#26496b');
   bg.addColorStop(1, '#122230');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
@@ -120,23 +120,10 @@ export async function generateCompareCardBlob(
     const force = FORCE_MAP[forceId];
     const x = innerX + idx * (colW + gap);
     drawRoundedRect(ctx, x, y, colW, 92, 22);
-    ctx.fillStyle =
-      force.country === 'BR'
-        ? '#213325'
-        : force.country === 'ES'
-          ? '#321d20'
-          : force.country === 'US'
-            ? '#18293b'
-            : '#27425b';
+    const cMeta = COUNTRY_META[force.country];
+    ctx.fillStyle = cMeta.canvasBg;
     ctx.fill();
-    ctx.strokeStyle =
-      force.country === 'BR'
-        ? 'rgba(52,211,153,0.55)'
-        : force.country === 'ES'
-          ? 'rgba(251,113,133,0.55)'
-          : force.country === 'US'
-            ? 'rgba(56,189,248,0.55)'
-            : 'rgba(242,204,77,0.55)';
+    ctx.strokeStyle = cMeta.canvasStroke;
     ctx.lineWidth = 2.5;
     ctx.stroke();
 
@@ -145,17 +132,10 @@ export async function generateCompareCardBlob(
     ctx.font = '700 26px "Plus Jakarta Sans", system-ui, sans-serif';
     ctx.fillText(force.shortName, x + colW / 2, y + 40);
 
-    ctx.fillStyle =
-      force.country === 'BR'
-        ? '#6ee7b7'
-        : force.country === 'ES'
-          ? '#fda4af'
-          : force.country === 'US'
-            ? '#7dd3fc'
-            : '#f2cc4d';
+    ctx.fillStyle = cMeta.canvasAccent;
     ctx.font = '600 20px "JetBrains Mono", monospace';
     ctx.fillText(
-      `${COUNTRY_META[force.country].flag} ${COUNTRY_META[force.country].code} · ${force.acronym}`,
+      `${cMeta.flag} ${cMeta.code} · ${force.acronym}`,
       x + colW / 2,
       y + 72
     );
@@ -220,14 +200,7 @@ export async function generateCompareCardBlob(
       });
 
       if (count > 0) {
-        ctx.fillStyle =
-          force.country === 'BR'
-            ? '#6ee7b7'
-            : force.country === 'ES'
-              ? '#fda4af'
-              : force.country === 'US'
-                ? '#7dd3fc'
-                : '#9ec7ee';
+        ctx.fillStyle = COUNTRY_META[force.country].canvasCount;
         ctx.font = '500 18px "JetBrains Mono", monospace';
         ctx.fillText(
           `${count} ${count === 1 ? 'posto' : 'postos'}`,
@@ -248,7 +221,7 @@ export async function generateCompareCardBlob(
 
   ctx.fillStyle = '#f2cc4d';
   ctx.font = '700 24px "JetBrains Mono", monospace';
-  ctx.fillText('POSTOSPT · PT · BR · ES · US', W / 2, H - 104);
+  ctx.fillText('POSTOSPT · 11 PAÍSES · 41 FORÇAS', W / 2, H - 104);
 
   return new Promise((resolve) => {
     canvas.toBlob((blob) => resolve(blob), 'image/png', 0.94);

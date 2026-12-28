@@ -687,24 +687,24 @@ export const FORCE_TRANSLATIONS: Record<
   'us-army': {
     en: {
       description: 'Land service branch of the U.S. Armed Forces, including Rangers, Green Berets and Delta Force. Aligned with O/E pay grades and NATO codes.',
-      statuteNote: 'USA · U.S. Armed Forces · O-1–O-10 / E-1–E-9 (NATO OF/OR).',
+      statuteNote: 'USA · U.S. Armed Forces · O-1–O-10 / W-1–W-5 / E-1–E-9 (NATO OF/WO/OR).',
       categoryLabels: { oficiais: 'Officers', sargentos: 'NCOs (Sgt)', pracas: 'Enlisted' },
     },
     es: {
-      description: 'Rama terrestre de las Fuerzas Armadas de EE. UU., incluyendo Rangers, Boinas Verdes y Delta Force. Escalas O/E y códigos OTAN.',
-      statuteNote: 'EE. UU. · Fuerzas Armadas · O-1–O-10 / E-1–E-9 (OTAN OF/OR).',
+      description: 'Rama terrestre de las Fuerzas Armadas de EE. UU., incluyendo Rangers, Boinas Verdes y Delta Force. Escalas O/W/E y códigos OTAN.',
+      statuteNote: 'EE. UU. · Fuerzas Armadas · O-1–O-10 / W-1–W-5 / E-1–E-9 (OTAN OF/WO/OR).',
       categoryLabels: { oficiais: 'Oficiales', sargentos: 'Suboficiales (NCO)', pracas: 'Tropa (Enlisted)' },
     },
   },
   'us-navy': {
     en: {
-      description: 'Naval service branch of the United States, home to Naval Special Warfare (Navy SEALs). Distinct naval officer ranks and gold sleeve stripes.',
-      statuteNote: 'USA · U.S. Armed Forces · O-1–O-10 / E-1–E-9 (NATO OF/OR).',
+      description: 'Naval service branch of the United States, home to Naval Special Warfare (Navy SEALs). Distinct naval officer ranks, Warrant Officers, and gold sleeve stripes.',
+      statuteNote: 'USA · U.S. Armed Forces · O-1–O-10 / W-2–W-5 / E-1–E-9 (NATO OF/WO/OR).',
       categoryLabels: { oficiais: 'Officers', sargentos: 'Petty / Chief', pracas: 'Seamen' },
     },
     es: {
-      description: 'Armada de los Estados Unidos, hogar de los Navy SEALs. Emplea denominaciones navales propias y galones dorados.',
-      statuteNote: 'EE. UU. · Fuerzas Armadas · O-1–O-10 / E-1–E-9 (OTAN OF/OR).',
+      description: 'Armada de los Estados Unidos, hogar de los Navy SEALs. Emplea denominaciones navales propias, Warrant Officers y galones dorados.',
+      statuteNote: 'EE. UU. · Fuerzas Armadas · O-1–O-10 / W-2–W-5 / E-1–E-9 (OTAN OF/WO/OR).',
       categoryLabels: { oficiais: 'Oficiales', sargentos: 'Petty / Chief', pracas: 'Marinería' },
     },
   },
@@ -723,13 +723,265 @@ export const FORCE_TRANSLATIONS: Record<
   'us-marines': {
     en: {
       description: 'United States Marine Corps (MARSOC / Force Recon), rapid-response amphibious force within the Department of the Navy. Motto: Semper Fidelis.',
-      statuteNote: 'USA · U.S. Armed Forces · O-1–O-10 / E-1–E-9 (NATO OF/OR).',
+      statuteNote: 'USA · U.S. Armed Forces · O-1–O-10 / W-1–W-5 / E-1–E-9 (NATO OF/WO/OR).',
       categoryLabels: { oficiais: 'Officers', sargentos: 'NCOs / SNCOs', pracas: 'Enlisted' },
     },
     es: {
       description: 'Cuerpo de Marines de EE. UU. (MARSOC / Force Recon), fuerza anfibia de respuesta rápida. Lema: Semper Fidelis.',
-      statuteNote: 'EE. UU. · Fuerzas Armadas · O-1–O-10 / E-1–E-9 (OTAN OF/OR).',
+      statuteNote: 'EE. UU. · Fuerzas Armadas · O-1–O-10 / W-1–W-5 / E-1–E-9 (OTAN OF/WO/OR).',
       categoryLabels: { oficiais: 'Oficiales', sargentos: 'NCOs / SNCOs', pracas: 'Tropa' },
+    },
+  },
+  'us-coast-guard': {
+    en: {
+      description: 'U.S. maritime military service dedicated to coastal defense, search and rescue (SAR), maritime law enforcement, and MSRT tactical teams.',
+      statuteNote: 'USA · U.S. Coast Guard · O-1–O-10 / E-1–E-9 (NATO OF/OR).',
+      categoryLabels: { oficiais: 'Officers', sargentos: 'Petty / Chief', pracas: 'Seamen' },
+    },
+    es: {
+      description: 'Servicio militar marítimo de EE. UU. dedicado a la seguridad costera, rescate (SAR), interdicción marítima y equipos tácticos MSRT.',
+      statuteNote: 'EE. UU. · Guardia Costera · O-1–O-10 / E-1–E-9 (OTAN OF/OR).',
+      categoryLabels: { oficiais: 'Oficiales', sargentos: 'Petty / Chief', pracas: 'Marinería' },
+    },
+  },
+  'guarda-prisional': {
+    en: {
+      description: 'Portuguese Prison Guard Corps (DGRSP), responsible for prison security, inmate transport, and the tactical GISP unit.',
+      statuteNote: 'Portugal · Civil security career · Functional equivalence.',
+      categoryLabels: { oficiais: 'Command / Heads', sargentos: 'Chiefs', pracas: 'Guards' },
+    },
+    es: {
+      description: 'Cuerpo de Guardia de Prisiones de Portugal (DGRSP), encargado de la seguridad penitenciaria y de la unidad táctica GISP.',
+      statuteNote: 'Portugal · Seguridad penitenciaria · Equivalencia funcional.',
+      categoryLabels: { oficiais: 'Mando / Comisarios', sargentos: 'Jefes', pracas: 'Guardias' },
+    },
+  },
+  'bombeiros-voluntarios': {
+    en: {
+      description: 'Portuguese Volunteer Firefighters, structured into Command, Career, and Active Ranks supporting civil protection nationwide.',
+      statuteNote: 'Portugal · Emergency & Civil Protection · Functional alignment.',
+      categoryLabels: { oficiais: 'Command', sargentos: 'Officers / Sub-chiefs', pracas: 'Firefighters' },
+    },
+    es: {
+      description: 'Bomberos Voluntarios de Portugal, estructurados en mando y carrera operativa al servicio de la protección civil.',
+      statuteNote: 'Portugal · Emergencias y Protección Civil · Alineación funcional.',
+      categoryLabels: { oficiais: 'Mando', sargentos: 'Subjefes', pracas: 'Bomberos' },
+    },
+  },
+  'policia-federal-br': {
+    en: {
+      description: 'Brazilian Federal Police (PF), investigating federal crimes, border security, and home to the elite COT tactical command.',
+      statuteNote: 'Brazil · Federal judicial police · Functional equivalence.',
+      categoryLabels: { oficiais: 'Delegates / Directors', sargentos: 'Chiefs / Experts', pracas: 'Agents / Clerks' },
+    },
+    es: {
+      description: 'Policía Federal de Brasil (PF), dedicada a delitos federales, fronteras y sede del comando táctico COT.',
+      statuteNote: 'Brasil · Policía federal · Equivalencia funcional.',
+      categoryLabels: { oficiais: 'Delegados / Dirección', sargentos: 'Jefes / Peritos', pracas: 'Agentes' },
+    },
+  },
+  'prf-br': {
+    en: {
+      description: 'Brazilian Federal Highway Police (PRF), patrolling federal highways nationwide and deploying tactical GRR response groups.',
+      statuteNote: 'Brazil · Federal highway police · Functional equivalence.',
+      categoryLabels: { oficiais: 'Directors', sargentos: 'Superintendents / Inspectors', pracas: 'Officers' },
+    },
+    es: {
+      description: 'Policía Federal de Carreteras de Brasil (PRF), encargada de la vigilancia vial federal y de los grupos tácticos GRR.',
+      statuteNote: 'Brasil · Policía vial federal · Equivalencia funcional.',
+      categoryLabels: { oficiais: 'Dirección', sargentos: 'Inspectores', pracas: 'Agentes' },
+    },
+  },
+  'bombeiros-militar-br': {
+    en: {
+      description: 'Brazilian Military Fire Corps (CBM), state-level military emergency service responsible for firefighting, rescue, and civil defense.',
+      statuteNote: 'Brazil · State military emergency service · Equivalent to PM hierarchy.',
+      categoryLabels: { oficiais: 'Officers', sargentos: 'Sub-lieutenants / Sergeants', pracas: 'Enlisted' },
+    },
+    es: {
+      description: 'Cuerpo de Bomberos Militar de Brasil (CBM), servicio militar estatal de extinción, rescate y defensa civil.',
+      statuteNote: 'Brasil · Servicio militar estatal · Jerarquía equivalente a PM.',
+      categoryLabels: { oficiais: 'Oficiales', sargentos: 'Subtenientes / Sargentos', pracas: 'Tropa' },
+    },
+  },
+  'armada-es': {
+    en: {
+      description: 'Spanish Navy (Armada Española), including Marine Infantry and the elite FGNE special naval warfare force.',
+      statuteNote: 'Spain · Armed Forces · NATO scale OF-10 to OR-2.',
+      categoryLabels: { oficiais: 'Officers', sargentos: 'NCOs', pracas: 'Sailors' },
+    },
+    es: {
+      description: 'Armada Española, que integra la Infantería de Marina y la Fuerza de Guerra Naval Especial (FGNE).',
+      statuteNote: 'España · Fuerzas Armadas · Escala OTAN OF-10 a OR-2.',
+      categoryLabels: { oficiais: 'Oficiales', sargentos: 'Suboficiales', pracas: 'Marinería' },
+    },
+  },
+  'aire-es': {
+    en: {
+      description: 'Spanish Air and Space Force (Ejército del Aire y del Espacio), home to the EZAPAC paratrooper special operations squadron.',
+      statuteNote: 'Spain · Armed Forces · NATO scale OF-10 to OR-2.',
+      categoryLabels: { oficiais: 'Officers', sargentos: 'NCOs', pracas: 'Enlisted' },
+    },
+    es: {
+      description: 'Ejército del Aire y del Espacio de España, hogar del escuadrón de operaciones especiales EZAPAC.',
+      statuteNote: 'España · Fuerzas Armadas · Escala OTAN OF-10 a OR-2.',
+      categoryLabels: { oficiais: 'Oficiales', sargentos: 'Suboficiales', pracas: 'Tropa' },
+    },
+  },
+  'uk-army': {
+    en: {
+      description: 'British Army, the land warfare branch of the UK Armed Forces, home to the world-famous Special Air Service (SAS).',
+      statuteNote: 'UK · British Armed Forces · NATO scale OF-10 to OR-2.',
+      categoryLabels: { oficiais: 'Officers', sargentos: 'Warrant / NCOs', pracas: 'Other Ranks' },
+    },
+    es: {
+      description: 'Ejército Británico (British Army), rama terrestre de las Fuerzas Armadas del Reino Unido y sede del SAS.',
+      statuteNote: 'Reino Unido · Fuerzas Armadas · Escala OTAN OF-10 a OR-2.',
+      categoryLabels: { oficiais: 'Oficiales', sargentos: 'Suboficiales / WO', pracas: 'Tropa' },
+    },
+  },
+  'uk-navy': {
+    en: {
+      description: 'Royal Navy of the United Kingdom, including the Royal Marines and the Special Boat Service (SBS).',
+      statuteNote: 'UK · British Armed Forces · NATO scale OF-10 to OR-2.',
+      categoryLabels: { oficiais: 'Officers', sargentos: 'WO / Petty Officers', pracas: 'Ratings' },
+    },
+    es: {
+      description: 'Marina Real Británica (Royal Navy), incluyendo los Royal Marines y el Special Boat Service (SBS).',
+      statuteNote: 'Reino Unido · Fuerzas Armadas · Escala OTAN OF-10 a OR-2.',
+      categoryLabels: { oficiais: 'Oficiales', sargentos: 'Suboficiales / WO', pracas: 'Marinería' },
+    },
+  },
+  'uk-raf': {
+    en: {
+      description: 'Royal Air Force (RAF), the air and space warfare force of the United Kingdom with its own officer and aviator rank structure.',
+      statuteNote: 'UK · British Armed Forces · NATO scale OF-10 to OR-2.',
+      categoryLabels: { oficiais: 'Officers', sargentos: 'WO / NCOs', pracas: 'Aviators' },
+    },
+    es: {
+      description: 'Real Fuerza Aérea Británica (RAF), con denominaciones propias de oficiales y aviadores.',
+      statuteNote: 'Reino Unido · Fuerzas Armadas · Escala OTAN OF-10 a OR-2.',
+      categoryLabels: { oficiais: 'Oficiales', sargentos: 'Suboficiales / WO', pracas: 'Aviadores' },
+    },
+  },
+  'fr-army': {
+    en: {
+      description: 'French Army (Armée de Terre), including the French Foreign Legion and the elite 2e REP parachute regiment.',
+      statuteNote: 'France · French Armed Forces · NATO scale OF-10 to OR-1.',
+      categoryLabels: { oficiais: 'Officers', sargentos: 'NCOs', pracas: 'Enlisted' },
+    },
+    es: {
+      description: 'Ejército de Tierra de Francia (Armée de Terre), que incluye la Legión Extranjera y el 2e REP.',
+      statuteNote: 'Francia · Fuerzas Armadas · Escala OTAN OF-10 a OR-1.',
+      categoryLabels: { oficiais: 'Oficiales', sargentos: 'Suboficiales', pracas: 'Tropa' },
+    },
+  },
+  'fr-gendarmerie': {
+    en: {
+      description: 'French National Gendarmerie, a military-status police force home to the renowned GIGN counter-terror unit.',
+      statuteNote: 'France · Military police · NATO scale OF-9 to OR-2.',
+      categoryLabels: { oficiais: 'Officers', sargentos: 'NCOs', pracas: 'Volunteers' },
+    },
+    es: {
+      description: 'Gendarmería Nacional de Francia, fuerza policial de estatus militar y sede del grupo táctico GIGN.',
+      statuteNote: 'Francia · Policía militar · Escala OTAN OF-9 a OR-2.',
+      categoryLabels: { oficiais: 'Oficiales', sargentos: 'Suboficiales', pracas: 'Voluntarios' },
+    },
+  },
+  'fr-raid': {
+    en: {
+      description: 'French National Police and RAID elite counter-terror and crisis negotiation tactical unit.',
+      statuteNote: 'France · Civil police · Functional equivalence.',
+      categoryLabels: { oficiais: 'Commissioners / Command', sargentos: 'Brigadiers', pracas: 'Officers' },
+    },
+    es: {
+      description: 'Policía Nacional de Francia y su unidad de élite antiterrorista RAID.',
+      statuteNote: 'Francia · Policía civil · Equivalencia funcional.',
+      categoryLabels: { oficiais: 'Comisarios / Mando', sargentos: 'Brigadieres', pracas: 'Agentes' },
+    },
+  },
+  'it-carabinieri': {
+    en: {
+      description: 'Italy’s Arma dei Carabinieri, a military-status national gendarmerie and home to the elite GIS tactical group.',
+      statuteNote: 'Italy · Armed Force / Military police · NATO scale.',
+      categoryLabels: { oficiais: 'Officers', sargentos: 'Marshals / Brigadiers', pracas: 'Carabinieri' },
+    },
+    es: {
+      description: 'Arma de Carabineros de Italia, gendarmería de estatus militar y sede del grupo especial GIS.',
+      statuteNote: 'Italia · Fuerza Armada / Policía militar · Escala OTAN.',
+      categoryLabels: { oficiais: 'Oficiales', sargentos: 'Suboficiales', pracas: 'Carabineros' },
+    },
+  },
+  'it-esercito': {
+    en: {
+      description: 'Italian Army (Esercito Italiano), land branch of Italy’s Armed Forces and home to the 9th Paratroopers Assault Regiment Col Moschin.',
+      statuteNote: 'Italy · Armed Forces · NATO scale OF-9 to OR-1.',
+      categoryLabels: { oficiais: 'Officers', sargentos: 'NCOs / Marshals', pracas: 'Enlisted' },
+    },
+    es: {
+      description: 'Ejército Italiano (Esercito Italiano), sede del 9.º Regimiento de Asalto Paracaidista Col Moschin.',
+      statuteNote: 'Italia · Fuerzas Armadas · Escala OTAN OF-9 a OR-1.',
+      categoryLabels: { oficiais: 'Oficiales', sargentos: 'Suboficiales', pracas: 'Tropa' },
+    },
+  },
+  'de-bundeswehr': {
+    en: {
+      description: 'German Armed Forces (Bundeswehr — Heer), featuring the Kommando Spezialkräfte (KSK) special operations command.',
+      statuteNote: 'Germany · Bundeswehr · NATO scale OF-9 to OR-1.',
+      categoryLabels: { oficiais: 'Officers', sargentos: 'NCOs / Feldwebel', pracas: 'Enlisted' },
+    },
+    es: {
+      description: 'Fuerzas Armadas de Alemania (Bundeswehr — Heer), hogar del mando de operaciones especiales KSK.',
+      statuteNote: 'Alemania · Bundeswehr · Escala OTAN OF-9 a OR-1.',
+      categoryLabels: { oficiais: 'Oficiales', sargentos: 'Suboficiales', pracas: 'Tropa' },
+    },
+  },
+  'de-gsg9': {
+    en: {
+      description: 'German Federal Police (Bundespolizei) including the world-renowned GSG 9 counter-terrorism unit.',
+      statuteNote: 'Germany · Federal Police · Functional equivalence.',
+      categoryLabels: { oficiais: 'Senior Police', sargentos: 'Inspectors / Commissioners', pracas: 'Officers' },
+    },
+    es: {
+      description: 'Policía Federal de Alemania (Bundespolizei), incluyendo la unidad antiterrorista GSG 9.',
+      statuteNote: 'Alemania · Policía federal · Equivalencia funcional.',
+      categoryLabels: { oficiais: 'Dirección policial', sargentos: 'Comisarios', pracas: 'Agentes' },
+    },
+  },
+  'ao-faa': {
+    en: {
+      description: 'Angolan Armed Forces (FAA), structured across Officers, NCOs, and Enlisted with Lusophone military heritage.',
+      statuteNote: 'Angola · Armed Forces · Equivalent to OF/OR structure.',
+      categoryLabels: { oficiais: 'Officers', sargentos: 'NCOs', pracas: 'Enlisted' },
+    },
+    es: {
+      description: 'Fuerzas Armadas Angoleñas (FAA), estructuradas en Oficiales, Suboficiales y Tropa.',
+      statuteNote: 'Angola · Fuerzas Armadas · Equivalencia OF/OR.',
+      categoryLabels: { oficiais: 'Oficiales', sargentos: 'Suboficiales', pracas: 'Tropa' },
+    },
+  },
+  'cv-fa': {
+    en: {
+      description: 'Cape Verdean Armed Forces (FA), comprising the National Guard and Coast Guard with Lusophone military ranks.',
+      statuteNote: 'Cape Verde · Armed Forces · Equivalent to OF/OR structure.',
+      categoryLabels: { oficiais: 'Officers', sargentos: 'NCOs', pracas: 'Enlisted' },
+    },
+    es: {
+      description: 'Fuerzas Armadas de Cabo Verde (FA), integradas por la Guardia Nacional y la Guardia Costera.',
+      statuteNote: 'Cabo Verde · Fuerzas Armadas · Equivalencia OF/OR.',
+      categoryLabels: { oficiais: 'Oficiales', sargentos: 'Suboficiales', pracas: 'Tropa' },
+    },
+  },
+  'mz-fadm': {
+    en: {
+      description: 'Mozambique Defense Armed Forces (FADM), combining land, naval, and air branches with Lusophone rank traditions.',
+      statuteNote: 'Mozambique · Armed Forces · Equivalent to OF/OR structure.',
+      categoryLabels: { oficiais: 'Officers', sargentos: 'NCOs', pracas: 'Enlisted' },
+    },
+    es: {
+      description: 'Fuerzas Armadas de Defensa de Mozambique (FADM), con rangos de tradición lusófona.',
+      statuteNote: 'Mozambique · Fuerzas Armadas · Equivalencia OF/OR.',
+      categoryLabels: { oficiais: 'Oficiales', sargentos: 'Suboficiales', pracas: 'Tropa' },
     },
   },
 };
@@ -984,6 +1236,62 @@ export function localizeChangelogEntries(
     },
   };
   const overrides: Record<string, LocalizedPair<{ title: string; highlights: string[] }>> = {
+    '3.5.0': {
+      en: {
+        title: 'GPS Radar, "Where Am I?" & Lighter Tactical Blue UI',
+        highlights: [
+          '🎨 Updated steel-blue theme to a brighter, lighter tone (#26496B / #335F88 / #74B4ED) across the app, top bar, modals, share cards, and PWA manifest.',
+          '📍 New "Where Am I?" option always available in the top tactical bar and Tools — opens the map right where you are (no account or room needed) with WGS84, DMS, and UTM coordinates.',
+          '📡 New "Radar GPS" module in Tools to track your squad live on Google Maps (Satellite, Map, and Terrain).',
+          '🔐 Private invite-only rooms protected by an 8-character code (direct link `?tab=tools&tool=radar&room=CODE`), verified Google sign-in, and zero exposed email/photo.',
+          '🧭 Live distance and bearing (degrees and NATO mils) to each member, GPS accuracy (±m), speed, last update age, copy coordinates, and Open in Google Maps link.',
+          '🚦 Quick tactical statuses (OK, Moving, Hold, pulsing SOS, and Paused), customizable callsign/role, and short note.',
+          '✅ Explicit, revocable location consent before sharing, instant pause/leave, owner controls, and intended for airsoft, hiking, and informal coordination.',
+        ],
+      },
+      es: {
+        title: 'Radar GPS, «¿Dónde Estoy?» y Azul Táctico Más Claro',
+        highlights: [
+          '🎨 Tema azul acero actualizado a un tono más claro y luminoso (#26496B / #335F88 / #74B4ED) en toda la interfaz, barra superior, modales, tarjetas y manifiesto PWA.',
+          '📍 Nueva opción «¿Dónde Estoy?» siempre accesible en la barra táctica superior y en Herramientas — abre el mapa donde te encuentras (sin cuenta ni sala) con coordenadas WGS84, DMS y UTM.',
+          '📡 Nuevo módulo «Radar GPS» en Herramientas para seguir a tu equipo en tiempo real sobre Google Maps (Satélite, Mapa y Terreno).',
+          '🔐 Salas privadas protegidas con código de 8 caracteres (enlace directo `?tab=tools&tool=radar&room=CÓDIGO`), inicio de sesión Google verificado y sin exponer email ni foto.',
+          '🧭 Distancia y acimut (grados y mils OTAN) en tiempo real hacia cada miembro, precisión GPS (±m), velocidad, última actualización, copiar coordenadas y abrir en Google Maps.',
+          '🚦 Estados tácticos rápidos (OK, Mover, Hold, SOS pulsante y Pausa), indicativo/rol personalizable y nota corta.',
+          '✅ Consentimiento explícito y revocable antes de compartir ubicación, pausa/salida instantánea, control del creador y uso recomendado para airsoft, senderismo y entrenamiento informal.',
+        ],
+      },
+    },
+    '3.4.0': {
+      en: {
+        title: 'Major International Expansion — 11 countries, 41 structures, 599 ranks & 32 special units',
+        highlights: [
+          '🌍 +21 new structures and +286 new ranks across 7 new countries (growing from 20 to 41 structures, 313 to 599 ranks, and 4 to 11 countries).',
+          '🇵🇹 Portugal (+2): Prison Guard (DGRSP / GISP, 8 categories) and Volunteer Firefighters (8 ranks).',
+          '🇧🇷 Brazil (+3): Federal Police (COT, 7), Federal Highway Police (GRR, 5), and Military Fire Corps (13).',
+          '🇪🇸 Spain (+2): Armada Española (FGNE, 18) and Ejército del Aire y del Espacio (EZAPAC, 17).',
+          '🇺🇸 United States (+1 branch + Warrant Officers): US Coast Guard (MSRT, 18) plus Warrant Officers (WO1–CW5 / CWO2–CWO5) for US Army, US Navy, and US Marines (+14).',
+          '🇬🇧🇫🇷🇮🇹🇩🇪 Europe (+10): United Kingdom (British Army, Royal Navy, RAF), France (Armée de Terre, Gendarmerie, RAID), Italy (Carabinieri, Esercito), and Germany (Bundeswehr, GSG 9).',
+          '🇦🇴🇨🇻🇲🇿 PALOP (+3): Angola (FAA), Cape Verde (FA), and Mozambique (FADM).',
+          '🛡️ +15 new elite special units in the Glossary (32 total): GISP, COT, GRR, FGNE, EZAPAC, MSRT, SAS, SBS, GIGN, 2e REP, RAID, GIS, Col Moschin, KSK, and GSG 9.',
+          '🧭 All views (Explore, Compare, Quiz, Flashcards, Glossary, Protocol, About) and share cards updated dynamically for 11 countries.',
+        ],
+      },
+      es: {
+        title: 'Gran Expansión Internacional — 11 países, 41 estructuras, 599 rangos y 32 unidades especiales',
+        highlights: [
+          '🌍 +21 nuevas estructuras y +286 nuevos rangos en 7 nuevos países (de 20 a 41 estructuras, de 313 a 599 rangos y de 4 a 11 países).',
+          '🇵🇹 Portugal (+2): Guardia de Prisiones (DGRSP / GISP, 8) y Bomberos Voluntarios (8).',
+          '🇧🇷 Brasil (+3): Policía Federal (COT, 7), Policía Federal de Carreteras (GRR, 5) y Cuerpo de Bomberos Militar (13).',
+          '🇪🇸 España (+2): Armada Española (FGNE, 18) y Ejército del Aire y del Espacio (EZAPAC, 17).',
+          '🇺🇸 Estados Unidos (+1 rama + Warrant Officers): US Coast Guard (MSRT, 18) y los escalones Warrant Officer (WO1–CW5 / CWO2–CWO5) en US Army, US Navy y US Marines (+14).',
+          '🇬🇧🇫🇷🇮🇹🇩🇪 Europa (+10): Reino Unido (British Army, Royal Navy, RAF), Francia (Armée de Terre, Gendarmerie, RAID), Italia (Carabinieri, Esercito) y Alemania (Bundeswehr, GSG 9).',
+          '🇦🇴🇨🇻🇲🇿 PALOP (+3): Angola (FAA), Cabo Verde (FA) y Mozambique (FADM).',
+          '🛡️ +15 nuevas unidades especiales en el Glosario (32 en total): GISP, COT, GRR, FGNE, EZAPAC, MSRT, SAS, SBS, GIGN, 2e REP, RAID, GIS, Col Moschin, KSK y GSG 9.',
+          '🧭 Todas las vistas (Explorar, Comparar, Quiz, Flashcards, Glosario, Protocolo, Acerca de) y tarjetas actualizadas dinámicamente para 11 países.',
+        ],
+      },
+    },
     '3.3.0': {
       en: {
         title: 'Optics (MOA/MRAD), Exam Checklist, Pack Bonus Rewards, Polls & Auto Step Sensor',
@@ -1195,12 +1503,13 @@ const FEATURE_DIRECTORY_I18N: Record<'en' | 'es', FeatureDirectoryGroup[]> = {
       section: 'Ranks (Explore)',
       items: [
         'Cover banner with quick links to Facebook (G.O.E Page), TikTok (@g.o.e.tuga), and Discord Gaming base',
-        'Country filter (All / Portugal / Brazil / Spain) with gold, emerald, and burgundy visual coding',
+        'Country filter (All / 11 countries: PT, BR, ES, US, UK, FR, IT, DE, AO, CV & MZ) with distinct visual coding',
         'Global search by rank name, NATO code, role, or force',
-        '16 structures: 9 in Portugal, 4 in Brazil, and 3 in Spain (234 ranks total)',
+        '41 structures and 599 ranks total across 11 countries',
         'Category filters tailored to each institution plus Favorites filter',
         '«Which rank did I see?» visual identifier by color, element, and emblem',
-        'Quick shortcut to NATO Glossary (OF/OR), Special Units, and Protocol guide',
+        'Quick shortcut to NATO Glossary (OF/WO/OR), 32 Special Units, and Protocol guide',
+        'Compact tactical top bar with compass, step counter, weather, and clock',
       ],
     },
     {
@@ -1217,7 +1526,7 @@ const FEATURE_DIRECTORY_I18N: Record<'en' | 'es', FeatureDirectoryGroup[]> = {
     {
       section: 'Compare Forces',
       items: [
-        'Side-by-side comparison of 2 or 3 forces with PT / BR / ES flags',
+        'Side-by-side comparison of 2 or 3 forces across all 11 countries',
         'Share vertical Stories comparison image',
         'Aligned across 6 hierarchical and protocol tiers',
         'Category filter (All, Officers, NCOs / Chiefs, Enlisted / Base)',
@@ -1227,11 +1536,23 @@ const FEATURE_DIRECTORY_I18N: Record<'en' | 'es', FeatureDirectoryGroup[]> = {
       section: 'Quiz & Study',
       items: [
         'Daily Challenge (same for everyone) with streak counter',
-        'Filter by country (All / PT / BR / ES), force, and category',
+        'Filter by country (All / 11 countries), force, and category',
         'Insignia → Rank, Equivalences, «Which is higher?», Sudden Death, and Time Attack (60s)',
         'Flashcards, Favorites Quiz, and Weak Spots review',
         'Optional sound effects and tactile haptics',
         'Share result card (Stories) and «Challenge a friend» button',
+      ],
+    },
+    {
+      section: 'Tools (12 modules)',
+      items: [
+        'Where Am I? (global top-bar shortcut + instant map with WGS84, DMS, and UTM)',
+        'Live GPS Radar (Google Maps, private 8-char code rooms, distance & NATO mils)',
+        'PAF Fitness Calculator, Ribbon Rack Simulator, and Field Kit (NATO, Morse, WGS84/UTM)',
+        'Optics Zero Calculator (MOA / MRAD) with interactive target and clicks',
+        'Acronyms dictionary, Berets & Courses guide, Bugle Calls, and Exam Prep',
+        'Offline Exam Checklist (GNR / PSP / Armed Forces) with personal items',
+        'Community Pack (GIFs, PNG stickers, wallpapers + 4 Quiz bonus rewards)',
       ],
     },
     {
@@ -1276,12 +1597,13 @@ const FEATURE_DIRECTORY_I18N: Record<'en' | 'es', FeatureDirectoryGroup[]> = {
       section: 'Rangos (Explorar)',
       items: [
         'Portada con enlaces rápidos a Facebook (Página G.O.E), TikTok (@g.o.e.tuga) y Discord Base Gaming',
-        'Filtro por país (Todos / Portugal / Brasil / España) con código visual dorado, esmeralda y burdeos',
+        'Filtro por país (Todos / 11 países: PT, BR, ES, EE. UU., UK, FR, IT, DE, AO, CV y MZ) con código visual propio',
         'Búsqueda global por nombre, código OTAN, función o fuerza',
-        '16 estructuras: 9 de Portugal, 4 de Brasil y 3 de España (234 rangos en total)',
+        '41 estructuras y 599 rangos en total en 11 países',
         'Filtros por categoría adaptados a cada institución y filtro de Favoritos',
         'Identificador visual «¿Qué rango vi?» por color, elemento y símbolo',
-        'Acceso rápido al Glosario OTAN (OF/OR), Unidades Especiales y Protocolo',
+        'Acceso rápido al Glosario OTAN (OF/WO/OR), 32 Unidades Especiales y Protocolo',
+        'Barra táctica compacta superior con brújula, contador de pasos, el tiempo y reloj',
       ],
     },
     {
@@ -1298,7 +1620,7 @@ const FEATURE_DIRECTORY_I18N: Record<'en' | 'es', FeatureDirectoryGroup[]> = {
     {
       section: 'Comparar Fuerzas',
       items: [
-        'Comparación lado a lado de 2 o 3 fuerzas con banderas PT / BR / ES',
+        'Comparación lado a lado de 2 o 3 fuerzas entre los 11 países',
         'Imagen vertical para compartir en Stories',
         'Agrupación en 6 escalones jerárquicos y protocolarios',
         'Filtro por categoría (Todo, Oficiales, Suboficiales / Jefes, Tropa / Base)',
@@ -1308,11 +1630,23 @@ const FEATURE_DIRECTORY_I18N: Record<'en' | 'es', FeatureDirectoryGroup[]> = {
       section: 'Quiz y Estudio',
       items: [
         'Reto diario (igual para todos) con contador de racha',
-        'Filtro por país (Todos / PT / BR / ES), fuerza y categoría',
+        'Filtro por país (Todos / 11 países), fuerza y categoría',
         'Insignia → Rango, Equivalencias, «¿Cuál es superior?», Muerte Súbita y Contrarreloj (60s)',
         'Flashcards, Quiz de Favoritos y repaso de puntos débiles',
         'Efectos sonoros y vibración táctil opcionales',
         'Compartir resultado (Stories) y botón «Desafiar a un amigo»',
+      ],
+    },
+    {
+      section: 'Herramientas (12 módulos)',
+      items: [
+        '¿Dónde Estoy? (acceso rápido global + mapa instantáneo con WGS84, DMS y UTM)',
+        'Radar GPS en tiempo real (Google Maps, salas privadas por código, distancia y mils OTAN)',
+        'Calculadora PAF, Simulador de Pasadores y Kit de Terreno (OTAN, Morse, WGS84/UTM)',
+        'Calculadora de Óptica (MOA / MRAD) con diana interactiva y clics',
+        'Diccionario de siglas, Boinas y Cursos, Toques de Clarín y Estudio para Oposiciones',
+        'Checklist offline de Oposiciones (GNR / PSP / Fuerzas Armadas) con ítems personales',
+        'Pack Comunidad (GIFs, stickers PNG, fondos + 4 recompensas extra del Quiz)',
       ],
     },
     {

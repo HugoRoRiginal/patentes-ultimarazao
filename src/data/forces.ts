@@ -1,21 +1,60 @@
 import type { ForceCountry, ForceId, ForceInfo } from '../types/ranks';
 
-export const COUNTRY_META: Record<
-  ForceCountry,
-  {
-    code: ForceCountry;
-    name: string;
-    flag: string;
-    badgeClass: string;
-    chipBorderClass: string;
-  }
-> = {
+export const COUNTRY_ORDER: ForceCountry[] = [
+  'PT',
+  'BR',
+  'ES',
+  'US',
+  'GB',
+  'FR',
+  'IT',
+  'DE',
+  'AO',
+  'CV',
+  'MZ',
+];
+
+export interface CountryMeta {
+  code: ForceCountry;
+  name: string;
+  flag: string;
+  badgeClass: string;
+  chipBorderClass: string;
+  tabActiveClass: string;
+  panelBorderClass: string;
+  panelBgClass: string;
+  headingClass: string;
+  countClass: string;
+  forceActiveClass: string;
+  forceIdleClass: string;
+  cardClass: string;
+  cardHoverClass: string;
+  canvasBg: string;
+  canvasStroke: string;
+  canvasAccent: string;
+  canvasCount: string;
+}
+
+export const COUNTRY_META: Record<ForceCountry, CountryMeta> = {
   PT: {
     code: 'PT',
     name: 'Portugal',
     flag: '🇵🇹',
     badgeClass: 'bg-[#d4af5a]/18 text-[#f2cc4d] border border-[#d4af5a]/40',
     chipBorderClass: 'border-[#d4af5a]/35',
+    tabActiveClass: 'bg-[var(--md-primary)] text-[var(--md-on-primary)] border-[#f2cc4d]/70',
+    panelBorderClass: 'border-[#d4af5a]/30',
+    panelBgClass: 'bg-[var(--md-surface-container)]/80',
+    headingClass: 'text-[#f2cc4d]',
+    countClass: 'text-[var(--md-on-surface-variant)]',
+    forceActiveClass: 'bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] border-[#d4af5a]/70',
+    forceIdleClass: 'bg-[var(--md-surface-container-low)] text-[var(--md-on-surface-variant)] border-transparent hover:text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]',
+    cardClass: 'bg-[var(--md-surface-container)] border-transparent',
+    cardHoverClass: 'hover:bg-[var(--md-surface-container-high)]',
+    canvasBg: '#27425b',
+    canvasStroke: 'rgba(242,204,77,0.55)',
+    canvasAccent: '#f2cc4d',
+    canvasCount: '#9ec7ee',
   },
   BR: {
     code: 'BR',
@@ -23,6 +62,19 @@ export const COUNTRY_META: Record<
     flag: '🇧🇷',
     badgeClass: 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/45',
     chipBorderClass: 'border-emerald-400/45',
+    tabActiveClass: 'bg-emerald-600 text-white border-emerald-300/75',
+    panelBorderClass: 'border-emerald-400/40',
+    panelBgClass: 'bg-emerald-950/35',
+    headingClass: 'text-emerald-300',
+    countClass: 'text-emerald-200/80',
+    forceActiveClass: 'bg-emerald-600/35 text-emerald-100 border-emerald-300/75',
+    forceIdleClass: 'bg-[#1a281d]/80 text-emerald-100/80 border-emerald-400/20 hover:text-white hover:bg-emerald-800/40',
+    cardClass: 'bg-[#213325] border-emerald-400/30',
+    cardHoverClass: 'hover:bg-[#29402d]',
+    canvasBg: '#213325',
+    canvasStroke: 'rgba(52,211,153,0.55)',
+    canvasAccent: '#6ee7b7',
+    canvasCount: '#6ee7b7',
   },
   ES: {
     code: 'ES',
@@ -30,6 +82,19 @@ export const COUNTRY_META: Record<
     flag: '🇪🇸',
     badgeClass: 'bg-rose-500/20 text-rose-200 border border-rose-400/45',
     chipBorderClass: 'border-rose-400/45',
+    tabActiveClass: 'bg-rose-600 text-white border-rose-300/75',
+    panelBorderClass: 'border-rose-400/40',
+    panelBgClass: 'bg-rose-950/30',
+    headingClass: 'text-rose-300',
+    countClass: 'text-rose-200/80',
+    forceActiveClass: 'bg-rose-600/35 text-rose-100 border-rose-300/75',
+    forceIdleClass: 'bg-[#2a1a1d]/80 text-rose-100/80 border-rose-400/20 hover:text-white hover:bg-rose-800/40',
+    cardClass: 'bg-[#321d20] border-rose-400/30',
+    cardHoverClass: 'hover:bg-[#3f2428]',
+    canvasBg: '#321d20',
+    canvasStroke: 'rgba(251,113,133,0.55)',
+    canvasAccent: '#fda4af',
+    canvasCount: '#fda4af',
   },
   US: {
     code: 'US',
@@ -37,6 +102,159 @@ export const COUNTRY_META: Record<
     flag: '🇺🇸',
     badgeClass: 'bg-sky-500/20 text-sky-200 border border-sky-400/45',
     chipBorderClass: 'border-sky-400/45',
+    tabActiveClass: 'bg-sky-600 text-white border-sky-300/75',
+    panelBorderClass: 'border-sky-400/40',
+    panelBgClass: 'bg-sky-950/30',
+    headingClass: 'text-sky-300',
+    countClass: 'text-sky-200/80',
+    forceActiveClass: 'bg-sky-600/35 text-sky-100 border-sky-300/75',
+    forceIdleClass: 'bg-[#132538]/80 text-sky-100/80 border-sky-400/20 hover:text-white hover:bg-sky-800/40',
+    cardClass: 'bg-[#18293b] border-sky-400/30',
+    cardHoverClass: 'hover:bg-[#20364d]',
+    canvasBg: '#18293b',
+    canvasStroke: 'rgba(56,189,248,0.55)',
+    canvasAccent: '#7dd3fc',
+    canvasCount: '#7dd3fc',
+  },
+  GB: {
+    code: 'GB',
+    name: 'Reino Unido',
+    flag: '🇬🇧',
+    badgeClass: 'bg-indigo-500/20 text-indigo-200 border border-indigo-400/45',
+    chipBorderClass: 'border-indigo-400/45',
+    tabActiveClass: 'bg-indigo-600 text-white border-indigo-300/75',
+    panelBorderClass: 'border-indigo-400/40',
+    panelBgClass: 'bg-indigo-950/30',
+    headingClass: 'text-indigo-300',
+    countClass: 'text-indigo-200/80',
+    forceActiveClass: 'bg-indigo-600/35 text-indigo-100 border-indigo-300/75',
+    forceIdleClass: 'bg-[#1b2038]/80 text-indigo-100/80 border-indigo-400/20 hover:text-white hover:bg-indigo-800/40',
+    cardClass: 'bg-[#1e243c] border-indigo-400/30',
+    cardHoverClass: 'hover:bg-[#262d4b]',
+    canvasBg: '#1e243c',
+    canvasStroke: 'rgba(129,140,248,0.55)',
+    canvasAccent: '#a5b4fc',
+    canvasCount: '#a5b4fc',
+  },
+  FR: {
+    code: 'FR',
+    name: 'França',
+    flag: '🇫🇷',
+    badgeClass: 'bg-blue-500/20 text-blue-200 border border-blue-400/45',
+    chipBorderClass: 'border-blue-400/45',
+    tabActiveClass: 'bg-blue-600 text-white border-blue-300/75',
+    panelBorderClass: 'border-blue-400/40',
+    panelBgClass: 'bg-blue-950/30',
+    headingClass: 'text-blue-300',
+    countClass: 'text-blue-200/80',
+    forceActiveClass: 'bg-blue-600/35 text-blue-100 border-blue-300/75',
+    forceIdleClass: 'bg-[#16263d]/80 text-blue-100/80 border-blue-400/20 hover:text-white hover:bg-blue-800/40',
+    cardClass: 'bg-[#192a42] border-blue-400/30',
+    cardHoverClass: 'hover:bg-[#203654]',
+    canvasBg: '#192a42',
+    canvasStroke: 'rgba(96,165,250,0.55)',
+    canvasAccent: '#93c5fd',
+    canvasCount: '#93c5fd',
+  },
+  IT: {
+    code: 'IT',
+    name: 'Itália',
+    flag: '🇮🇹',
+    badgeClass: 'bg-teal-500/20 text-teal-200 border border-teal-400/45',
+    chipBorderClass: 'border-teal-400/45',
+    tabActiveClass: 'bg-teal-600 text-white border-teal-300/75',
+    panelBorderClass: 'border-teal-400/40',
+    panelBgClass: 'bg-teal-950/30',
+    headingClass: 'text-teal-300',
+    countClass: 'text-teal-200/80',
+    forceActiveClass: 'bg-teal-600/35 text-teal-100 border-teal-300/75',
+    forceIdleClass: 'bg-[#142c2a]/80 text-teal-100/80 border-teal-400/20 hover:text-white hover:bg-teal-800/40',
+    cardClass: 'bg-[#17302e] border-teal-400/30',
+    cardHoverClass: 'hover:bg-[#1e3e3b]',
+    canvasBg: '#17302e',
+    canvasStroke: 'rgba(45,212,191,0.55)',
+    canvasAccent: '#5eead4',
+    canvasCount: '#5eead4',
+  },
+  DE: {
+    code: 'DE',
+    name: 'Alemanha',
+    flag: '🇩🇪',
+    badgeClass: 'bg-amber-500/20 text-amber-200 border border-amber-400/45',
+    chipBorderClass: 'border-amber-400/45',
+    tabActiveClass: 'bg-amber-600 text-white border-amber-300/75',
+    panelBorderClass: 'border-amber-400/40',
+    panelBgClass: 'bg-amber-950/25',
+    headingClass: 'text-amber-300',
+    countClass: 'text-amber-200/80',
+    forceActiveClass: 'bg-amber-600/35 text-amber-100 border-amber-300/75',
+    forceIdleClass: 'bg-[#2a2518]/80 text-amber-100/80 border-amber-400/20 hover:text-white hover:bg-amber-800/40',
+    cardClass: 'bg-[#2c271b] border-amber-400/30',
+    cardHoverClass: 'hover:bg-[#383121]',
+    canvasBg: '#2c271b',
+    canvasStroke: 'rgba(251,191,36,0.55)',
+    canvasAccent: '#fcd34d',
+    canvasCount: '#fcd34d',
+  },
+  AO: {
+    code: 'AO',
+    name: 'Angola',
+    flag: '🇦🇴',
+    badgeClass: 'bg-red-500/20 text-red-200 border border-red-400/45',
+    chipBorderClass: 'border-red-400/45',
+    tabActiveClass: 'bg-red-600 text-white border-red-300/75',
+    panelBorderClass: 'border-red-400/40',
+    panelBgClass: 'bg-red-950/30',
+    headingClass: 'text-red-300',
+    countClass: 'text-red-200/80',
+    forceActiveClass: 'bg-red-600/35 text-red-100 border-red-300/75',
+    forceIdleClass: 'bg-[#2d1a1a]/80 text-red-100/80 border-red-400/20 hover:text-white hover:bg-red-800/40',
+    cardClass: 'bg-[#311c1c] border-red-400/30',
+    cardHoverClass: 'hover:bg-[#3d2323]',
+    canvasBg: '#311c1c',
+    canvasStroke: 'rgba(248,113,113,0.55)',
+    canvasAccent: '#fca5a5',
+    canvasCount: '#fca5a5',
+  },
+  CV: {
+    code: 'CV',
+    name: 'Cabo Verde',
+    flag: '🇨🇻',
+    badgeClass: 'bg-cyan-500/20 text-cyan-200 border border-cyan-400/45',
+    chipBorderClass: 'border-cyan-400/45',
+    tabActiveClass: 'bg-cyan-600 text-white border-cyan-300/75',
+    panelBorderClass: 'border-cyan-400/40',
+    panelBgClass: 'bg-cyan-950/30',
+    headingClass: 'text-cyan-300',
+    countClass: 'text-cyan-200/80',
+    forceActiveClass: 'bg-cyan-600/35 text-cyan-100 border-cyan-300/75',
+    forceIdleClass: 'bg-[#142c34]/80 text-cyan-100/80 border-cyan-400/20 hover:text-white hover:bg-cyan-800/40',
+    cardClass: 'bg-[#173038] border-cyan-400/30',
+    cardHoverClass: 'hover:bg-[#1e3e48]',
+    canvasBg: '#173038',
+    canvasStroke: 'rgba(34,211,238,0.55)',
+    canvasAccent: '#67e8f9',
+    canvasCount: '#67e8f9',
+  },
+  MZ: {
+    code: 'MZ',
+    name: 'Moçambique',
+    flag: '🇲🇿',
+    badgeClass: 'bg-lime-500/20 text-lime-200 border border-lime-400/45',
+    chipBorderClass: 'border-lime-400/45',
+    tabActiveClass: 'bg-lime-600 text-white border-lime-300/75',
+    panelBorderClass: 'border-lime-400/40',
+    panelBgClass: 'bg-lime-950/25',
+    headingClass: 'text-lime-300',
+    countClass: 'text-lime-200/80',
+    forceActiveClass: 'bg-lime-600/35 text-lime-100 border-lime-300/75',
+    forceIdleClass: 'bg-[#212b16]/80 text-lime-100/80 border-lime-400/20 hover:text-white hover:bg-lime-800/40',
+    cardClass: 'bg-[#242e18] border-lime-400/30',
+    cardHoverClass: 'hover:bg-[#2d3a1e]',
+    canvasBg: '#242e18',
+    canvasStroke: 'rgba(163,230,53,0.55)',
+    canvasAccent: '#bef264',
+    canvasCount: '#bef264',
   },
 };
 
@@ -401,12 +619,398 @@ export const FORCES: ForceInfo[] = [
       'Corpo de Fuzileiros Navais dos Estados Unidos (MARSOC / Force Recon), força anfíbia de resposta rápida integrada no Department of the Navy. Conhecidos pelo lema Semper Fidelis.',
     statuteNote: 'EUA · U.S. Armed Forces · Escalas O-1–O-10 / E-1–E-9 (OTAN OF/OR).',
   },
+  {
+    id: 'guarda-prisional',
+    country: 'PT',
+    name: 'Corpo da Guarda Prisional (DGRSP)',
+    shortName: 'Guarda Prisional',
+    acronym: 'CGP',
+    nature: 'Segurança Civil',
+    accentHex: '#31546E',
+    badgeBgHex: '#182B3A',
+    categoryLabels: {
+      oficiais: 'Chefias / Direção',
+      sargentos: 'Chefes',
+      pracas: 'Guardas',
+    },
+    description:
+      'Força de segurança integrada na Direção-Geral de Reinserção e Serviços Prisionais, responsável pela segurança, ordem e custódia nos estabelecimentos prisionais portugueses (inclui o Grupo de Intervenção e Segurança Prisional — GISP).',
+    statuteNote: 'Estatuto do Corpo da Guarda Prisional (DL n.º 3/2014) · Alinhamento funcional aproximado.',
+  },
+  {
+    id: 'bombeiros-voluntarios',
+    country: 'PT',
+    name: 'Bombeiros Voluntários',
+    shortName: 'Voluntários',
+    acronym: 'BV',
+    nature: 'Emergência e Proteção Civil',
+    accentHex: '#B02A2A',
+    badgeBgHex: '#4A1414',
+    categoryLabels: {
+      oficiais: 'Quadro de Comando',
+      sargentos: 'Oficiais / Chefias',
+      pracas: 'Bombeiros',
+    },
+    description:
+      'Corpos de bombeiros detidos por associações humanitárias em todo o país, pilar histórico do socorro em Portugal, organizados no Quadro de Comando, Quadro de Oficiais Bombeiros e Carreira de Bombeiro.',
+    statuteNote: 'Carreira de Bombeiro Voluntário (DL n.º 241/2007) · Alinhamento visual aproximado.',
+  },
+  {
+    id: 'policia-federal-br',
+    country: 'BR',
+    name: 'Polícia Federal — COT (Brasil)',
+    shortName: 'Pol. Federal',
+    acronym: 'PF',
+    nature: 'Segurança Civil',
+    accentHex: '#253C5C',
+    badgeBgHex: '#142236',
+    categoryLabels: {
+      oficiais: 'Direção / Delegados',
+      sargentos: 'Peritos / Escrivães',
+      pracas: 'Agentes',
+    },
+    description:
+      'Órgão policial federal do Brasil dedicado à investigação de crimes federais, fronteiras e contraterrorismo. Integra o Comando de Operações Táticas (COT), referência de elite da polícia judiciária brasileira.',
+    statuteNote: 'Brasil · Polícia Federal (carreira de nível superior).',
+  },
+  {
+    id: 'prf-br',
+    country: 'BR',
+    name: 'Polícia Rodoviária Federal — GRR (Brasil)',
+    shortName: 'PRF (BR)',
+    acronym: 'PRF',
+    nature: 'Segurança Civil',
+    accentHex: '#2E486B',
+    badgeBgHex: '#17273C',
+    categoryLabels: {
+      oficiais: 'Direção / Superint.',
+      sargentos: 'Classe Especial',
+      pracas: 'Agentes PRF',
+    },
+    description:
+      'Força policial federal responsável pelo patrulhamento ostensivo das rodovias federais brasileiras e combate ao crime organizado nas fronteiras, integrando o Grupo de Resposta Rápida (GRR).',
+    statuteNote: 'Brasil · Carreira única de Policial Rodoviário Federal.',
+  },
+  {
+    id: 'bombeiros-militar-br',
+    country: 'BR',
+    name: 'Corpo de Bombeiros Militar (Brasil)',
+    shortName: 'Bombeiros Mil. BR',
+    acronym: 'CBM',
+    nature: 'Segurança Militar',
+    accentHex: '#A62B2B',
+    badgeBgHex: '#461414',
+    categoryLabels: {
+      oficiais: 'Oficiais BM',
+      sargentos: 'Subten./Sargentos',
+      pracas: 'Praças BM',
+    },
+    description:
+      'Força militar estadual brasileira de combate a incêndios, salvamento, resgate e defesa civil, seguindo a hierarquia militar tradicional das corporações estaduais (ex.: CBMERJ, CBPMESP).',
+    statuteNote: 'Brasil · Hierarquia militar estadual (CBM).',
+  },
+  {
+    id: 'armada-es',
+    country: 'ES',
+    name: 'Armada Española (Infantes / FGNE)',
+    shortName: 'Armada ES',
+    acronym: 'AE',
+    nature: 'Militar',
+    accentHex: '#1E3F6B',
+    badgeBgHex: '#0F223B',
+    categoryLabels: {
+      oficiais: 'Oficiais',
+      sargentos: 'Suboficiais',
+      pracas: 'Marinería / Tropa',
+    },
+    description:
+      'Ramo naval das Forças Armadas de Espanha, que integra a Infantería de Marina e a Fuerza de Guerra Naval Especial (FGNE), referência europeia em operações anfíbias e marítimas especiais.',
+    statuteNote: 'Espanha · Fuerzas Armadas · Escala OTAN OF-10 a OR-2.',
+  },
+  {
+    id: 'aire-es',
+    country: 'ES',
+    name: 'Ejército del Aire y del Espacio (EZAPAC)',
+    shortName: 'Aire ES',
+    acronym: 'EA',
+    nature: 'Militar',
+    accentHex: '#355B82',
+    badgeBgHex: '#1A2E44',
+    categoryLabels: {
+      oficiais: 'Oficiais',
+      sargentos: 'Suboficiais',
+      pracas: 'Tropa',
+    },
+    description:
+      'Ramo aéreo e espacial das Forças Armadas Espanholas, integrando o Escuadrón de Zapadores Paracaidistas (EZAPAC) para busca e salvamento em combate (CSAR) e operações especiais.',
+    statuteNote: 'Espanha · Fuerzas Armadas · Escala OTAN OF-10 a OR-2.',
+  },
+  {
+    id: 'us-coast-guard',
+    country: 'US',
+    name: 'U.S. Coast Guard (Guarda Costeira)',
+    shortName: 'Coast Guard',
+    acronym: 'USCG',
+    nature: 'Militar',
+    accentHex: '#1B5E82',
+    badgeBgHex: '#0D3044',
+    categoryLabels: {
+      oficiais: 'Officers',
+      sargentos: 'Petty / Chief',
+      pracas: 'Seamen',
+    },
+    description:
+      'Ramo militar marítimo dos Estados Unidos dedicado à segurança costeira, busca e salvamento (SAR), interdição marítima e apoio a operações navais, incluindo as equipas táticas MSRT.',
+    statuteNote: 'EUA · U.S. Armed Forces (DHS) · Escalas O-1–O-10 / E-1–E-9.',
+  },
+  {
+    id: 'uk-army',
+    country: 'GB',
+    name: 'British Army (SAS / Paras)',
+    shortName: 'British Army',
+    acronym: 'BA',
+    nature: 'Militar',
+    accentHex: '#5A4A3A',
+    badgeBgHex: '#2E251C',
+    categoryLabels: {
+      oficiais: 'Officers',
+      sargentos: 'WO / NCOs',
+      pracas: 'Other Ranks',
+    },
+    description:
+      'Exército Britânico, referência histórica militar mundial, integrando o Special Air Service (SAS), o Parachute Regiment e a 16 Air Assault Brigade.',
+    statuteNote: 'Reino Unido · UK Armed Forces · Escala OTAN OF-10 a OR-1.',
+  },
+  {
+    id: 'uk-navy',
+    country: 'GB',
+    name: 'Royal Navy (Royal Marines / SBS)',
+    shortName: 'Royal Navy',
+    acronym: 'RN',
+    nature: 'Militar',
+    accentHex: '#1A3459',
+    badgeBgHex: '#0C1A2F',
+    categoryLabels: {
+      oficiais: 'Officers',
+      sargentos: 'WO / Senior Rates',
+      pracas: 'Ratings',
+    },
+    description:
+      'Marinha Real Britânica, que integra os Royal Marines Commandos e o Special Boat Service (SBS), unidade naval de elite dedicada a operações especiais marítimas e anfíbias.',
+    statuteNote: 'Reino Unido · UK Armed Forces · Escala OTAN OF-10 a OR-2.',
+  },
+  {
+    id: 'uk-raf',
+    country: 'GB',
+    name: 'Royal Air Force (RAF Regiment)',
+    shortName: 'RAF (UK)',
+    acronym: 'RAF',
+    nature: 'Militar',
+    accentHex: '#3B5C7D',
+    badgeBgHex: '#1D2E40',
+    categoryLabels: {
+      oficiais: 'Officers',
+      sargentos: 'WO / NCOs',
+      pracas: 'Aviators',
+    },
+    description:
+      'Força Aérea Real Britânica, famosa pela nomenclatura própria de oficiais (Wing Commander, Group Captain, Air Marshal) e pelo RAF Regiment de proteção de força.',
+    statuteNote: 'Reino Unido · UK Armed Forces · Escala OTAN OF-10 a OR-2.',
+  },
+  {
+    id: 'fr-army',
+    country: 'FR',
+    name: 'Armée de Terre (Légion Étrangère)',
+    shortName: 'Armée FR',
+    acronym: 'AdT',
+    nature: 'Militar',
+    accentHex: '#485A3F',
+    badgeBgHex: '#252F20',
+    categoryLabels: {
+      oficiais: 'Officiers',
+      sargentos: 'Sous-officiers',
+      pracas: 'Militaires du rang',
+    },
+    description:
+      'Ramo terrestre das Forças Armadas de França, que inclui a célebre Légion Étrangère e as unidades do Commandement des Opérations Spéciales (1er RPIMa, 13e RDP).',
+    statuteNote: 'França · Armées françaises · Escala OTAN OF-10 a OR-1.',
+  },
+  {
+    id: 'fr-gendarmerie',
+    country: 'FR',
+    name: 'Gendarmerie Nationale — GIGN (França)',
+    shortName: 'Gendarmerie',
+    acronym: 'GN',
+    nature: 'Segurança Militar',
+    accentHex: '#1F4068',
+    badgeBgHex: '#0F2238',
+    categoryLabels: {
+      oficiais: 'Officiers',
+      sargentos: 'Sous-officiers',
+      pracas: 'Gendarmes adj.',
+    },
+    description:
+      'Força policial francesa de estatuto militar — congénere da GNR e Guardia Civil. Integra o lendário GIGN (Groupe d’Intervention de la Gendarmerie Nationale).',
+    statuteNote: 'França · Estatuto militar · Escala OTAN OF/OR.',
+  },
+  {
+    id: 'fr-raid',
+    country: 'FR',
+    name: 'Police Nationale — RAID (França)',
+    shortName: 'Pol. Nat. RAID',
+    acronym: 'RAID',
+    nature: 'Segurança Civil',
+    accentHex: '#28466E',
+    badgeBgHex: '#14243A',
+    categoryLabels: {
+      oficiais: 'Conception / Dir.',
+      sargentos: 'Commandement',
+      pracas: 'Application',
+    },
+    description:
+      'Polícia Nacional civil de França, integrando a unidade tática de elite RAID (Recherche, Assistance, Intervention, Dissuasion), congénere do GOE português.',
+    statuteNote: 'França · Corpo civil de polícia · Alinhamento funcional aproximado.',
+  },
+  {
+    id: 'it-carabinieri',
+    country: 'IT',
+    name: 'Arma dei Carabinieri — GIS (Itália)',
+    shortName: 'Carabinieri',
+    acronym: 'CC',
+    nature: 'Segurança Militar',
+    accentHex: '#1F2A44',
+    badgeBgHex: '#101626',
+    categoryLabels: {
+      oficiais: 'Ufficiali',
+      sargentos: 'Ispettori / Sovr.',
+      pracas: 'Appuntati / Car.',
+    },
+    description:
+      'Força armada italiana com funções policiais (gendarmeria), famosa pelo uniforme negro/carmesim e pelo GIS (Gruppo di Intervento Speciale).',
+    statuteNote: 'Itália · Força militar com missão policial · Escala OTAN OF/OR.',
+  },
+  {
+    id: 'it-esercito',
+    country: 'IT',
+    name: 'Esercito Italiano (Col Moschin)',
+    shortName: 'Esercito IT',
+    acronym: 'EI',
+    nature: 'Militar',
+    accentHex: '#4E5D42',
+    badgeBgHex: '#273021',
+    categoryLabels: {
+      oficiais: 'Ufficiali',
+      sargentos: 'Marescialli / Serg.',
+      pracas: 'Graduati / Vol.',
+    },
+    description:
+      'Exército Italiano, integrando os Alpini, os Paraquedistas Folgore e o 9.º Reggimento d’Assalto Paracadutisti «Col Moschin» (forças especiais).',
+    statuteNote: 'Itália · Forze Armate · Escala OTAN OF-9 a OR-1.',
+  },
+  {
+    id: 'de-bundeswehr',
+    country: 'DE',
+    name: 'Bundeswehr — Heer (KSK · Alemanha)',
+    shortName: 'Bundeswehr',
+    acronym: 'BW',
+    nature: 'Militar',
+    accentHex: '#4B5240',
+    badgeBgHex: '#262A20',
+    categoryLabels: {
+      oficiais: 'Offiziere',
+      sargentos: 'Unteroffiziere',
+      pracas: 'Mannschaften',
+    },
+    description:
+      'Ramo terrestre das Forças Armadas da Alemanha (Heer), integrando o Kommando Spezialkräfte (KSK) e a Divisão de Operações Rápidas (DSK).',
+    statuteNote: 'Alemanha · Bundeswehr · Escala OTAN OF-9 a OR-1.',
+  },
+  {
+    id: 'de-gsg9',
+    country: 'DE',
+    name: 'Bundespolizei — GSG 9 (Alemanha)',
+    shortName: 'GSG 9 (DE)',
+    acronym: 'GSG9',
+    nature: 'Segurança Civil',
+    accentHex: '#2B3E52',
+    badgeBgHex: '#16212C',
+    categoryLabels: {
+      oficiais: 'Höherer Dienst',
+      sargentos: 'Gehobener Dienst',
+      pracas: 'Mittlerer Dienst',
+    },
+    description:
+      'Polícia Federal alemã (Bundespolizei), célebre pela unidade antiterrorista de elite GSG 9 criada em 1972 e especializada em resgate de reféns e crises graves.',
+    statuteNote: 'Alemanha · Polícia Federal civil · Alinhamento funcional aproximado.',
+  },
+  {
+    id: 'ao-faa',
+    country: 'AO',
+    name: 'Forças Armadas Angolanas (FAA)',
+    shortName: 'FAA (Angola)',
+    acronym: 'FAA',
+    nature: 'Militar',
+    accentHex: '#6E2626',
+    badgeBgHex: '#361313',
+    categoryLabels: {
+      oficiais: 'Oficiais',
+      sargentos: 'Sargentos',
+      pracas: 'Praças',
+    },
+    description:
+      'Forças de defesa nacional de Angola (Exército, Força Aérea Nacional e Marinha de Guerra), com forte influência histórica e terminológica lusófona.',
+    statuteNote: 'Angola · Lei das Carreiras Militares das FAA.',
+  },
+  {
+    id: 'cv-fa',
+    country: 'CV',
+    name: 'Forças Armadas de Cabo Verde',
+    shortName: 'FA (Cabo Verde)',
+    acronym: 'FACV',
+    nature: 'Militar',
+    accentHex: '#1E4C7A',
+    badgeBgHex: '#102842',
+    categoryLabels: {
+      oficiais: 'Oficiais',
+      sargentos: 'Sargentos',
+      pracas: 'Praças',
+    },
+    description:
+      'Forças militares de Cabo Verde (Guarda Nacional e Guarda Costeira), com estrutura hierárquica próxima da tradição portuguesa.',
+    statuteNote: 'Cabo Verde · Forças Armadas (GN / GC).',
+  },
+  {
+    id: 'mz-fadm',
+    country: 'MZ',
+    name: 'Forças Armadas de Defesa de Moçambique',
+    shortName: 'FADM (Moçamb.)',
+    acronym: 'FADM',
+    nature: 'Militar',
+    accentHex: '#3E5E36',
+    badgeBgHex: '#1F301B',
+    categoryLabels: {
+      oficiais: 'Oficiais',
+      sargentos: 'Sargentos',
+      pracas: 'Praças',
+    },
+    description:
+      'Forças Armadas de Moçambique (Exército, Força Aérea e Marinha), partilhando a base de designações militares em língua portuguesa.',
+    statuteNote: 'Moçambique · Estatuto dos Militares das FADM.',
+  },
 ];
 
-export const PT_FORCES: ForceInfo[] = FORCES.filter((f) => f.country === 'PT');
-export const BR_FORCES: ForceInfo[] = FORCES.filter((f) => f.country === 'BR');
-export const ES_FORCES: ForceInfo[] = FORCES.filter((f) => f.country === 'ES');
-export const US_FORCES: ForceInfo[] = FORCES.filter((f) => f.country === 'US');
+export const FORCES_BY_COUNTRY: Record<ForceCountry, ForceInfo[]> = COUNTRY_ORDER.reduce(
+  (acc, code) => {
+    acc[code] = FORCES.filter((f) => f.country === code);
+    return acc;
+  },
+  {} as Record<ForceCountry, ForceInfo[]>
+);
+
+export const PT_FORCES: ForceInfo[] = FORCES_BY_COUNTRY.PT;
+export const BR_FORCES: ForceInfo[] = FORCES_BY_COUNTRY.BR;
+export const ES_FORCES: ForceInfo[] = FORCES_BY_COUNTRY.ES;
+export const US_FORCES: ForceInfo[] = FORCES_BY_COUNTRY.US;
 
 export const FORCE_MAP: Record<ForceId, ForceInfo> = FORCES.reduce(
   (acc, force) => {

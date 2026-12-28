@@ -8,7 +8,7 @@ import {
   Shuffle,
 } from 'lucide-react';
 import type { ForceId, Rank, RankCategory } from '../types/ranks';
-import { BR_FORCES, ES_FORCES, FORCE_MAP, PT_FORCES, US_FORCES } from '../data/forces';
+import { COUNTRY_META, COUNTRY_ORDER, FORCE_MAP, FORCES_BY_COUNTRY } from '../data/forces';
 import { RANKS } from '../data/ranks';
 import { getFormOfAddress } from '../data/protocol';
 import { RankInsignia } from './RankInsignia';
@@ -130,34 +130,18 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
           className="min-h-[44px] px-3.5 rounded-2xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] text-xs font-medium text-[var(--md-on-surface)]"
         >
           <option value="all">{t('fc.allForces', { count: RANKS.length })}</option>
-          <optgroup label={`🇵🇹 ${countryName('PT')}`}>
-            {PT_FORCES.map((f) => (
-              <option key={f.id} value={f.id}>
-                🇵🇹 {f.name}
-              </option>
-            ))}
-          </optgroup>
-          <optgroup label={`🇧🇷 ${countryName('BR')}`}>
-            {BR_FORCES.map((f) => (
-              <option key={f.id} value={f.id}>
-                🇧🇷 {f.name}
-              </option>
-            ))}
-          </optgroup>
-          <optgroup label={`🇪🇸 ${countryName('ES')}`}>
-            {ES_FORCES.map((f) => (
-              <option key={f.id} value={f.id}>
-                🇪🇸 {f.name}
-              </option>
-            ))}
-          </optgroup>
-          <optgroup label={`🇺🇸 ${countryName('US')}`}>
-            {US_FORCES.map((f) => (
-              <option key={f.id} value={f.id}>
-                🇺🇸 {f.name}
-              </option>
-            ))}
-          </optgroup>
+          {COUNTRY_ORDER.map((code) => {
+            const meta = COUNTRY_META[code];
+            return (
+              <optgroup key={code} label={`${meta.flag} ${countryName(code)}`}>
+                {FORCES_BY_COUNTRY[code].map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {meta.flag} {f.name}
+                  </option>
+                ))}
+              </optgroup>
+            );
+          })}
         </select>
 
         <select

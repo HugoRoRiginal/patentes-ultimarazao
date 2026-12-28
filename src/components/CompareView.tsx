@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Info, Share2 } from 'lucide-react';
 import type { ForceId, Rank, RankCategory } from '../types/ranks';
-import { BR_FORCES, COUNTRY_META, ES_FORCES, FORCE_MAP, PT_FORCES, US_FORCES } from '../data/forces';
+import { COUNTRY_META, COUNTRY_ORDER, FORCE_MAP, FORCES_BY_COUNTRY } from '../data/forces';
 import { RANKS } from '../data/ranks';
 import { shareOrDownloadCompareCard } from '../utils/shareCompareCard';
 import { RankInsignia } from './RankInsignia';
@@ -138,98 +138,33 @@ export const CompareView: React.FC<CompareViewProps> = ({ onOpenRank }) => {
 
         {/* Force Multi-selector split by Country */}
         <div className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#f2cc4d] mr-1">
-              🇵🇹 {countryName('PT')}
-            </span>
-            {PT_FORCES.map((force) => {
-              const active = selectedForces.includes(force.id);
-              return (
-                <button
-                  key={force.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => toggleForce(force.id)}
-                  className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer border ${
-                    active
-                      ? 'bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] border-[#d4af5a]/65'
-                      : 'bg-[var(--md-surface-container-high)] text-[var(--md-on-surface-variant)] border-transparent hover:text-[var(--md-on-surface)]'
-                  }`}
-                >
-                  {force.shortName}
-                </button>
-              );
-            })}
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-300 mr-1">
-              🇧🇷 {countryName('BR')}
-            </span>
-            {BR_FORCES.map((force) => {
-              const active = selectedForces.includes(force.id);
-              return (
-                <button
-                  key={force.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => toggleForce(force.id)}
-                  className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer border ${
-                    active
-                      ? 'bg-emerald-600/35 text-emerald-100 border-emerald-300/75'
-                      : 'bg-[#1a281d]/80 text-emerald-100/80 border-emerald-400/25 hover:text-white'
-                  }`}
-                >
-                  {force.shortName}
-                </button>
-              );
-            })}
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-rose-300 mr-1">
-              🇪🇸 {countryName('ES')}
-            </span>
-            {ES_FORCES.map((force) => {
-              const active = selectedForces.includes(force.id);
-              return (
-                <button
-                  key={force.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => toggleForce(force.id)}
-                  className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer border ${
-                    active
-                      ? 'bg-rose-600/35 text-rose-100 border-rose-300/75'
-                      : 'bg-[#2a1a1d]/80 text-rose-100/80 border-rose-400/25 hover:text-white'
-                  }`}
-                >
-                  {force.shortName}
-                </button>
-              );
-            })}
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-sky-300 mr-1">
-              🇺🇸 {countryName('US')}
-            </span>
-            {US_FORCES.map((force) => {
-              const active = selectedForces.includes(force.id);
-              return (
-                <button
-                  key={force.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => toggleForce(force.id)}
-                  className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer border ${
-                    active
-                      ? 'bg-sky-600/35 text-sky-100 border-sky-300/75'
-                      : 'bg-[#132538]/80 text-sky-100/80 border-sky-400/25 hover:text-white'
-                  }`}
-                >
-                  {force.shortName}
-                </button>
-              );
-            })}
-          </div>
+          {COUNTRY_ORDER.map((code) => {
+            const meta = COUNTRY_META[code];
+            const forcesList = FORCES_BY_COUNTRY[code];
+            return (
+              <div key={code} className="flex flex-wrap items-center gap-2">
+                <span className={`text-[11px] font-bold uppercase tracking-wider mr-1 ${meta.headingClass}`}>
+                  {meta.flag} {countryName(code)}
+                </span>
+                {forcesList.map((force) => {
+                  const active = selectedForces.includes(force.id);
+                  return (
+                    <button
+                      key={force.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => toggleForce(force.id)}
+                      className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer border ${
+                        active ? meta.forceActiveClass : meta.forceIdleClass
+                      }`}
+                    >
+                      {force.shortName}
+                    </button>
+                  );
+                })}
+              </div>
+            );
+          })}
         </div>
 
         <CollapsibleCard
@@ -270,15 +205,7 @@ export const CompareView: React.FC<CompareViewProps> = ({ onOpenRank }) => {
                 return (
                   <div
                     key={forceId}
-                    className={`rounded-2xl p-3.5 flex flex-col gap-2.5 border ${
-                      force.country === 'BR'
-                        ? 'bg-[#213325] border-emerald-400/30'
-                        : force.country === 'ES'
-                          ? 'bg-[#321d20] border-rose-400/30'
-                          : force.country === 'US'
-                            ? 'bg-[#18293b] border-sky-400/30'
-                            : 'bg-[var(--md-surface-container-low)] border-transparent'
-                    }`}
+                    className={`rounded-2xl p-3.5 flex flex-col gap-2.5 border ${cMeta.cardClass}`}
                   >
                     <div className="text-xs font-semibold text-[var(--md-on-surface-variant)] pb-2 border-b border-[var(--md-outline-variant)] flex items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 min-w-0 truncate">

@@ -270,6 +270,110 @@
         }
       },
       "required": ["linkId", "createdAt"]
+    },
+    "GpsRoom": {
+      "title": "GpsRoom",
+      "description": "Private invite-only room for live team GPS coordination, keyed by an 8-character uppercase code.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 48,
+          "description": "Human-readable room name (e.g. Airsoft Serra, Treino Equipa)."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of the verified Google user who created the room."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "closed"],
+          "description": "Whether new members can join and share GPS coordinates."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the room was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the room was last updated."
+        }
+      },
+      "required": ["name", "ownerId", "status", "createdAt", "updatedAt"]
+    },
+    "GpsMember": {
+      "title": "GpsMember",
+      "description": "Real-time position and status for one authenticated squad member inside a private GPS room. Contains no PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Auth UID matching the document ID."
+        },
+        "callsign": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "description": "Display callsign chosen by the member (e.g. ALFA-1, FRED)."
+        },
+        "roleLabel": {
+          "type": "string",
+          "maxLength": 24,
+          "description": "Optional short squad role label (e.g. Líder, Batedor)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ok", "moving", "hold", "sos", "paused"],
+          "description": "Current squad status indicator."
+        },
+        "sharing": {
+          "type": "boolean",
+          "description": "Whether the member is actively broadcasting GPS coordinates."
+        },
+        "lat": {
+          "type": "number",
+          "description": "Latitude in decimal degrees (-90 to 90)."
+        },
+        "lng": {
+          "type": "number",
+          "description": "Longitude in decimal degrees (-180 to 180)."
+        },
+        "accuracyM": {
+          "type": "number",
+          "description": "Reported GPS accuracy radius in meters (0 to 100000)."
+        },
+        "headingDeg": {
+          "type": "number",
+          "description": "Compass heading in degrees (0 to 360, or -1 if unavailable)."
+        },
+        "speedMs": {
+          "type": "number",
+          "description": "Ground speed in m/s (0 to 200, or -1 if unavailable)."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Optional short tactical/coordination note."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the member joined the room."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest GPS/status update."
+        }
+      },
+      "required": ["uid", "callsign", "roleLabel", "status", "sharing", "lat", "lng", "accuracyM", "headingDeg", "speedMs", "note", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -332,6 +436,18 @@
         "$ref": "#/entities/LinkClickMarker"
       },
       "description": "Write-once anonymous click markers keyed by client-generated random ID. Never readable or listable from clients."
+    },
+    "/gpsRooms/{roomId}": {
+      "schema": {
+        "$ref": "#/entities/GpsRoom"
+      },
+      "description": "Private GPS coordination rooms keyed by 8-char uppercase code. Verified get-only; never listable."
+    },
+    "/gpsRooms/{roomId}/members/{memberUid}": {
+      "schema": {
+        "$ref": "#/entities/GpsMember"
+      },
+      "description": "Live member GPS positions scoped strictly to room members and room owner; each member may only write their own doc."
     }
   }
 }

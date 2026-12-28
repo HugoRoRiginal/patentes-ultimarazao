@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { BookOpen, X } from 'lucide-react';
-import { BR_FORCES, ES_FORCES, FORCES, PT_FORCES, US_FORCES } from '../data/forces';
+import { COUNTRY_META, COUNTRY_ORDER, FORCES, FORCES_BY_COUNTRY } from '../data/forces';
 import {
   NATO_OF_GLOSSARY,
   NATO_OR_GLOSSARY,
@@ -162,125 +162,41 @@ export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) =
 
           {tab === 'forces' && (
             <div className="flex flex-col gap-4">
-              <div className="flex flex-col gap-2">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-[#f2cc4d] px-1">
-                  🇵🇹 {countryName('PT')} ({PT_FORCES.length} {t('common.structures')})
-                </div>
-                {PT_FORCES.map((f) => (
-                  <div
-                    key={f.id}
-                    className="rounded-2xl bg-[var(--md-surface-container-low)] border border-[#d4af5a]/20 p-3.5 flex items-start gap-3"
-                  >
-                    <span
-                      className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg text-white shrink-0"
-                      style={{ backgroundColor: f.badgeBgHex }}
-                    >
-                      {f.acronym}
-                    </span>
-                    <div className="min-w-0">
-                      <div className="text-sm font-semibold text-[var(--md-on-surface)]">
-                        {f.name}
-                      </div>
-                      <div className="text-[11px] font-medium text-[var(--md-primary)] mt-0.5">
-                        {natureLabel(f.nature)}
-                      </div>
-                      <div className="text-xs text-[var(--md-on-surface-variant)] mt-1 leading-relaxed">
-                        {localizeForce(f.id, lang, f).description}
-                      </div>
+              {COUNTRY_ORDER.map((code) => {
+                const meta = COUNTRY_META[code];
+                const forcesList = FORCES_BY_COUNTRY[code];
+                return (
+                  <div key={code} className="flex flex-col gap-2">
+                    <div className={`text-[11px] font-bold uppercase tracking-wider px-1 ${meta.headingClass}`}>
+                      {meta.flag} {countryName(code)} ({forcesList.length} {t('common.structures')})
                     </div>
+                    {forcesList.map((f) => (
+                      <div
+                        key={f.id}
+                        className={`rounded-2xl border p-3.5 flex items-start gap-3 ${meta.cardClass}`}
+                      >
+                        <span
+                          className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg text-white shrink-0"
+                          style={{ backgroundColor: f.badgeBgHex }}
+                        >
+                          {f.acronym}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-sm font-semibold text-[var(--md-on-surface)]">
+                            {f.name}
+                          </div>
+                          <div className={`text-[11px] font-medium mt-0.5 ${meta.headingClass}`}>
+                            {natureLabel(f.nature)}
+                          </div>
+                          <div className="text-xs text-[var(--md-on-surface-variant)] mt-1 leading-relaxed">
+                            {localizeForce(f.id, lang, f).description}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-300 px-1">
-                  🇧🇷 {countryName('BR')} ({BR_FORCES.length} {t('common.structures')})
-                </div>
-                {BR_FORCES.map((f) => (
-                  <div
-                    key={f.id}
-                    className="rounded-2xl bg-[#1f3123] border border-emerald-400/35 p-3.5 flex items-start gap-3"
-                  >
-                    <span
-                      className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg text-white shrink-0"
-                      style={{ backgroundColor: f.badgeBgHex }}
-                    >
-                      {f.acronym}
-                    </span>
-                    <div className="min-w-0">
-                      <div className="text-sm font-semibold text-[var(--md-on-surface)]">
-                        {f.name}
-                      </div>
-                      <div className="text-[11px] font-medium text-emerald-300 mt-0.5">
-                        {natureLabel(f.nature)}
-                      </div>
-                      <div className="text-xs text-[var(--md-on-surface-variant)] mt-1 leading-relaxed">
-                        {localizeForce(f.id, lang, f).description}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-rose-300 px-1">
-                  🇪🇸 {countryName('ES')} ({ES_FORCES.length} {t('common.structures')})
-                </div>
-                {ES_FORCES.map((f) => (
-                  <div
-                    key={f.id}
-                    className="rounded-2xl bg-[#321d20] border border-rose-400/35 p-3.5 flex items-start gap-3"
-                  >
-                    <span
-                      className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg text-white shrink-0"
-                      style={{ backgroundColor: f.badgeBgHex }}
-                    >
-                      {f.acronym}
-                    </span>
-                    <div className="min-w-0">
-                      <div className="text-sm font-semibold text-[var(--md-on-surface)]">
-                        {f.name}
-                      </div>
-                      <div className="text-[11px] font-medium text-rose-300 mt-0.5">
-                        {natureLabel(f.nature)}
-                      </div>
-                      <div className="text-xs text-[var(--md-on-surface-variant)] mt-1 leading-relaxed">
-                        {localizeForce(f.id, lang, f).description}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-sky-300 px-1">
-                  🇺🇸 {countryName('US')} ({US_FORCES.length} {t('common.structures')})
-                </div>
-                {US_FORCES.map((f) => (
-                  <div
-                    key={f.id}
-                    className="rounded-2xl bg-[#18293b] border border-sky-400/35 p-3.5 flex items-start gap-3"
-                  >
-                    <span
-                      className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg text-white shrink-0"
-                      style={{ backgroundColor: f.badgeBgHex }}
-                    >
-                      {f.acronym}
-                    </span>
-                    <div className="min-w-0">
-                      <div className="text-sm font-semibold text-[var(--md-on-surface)]">
-                        {f.name}
-                      </div>
-                      <div className="text-[11px] font-medium text-sky-300 mt-0.5">
-                        {natureLabel(f.nature)}
-                      </div>
-                      <div className="text-xs text-[var(--md-on-surface-variant)] mt-1 leading-relaxed">
-                        {localizeForce(f.id, lang, f).description}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                );
+              })}
             </div>
           )}
 
@@ -290,69 +206,40 @@ export const GlossarySheet: React.FC<GlossarySheetProps> = ({ open, onClose }) =
                 {t('glossary.unitsIntro')}
               </p>
 
-              {(
-                [
-                  {
-                    code: 'PT' as const,
-                    title: `🇵🇹 ${countryName('PT')}`,
-                    headingClass: 'text-[#f2cc4d]',
-                    cardClass: 'bg-[var(--md-surface-container-low)] border-[#d4af5a]/25',
-                    roleClass: 'text-[#f2cc4d]',
-                  },
-                  {
-                    code: 'BR' as const,
-                    title: `🇧🇷 ${countryName('BR')}`,
-                    headingClass: 'text-emerald-300',
-                    cardClass: 'bg-[#1f3123] border-emerald-400/35',
-                    roleClass: 'text-emerald-300',
-                  },
-                  {
-                    code: 'ES' as const,
-                    title: `🇪🇸 ${countryName('ES')}`,
-                    headingClass: 'text-rose-300',
-                    cardClass: 'bg-[#321d20] border-rose-400/35',
-                    roleClass: 'text-rose-300',
-                  },
-                  {
-                    code: 'US' as const,
-                    title: `🇺🇸 ${countryName('US')}`,
-                    headingClass: 'text-sky-300',
-                    cardClass: 'bg-[#18293b] border-sky-400/35',
-                    roleClass: 'text-sky-300',
-                  },
-                ]
-              ).map((group) => {
-                const items = SPECIAL_UNITS.filter((u) => u.country === group.code);
+              {COUNTRY_ORDER.map((code) => {
+                const items = SPECIAL_UNITS.filter((u) => u.country === code);
+                if (items.length === 0) return null;
+                const meta = COUNTRY_META[code];
                 return (
-                  <div key={group.code} className="flex flex-col gap-2">
-                    <div className={`text-[11px] font-bold uppercase tracking-wider px-1 ${group.headingClass}`}>
-                      {group.title} ({items.length})
+                  <div key={code} className="flex flex-col gap-2">
+                    <div className={`text-[11px] font-bold uppercase tracking-wider px-1 ${meta.headingClass}`}>
+                      {meta.flag} {countryName(code)} ({items.length})
                     </div>
                     {items.map((unit) => {
                       const tr = lang === 'pt' ? null : SPECIAL_UNIT_TRANSLATIONS[unit.id]?.[lang];
                       return (
-                      <article
-                        key={unit.id}
-                        className={`rounded-2xl border p-3.5 flex items-start gap-3 ${group.cardClass}`}
-                      >
-                        <span
-                          className="font-mono text-[11px] font-bold px-2.5 py-1.5 rounded-lg text-white shrink-0 min-w-[68px] text-center"
-                          style={{ backgroundColor: unit.badgeBgHex }}
+                        <article
+                          key={unit.id}
+                          className={`rounded-2xl border p-3.5 flex items-start gap-3 ${meta.cardClass}`}
                         >
-                          {unit.acronym}
-                        </span>
-                        <div className="min-w-0">
-                          <div className="text-sm font-bold text-[var(--md-on-surface)]">
-                            {unit.name}
+                          <span
+                            className="font-mono text-[11px] font-bold px-2.5 py-1.5 rounded-lg text-white shrink-0 min-w-[68px] text-center"
+                            style={{ backgroundColor: unit.badgeBgHex }}
+                          >
+                            {unit.acronym}
+                          </span>
+                          <div className="min-w-0">
+                            <div className="text-sm font-bold text-[var(--md-on-surface)]">
+                              {unit.name}
+                            </div>
+                            <div className={`text-[11px] font-medium mt-0.5 ${meta.headingClass}`}>
+                              {unit.parentForce} · {tr?.mottoOrRole ?? unit.mottoOrRole}
+                            </div>
+                            <p className="text-xs text-[var(--md-on-surface-variant)] mt-1 leading-relaxed">
+                              {tr?.mission ?? unit.mission}
+                            </p>
                           </div>
-                          <div className={`text-[11px] font-medium mt-0.5 ${group.roleClass}`}>
-                            {unit.parentForce} · {tr?.mottoOrRole ?? unit.mottoOrRole}
-                          </div>
-                          <p className="text-xs text-[var(--md-on-surface-variant)] mt-1 leading-relaxed">
-                            {tr?.mission ?? unit.mission}
-                          </p>
-                        </div>
-                      </article>
+                        </article>
                       );
                     })}
                   </div>

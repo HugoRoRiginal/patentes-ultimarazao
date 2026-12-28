@@ -82,7 +82,7 @@ export const BugleCallsTool: React.FC = () => {
                       <span
                         key={idx}
                         className={`w-1.5 rounded-sm transition-colors ${
-                          isPlaying ? 'bg-[#f2cc4d]' : 'bg-[#5b9bd5]/55'
+                          isPlaying ? 'bg-[#f2cc4d]' : 'bg-[#74b4ed]/55'
                         }`}
                         style={{
                           height: `${Math.max(4, Math.min(16, Math.round((n.freq - 320) / 30)))}px`,
@@ -98,7 +98,7 @@ export const BugleCallsTool: React.FC = () => {
                   aria-label={isPlaying ? `Parar ${call.name}` : `Ouvir ${call.name}`}
                   className={`min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
                     isPlaying
-                      ? 'bg-[#f2cc4d] text-[#142636]'
+                      ? 'bg-[#f2cc4d] text-[#1d3954]'
                       : 'bg-[#d4af5a]/18 border border-[#d4af5a]/45 text-[#f2cc4d] hover:bg-[#d4af5a]/30'
                   }`}
                 >

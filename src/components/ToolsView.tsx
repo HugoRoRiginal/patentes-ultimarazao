@@ -8,6 +8,8 @@ import {
   Crosshair,
   Gift,
   GraduationCap,
+  MapPin,
+  Radio,
   Shield,
   Volume2,
   Wrench,
@@ -22,9 +24,13 @@ import { ExamPrepTool } from './tools/ExamPrepTool';
 import { ExamChecklistTool } from './tools/ExamChecklistTool';
 import { OpticsZeroTool } from './tools/OpticsZeroTool';
 import { CommunityPackTool } from './tools/CommunityPackTool';
+import { TeamGpsTool } from './tools/TeamGpsTool';
+import { WhereAmITool } from './tools/WhereAmITool';
 import type { UserProgress } from '../types/ranks';
 
 export type ToolSectionId =
+  | 'onde'
+  | 'radar'
   | 'paf'
   | 'barretes'
   | 'terreno'
@@ -41,6 +47,8 @@ const TOOL_TABS: Array<{
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
+  { id: 'onde', label: 'Onde Estou?', icon: MapPin },
+  { id: 'radar', label: 'Radar GPS', icon: Radio },
   { id: 'paf', label: 'Calculadora PAF', icon: Activity },
   { id: 'barretes', label: 'Barretes', icon: Award },
   { id: 'terreno', label: 'Kit Terreno', icon: Compass },
@@ -55,10 +63,15 @@ const TOOL_TABS: Array<{
 
 interface ToolsViewProps {
   requestedTool?: { id: ToolSectionId; nonce: number } | null;
+  initialRoomCode?: string | null;
   progress?: UserProgress;
 }
 
-export const ToolsView: React.FC<ToolsViewProps> = ({ requestedTool, progress }) => {
+export const ToolsView: React.FC<ToolsViewProps> = ({
+  requestedTool,
+  initialRoomCode,
+  progress,
+}) => {
   const [activeTool, setActiveTool] = useState<ToolSectionId>(requestedTool?.id ?? 'paf');
 
   useEffect(() => {
@@ -72,7 +85,13 @@ export const ToolsView: React.FC<ToolsViewProps> = ({ requestedTool, progress })
       <header className="flex flex-col gap-2">
         <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#f2cc4d]">
           <Wrench className="w-4 h-4 shrink-0" />
-          <span>100% Offline · Utilitários & Referência Rápida</span>
+          <span>
+            {activeTool === 'onde'
+              ? 'Localização Instantânea · Google Maps + WGS84 / DMS / UTM'
+              : activeTool === 'radar'
+                ? 'Tempo Real (Online) · Google Maps + Salas Privadas GPS'
+                : 'Offline · Utilitários & Referência Rápida (exceto Mapas/GPS)'}
+          </span>
         </div>
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--md-on-surface)]">
           Ferramentas e Instrução
@@ -103,6 +122,10 @@ export const ToolsView: React.FC<ToolsViewProps> = ({ requestedTool, progress })
         </div>
       </div>
 
+      {activeTool === 'onde' && (
+        <WhereAmITool onOpenRadar={() => setActiveTool('radar')} />
+      )}
+      {activeTool === 'radar' && <TeamGpsTool initialRoomCode={initialRoomCode} />}
       {activeTool === 'paf' && <PafCalculatorTool />}
       {activeTool === 'barretes' && <RibbonRackTool />}
       {activeTool === 'terreno' && <FieldKitTool />}

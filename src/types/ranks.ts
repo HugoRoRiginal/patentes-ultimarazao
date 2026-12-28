@@ -5,24 +5,45 @@ export type ForceId =
   | 'psp'
   | 'gnr'
   | 'bombeiros-sapadores'
+  | 'bombeiros-voluntarios'
   | 'protecao-civil'
   | 'policia-judiciaria'
   | 'policia-maritima'
+  | 'guarda-prisional'
   | 'exercito-brasileiro'
   | 'bope-br'
   | 'marinha-br'
   | 'fab-br'
+  | 'policia-federal-br'
+  | 'prf-br'
+  | 'bombeiros-militar-br'
   | 'guardia-civil-es'
   | 'policia-nacional-es'
   | 'ejercito-tierra-es'
+  | 'armada-es'
+  | 'aire-es'
   | 'us-army'
   | 'us-navy'
   | 'us-air-force'
-  | 'us-marines';
+  | 'us-marines'
+  | 'us-coast-guard'
+  | 'uk-army'
+  | 'uk-navy'
+  | 'uk-raf'
+  | 'fr-army'
+  | 'fr-gendarmerie'
+  | 'fr-raid'
+  | 'it-carabinieri'
+  | 'it-esercito'
+  | 'de-bundeswehr'
+  | 'de-gsg9'
+  | 'ao-faa'
+  | 'cv-fa'
+  | 'mz-fadm';
 
 export type RankCategory = 'oficiais' | 'sargentos' | 'pracas';
 
-export type ForceCountry = 'PT' | 'BR' | 'ES' | 'US';
+export type ForceCountry = 'PT' | 'BR' | 'ES' | 'US' | 'GB' | 'FR' | 'IT' | 'DE' | 'AO' | 'CV' | 'MZ';
 
 export type ForceNature =
   | 'Militar'

@@ -36,3 +36,16 @@ Because voting, install counting, visit counting, and link click counting are an
 10. Reading or enumerating `/polls/{pollId}/votes`, `/installs`, `/visitMarkers`, `/visitDays` list, or `/visitCountries` list -> DENIED.
 11. Modifying immutable fields (`createdAt`, `createdBy`, `label` during vote, `baseVotes` during vote, `errors` during visit) -> DENIED.
 12. Querying arbitrary unlisted collections -> DENIED (global default-deny).
+
+## 3. Live GPS Squad Tracking (`/gpsRooms` & `/gpsRooms/{roomId}/members`)
+5. Private invite-only GPS rooms keyed by an 8-character uppercase alphanumeric code (`/gpsRooms/{roomId}`), created and managed by a verified Google user (`ownerId == request.auth.uid`). No room listing (`allow list: if false`) prevents room discovery/scraping.
+6. Element positions live in `/gpsRooms/{roomId}/members/{memberUid}` with zero PII (no email, phone, or avatar URL). Only a verified user matching `memberUid == request.auth.uid` can create or update their own coordinates/status. Only existing room members or the room owner can read or list member positions. Any member can stop sharing or delete their own location at any time; the room owner can remove members or close/delete the room.
+
+### GPS Invariants & Adversarial Checks
+13. Unauthenticated or unverified-email user reading/writing `/gpsRooms` or `members` -> DENIED (`isVerifiedUser()`).
+14. Listing `/gpsRooms` to scrape active rooms -> DENIED (`allow list: if false`).
+15. Non-member listing `/gpsRooms/{roomId}/members` -> DENIED (`isRoomMember || isRoomOwner`).
+16. Spoofing another element's GPS coordinates (`memberUid != request.auth.uid` or `incoming().uid != request.auth.uid`) -> DENIED.
+17. Out-of-bounds latitude/longitude (`|lat| > 90` or `|lng| > 180`), oversized callsign/note, or shadow PII fields (`email`, `phone`) -> DENIED (`isValidGpsMember`).
+18. Joining or resuming GPS sharing inside a closed room -> DENIED (`roomData(roomId).status == 'open'`), while allowing `sharing: false` to stop broadcasting safely.
+

@@ -24,7 +24,7 @@ import type {
   RankCategory,
   UserProgress,
 } from '../types/ranks';
-import { BR_FORCES, COUNTRY_META, ES_FORCES, FORCE_MAP, PT_FORCES, US_FORCES } from '../data/forces';
+import { COUNTRY_META, COUNTRY_ORDER, FORCE_MAP, FORCES_BY_COUNTRY } from '../data/forces';
 import { getEquivalentRanks, RANKS } from '../data/ranks';
 import { getUserRankStatus } from '../data/progression';
 import { shareOrDownloadQuizCard } from '../utils/shareQuizCard';
@@ -699,35 +699,40 @@ export const QuizView: React.FC<QuizViewProps> = ({
             <span className="text-xs font-semibold text-[var(--md-on-surface-variant)]">
               {t('quiz.countryLabel')}
             </span>
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-              {(
-                [
-                  { id: 'all' as const, label: t('quiz.allCountriesShort'), activeClass: 'bg-[#f2cc4d] text-[#162433] border-[#f2cc4d]' },
-                  { id: 'PT' as const, label: `🇵🇹 ${countryName('PT')}`, activeClass: 'bg-[#d4af5a]/25 text-[#f2cc4d] border-[#f2cc4d]/70' },
-                  { id: 'BR' as const, label: `🇧🇷 ${countryName('BR')}`, activeClass: 'bg-emerald-600/35 text-emerald-100 border-emerald-300/75' },
-                  { id: 'ES' as const, label: `🇪🇸 ${countryName('ES')}`, activeClass: 'bg-rose-600/35 text-rose-100 border-rose-300/75' },
-                  { id: 'US' as const, label: `🇺🇸 ${countryName('US')}`, activeClass: 'bg-sky-600/35 text-sky-100 border-sky-300/75' },
-                ]
-              ).map((c) => {
-                const active = countryFilter === c.id;
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap">
+              <button
+                type="button"
+                aria-pressed={countryFilter === 'all'}
+                onClick={() => setCountryFilter('all')}
+                className={`min-h-[40px] px-3 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  countryFilter === 'all'
+                    ? 'bg-[#f2cc4d] text-[#162433] border-[#f2cc4d]'
+                    : 'bg-[var(--md-surface-container-low)] border-[var(--md-outline-variant)] text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
+                }`}
+              >
+                {t('quiz.allCountriesShort')}
+              </button>
+              {COUNTRY_ORDER.map((code) => {
+                const meta = COUNTRY_META[code];
+                const active = countryFilter === code;
                 return (
                   <button
-                    key={c.id}
+                    key={code}
                     type="button"
                     aria-pressed={active}
                     onClick={() => {
-                      setCountryFilter(c.id);
-                      if (c.id !== 'all' && forceFilter !== 'all' && FORCE_MAP[forceFilter].country !== c.id) {
+                      setCountryFilter(code);
+                      if (forceFilter !== 'all' && FORCE_MAP[forceFilter].country !== code) {
                         setForceFilter('all');
                       }
                     }}
-                    className={`min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`min-h-[40px] px-3 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                       active
-                        ? c.activeClass
+                        ? meta.forceActiveClass
                         : 'bg-[var(--md-surface-container-low)] border-[var(--md-outline-variant)] text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
                     }`}
                   >
-                    {c.label}
+                    {meta.flag} {countryName(code)}
                   </button>
                 );
               })}
@@ -757,42 +762,18 @@ export const QuizView: React.FC<QuizViewProps> = ({
                         country: countryName(countryFilter),
                       })}
                 </option>
-                {(countryFilter === 'all' || countryFilter === 'PT') && (
-                  <optgroup label={`🇵🇹 ${countryName('PT')}`}>
-                    {PT_FORCES.map((f) => (
-                      <option key={f.id} value={f.id}>
-                        🇵🇹 {f.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                )}
-                {(countryFilter === 'all' || countryFilter === 'BR') && (
-                  <optgroup label={`🇧🇷 ${countryName('BR')}`}>
-                    {BR_FORCES.map((f) => (
-                      <option key={f.id} value={f.id}>
-                        🇧🇷 {f.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                )}
-                {(countryFilter === 'all' || countryFilter === 'ES') && (
-                  <optgroup label={`🇪🇸 ${countryName('ES')}`}>
-                    {ES_FORCES.map((f) => (
-                      <option key={f.id} value={f.id}>
-                        🇪🇸 {f.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                )}
-                {(countryFilter === 'all' || countryFilter === 'US') && (
-                  <optgroup label={`🇺🇸 ${countryName('US')}`}>
-                    {US_FORCES.map((f) => (
-                      <option key={f.id} value={f.id}>
-                        🇺🇸 {f.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                )}
+                {(countryFilter === 'all' ? COUNTRY_ORDER : [countryFilter]).map((code) => {
+                  const meta = COUNTRY_META[code];
+                  return (
+                    <optgroup key={code} label={`${meta.flag} ${countryName(code)}`}>
+                      {FORCES_BY_COUNTRY[code].map((f) => (
+                        <option key={f.id} value={f.id}>
+                          {meta.flag} {f.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  );
+                })}
               </select>
             </div>
 

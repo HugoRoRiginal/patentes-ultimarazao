@@ -68,6 +68,30 @@ service cloud.firestore {
       return id is string && id.size() >= 16 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidRoomCode(id) {
+      return id is string && id.size() == 8 && id.matches('^[A-Z0-9]{8}$');
+    }
+
+    function roomExists(roomId) {
+      return exists(/databases/$(database)/documents/gpsRooms/$(roomId));
+    }
+
+    function roomData(roomId) {
+      return get(/databases/$(database)/documents/gpsRooms/$(roomId)).data;
+    }
+
+    function isRoomOwner(roomId) {
+      return isVerifiedUser() && roomExists(roomId) && roomData(roomId).ownerId == request.auth.uid;
+    }
+
+    function isRoomMember(roomId) {
+      return isVerifiedUser() && exists(/databases/$(database)/documents/gpsRooms/$(roomId)/members/$(request.auth.uid));
+    }
+
     function isBuiltInPoll(pollId) {
       return pollId == 'conteudos-pausa';
     }
@@ -210,6 +234,58 @@ service cloud.firestore {
         && isValidLinkId(data.linkId)
         && data.createdAt is timestamp
         && data.createdAt == request.time;
+    }
+
+    function isValidGpsRoom(data) {
+      return data.keys().hasAll(['name', 'ownerId', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'ownerId', 'status', 'createdAt', 'updatedAt'])
+        && data.name is string
+        && data.name.size() >= 2
+        && data.name.size() <= 48
+        && data.ownerId is string
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.status is string
+        && data.status.size() <= 12
+        && data.status in ['open', 'closed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGpsMember(data) {
+      return data.keys().hasAll(['uid', 'callsign', 'roleLabel', 'status', 'sharing', 'lat', 'lng', 'accuracyM', 'headingDeg', 'speedMs', 'note', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'callsign', 'roleLabel', 'status', 'sharing', 'lat', 'lng', 'accuracyM', 'headingDeg', 'speedMs', 'note', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.callsign is string
+        && data.callsign.size() >= 1
+        && data.callsign.size() <= 24
+        && data.roleLabel is string
+        && data.roleLabel.size() <= 24
+        && data.status is string
+        && data.status.size() <= 12
+        && data.status in ['ok', 'moving', 'hold', 'sos', 'paused']
+        && data.sharing is bool
+        && data.lat is number
+        && data.lat >= -90
+        && data.lat <= 90
+        && data.lng is number
+        && data.lng >= -180
+        && data.lng <= 180
+        && data.accuracyM is number
+        && data.accuracyM >= 0
+        && data.accuracyM <= 100000
+        && data.headingDeg is number
+        && data.headingDeg >= -1
+        && data.headingDeg <= 360
+        && data.speedMs is number
+        && data.speedMs >= -1
+        && data.speedMs <= 200
+        && data.note is string
+        && data.note.size() <= 80
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
     }
 
     // --- Public Aggregate Counter (/stats/app) ---
@@ -478,6 +554,77 @@ service cloud.firestore {
 
       allow update: if false;
       allow delete: if false;
+    }
+
+    // --- Private Live GPS Squad Rooms (/gpsRooms/{roomId}) ---
+    match /gpsRooms/{roomId} {
+      allow get: if isVerifiedUser() && isValidRoomCode(roomId);
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidRoomCode(roomId)
+        && isValidGpsRoom(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().status == 'open'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidRoomCode(roomId)
+        && isValidGpsRoom(incoming())
+        && (
+          isAdmin()
+          || (
+            existing().ownerId == request.auth.uid
+            && incoming().ownerId == existing().ownerId
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'status', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidRoomCode(roomId)
+        && (existing().ownerId == request.auth.uid || isAdmin());
+
+      // --- Room Member Live Positions (/gpsRooms/{roomId}/members/{memberUid}) ---
+      match /members/{memberUid} {
+        allow get: if isVerifiedUser()
+          && isValidRoomCode(roomId)
+          && isValidId(memberUid)
+          && (memberUid == request.auth.uid || isRoomMember(roomId) || isRoomOwner(roomId));
+
+        allow list: if isVerifiedUser()
+          && (isRoomMember(roomId) || isRoomOwner(roomId));
+
+        allow create: if isVerifiedUser()
+          && isValidRoomCode(roomId)
+          && isValidId(memberUid)
+          && memberUid == request.auth.uid
+          && isValidGpsMember(incoming())
+          && incoming().uid == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && roomExists(roomId)
+          && roomData(roomId).status == 'open';
+
+        allow update: if isVerifiedUser()
+          && isValidRoomCode(roomId)
+          && isValidId(memberUid)
+          && isValidGpsMember(incoming())
+          && memberUid == request.auth.uid
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['callsign', 'roleLabel', 'status', 'sharing', 'lat', 'lng', 'accuracyM', 'headingDeg', 'speedMs', 'note', 'updatedAt'])
+          && roomExists(roomId)
+          && (roomData(roomId).status == 'open' || incoming().sharing == false);
+
+        allow delete: if isVerifiedUser()
+          && isValidRoomCode(roomId)
+          && isValidId(memberUid)
+          && (memberUid == request.auth.uid || isRoomOwner(roomId) || isAdmin());
+      }
     }
   }
 }

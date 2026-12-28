@@ -27,7 +27,7 @@ export const MobileNavSwipeHint: React.FC<MobileNavSwipeHintProps> = ({
       aria-live="polite"
       className="lg:hidden fixed left-1/2 -translate-x-1/2 bottom-[calc(env(safe-area-inset-bottom,0px)+68px)] z-30 pointer-events-auto"
     >
-      <div className="inline-flex items-center gap-1.5 rounded-full bg-[#1e3448]/95 border border-[#f2cc4d]/70 shadow-xl backdrop-blur-md pl-2.5 pr-1.5 py-1 text-[11px] font-bold text-[#f2cc4d] whitespace-nowrap">
+      <div className="inline-flex items-center gap-1.5 rounded-full bg-[#26496b]/95 border border-[#f2cc4d]/70 shadow-xl backdrop-blur-md pl-2.5 pr-1.5 py-1 text-[11px] font-bold text-[#f2cc4d] whitespace-nowrap">
         <ChevronLeft className="w-3.5 h-3.5 animate-pulse" />
         <span>{text}</span>
         <ChevronRight className="w-3.5 h-3.5 animate-pulse" />

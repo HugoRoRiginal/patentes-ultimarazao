@@ -24,10 +24,10 @@ export default defineConfig(() => {
           name: 'PostosPT — Patentes e Hierarquias',
           short_name: 'PostosPT',
           description:
-            'Guia interativo de 313 postos, insígnias e equivalências de 20 estruturas de Portugal, Brasil, Espanha e Estados Unidos.',
+            'Guia de 599 postos, insígnias e equivalências de 41 estruturas em 11 países, com ferramentas offline, localizador Onde Estou? e Radar GPS em tempo real.',
           lang: 'pt',
-          theme_color: '#1e3448',
-          background_color: '#1e3448',
+          theme_color: '#26496b',
+          background_color: '#26496b',
           display: 'standalone',
           orientation: 'portrait-primary',
           start_url: '/',
@@ -57,7 +57,7 @@ export default defineConfig(() => {
             {
               name: 'Explorar Patentes',
               short_name: 'Patentes',
-              description: 'Consultar postos e insígnias de Portugal, Brasil, Espanha e EUA',
+              description: 'Consultar 599 postos e insígnias de 41 forças em 11 países',
               url: '/?tab=explore',
               icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
             },

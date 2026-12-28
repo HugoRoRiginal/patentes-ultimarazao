@@ -1,6 +1,51 @@
 # Changelog — PostosPT
 
-Todas as alterações e novidades da aplicação **PostosPT** (Guia Interativo de Patentes e Hierarquias — Portugal, Brasil & Espanha).
+Todas as alterações e novidades da aplicação **PostosPT** (Guia Interativo de Patentes e Hierarquias — 11 países, 41 estruturas, 599 postos e 32 unidades especiais).
+
+---
+
+## v3.5.0 — Radar GPS, «Onde Estou?» e Visual Azul-aço mais claro
+
+- **Visual Azul-aço mais claro:** paleta revista para um tom mais luminoso e legível (`#26496B` / `#335F88` / `#74B4ED`) em toda a aplicação, barra tática, modais, cartões de partilha e manifesto PWA.
+- **«Onde Estou?» sempre acessível:** novo botão **GPS** na barra tática do topo (em qualquer aba) e separador próprio em **Ferramentas** — abre o mapa exatamente onde te encontras (sem conta nem sala), com coordenadas `WGS84`, `DMS` e `UTM`, precisão, altitude e partilha rápida.
+- **Radar GPS em tempo real:** novo módulo em **Ferramentas** com mapa interativo Google Maps (Satélite, Mapa e Terreno), marcadores táticos por indicativo e painel de equipa.
+- **Salas privadas por código:** criação e acesso por código de 8 caracteres (com link direto `?tab=tools&tool=radar&room=CÓDIGO`), autenticação Google verificada e sem exposição de emails.
+- **Métricas táticas:** cálculo automático de distância, azimute (`°` e `mils OTAN`), precisão (`±m`), velocidade, estados (`OK`, `Mover`, `Hold`, `SOS`, `Pausa`) e nota curta.
+- **Privacidade e controlo:** partilha GPS apenas após consentimento explícito e revogável, pausa/saída instantânea e controlo do criador da sala.
+
+---
+
+## v3.4.0 — Grande Expansão Internacional (11 países, 41 estruturas, 599 postos e 32 unidades especiais)
+
+- **Expansão de catálogo:** +21 novas estruturas e +286 novos postos em 7 novos países (passando de 20 para **41 estruturas**, de 313 para **599 postos** e de 4 para **11 países**).
+- **🇵🇹 Portugal (+2 — 11 estruturas / 143 postos):** Guarda Prisional (DGRSP / GISP, 8 categorias) e Bombeiros Voluntários (8 postos).
+- **🇧🇷 Brasil (+3 — 7 estruturas / 89 postos):** Polícia Federal (COT, 7 cargos), Polícia Rodoviária Federal (GRR, 5 cargos) e Corpo de Bombeiros Militar (13 patentes).
+- **🇪🇸 Espanha (+2 — 5 estruturas / 78 postos):** Armada Española (FGNE, 18 postos) e Ejército del Aire y del Espacio (EZAPAC, 17 postos).
+- **🇺🇸 Estados Unidos (+1 ramo + Warrant Officers — 5 estruturas / 111 postos):** US Coast Guard (MSRT, 18 postos) e escalões Warrant Officer (WO1–CW5 / CWO2–CWO5) em US Army, US Navy e US Marines (+14 postos).
+- **🇬🇧🇫🇷🇮🇹🇩🇪 Europa (+10 estruturas / 135 postos):** Reino Unido (British Army, Royal Navy, Royal Air Force), França (Armée de Terre, Gendarmerie, RAID), Itália (Carabinieri, Esercito) e Alemanha (Bundeswehr, GSG 9).
+- **🇦🇴🇨🇻🇲🇿 PALOP (+3 estruturas / 43 postos):** Forças Armadas Angolanas (FAA), Forças Armadas de Cabo Verde (FA) e Forças Armadas de Defesa de Moçambique (FADM).
+- **🛡️ Unidades Especiais (+15 — 32 no total):** GISP, COT, GRR, FGNE, EZAPAC, MSRT, SAS, SBS, GIGN, 2e REP, RAID, GIS, Col Moschin, KSK e GSG 9 no separador **Unidades** do Glossário.
+- **Interface dinâmica e sincronizada:** abas **Patentes**, **Comparador**, **Quiz**, **Flashcards**, **Glossário**, **Protocolo**, **Sobre**, cartões de partilha Stories, manifesto PWA (`vite.config.ts`) e `index.html` atualizados para os 11 países e 599 postos.
+- **Sondagem de países concluída:** sondagem `proximos-paises` (UK, FR, IT e DE) marcada como encerrada após entrega na v3.4.0.
+
+---
+
+## v3.3.0 — Ótica (MOA/MRAD), Checklist de Concursos, Bónus no Pack, Sondagens e Passos Automáticos
+
+- **Ótica (MOA / MRAD):** nova ferramenta offline com alvo interativo, conversão angular e cálculo de cliques (elevação e deriva) para tiro desportivo, airsoft e óticas legais.
+- **Checklist de Concursos:** nova checklist offline em **Ferramentas** para GNR, PSP e Forças Armadas com barra de progresso, lembretes pessoais e gravação local.
+- **Pack da Comunidade ampliado:** 4 recompensas bónus desbloqueadas pelo Quiz e Desafio do Dia («Bravo Zulu», «Veterano», «Foco 7D» e fundo «Insígnia de Honra»).
+- **Sondagens e Passos automáticos:** novas sondagens comunitárias, ativação automática do contador de passos no Android (quando há sensor disponível e sem pausa manual) e dica para iPhone no aviso inicial.
+- **Navegação e textos:** abertura direta no guia Android pelo navegador com atalho «Explorar Patentes», aviso legal expandido por defeito em **Sobre**, contador da página G.O.E atualizado para 20.402 seguidores e manifesto/metadados sincronizados.
+
+---
+
+## v3.2.0 — Estados Unidos (20 estruturas / 313 postos), Barra Tática, Pack da Comunidade e Visual Minimizável
+
+- **🇺🇸 Estados Unidos (+4 ramos, 79 postos):** US Army, US Navy, US Air Force e US Marines — incluindo Navy SEALs, Green Berets, Rangers e MARSOC.
+- **Barra tática compacta no topo:** bússola (graus, mils OTAN e ajuste manual), contador de passos diário (km e kcal), meteorologia (Open-Meteo com GPS opcional e cache offline) e horas locais.
+- **Pack da Comunidade:** 6 stickers animados originais (`.gif` e `.png` transparente) e 3 fundos verticais (1080×1920) exclusivos da app instalada.
+- **Visual minimizável e polimento:** blocos recolhíveis em toda a aplicação, tutorial interativo da barra móvel deslizante, aviso de projeto independente ao abrir, interruptor de estatísticas anónimas em **Sobre** e contador G.O.E atualizado para 20.402 seguidores.
 
 ---
 

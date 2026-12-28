@@ -1,17 +1,20 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Award,
-  BarChart3,
   ChevronLeft,
   ChevronRight,
-  GitCompareArrows,
-  History,
-  Info,
-  Shield,
-  SlidersHorizontal,
-  Smartphone,
-  Wrench,
 } from 'lucide-react';
+import {
+  SkullAwardIcon,
+  SkullBrandIcon,
+  SkullCompareIcon,
+  SkullHistoryIcon,
+  SkullInfoIcon,
+  SkullOperatorIcon,
+  SkullPhoneIcon,
+  SkullPollsIcon,
+  SkullShieldIcon,
+  SkullToolsIcon,
+} from './components/icons/TacticalSkullIcons';
 import type {
   AppTab,
   ForceId,
@@ -39,6 +42,7 @@ import { LanguageSelector } from './components/LanguageSelector';
 import { MiniCompass } from './components/MiniCompass';
 import { MiniStepCounter } from './components/MiniStepCounter';
 import { MiniWeatherClock } from './components/MiniWeatherClock';
+import { MiniWhereAmI } from './components/MiniWhereAmI';
 import { MobileNavSwipeHint } from './components/MobileNavSwipeHint';
 import { useI18n } from './i18n/I18nContext';
 import type { TranslationKey } from './i18n/translations';
@@ -80,15 +84,15 @@ const NAV_ITEMS: Array<{
   titleKey: TranslationKey;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { id: 'explore', labelKey: 'nav.explore', titleKey: 'nav.exploreTitle', icon: Shield },
-  { id: 'compare', labelKey: 'nav.compare', titleKey: 'nav.compareTitle', icon: GitCompareArrows },
-  { id: 'quiz', labelKey: 'nav.quiz', titleKey: 'nav.quizTitle', icon: Award },
-  { id: 'tools', labelKey: 'nav.tools', titleKey: 'nav.toolsTitle', icon: Wrench },
-  { id: 'profile', labelKey: 'nav.profile', titleKey: 'nav.profileTitle', icon: SlidersHorizontal },
-  { id: 'polls', labelKey: 'nav.polls', titleKey: 'nav.pollsTitle', icon: BarChart3 },
-  { id: 'tutorial', labelKey: 'nav.tutorial', titleKey: 'nav.tutorialTitle', icon: Smartphone },
-  { id: 'community', labelKey: 'nav.community', titleKey: 'nav.communityTitle', icon: History },
-  { id: 'about', labelKey: 'nav.about', titleKey: 'nav.aboutTitle', icon: Info },
+  { id: 'explore', labelKey: 'nav.explore', titleKey: 'nav.exploreTitle', icon: SkullShieldIcon },
+  { id: 'compare', labelKey: 'nav.compare', titleKey: 'nav.compareTitle', icon: SkullCompareIcon },
+  { id: 'quiz', labelKey: 'nav.quiz', titleKey: 'nav.quizTitle', icon: SkullAwardIcon },
+  { id: 'tools', labelKey: 'nav.tools', titleKey: 'nav.toolsTitle', icon: SkullToolsIcon },
+  { id: 'profile', labelKey: 'nav.profile', titleKey: 'nav.profileTitle', icon: SkullOperatorIcon },
+  { id: 'polls', labelKey: 'nav.polls', titleKey: 'nav.pollsTitle', icon: SkullPollsIcon },
+  { id: 'tutorial', labelKey: 'nav.tutorial', titleKey: 'nav.tutorialTitle', icon: SkullPhoneIcon },
+  { id: 'community', labelKey: 'nav.community', titleKey: 'nav.communityTitle', icon: SkullHistoryIcon },
+  { id: 'about', labelKey: 'nav.about', titleKey: 'nav.aboutTitle', icon: SkullInfoIcon },
 ];
 
 function getInitialTab(): AppTab {
@@ -168,7 +172,20 @@ export default function App() {
   const [progress, setProgress] = useState<UserProgress>(loadProgress);
   const [feedbackPrefs, setFeedbackPrefs] = useState<FeedbackPrefs>(loadFeedbackPrefs);
   const [glossaryOpen, setGlossaryOpen] = useState(false);
-  const [requestedTool, setRequestedTool] = useState<{ id: ToolSectionId; nonce: number } | null>(null);
+  const [requestedTool, setRequestedTool] = useState<{ id: ToolSectionId; nonce: number } | null>(
+    () => {
+      if (typeof window === 'undefined') return null;
+      const toolParam = new URLSearchParams(window.location.search).get('tool');
+      if (toolParam === 'radar') return { id: 'radar', nonce: 1 };
+      if (toolParam === 'onde') return { id: 'onde', nonce: 1 };
+      return null;
+    }
+  );
+  const [initialRoomCode] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    return new URLSearchParams(window.location.search).get('room');
+  });
+  const [gmpQuotaExceeded, setGmpQuotaExceeded] = useState(false);
   const [hasUpdateReady, setHasUpdateReady] = useState(
     () => getUpdateState().status === 'update-ready'
   );
@@ -241,6 +258,12 @@ export default function App() {
       }),
     []
   );
+
+  useEffect(() => {
+    const onQuotaExceeded = () => setGmpQuotaExceeded(true);
+    window.addEventListener('gmp-quota-exceeded', onQuotaExceeded);
+    return () => window.removeEventListener('gmp-quota-exceeded', onQuotaExceeded);
+  }, []);
 
   const handleSelectTab = useCallback((tab: AppTab) => {
     setActiveTab(tab);
@@ -397,16 +420,33 @@ export default function App() {
         <img
           src="/assets/aistudio/photo_2026-12-26_18-30-23_00d8798b.jpg"
           alt=""
-          className="w-full h-full object-cover object-center opacity-20"
+          className="w-full h-full object-cover object-center opacity-15"
         />
         <div
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(circle at 50% 18%, transparent 0%, rgba(30, 52, 72, 0.72) 60%, var(--md-surface) 100%)',
+              'radial-gradient(circle at 50% 18%, rgba(51, 95, 136, 0.25) 0%, rgba(38, 73, 107, 0.58) 58%, var(--md-surface) 100%)',
           }}
         />
       </div>
+
+      {gmpQuotaExceeded && (
+        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
+          <span>
+            Google Maps Platform quota reached. If you are the app owner, visit{' '}
+            <a
+              href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline font-semibold text-amber-950 hover:text-amber-800"
+            >
+              maps developer site
+            </a>{' '}
+            for instructions to update your account.
+          </span>
+        </div>
+      )}
 
       {/* Desktop Top Header (3 balanced zones) */}
       <header className="hidden lg:block sticky top-0 z-30 border-b border-[var(--md-outline-variant)] bg-[var(--md-surface)]/92 backdrop-blur-md">
@@ -414,9 +454,10 @@ export default function App() {
           <button
             type="button"
             onClick={() => handleSelectTab('explore')}
-            className="text-lg font-bold tracking-tight text-[var(--md-on-surface)] whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-2 text-lg font-bold tracking-tight text-[var(--md-on-surface)] whitespace-nowrap shrink-0 cursor-pointer"
           >
-            PostosPT
+            <SkullBrandIcon className="w-6 h-6 text-[#f2cc4d]" />
+            <span>PostosPT</span>
           </button>
 
           <nav aria-label={t('nav.mainAria')} className="flex items-center gap-3 xl:gap-4">
@@ -464,13 +505,20 @@ export default function App() {
       {/* Mobile Compact Header */}
       <header className="lg:hidden sticky top-0 z-30 border-b border-[var(--md-outline-variant)] bg-[var(--md-surface)]/95 backdrop-blur-md">
         <div
-          className="h-14 px-4 flex items-center justify-between gap-2.5"
+          className="h-14 px-3 sm:px-4 flex items-center justify-between gap-2"
           style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
         >
-          <span className="text-base font-bold tracking-tight text-[var(--md-on-surface)] truncate">
+          <span className="text-xs sm:text-sm font-bold tracking-tight text-[var(--md-on-surface)] truncate min-w-0 flex-1">
             {t(currentNavItem.titleKey)}
           </span>
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="inline-flex items-center justify-center gap-1 sm:gap-1.5 shrink-0 px-1">
+            <SkullBrandIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#f2cc4d] shrink-0" />
+            <span className="text-[9.5px] sm:text-[11px] font-bold tracking-tight text-[#f2cc4d] leading-tight text-center uppercase max-w-[92px] sm:max-w-none sm:whitespace-nowrap">
+              Grupo Operações Especiais
+            </span>
+            <SkullBrandIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#f2cc4d] shrink-0" />
+          </div>
+          <div className="flex items-center justify-end gap-1.5 shrink-0 sm:flex-1">
             <LanguageSelector variant="compact" />
             <PWAInstallButton variant="compact" />
           </div>
@@ -479,10 +527,16 @@ export default function App() {
 
       <OfflineIndicator />
       <div className="fixed left-1/2 -translate-x-1/2 top-[calc(env(safe-area-inset-top,0px)+51px)] lg:top-[61px] z-20 pointer-events-none">
-        <div className="relative inline-flex items-center rounded-full bg-[#1e3448]/95 border border-[#5b9bd5]/45 shadow-lg backdrop-blur-md divide-x divide-[#5b9bd5]/25 overflow-visible">
+        <div className="relative inline-flex items-center rounded-full bg-[#26496b]/95 border border-[#74b4ed]/45 shadow-lg backdrop-blur-md divide-x divide-[#74b4ed]/25 overflow-visible">
           <MiniCompass />
           <MiniStepCounter />
           <MiniWeatherClock />
+          <MiniWhereAmI
+            onOpenRadar={() => {
+              setRequestedTool({ id: 'radar', nonce: Date.now() });
+              handleSelectTab('tools');
+            }}
+          />
         </div>
       </div>
 
@@ -515,7 +569,13 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'tools' && <ToolsView requestedTool={requestedTool} progress={progress} />}
+        {activeTab === 'tools' && (
+          <ToolsView
+            requestedTool={requestedTool}
+            initialRoomCode={initialRoomCode}
+            progress={progress}
+          />
+        )}
 
         {activeTab === 'polls' && <PollsView />}
 
@@ -576,7 +636,7 @@ export default function App() {
           <div
             ref={mobileNavRef}
             onScroll={updateNavScrollEdges}
-            className="flex overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-h-[60px] px-2"
+            className="flex overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-h-[66px] px-2"
           >
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
@@ -595,16 +655,16 @@ export default function App() {
                   type="button"
                   onClick={() => handleSelectTab(item.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className="flex flex-col items-center justify-center gap-1 py-1.5 min-h-[58px] min-w-[68px] shrink-0 px-2.5 cursor-pointer"
+                  className="flex flex-col items-center justify-center gap-1 py-1.5 min-h-[64px] min-w-[72px] shrink-0 px-2.5 cursor-pointer"
                 >
                   <span
-                    className={`relative w-8 h-6 rounded-full flex items-center justify-center transition-colors ${
+                    className={`relative w-9 h-7 rounded-full flex items-center justify-center transition-colors ${
                       isActive
                         ? 'bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]'
                         : 'text-[var(--md-on-surface-variant)]'
                     }`}
                   >
-                    <Icon className="w-[16px] h-[16px]" />
+                    <Icon className="w-[22px] h-[22px]" />
                     {item.id === 'community' && hasUpdateReady && (
                       <span
                         aria-label={t('nav.updateReadyAria')}

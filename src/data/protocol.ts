@@ -177,16 +177,110 @@ export function getFormOfAddress(rank: Rank): string {
     return 'Private';
   }
 
-  if (rank.forceId === 'us-navy') {
+  if (rank.forceId === 'us-navy' || rank.forceId === 'us-coast-guard') {
     if (n.includes('admiral')) return 'Sir / Ma’am · Admiral';
     if (n.includes('captain')) return 'Sir / Ma’am · Captain';
     if (n.includes('commander')) return 'Sir / Ma’am · Commander';
+    if (n.includes('warrant')) return 'Sir / Ma’am · Warrant / Gunner';
     if (n.includes('lieutenant') || n.includes('ensign')) return 'Sir / Ma’am · Lieutenant / Ensign';
     if (n.includes('master chief')) return 'Master Chief';
     if (n.includes('senior chief')) return 'Senior Chief';
     if (n.includes('chief petty')) return 'Chief';
     if (n.includes('petty officer')) return `Petty Officer / ${base}`;
     return 'Seaman';
+  }
+
+  if (rank.forceId === 'guarda-prisional') {
+    if (n.includes('comissário')) return 'Sr. Comissário';
+    if (n.includes('chefe')) return 'Sr. Chefe';
+    return 'Sr. Guarda';
+  }
+
+  if (rank.forceId === 'bombeiros-voluntarios') {
+    if (n.includes('comandante') || n.includes('adjunto')) return 'Sr. Comandante';
+    if (n.includes('oficial')) return 'Sr. Oficial';
+    if (n.includes('chefe')) return 'Sr. Chefe';
+    return 'Sr. Bombeiro';
+  }
+
+  if (rank.forceId === 'policia-federal-br' || rank.forceId === 'prf-br') {
+    if (n.includes('diretor')) return 'Sr. Diretor-Geral';
+    if (n.includes('superintendente')) return 'Sr. Superintendente';
+    if (n.includes('delegado')) return 'Dr. / Sr. Delegado';
+    if (n.includes('perito')) return 'Sr. Perito';
+    if (n.includes('escrivão')) return 'Sr. Escrivão';
+    return 'Sr. Policial / Agente';
+  }
+
+  if (rank.forceId === 'bombeiros-militar-br') {
+    if (n.includes('coronel')) return 'Coronel / Comandante';
+    if (n.includes('major')) return 'Major / Sr. Major';
+    if (n.includes('capitão')) return 'Capitão / Sr. Capitão';
+    if (n.includes('tenente') && !n.includes('subtenente')) return 'Tenente';
+    if (n.includes('subtenente')) return 'Subtenente';
+    if (n.includes('sargento')) return 'Sargento';
+    if (n.includes('cabo')) return 'Cabo';
+    return 'Soldado BM';
+  }
+
+  if (rank.forceId === 'armada-es' || rank.forceId === 'aire-es') {
+    if (n.includes('capitán general')) return 'Majestad / Mi Capitán General';
+    if (n.includes('almirante')) return 'Mi Almirante / Sr. Almirante';
+    if (n.includes('general')) return 'Mi General / Sr. General';
+    if (n.includes('capitán de navío') || n.includes('capitán de fragata') || n.includes('capitán de corbeta')) {
+      return 'Mi Comandante / Sr. Comandante';
+    }
+    if (n.includes('coronel')) return 'Mi Coronel / Sr. Coronel';
+    if (n.includes('comandante')) return 'Mi Comandante / Sr. Comandante';
+    if (n.includes('capitán') || n.includes('teniente de navío')) return 'Mi Capitán / Sr. Teniente';
+    if (n.includes('teniente') || n.includes('alférez')) return 'Mi Teniente / Sr. Oficial';
+    if (n.includes('sargento')) return 'Mi Sargento';
+    if (n.includes('cabo')) return 'Sr. Cabo';
+    return rank.forceId === 'armada-es' ? 'Marinero / Soldado' : 'Soldado';
+  }
+
+  if (rank.forceId === 'uk-army' || rank.forceId === 'uk-navy' || rank.forceId === 'uk-raf') {
+    if (n.includes('warrant')) return 'Sir / Ma’am · Sergeant Major / WO';
+    if (n.includes('sergeant') || n.includes('petty')) return base;
+    if (n.includes('corporal') || n.includes('leading')) return base;
+    if (n.includes('private') || n.includes('able') || n.includes('aviator')) return base;
+    return `Sir / Ma’am · ${base}`;
+  }
+
+  if (rank.forceId === 'fr-army' || rank.forceId === 'fr-gendarmerie' || rank.forceId === 'fr-raid') {
+    if (n.includes('général') || n.includes('maréchal')) return 'Mon Général / M. le Général';
+    if (n.includes('colonel')) return 'Mon Colonel';
+    if (n.includes('commandant') || n.includes('chef d’escadron')) return 'Mon Commandant';
+    if (n.includes('capitaine')) return 'Mon Capitaine';
+    if (n.includes('lieutenant')) return 'Mon Lieutenant';
+    if (n.includes('commissaire')) return 'M. le Commissaire';
+    if (n.includes('adjudant') || n.includes('major')) return base;
+    return base;
+  }
+
+  if (rank.forceId === 'it-carabinieri' || rank.forceId === 'it-esercito') {
+    if (n.includes('generale')) return 'Signor Generale';
+    if (n.includes('colonnello')) return 'Signor Colonnello';
+    if (n.includes('maggiore')) return 'Signor Maggiore';
+    if (n.includes('capitano')) return 'Signor Capitano';
+    if (n.includes('tenente')) return 'Signor Tenente';
+    return `Signor ${base}`;
+  }
+
+  if (rank.forceId === 'de-bundeswehr' || rank.forceId === 'de-gsg9') {
+    return `Herr / Frau ${base}`;
+  }
+
+  if (rank.forceId === 'ao-faa' || rank.forceId === 'cv-fa' || rank.forceId === 'mz-fadm') {
+    if (n.includes('general') || n.includes('brigadeiro')) return 'Sr. General / Excelência';
+    if (n.includes('coronel')) return 'Meu Coronel / Sr. Coronel';
+    if (n.includes('major')) return 'Meu Major / Sr. Major';
+    if (n.includes('capitão')) return 'Meu Capitão / Sr. Capitão';
+    if (n.includes('tenente') && !n.includes('subtenente')) return 'Meu Tenente / Sr. Tenente';
+    if (n.includes('alferes') || n.includes('subtenente')) return `Sr. ${base}`;
+    if (n.includes('sargento')) return 'Sr. Sargento';
+    if (n.includes('cabo')) return 'Sr. Cabo';
+    return 'Soldado';
   }
 
   return `Sr. ${base}`;

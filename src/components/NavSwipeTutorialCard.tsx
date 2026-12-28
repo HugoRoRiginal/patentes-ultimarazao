@@ -1,30 +1,32 @@
 import React, { useState } from 'react';
 import {
-  Award,
-  BarChart3,
   ChevronLeft,
   ChevronRight,
-  GitCompareArrows,
-  History,
-  Info,
   MoveHorizontal,
-  Shield,
-  SlidersHorizontal,
-  Smartphone,
-  Wrench,
 } from 'lucide-react';
+import {
+  SkullAwardIcon,
+  SkullCompareIcon,
+  SkullHistoryIcon,
+  SkullInfoIcon,
+  SkullOperatorIcon,
+  SkullPhoneIcon,
+  SkullPollsIcon,
+  SkullShieldIcon,
+  SkullToolsIcon,
+} from './icons/TacticalSkullIcons';
 import { useI18n } from '../i18n/I18nContext';
 
 const DEMO_TABS = [
-  { id: 'explore', pt: 'Patentes', en: 'Ranks', es: 'Rangos', icon: Shield },
-  { id: 'compare', pt: 'Comparar', en: 'Compare', es: 'Comparar', icon: GitCompareArrows },
-  { id: 'quiz', pt: 'Quiz', en: 'Quiz', es: 'Quiz', icon: Award },
-  { id: 'tools', pt: 'Ferramentas', en: 'Tools', es: 'Herram.', icon: Wrench },
-  { id: 'profile', pt: 'Perfil', en: 'Profile', es: 'Perfil', icon: SlidersHorizontal },
-  { id: 'polls', pt: 'Sondagens', en: 'Polls', es: 'Encuestas', icon: BarChart3 },
-  { id: 'tutorial', pt: 'Tutorial', en: 'Tutorial', es: 'Tutorial', icon: Smartphone },
-  { id: 'community', pt: 'Novidades', en: 'News', es: 'Novedades', icon: History },
-  { id: 'about', pt: 'Sobre', en: 'About', es: 'Acerca', icon: Info },
+  { id: 'explore', pt: 'Patentes', en: 'Ranks', es: 'Rangos', icon: SkullShieldIcon },
+  { id: 'compare', pt: 'Comparar', en: 'Compare', es: 'Comparar', icon: SkullCompareIcon },
+  { id: 'quiz', pt: 'Quiz', en: 'Quiz', es: 'Quiz', icon: SkullAwardIcon },
+  { id: 'tools', pt: 'Ferramentas', en: 'Tools', es: 'Herram.', icon: SkullToolsIcon },
+  { id: 'profile', pt: 'Perfil', en: 'Profile', es: 'Perfil', icon: SkullOperatorIcon },
+  { id: 'polls', pt: 'Sondagens', en: 'Polls', es: 'Encuestas', icon: SkullPollsIcon },
+  { id: 'tutorial', pt: 'Tutorial', en: 'Tutorial', es: 'Tutorial', icon: SkullPhoneIcon },
+  { id: 'community', pt: 'Novidades', en: 'News', es: 'Novedades', icon: SkullHistoryIcon },
+  { id: 'about', pt: 'Sobre', en: 'About', es: 'Acerca', icon: SkullInfoIcon },
 ] as const;
 
 export const NavSwipeTutorialCard: React.FC = () => {

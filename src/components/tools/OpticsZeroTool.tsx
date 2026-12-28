@@ -248,7 +248,7 @@ export const OpticsZeroTool: React.FC = () => {
               step={1}
               value={distanceM}
               onChange={(e) => setDistanceM(Math.max(1, Number(e.target.value) || 1))}
-              className="min-h-[42px] px-3 rounded-xl bg-[#142636] border border-[var(--md-outline-variant)] font-mono text-sm font-bold text-[#f2cc4d] focus:outline-none focus:border-[#f2cc4d]/70"
+              className="min-h-[42px] px-3 rounded-xl bg-[#1d3954] border border-[var(--md-outline-variant)] font-mono text-sm font-bold text-[#f2cc4d] focus:outline-none focus:border-[#f2cc4d]/70"
             />
             <div className="flex flex-wrap gap-1.5">
               {QUICK_DISTANCES.map((d) => (
@@ -258,7 +258,7 @@ export const OpticsZeroTool: React.FC = () => {
                   onClick={() => setDistanceM(d)}
                   className={`px-2.5 py-1 rounded-lg font-mono text-[11px] font-semibold border cursor-pointer transition-colors ${
                     distanceM === d
-                      ? 'bg-[#27425b] border-[#f2cc4d]/60 text-[#f2cc4d]'
+                      ? 'bg-[#335f88] border-[#f2cc4d]/60 text-[#f2cc4d]'
                       : 'bg-[var(--md-surface-container-low)] border-[var(--md-outline-variant)] text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
                   }`}
                 >
@@ -279,7 +279,7 @@ export const OpticsZeroTool: React.FC = () => {
               id="optics-preset"
               value={presetId}
               onChange={(e) => setPresetId(e.target.value)}
-              className="min-h-[42px] px-3 rounded-xl bg-[#142636] border border-[var(--md-outline-variant)] text-xs font-semibold text-[var(--md-on-surface)] focus:outline-none focus:border-[#f2cc4d]/70 cursor-pointer"
+              className="min-h-[42px] px-3 rounded-xl bg-[#1d3954] border border-[var(--md-outline-variant)] text-xs font-semibold text-[var(--md-on-surface)] focus:outline-none focus:border-[#f2cc4d]/70 cursor-pointer"
             >
               {CLICK_PRESETS.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -287,7 +287,7 @@ export const OpticsZeroTool: React.FC = () => {
                 </option>
               ))}
             </select>
-            <div className="rounded-xl bg-[#142636] border border-[#5b9bd5]/25 px-3 py-2 flex items-center justify-between text-[11px]">
+            <div className="rounded-xl bg-[#1d3954] border border-[#74b4ed]/25 px-3 py-2 flex items-center justify-between text-[11px]">
               <span className="text-[#c3d4e4]">{c.oneClickAtDist}</span>
               <span className="font-mono font-bold text-[#8cbeeb] tabular-nums">
                 {calc.cmPerClick.toFixed(2)} cm
@@ -309,14 +309,14 @@ export const OpticsZeroTool: React.FC = () => {
                 setImpactX(0);
                 setImpactY(0);
               }}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--md-surface-container-low)] hover:bg-[#27425b] border border-[var(--md-outline-variant)] text-[11px] font-semibold text-[#c3d4e4] hover:text-white cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--md-surface-container-low)] hover:bg-[#335f88] border border-[var(--md-outline-variant)] text-[11px] font-semibold text-[#c3d4e4] hover:text-white cursor-pointer shrink-0"
             >
               <RotateCcw className="w-3 h-3" />
               <span>{c.resetBtn}</span>
             </button>
           </div>
 
-          <div className="w-full max-w-[300px] mx-auto aspect-square rounded-2xl bg-[#142636] border border-[#5b9bd5]/40 p-2 select-none">
+          <div className="w-full max-w-[300px] mx-auto aspect-square rounded-2xl bg-[#1d3954] border border-[#74b4ed]/40 p-2 select-none">
             <svg
               viewBox="0 0 100 100"
               onClick={handleTargetClick}
@@ -394,7 +394,7 @@ export const OpticsZeroTool: React.FC = () => {
                 onClick={() => setTargetScaleCm(scale)}
                 className={`px-2 py-0.5 rounded-md font-mono font-semibold border cursor-pointer ${
                   targetScaleCm === scale
-                    ? 'bg-[#27425b] border-[#f2cc4d]/60 text-[#f2cc4d]'
+                    ? 'bg-[#335f88] border-[#f2cc4d]/60 text-[#f2cc4d]'
                     : 'bg-[var(--md-surface-container-low)] border-[var(--md-outline-variant)] text-[var(--md-on-surface-variant)]'
                 }`}
               >
@@ -417,7 +417,7 @@ export const OpticsZeroTool: React.FC = () => {
                 step={0.5}
                 value={impactX}
                 onChange={(e) => setImpactX(Number(e.target.value) || 0)}
-                className="min-h-[40px] px-3 rounded-xl bg-[#142636] border border-[var(--md-outline-variant)] font-mono text-sm font-bold text-[#f0f5fa] focus:outline-none focus:border-[#f2cc4d]/70"
+                className="min-h-[40px] px-3 rounded-xl bg-[#1d3954] border border-[var(--md-outline-variant)] font-mono text-sm font-bold text-[#f0f5fa] focus:outline-none focus:border-[#f2cc4d]/70"
               />
               <span className="text-[10px] text-[var(--md-on-surface-variant)]">
                 {c.negativeH} / {c.positiveH}
@@ -434,7 +434,7 @@ export const OpticsZeroTool: React.FC = () => {
                 step={0.5}
                 value={impactY}
                 onChange={(e) => setImpactY(Number(e.target.value) || 0)}
-                className="min-h-[40px] px-3 rounded-xl bg-[#142636] border border-[var(--md-outline-variant)] font-mono text-sm font-bold text-[#f0f5fa] focus:outline-none focus:border-[#f2cc4d]/70"
+                className="min-h-[40px] px-3 rounded-xl bg-[#1d3954] border border-[var(--md-outline-variant)] font-mono text-sm font-bold text-[#f0f5fa] focus:outline-none focus:border-[#f2cc4d]/70"
               />
               <span className="text-[10px] text-[var(--md-on-surface-variant)]">
                 {c.negativeV} / {c.positiveV}
@@ -448,7 +448,7 @@ export const OpticsZeroTool: React.FC = () => {
             </h3>
 
             {/* Elevation Result */}
-            <div className="rounded-2xl bg-[#142636] border border-[#f2cc4d]/40 p-4 flex items-center justify-between gap-3">
+            <div className="rounded-2xl bg-[#1d3954] border border-[#f2cc4d]/40 p-4 flex items-center justify-between gap-3">
               <div>
                 <div className="text-[11px] text-[#c3d4e4]">{c.elevLabel}</div>
                 <div className="text-sm font-bold text-[#f2cc4d] mt-0.5">{elevDirection}</div>
@@ -468,7 +468,7 @@ export const OpticsZeroTool: React.FC = () => {
             </div>
 
             {/* Windage Result */}
-            <div className="rounded-2xl bg-[#142636] border border-[#5b9bd5]/40 p-4 flex items-center justify-between gap-3">
+            <div className="rounded-2xl bg-[#1d3954] border border-[#74b4ed]/40 p-4 flex items-center justify-between gap-3">
               <div>
                 <div className="text-[11px] text-[#c3d4e4]">{c.windLabel}</div>
                 <div className="text-sm font-bold text-[#8cbeeb] mt-0.5">{windDirection}</div>

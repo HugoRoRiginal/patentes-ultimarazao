@@ -10,12 +10,42 @@ export interface FeatureDirectoryGroup {
   items: string[];
 }
 
-export const APP_VERSION = '3.3.0';
+export const APP_VERSION = '3.5.0';
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
-    version: '3.3.0',
+    version: '3.5.0',
     dateLabel: 'Atualização atual',
+    title: 'Radar GPS, «Onde Estou?» e Visual Azul-aço mais claro',
+    highlights: [
+      '🎨 Paleta Azul-aço atualizada para um tom mais claro e luminoso (#26496B / #335F88 / #74B4ED) em toda a interface, barra tática, modais, cartões de partilha e manifesto PWA.',
+      '📍 Nova opção «Onde Estou?» sempre acessível na barra tática do topo e em Ferramentas — abre o mapa exatamente onde te encontras (sem conta nem sala), com coordenadas WGS84, DMS e UTM, precisão, altitude e partilha rápida.',
+      '📡 Novo módulo «Radar GPS» em Ferramentas para acompanhar a localização da tua equipa em tempo real sobre Google Maps (Satélite, Mapa e Terreno).',
+      '🔐 Salas privadas protegidas por código de convite de 8 caracteres (com link direto `?tab=tools&tool=radar&room=CÓDIGO`), autenticação Google verificada e zero exposição de email ou foto.',
+      '🧭 Distância e azimute (graus e mils OTAN) em tempo real para cada elemento, precisão GPS (±m), velocidade, última atualização e atalho para copiar coordenadas ou abrir no Google Maps.',
+      '🚦 Estados táticos rápidos por elemento (OK, Mover, Hold, SOS com destaque pulsante e Pausa), indicativo/função personalizável e nota curta.',
+      '✅ Partilha estritamente opcional com consentimento explícito e revogável, pausa instantânea, controlo de sala pelo criador (fechar/reabrir/remover/apagar) e uso recomendado para airsoft, caminhadas e treino informal.',
+    ],
+  },
+  {
+    version: '3.4.0',
+    dateLabel: 'Versão anterior',
+    title: 'Grande Expansão Internacional — 11 países, 41 estruturas, 599 postos e 32 unidades especiais',
+    highlights: [
+      '🌍 +21 novas estruturas e +286 novos postos em 7 novos países (passando de 20 para 41 estruturas, de 313 para 599 postos e de 4 para 11 países).',
+      '🇵🇹 Portugal (+2): Guarda Prisional (DGRSP / GISP, 8 categorias) e Bombeiros Voluntários (8 postos).',
+      '🇧🇷 Brasil (+3): Polícia Federal (COT, 7 cargos), Polícia Rodoviária Federal (GRR, 5 cargos) e Corpo de Bombeiros Militar (13 patentes).',
+      '🇪🇸 Espanha (+2): Armada Española (FGNE, 18 postos) e Ejército del Aire y del Espacio (EZAPAC, 17 postos).',
+      '🇺🇸 Estados Unidos (+1 ramo + Warrant Officers): US Coast Guard (MSRT, 18 postos) e os escalões Warrant Officer (WO1–CW5 / CWO2–CWO5) em US Army, US Navy e US Marines (+14 postos).',
+      '🇬🇧🇫🇷🇮🇹🇩🇪 Europa (+10): Reino Unido (British Army, Royal Navy, Royal Air Force), França (Armée de Terre, Gendarmerie, RAID), Itália (Carabinieri, Esercito) e Alemanha (Bundeswehr, GSG 9).',
+      '🇦🇴🇨🇻🇲🇿 PALOP (+3): Forças Armadas Angolanas (FAA), Forças Armadas de Cabo Verde (FA) e Forças Armadas de Defesa de Moçambique (FADM).',
+      '🛡️ +15 novas unidades de operações especiais no Glossário (total 32): GISP, COT, GRR, FGNE, EZAPAC, MSRT, SAS, SBS, GIGN, 2e REP, RAID, GIS, Col Moschin, KSK e GSG 9.',
+      '🧭 Interface atualizada para navegar dinamicamente por todos os 11 países (Patentes, Comparador, Quiz, Flashcards, Glossário, Protocolo e Sobre) com cartões de partilha e manifesto PWA sincronizados.',
+    ],
+  },
+  {
+    version: '3.3.0',
+    dateLabel: 'Versão anterior',
     title: 'Ótica (MOA/MRAD), Checklist de Concursos, Bónus no Pack, Sondagens e Passos Automáticos',
     highlights: [
       '🎯 Nova ferramenta offline «Ótica (MOA / MRAD)»: alvo interativo, conversão angular e cálculo de cliques em elevação e deriva para tiro desportivo, airsoft e óticas legais.',
@@ -322,12 +352,12 @@ export const FEATURE_DIRECTORY: FeatureDirectoryGroup[] = [
     section: 'Patentes (Explorar)',
     items: [
       'Foto de capa com ligações rápidas para o Facebook (Página G.O.E), TikTok (@g.o.e.tuga) e Discord · Base Gaming',
-      'Filtro por país (Todos / Portugal / Brasil / Espanha / EUA) com separação visual dourado/esmeralda/vermelho-bordo/azul e bandeiras PT/BR/ES/US',
+      'Filtro por país (Todos / 11 países: PT, BR, ES, EUA, UK, FR, IT, DE, AO, CV e MZ) com cores e bandeiras próprias',
       'Pesquisa global por nome, código OTAN, função ou força',
-      'Filtro por força (20 estruturas: 9 de Portugal, 4 do Brasil, 3 de Espanha e 4 dos EUA — 313 postos no total)',
+      'Filtro por força (41 estruturas e 599 postos no total em 11 países)',
       'Filtros por categoria adaptados a cada instituição e filtro só de Favoritos',
       'Identificador visual «Que patente vi?» (cor incl. Preto BOPE, elemento e símbolo incl. Caveira)',
-      'Atalho rápido para o Glossário OTAN (OF/OR), siglas das 20 forças e Protocolo',
+      'Atalho rápido para o Glossário OTAN (OF/WO/OR), 32 Unidades Especiais, siglas das 41 forças e Protocolo',
       'Barra tática compacta no topo com bússola, contador de passos, meteorologia e horas',
     ],
   },
@@ -345,7 +375,7 @@ export const FEATURE_DIRECTORY: FeatureDirectoryGroup[] = [
   {
     section: 'Comparar Forças',
     items: [
-      'Comparação lado a lado de 2 ou 3 forças em simultâneo com bandeiras e siglas PT / BR / ES / EUA',
+      'Comparação lado a lado de 2 ou 3 forças em simultâneo entre os 11 países incluídos',
       'Botão «Partilhar (Stories)» para gerar imagem vertical da comparação',
       'Agrupamento em 6 escalões hierárquicos/protocolares',
       'Filtro por categoria (Tudo, Oficiais, Sargentos / Chefes, Praças / Base)',
@@ -355,7 +385,7 @@ export const FEATURE_DIRECTORY: FeatureDirectoryGroup[] = [
     section: 'Quiz e Estudo',
     items: [
       'Desafio do dia (igual para todos) com contador de dias seguidos',
-      'Filtro por país (Todos / Portugal / Brasil / Espanha / EUA), força e categoria',
+      'Filtro por país (Todos / 11 países), força e categoria',
       'Insígnia → Posto e Equivalências (rondas de 10 perguntas)',
       'Modo «Qual é o superior?» (10 duelos frente a frente entre patentes)',
       'Morte Súbita (joga até ao primeiro erro) e Contra-Relógio (60s)',
@@ -365,8 +395,10 @@ export const FEATURE_DIRECTORY: FeatureDirectoryGroup[] = [
     ],
   },
   {
-    section: 'Ferramentas (10 módulos offline)',
+    section: 'Ferramentas (12 módulos)',
     items: [
+      'Onde Estou? (atalho global no topo + mapa instantâneo com WGS84, DMS e UTM)',
+      'Radar GPS em tempo real (Google Maps, salas privadas por código, distância e mils OTAN)',
       'Calculadora PAF, Simulador de Barretes e Kit de Terreno (NATO, Morse, WGS84/UTM)',
       'Calculadora de Ótica (MOA / MRAD) com alvo interativo e cliques para tiro desportivo e airsoft',
       'Dicionário de Siglas, Guia de Boinas & Cursos, Toques de Clarim e Estudo para Concursos',
@@ -418,9 +450,9 @@ export const FEATURE_DIRECTORY: FeatureDirectoryGroup[] = [
     items: [
       'Explicação clara do objetivo do PostosPT e resumo de todas as funcionalidades com atalhos',
       'Redes Sociais & Comunidade (Página G.O.E, Canal Quartel-General, TikTok, Discord Base Gaming e GitHub), botão «Copiar link da app» e Glossário OTAN',
-      'Aviso claro de projeto independente e não oficial (Portugal, Brasil, Espanha e EUA)',
+      'Aviso claro de projeto independente e não oficial (11 países incluídos)',
       'Contador público e anónimo «Instalações da aplicação» com botão de atualização manual',
-      'Lista minimizável das 20 estruturas incluídas (313 postos — Portugal, Brasil, Espanha e EUA)',
+      'Lista minimizável das 41 estruturas incluídas (599 postos em 11 países)',
       'Interruptor de privacidade para estatísticas anónimas, nota orientativa de calculadoras e política de privacidade',
     ],
   },

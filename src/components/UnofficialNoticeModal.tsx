@@ -115,14 +115,14 @@ export const UnofficialNoticeModal: React.FC<UnofficialNoticeModalProps> = ({
       onClick={handleClose}
     >
       <div
-        className="relative w-full max-w-lg rounded-3xl border border-[#5b9bd5]/55 bg-[#1e3448]/98 text-[#f0f5fa] shadow-2xl p-5 sm:p-6 flex flex-col gap-4 max-h-[88dvh] overflow-y-auto"
+        className="relative w-full max-w-lg rounded-3xl border border-[#74b4ed]/55 bg-[#26496b]/98 text-[#f0f5fa] shadow-2xl p-5 sm:p-6 flex flex-col gap-4 max-h-[88dvh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={handleClose}
           aria-label={m.closeAria}
-          className="absolute top-3.5 right-3.5 p-1.5 rounded-xl text-[#c3d4e4] hover:text-white hover:bg-[#27425b] cursor-pointer"
+          className="absolute top-3.5 right-3.5 p-1.5 rounded-xl text-[#c3d4e4] hover:text-white hover:bg-[#335f88] cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
@@ -145,7 +145,7 @@ export const UnofficialNoticeModal: React.FC<UnofficialNoticeModalProps> = ({
         </div>
 
         {/* Highlight box announcing the Community Pack and where to find it */}
-        <div className="rounded-2xl bg-[#142636] border border-[#f2cc4d]/45 p-3.5 flex items-start gap-3">
+        <div className="rounded-2xl bg-[#1d3954] border border-[#f2cc4d]/45 p-3.5 flex items-start gap-3">
           <span className="w-8 h-8 rounded-xl bg-[#f2cc4d]/15 border border-[#f2cc4d]/40 text-[#f2cc4d] flex items-center justify-center shrink-0 mt-0.5">
             <Gift className="w-4 h-4" />
           </span>
@@ -168,8 +168,8 @@ export const UnofficialNoticeModal: React.FC<UnofficialNoticeModalProps> = ({
         </div>
 
         {/* Step counter activation tip */}
-        <div className="rounded-2xl bg-[#142636] border border-[#5b9bd5]/35 p-3.5 flex items-start gap-3">
-          <span className="w-8 h-8 rounded-xl bg-[#5b9bd5]/15 border border-[#5b9bd5]/40 text-[#8cbeeb] flex items-center justify-center shrink-0 mt-0.5">
+        <div className="rounded-2xl bg-[#1d3954] border border-[#74b4ed]/35 p-3.5 flex items-start gap-3">
+          <span className="w-8 h-8 rounded-xl bg-[#74b4ed]/15 border border-[#74b4ed]/40 text-[#8cbeeb] flex items-center justify-center shrink-0 mt-0.5">
             <Footprints className="w-4 h-4" />
           </span>
           <div className="min-w-0 flex-1 flex flex-col gap-1">
@@ -191,7 +191,7 @@ export const UnofficialNoticeModal: React.FC<UnofficialNoticeModalProps> = ({
         <button
           type="button"
           onClick={handleClose}
-          className="w-full min-h-[44px] rounded-2xl bg-[#f2cc4d] hover:bg-[#f7d86e] text-[#142636] text-sm font-bold transition-colors cursor-pointer"
+          className="w-full min-h-[44px] rounded-2xl bg-[#f2cc4d] hover:bg-[#f7d86e] text-[#1d3954] text-sm font-bold transition-colors cursor-pointer"
         >
           {m.confirm}
         </button>

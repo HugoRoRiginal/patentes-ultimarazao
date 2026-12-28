@@ -44,7 +44,7 @@ export const LEGAL_COPY: Record<
   pt: {
     disclaimerTitle: 'Aviso de Projeto Independente e Não Oficial',
     disclaimerP1:
-      'A PostosPT é uma aplicação educativa, gratuita e de código aberto desenvolvida no âmbito do projeto independente Última Razão. Não tem qualquer afiliação, patrocínio, aprovação ou ligação institucional com a GNR, PSP, PJ, Polícia Marítima, Forças Armadas, Bombeiros Sapadores, ANEPC ou quaisquer instituições e forças de segurança de Portugal, Brasil, Espanha ou Estados Unidos.',
+      'A PostosPT é uma aplicação educativa, gratuita e de código aberto desenvolvida no âmbito do projeto independente Última Razão. Não tem qualquer afiliação, patrocínio, aprovação ou ligação institucional com a GNR, PSP, PJ, Polícia Marítima, Guarda Prisional, Forças Armadas, Bombeiros, ANEPC ou quaisquer instituições militares, policiais ou de emergência de Portugal, Brasil, Espanha, Estados Unidos, Reino Unido, França, Itália, Alemanha, Angola, Cabo Verde ou Moçambique.',
     disclaimerP2:
       'Todas as denominações, estruturas hierárquicas e conteúdos apresentados baseiam-se exclusivamente em fontes públicas. As ilustrações vetoriais, insígnias, boinas e condecorações têm caráter meramente esquemático e informativo, não constituindo representações oficiais nem devendo ser utilizadas para fins que induzam em erro quanto à titularidade ou autoridade pública.',
     toolsTitle: 'Nota Orientativa — Calculadoras e Simuladores',
@@ -86,7 +86,7 @@ export const LEGAL_COPY: Record<
   en: {
     disclaimerTitle: 'Independent & Unofficial Project Notice',
     disclaimerP1:
-      'PostosPT is a free, open-source educational app developed under the independent Última Razão project. It has no affiliation, sponsorship, endorsement or official link with GNR, PSP, PJ, Maritime Police, Armed Forces, Sapper Firefighters, ANEPC or any institution of Portugal, Brazil, Spain or the United States.',
+      'PostosPT is a free, open-source educational app developed under the independent Última Razão project. It has no affiliation, sponsorship, endorsement or official link with GNR, PSP, PJ, Maritime Police, Prison Guard, Armed Forces, Fire Services, ANEPC or any military, police or emergency institution of Portugal, Brazil, Spain, United States, United Kingdom, France, Italy, Germany, Angola, Cape Verde or Mozambique.',
     disclaimerP2:
       'All rank names, hierarchies and content rely solely on public sources. Vector illustrations, insignia, berets and decorations are schematic and informational only, not official representations, and must not be used to mislead regarding rank or public authority.',
     toolsTitle: 'Guidance Note — Calculators & Simulators',
@@ -128,7 +128,7 @@ export const LEGAL_COPY: Record<
   es: {
     disclaimerTitle: 'Aviso de Proyecto Independiente y No Oficial',
     disclaimerP1:
-      'PostosPT es una aplicación educativa, gratuita y de código abierto desarrollada en el ámbito del proyecto independiente Última Razão. No tiene afiliación, patrocinio, aprobación ni relación oficial con la GNR, PSP, PJ, Policía Marítima, Fuerzas Armadas, Bomberos, ANEPC ni ninguna institución de Portugal, Brasil, España o Estados Unidos.',
+      'PostosPT es una aplicación educativa, gratuita y de código abierto desarrollada en el ámbito del proyecto independiente Última Razão. No tiene afiliación, patrocinio, aprobación ni relación oficial con la GNR, PSP, PJ, Policía Marítima, Guardia de Prisiones, Fuerzas Armadas, Bomberos, ANEPC ni ninguna institución militar, policial o de emergencias de Portugal, Brasil, España, Estados Unidos, Reino Unido, Francia, Italia, Alemania, Angola, Cabo Verde o Mozambique.',
     disclaimerP2:
       'Todas las denominaciones, jerarquías y contenidos se basan exclusivamente en fuentes públicas. Las ilustraciones vectoriales, insignias, boinas y condecoraciones tienen carácter meramente esquemático e informativo y no deben utilizarse para inducir a error sobre autoridad pública.',
     toolsTitle: 'Nota Orientativa — Calculadoras y Simuladores',
@@ -282,7 +282,7 @@ export const AboutLegalSections: React.FC<AboutLegalSectionsProps> = ({ mode = '
         <div className="flex items-start gap-3 min-w-0">
           <BarChart3
             className={`w-5 h-5 shrink-0 mt-0.5 ${
-              statsEnabled ? 'text-[#5b9bd5]' : 'text-[var(--md-on-surface-variant)]'
+              statsEnabled ? 'text-[#74b4ed]' : 'text-[var(--md-on-surface-variant)]'
             }`}
           />
           <div className="min-w-0">
@@ -313,7 +313,7 @@ export const AboutLegalSections: React.FC<AboutLegalSectionsProps> = ({ mode = '
           <span
             className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors border ${
               statsEnabled
-                ? 'bg-[#27425b] border-[#5b9bd5]'
+                ? 'bg-[#335f88] border-[#74b4ed]'
                 : 'bg-[var(--md-surface-container-highest)] border-[var(--md-outline-variant)]'
             }`}
           >

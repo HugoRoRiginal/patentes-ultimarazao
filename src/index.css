@@ -8,20 +8,20 @@
 
 :root {
   color-scheme: dark;
-  --md-surface: #1e3448;
-  --md-surface-container-low: #233b52;
-  --md-surface-container: #27425b;
-  --md-surface-container-high: #31516f;
-  --md-on-surface: #f0f5fa;
-  --md-on-surface-variant: #c3d4e4;
-  --md-outline: #5b9bd5;
-  --md-outline-variant: #3d5c78;
-  --md-primary: #f0c94b;
-  --md-on-primary: #162433;
-  --md-primary-container: #365d82;
-  --md-on-primary-container: #f7ebc0;
-  --md-secondary-container: #2f4d69;
-  --md-on-secondary-container: #e4eef7;
+  --md-surface: #26496b;
+  --md-surface-container-low: #2d557a;
+  --md-surface-container: #335f88;
+  --md-surface-container-high: #3e709e;
+  --md-on-surface: #f5f9fe;
+  --md-on-surface-variant: #d2e3f3;
+  --md-outline: #74b4ed;
+  --md-outline-variant: #4c7da8;
+  --md-primary: #f5d04e;
+  --md-on-primary: #13263a;
+  --md-primary-container: #4378a8;
+  --md-on-primary-container: #fff3c4;
+  --md-secondary-container: #386691;
+  --md-on-secondary-container: #edf5fc;
 }
 
 @layer base {

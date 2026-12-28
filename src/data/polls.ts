@@ -47,8 +47,8 @@ export const BUILT_IN_POLLS: BuiltInPoll[] = [
   {
     id: 'proximos-paises',
     question: 'Que país ou força gostavam de ver adicionado a seguir na PostosPT?',
-    status: 'open',
-    sourceNote: 'Votação direta na aplicação PostosPT',
+    status: 'closed',
+    sourceNote: 'Concluída — Reino Unido, França, Itália e Alemanha adicionados na v3.4.0!',
     order: 1,
     options: [
       {

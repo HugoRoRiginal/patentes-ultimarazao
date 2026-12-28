@@ -289,11 +289,11 @@ export const MiniStepCounter: React.FC = () => {
         onClick={() => setOpen((prev) => !prev)}
         aria-label={open ? c.ariaClose : c.ariaOpen}
         aria-expanded={open}
-        className="pointer-events-auto inline-flex items-center gap-1 px-2 h-[26px] hover:bg-[#27425b]/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#f2cc4d]"
+        className="pointer-events-auto inline-flex items-center gap-1 px-2 h-[26px] hover:bg-[#335f88]/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#f2cc4d]"
       >
         <Footprints
           className={`w-3.5 h-3.5 shrink-0 ${
-            tracking ? 'text-emerald-300' : 'text-[#5b9bd5]'
+            tracking ? 'text-emerald-300' : 'text-[#74b4ed]'
           }`}
         />
         <span className="font-mono text-[11px] font-bold text-[#f2cc4d] tabular-nums leading-none">
@@ -309,7 +309,7 @@ export const MiniStepCounter: React.FC = () => {
 
       {/* Expandable step counter popover centered cleanly on screen */}
       {open && (
-        <div className="pointer-events-auto absolute left-1/2 -translate-x-1/2 top-9 w-[268px] rounded-2xl bg-[#1e3448]/98 border border-[#5b9bd5]/55 shadow-2xl backdrop-blur-md p-4 flex flex-col gap-3 text-[#f0f5fa] z-30">
+        <div className="pointer-events-auto absolute left-1/2 -translate-x-1/2 top-9 w-[268px] rounded-2xl bg-[#26496b]/98 border border-[#74b4ed]/55 shadow-2xl backdrop-blur-md p-4 flex flex-col gap-3 text-[#f0f5fa] z-30">
           <div className="flex items-center justify-between gap-2">
             <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#f2cc4d]">
               <Footprints className="w-4 h-4" />
@@ -319,14 +319,14 @@ export const MiniStepCounter: React.FC = () => {
               type="button"
               onClick={() => setOpen(false)}
               aria-label={c.ariaClose}
-              className="p-1 rounded-lg text-[#c3d4e4] hover:text-white hover:bg-[#27425b] cursor-pointer"
+              className="p-1 rounded-lg text-[#c3d4e4] hover:text-white hover:bg-[#335f88] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
           {/* Big step total */}
-          <div className="rounded-xl bg-[#142636] border border-[#5b9bd5]/25 py-3 px-3 text-center">
+          <div className="rounded-xl bg-[#1d3954] border border-[#74b4ed]/25 py-3 px-3 text-center">
             <div className="font-mono text-2xl font-bold text-[#f2cc4d] tabular-nums leading-tight">
               {steps.toLocaleString(lang === 'en' ? 'en-US' : lang === 'es' ? 'es-ES' : 'pt-PT')}
             </div>
@@ -337,13 +337,13 @@ export const MiniStepCounter: React.FC = () => {
 
           {/* Distance & kcal */}
           <div className="grid grid-cols-2 gap-2 text-center">
-            <div className="rounded-xl bg-[#142636] border border-[#5b9bd5]/20 py-2 px-2">
+            <div className="rounded-xl bg-[#1d3954] border border-[#74b4ed]/20 py-2 px-2">
               <div className="font-mono text-sm font-bold text-[#f0f5fa] tabular-nums">
                 {distanceKm} km
               </div>
               <div className="text-[10px] text-[#c3d4e4]">{c.distLabel}</div>
             </div>
-            <div className="rounded-xl bg-[#142636] border border-[#5b9bd5]/20 py-2 px-2">
+            <div className="rounded-xl bg-[#1d3954] border border-[#74b4ed]/20 py-2 px-2">
               <div className="font-mono text-sm font-bold text-[#f0f5fa] tabular-nums">
                 {calories} kcal
               </div>
@@ -359,7 +359,7 @@ export const MiniStepCounter: React.FC = () => {
               className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                 tracking
                   ? 'bg-emerald-700/35 border-emerald-400/60 text-emerald-100'
-                  : 'bg-[#27425b] hover:bg-[#315270] border-[#f2cc4d]/55 text-[#f2cc4d]'
+                  : 'bg-[#335f88] hover:bg-[#3e709e] border-[#f2cc4d]/55 text-[#f2cc4d]'
               }`}
             >
               {tracking ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
@@ -369,7 +369,7 @@ export const MiniStepCounter: React.FC = () => {
             <button
               type="button"
               onClick={() => setSteps(0)}
-              className="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold bg-[#142636] hover:bg-[#27425b] border border-[#5b9bd5]/30 text-[#c3d4e4] hover:text-white cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold bg-[#1d3954] hover:bg-[#335f88] border border-[#74b4ed]/30 text-[#c3d4e4] hover:text-white cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>{c.resetBtn}</span>
@@ -396,20 +396,20 @@ export const MiniStepCounter: React.FC = () => {
           </p>
 
           {/* Quick manual add */}
-          <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#5b9bd5]/20">
+          <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#74b4ed]/20">
             <span className="text-[10px] text-[#c3d4e4] truncate">{c.manualHint}</span>
             <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setSteps((prev) => prev + 100)}
-                className="px-2 py-1 rounded-lg bg-[#142636] hover:bg-[#27425b] border border-[#5b9bd5]/30 font-mono text-[10.5px] font-bold text-[#f2cc4d] cursor-pointer"
+                className="px-2 py-1 rounded-lg bg-[#1d3954] hover:bg-[#335f88] border border-[#74b4ed]/30 font-mono text-[10.5px] font-bold text-[#f2cc4d] cursor-pointer"
               >
                 +100
               </button>
               <button
                 type="button"
                 onClick={() => setSteps((prev) => prev + 500)}
-                className="px-2 py-1 rounded-lg bg-[#142636] hover:bg-[#27425b] border border-[#5b9bd5]/30 font-mono text-[10.5px] font-bold text-[#f2cc4d] cursor-pointer"
+                className="px-2 py-1 rounded-lg bg-[#1d3954] hover:bg-[#335f88] border border-[#74b4ed]/30 font-mono text-[10.5px] font-bold text-[#f2cc4d] cursor-pointer"
               >
                 +500
               </button>

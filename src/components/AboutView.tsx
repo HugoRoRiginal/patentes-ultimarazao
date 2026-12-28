@@ -14,7 +14,7 @@ import {
   Users,
 } from 'lucide-react';
 import type { AppTab } from '../types/ranks';
-import { BR_FORCES, ES_FORCES, FORCES, PT_FORCES, US_FORCES } from '../data/forces';
+import { COUNTRY_META, COUNTRY_ORDER, FORCES, FORCES_BY_COUNTRY } from '../data/forces';
 import { RANKS } from '../data/ranks';
 import { APP_VERSION } from '../data/changelog';
 import { COMMUNITY_LINKS } from '../data/community';
@@ -212,7 +212,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onOpenGlossary
         subtitle={t('about.socialSub')}
         badge={
           <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface-variant)] tabular-nums">
-            {COMMUNITY_LINKS.filter((item) => item.url).length}
+            {COMMUNITY_LINKS.filter((item) => item.url && item.id !== 'goe').length}
           </span>
         }
         bodyClassName="flex flex-col gap-3.5"
@@ -235,19 +235,10 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onOpenGlossary
               </>
             )}
           </button>
-
-          <button
-            type="button"
-            onClick={onOpenGlossary}
-            className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-xs font-semibold text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)] inline-flex items-center gap-1.5 cursor-pointer"
-          >
-            <BookOpen className="w-3.5 h-3.5 text-[var(--md-primary)]" />
-            {t('about.natoGlossary')}
-          </button>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          {COMMUNITY_LINKS.map((item) =>
+          {COMMUNITY_LINKS.filter((item) => item.id !== 'goe').map((item) =>
             item.url ? (
               <a
                 key={item.id}
@@ -347,148 +338,48 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onOpenGlossary
         }
         bodyClassName="flex flex-col gap-2.5"
       >
-        <CollapsibleCard
-          compact
-          title={`🇵🇹 ${countryName('PT')}`}
-          badge={
-            <span className="font-mono text-[10px] font-bold text-[#f2cc4d]">
-              {PT_FORCES.length} {t('common.structures')}
-            </span>
-          }
-          className="!rounded-xl !bg-[var(--md-surface-container-low)] !border-[#d4af5a]/25"
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {PT_FORCES.map((force) => (
-              <div
-                key={force.id}
-                className="rounded-xl bg-[var(--md-surface-container)] border border-[#d4af5a]/20 p-2.5 flex items-center gap-3"
-              >
-                <span
-                  className="font-mono text-[11px] font-bold px-2 py-1 rounded-lg text-white shrink-0 min-w-[50px] text-center"
-                  style={{ backgroundColor: force.badgeBgHex }}
-                >
-                  {force.acronym}
+        {COUNTRY_ORDER.map((code) => {
+          const meta = COUNTRY_META[code];
+          const forcesList = FORCES_BY_COUNTRY[code];
+          return (
+            <CollapsibleCard
+              key={code}
+              compact
+              title={`${meta.flag} ${countryName(code)}`}
+              badge={
+                <span className={`font-mono text-[10px] font-bold ${meta.headingClass}`}>
+                  {forcesList.length} {t('common.structures')}
                 </span>
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-[var(--md-on-surface)] truncate">
-                    {force.name}
+              }
+              className={`!rounded-xl ${meta.panelBgClass} ${meta.panelBorderClass}`}
+              chevronClassName={meta.headingClass}
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {forcesList.map((force) => (
+                  <div
+                    key={force.id}
+                    className={`rounded-xl border p-2.5 flex items-center gap-3 ${meta.cardClass}`}
+                  >
+                    <span
+                      className="font-mono text-[11px] font-bold px-2 py-1 rounded-lg text-white shrink-0 min-w-[50px] text-center"
+                      style={{ backgroundColor: force.badgeBgHex }}
+                    >
+                      {force.acronym}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-[var(--md-on-surface)] truncate">
+                        {force.name}
+                      </div>
+                      <div className={`text-[11px] truncate ${meta.countClass}`}>
+                        {natureLabel(force.nature)}
+                      </div>
+                    </div>
                   </div>
-                  <div className="text-[11px] text-[var(--md-on-surface-variant)] truncate">
-                    {natureLabel(force.nature)}
-                  </div>
-                </div>
+                ))}
               </div>
-            ))}
-          </div>
-        </CollapsibleCard>
-
-        <CollapsibleCard
-          compact
-          title={`🇧🇷 ${countryName('BR')}`}
-          badge={
-            <span className="font-mono text-[10px] font-bold text-emerald-300">
-              {BR_FORCES.length} {t('common.structures')}
-            </span>
-          }
-          className="!rounded-xl !bg-[#1a2b1e] !border-emerald-400/30"
-          chevronClassName="text-emerald-300"
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {BR_FORCES.map((force) => (
-              <div
-                key={force.id}
-                className="rounded-xl bg-[#1f3123] border border-emerald-400/30 p-2.5 flex items-center gap-3"
-              >
-                <span
-                  className="font-mono text-[11px] font-bold px-2 py-1 rounded-lg text-white shrink-0 min-w-[50px] text-center"
-                  style={{ backgroundColor: force.badgeBgHex }}
-                >
-                  {force.acronym}
-                </span>
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-[var(--md-on-surface)] truncate">
-                    {force.name}
-                  </div>
-                  <div className="text-[11px] text-emerald-200/80 truncate">
-                    {natureLabel(force.nature)}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </CollapsibleCard>
-
-        <CollapsibleCard
-          compact
-          title={`🇪🇸 ${countryName('ES')}`}
-          badge={
-            <span className="font-mono text-[10px] font-bold text-rose-300">
-              {ES_FORCES.length} {t('common.structures')}
-            </span>
-          }
-          className="!rounded-xl !bg-[#2b181b] !border-rose-400/30"
-          chevronClassName="text-rose-300"
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {ES_FORCES.map((force) => (
-              <div
-                key={force.id}
-                className="rounded-xl bg-[#321d20] border border-rose-400/30 p-2.5 flex items-center gap-3"
-              >
-                <span
-                  className="font-mono text-[11px] font-bold px-2 py-1 rounded-lg text-white shrink-0 min-w-[50px] text-center"
-                  style={{ backgroundColor: force.badgeBgHex }}
-                >
-                  {force.acronym}
-                </span>
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-[var(--md-on-surface)] truncate">
-                    {force.name}
-                  </div>
-                  <div className="text-[11px] text-rose-200/80 truncate">
-                    {natureLabel(force.nature)}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </CollapsibleCard>
-
-        <CollapsibleCard
-          compact
-          title={`🇺🇸 ${countryName('US')}`}
-          badge={
-            <span className="font-mono text-[10px] font-bold text-sky-300">
-              {US_FORCES.length} {t('common.structures')}
-            </span>
-          }
-          className="!rounded-xl !bg-[#152436] !border-sky-400/30"
-          chevronClassName="text-sky-300"
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {US_FORCES.map((force) => (
-              <div
-                key={force.id}
-                className="rounded-xl bg-[#18293b] border border-sky-400/30 p-2.5 flex items-center gap-3"
-              >
-                <span
-                  className="font-mono text-[11px] font-bold px-2 py-1 rounded-lg text-white shrink-0 min-w-[50px] text-center"
-                  style={{ backgroundColor: force.badgeBgHex }}
-                >
-                  {force.acronym}
-                </span>
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-[var(--md-on-surface)] truncate">
-                    {force.name}
-                  </div>
-                  <div className="text-[11px] text-sky-200/80 truncate">
-                    {natureLabel(force.nature)}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </CollapsibleCard>
+            </CollapsibleCard>
+          );
+        })}
       </CollapsibleCard>
     </div>
   );

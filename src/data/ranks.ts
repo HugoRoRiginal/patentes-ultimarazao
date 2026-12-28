@@ -1,5 +1,8 @@
 import type { Rank } from '../types/ranks';
 import { US_RANKS } from './usRanks';
+import { EXTRA_CORE_RANKS } from './extraCoreRanks';
+import { EUROPE_RANKS } from './europeRanks';
+import { PALOP_RANKS } from './palopRanks';
 
 const GOLD = '#E5B94E';
 const GOLD_SOFT = '#D4A843';
@@ -2922,6 +2925,9 @@ export const RANKS: Rank[] = [
     insignia: { bg: ET_BG, trim: ET_TRIM, metal: BRONZE, style: 'chevron', chevrons: 1 },
   },
   ...US_RANKS,
+  ...EXTRA_CORE_RANKS,
+  ...EUROPE_RANKS,
+  ...PALOP_RANKS,
 ];
 
 export function getRanksByForce(forceId: Rank['forceId']): Rank[] {

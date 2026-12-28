@@ -293,7 +293,7 @@ export const MiniWeatherClock: React.FC = () => {
         onClick={() => setOpen((prev) => !prev)}
         aria-label={open ? c.ariaClose : c.ariaOpen}
         aria-expanded={open}
-        className="pointer-events-auto inline-flex items-center gap-1 px-2 h-[26px] hover:bg-[#27425b]/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#f2cc4d]"
+        className="pointer-events-auto inline-flex items-center gap-1 px-2 h-[26px] hover:bg-[#335f88]/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#f2cc4d]"
       >
         <WeatherIcon className="w-3.5 h-3.5 text-[#8cbeeb] shrink-0" />
         <span className="font-mono text-[11px] font-bold text-[#f0f5fa] tabular-nums leading-none">
@@ -304,14 +304,14 @@ export const MiniWeatherClock: React.FC = () => {
       {/* Ultra-compact live clock segment */}
       <span
         aria-label={timeStr}
-        className="pointer-events-auto inline-flex items-center px-2 h-[26px] border-l border-[#5b9bd5]/25 font-mono text-[11px] font-bold text-[#f2cc4d] tabular-nums leading-none select-none"
+        className="pointer-events-auto inline-flex items-center px-2 h-[26px] border-l border-[#74b4ed]/25 font-mono text-[11px] font-bold text-[#f2cc4d] tabular-nums leading-none select-none"
       >
         {timeStr}
       </span>
 
       {/* Expandable weather details popover */}
       {open && (
-        <div className="pointer-events-auto absolute left-1/2 -translate-x-1/2 top-9 w-[256px] rounded-2xl bg-[#1e3448]/98 border border-[#5b9bd5]/55 shadow-2xl backdrop-blur-md p-4 flex flex-col gap-3 text-[#f0f5fa] z-30">
+        <div className="pointer-events-auto absolute left-1/2 -translate-x-1/2 top-9 w-[256px] rounded-2xl bg-[#26496b]/98 border border-[#74b4ed]/55 shadow-2xl backdrop-blur-md p-4 flex flex-col gap-3 text-[#f0f5fa] z-30">
           <div className="flex items-center justify-between gap-2">
             <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#f2cc4d]">
               <WeatherIcon className="w-4 h-4 text-[#8cbeeb]" />
@@ -321,13 +321,13 @@ export const MiniWeatherClock: React.FC = () => {
               type="button"
               onClick={() => setOpen(false)}
               aria-label={c.ariaClose}
-              className="p-1 rounded-lg text-[#c3d4e4] hover:text-white hover:bg-[#27425b] cursor-pointer"
+              className="p-1 rounded-lg text-[#c3d4e4] hover:text-white hover:bg-[#335f88] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="rounded-xl bg-[#142636] border border-[#5b9bd5]/25 p-3 flex items-center justify-between gap-2">
+          <div className="rounded-xl bg-[#1d3954] border border-[#74b4ed]/25 p-3 flex items-center justify-between gap-2">
             <div>
               <div className="font-mono text-2xl font-bold text-[#f2cc4d] tabular-nums leading-none">
                 {weather ? `${weather.tempC}°C` : '—°C'}
@@ -344,15 +344,15 @@ export const MiniWeatherClock: React.FC = () => {
 
           {weather && (
             <div className="grid grid-cols-2 gap-2 text-center">
-              <div className="rounded-xl bg-[#142636] border border-[#5b9bd5]/20 py-2 px-2 flex flex-col items-center gap-0.5">
-                <Droplets className="w-3.5 h-3.5 text-[#5b9bd5]" />
+              <div className="rounded-xl bg-[#1d3954] border border-[#74b4ed]/20 py-2 px-2 flex flex-col items-center gap-0.5">
+                <Droplets className="w-3.5 h-3.5 text-[#74b4ed]" />
                 <div className="font-mono text-xs font-bold text-[#f0f5fa] tabular-nums">
                   {weather.humidity}%
                 </div>
                 <div className="text-[9.5px] text-[#9eb5cc]">{c.humidity}</div>
               </div>
-              <div className="rounded-xl bg-[#142636] border border-[#5b9bd5]/20 py-2 px-2 flex flex-col items-center gap-0.5">
-                <Wind className="w-3.5 h-3.5 text-[#5b9bd5]" />
+              <div className="rounded-xl bg-[#1d3954] border border-[#74b4ed]/20 py-2 px-2 flex flex-col items-center gap-0.5">
+                <Wind className="w-3.5 h-3.5 text-[#74b4ed]" />
                 <div className="font-mono text-xs font-bold text-[#f0f5fa] tabular-nums">
                   {weather.windKmh} km/h
                 </div>
@@ -366,7 +366,7 @@ export const MiniWeatherClock: React.FC = () => {
               type="button"
               onClick={handleUseGps}
               disabled={loading}
-              className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-[11px] font-bold bg-[#27425b] hover:bg-[#315270] border border-[#f2cc4d]/50 text-[#f2cc4d] cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-[11px] font-bold bg-[#335f88] hover:bg-[#3e709e] border border-[#f2cc4d]/50 text-[#f2cc4d] cursor-pointer disabled:opacity-60"
             >
               <LocateFixed className="w-3.5 h-3.5" />
               <span>{loading ? c.locating : c.useGps}</span>
@@ -375,7 +375,7 @@ export const MiniWeatherClock: React.FC = () => {
               type="button"
               onClick={() => void fetchWeather(LISBON_LAT, LISBON_LON, false)}
               disabled={loading}
-              className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-[11px] font-semibold bg-[#142636] hover:bg-[#27425b] border border-[#5b9bd5]/30 text-[#c3d4e4] hover:text-white cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-[11px] font-semibold bg-[#1d3954] hover:bg-[#335f88] border border-[#74b4ed]/30 text-[#c3d4e4] hover:text-white cursor-pointer disabled:opacity-60"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span>{c.refresh}</span>

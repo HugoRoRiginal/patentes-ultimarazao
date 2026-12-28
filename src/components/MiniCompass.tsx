@@ -203,10 +203,10 @@ export const MiniCompass: React.FC = () => {
         onClick={handleChipClick}
         aria-label={open ? c.ariaClose : c.ariaOpen}
         aria-expanded={open}
-        className="pointer-events-auto inline-flex items-center gap-1 pl-1.5 pr-2 h-[26px] hover:bg-[#27425b]/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#f2cc4d]"
+        className="pointer-events-auto inline-flex items-center gap-1 pl-1.5 pr-2 h-[26px] hover:bg-[#335f88]/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#f2cc4d]"
       >
         {/* Live rotating miniature compass dial */}
-        <span className="relative w-5 h-5 rounded-full bg-[#142636] border border-[#f2cc4d]/50 flex items-center justify-center shrink-0">
+        <span className="relative w-5 h-5 rounded-full bg-[#1d3954] border border-[#f2cc4d]/50 flex items-center justify-center shrink-0">
           <svg
             viewBox="0 0 36 36"
             className="w-4 h-4 transition-transform duration-150 ease-out"
@@ -215,13 +215,13 @@ export const MiniCompass: React.FC = () => {
           >
             {/* Cardinal ticks */}
             <line x1="18" y1="2" x2="18" y2="6" stroke="#f2cc4d" strokeWidth="1.8" />
-            <line x1="18" y1="30" x2="18" y2="34" stroke="#5b9bd5" strokeWidth="1.2" />
-            <line x1="2" y1="18" x2="6" y2="18" stroke="#5b9bd5" strokeWidth="1.2" />
-            <line x1="30" y1="18" x2="34" y2="18" stroke="#5b9bd5" strokeWidth="1.2" />
+            <line x1="18" y1="30" x2="18" y2="34" stroke="#74b4ed" strokeWidth="1.2" />
+            <line x1="2" y1="18" x2="6" y2="18" stroke="#74b4ed" strokeWidth="1.2" />
+            <line x1="30" y1="18" x2="34" y2="18" stroke="#74b4ed" strokeWidth="1.2" />
             {/* North needle (gold) */}
             <polygon points="18,6 21.5,18 14.5,18" fill="#f2cc4d" />
             {/* South needle (steel blue) */}
-            <polygon points="18,30 21.5,18 14.5,18" fill="#5b9bd5" opacity="0.85" />
+            <polygon points="18,30 21.5,18 14.5,18" fill="#74b4ed" opacity="0.85" />
             {/* Center pivot */}
             <circle cx="18" cy="18" r="2.2" fill="#f0f5fa" />
           </svg>
@@ -237,7 +237,7 @@ export const MiniCompass: React.FC = () => {
 
       {/* Expandable tactical compass card */}
       {open && (
-        <div className="pointer-events-auto absolute left-1/2 -translate-x-1/2 top-9 w-[264px] rounded-2xl bg-[#1e3448]/98 border border-[#5b9bd5]/55 shadow-2xl backdrop-blur-md p-4 flex flex-col items-center gap-3 text-[#f0f5fa] z-30">
+        <div className="pointer-events-auto absolute left-1/2 -translate-x-1/2 top-9 w-[264px] rounded-2xl bg-[#26496b]/98 border border-[#74b4ed]/55 shadow-2xl backdrop-blur-md p-4 flex flex-col items-center gap-3 text-[#f0f5fa] z-30">
           <div className="w-full flex items-center justify-between gap-2">
             <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#f2cc4d]">
               <Compass className="w-4 h-4" />
@@ -247,14 +247,14 @@ export const MiniCompass: React.FC = () => {
               type="button"
               onClick={() => setOpen(false)}
               aria-label={c.ariaClose}
-              className="p-1 rounded-lg text-[#c3d4e4] hover:text-white hover:bg-[#27425b] cursor-pointer"
+              className="p-1 rounded-lg text-[#c3d4e4] hover:text-white hover:bg-[#335f88] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
           {/* Larger rotating compass rose */}
-          <div className="relative w-32 h-32 rounded-full bg-[#142636] border-2 border-[#5b9bd5]/45 flex items-center justify-center shadow-inner">
+          <div className="relative w-32 h-32 rounded-full bg-[#1d3954] border-2 border-[#74b4ed]/45 flex items-center justify-center shadow-inner">
             {/* Fixed top lubber line */}
             <span
               aria-hidden="true"
@@ -298,20 +298,20 @@ export const MiniCompass: React.FC = () => {
               </text>
               {/* Needle */}
               <polygon points="60,36 66,60 54,60" fill="#f2cc4d" />
-              <polygon points="60,84 66,60 54,60" fill="#5b9bd5" opacity="0.85" />
+              <polygon points="60,84 66,60 54,60" fill="#74b4ed" opacity="0.85" />
               <circle cx="60" cy="60" r="4" fill="#f0f5fa" />
             </svg>
           </div>
 
           {/* Readouts */}
           <div className="w-full grid grid-cols-2 gap-2 text-center">
-            <div className="rounded-xl bg-[#142636] border border-[#5b9bd5]/25 py-2 px-2">
+            <div className="rounded-xl bg-[#1d3954] border border-[#74b4ed]/25 py-2 px-2">
               <div className="font-mono text-lg font-bold text-[#f2cc4d] tabular-nums leading-tight">
                 {formattedDeg} {cardinal}
               </div>
               <div className="text-[10px] text-[#c3d4e4] uppercase tracking-wider">Azimute</div>
             </div>
-            <div className="rounded-xl bg-[#142636] border border-[#5b9bd5]/25 py-2 px-2">
+            <div className="rounded-xl bg-[#1d3954] border border-[#74b4ed]/25 py-2 px-2">
               <div className="font-mono text-lg font-bold text-[#f0f5fa] tabular-nums leading-tight">
                 {String(natoMils).padStart(4, '0')}
               </div>
@@ -326,7 +326,7 @@ export const MiniCompass: React.FC = () => {
             <button
               type="button"
               onClick={() => void requestSensorPermission()}
-              className="w-full py-2 px-3 rounded-xl bg-[#27425b] hover:bg-[#315270] border border-[#f2cc4d]/60 text-xs font-bold text-[#f2cc4d] cursor-pointer"
+              className="w-full py-2 px-3 rounded-xl bg-[#335f88] hover:bg-[#3e709e] border border-[#f2cc4d]/60 text-xs font-bold text-[#f2cc4d] cursor-pointer"
             >
               {c.enableBtn}
             </button>

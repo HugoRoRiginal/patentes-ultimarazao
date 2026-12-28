@@ -748,7 +748,7 @@ export const ExamChecklistTool: React.FC = () => {
                 onClick={() => setTrack(id)}
                 className={`min-h-[40px] px-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#27425b] text-[#f2cc4d] border border-[#f2cc4d]/50'
+                    ? 'bg-[#335f88] text-[#f2cc4d] border border-[#f2cc4d]/50'
                     : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
                 }`}
               >
@@ -768,7 +768,7 @@ export const ExamChecklistTool: React.FC = () => {
               {doneCount}/{totalCount} {c.completed} ({pct}%)
             </span>
           </div>
-          <div className="w-full h-2.5 rounded-full bg-[#142636] overflow-hidden border border-[#5b9bd5]/25">
+          <div className="w-full h-2.5 rounded-full bg-[#1d3954] overflow-hidden border border-[#74b4ed]/25">
             <div
               className="h-full rounded-full transition-all duration-300"
               style={{
@@ -776,7 +776,7 @@ export const ExamChecklistTool: React.FC = () => {
                 background:
                   pct === 100
                     ? 'linear-gradient(90deg, #10b981, #34d399)'
-                    : 'linear-gradient(90deg, #5b9bd5, #f2cc4d)',
+                    : 'linear-gradient(90deg, #74b4ed, #f2cc4d)',
               }}
             />
           </div>
@@ -840,7 +840,7 @@ export const ExamChecklistTool: React.FC = () => {
                         className={`w-full rounded-xl px-3 py-2.5 flex items-start gap-2.5 text-left border transition-colors cursor-pointer ${
                           checked
                             ? 'bg-emerald-500/12 border-emerald-500/35 text-[var(--md-on-surface-variant)]'
-                            : 'bg-[var(--md-surface-container-low)] border-[var(--md-outline-variant)]/70 hover:border-[#5b9bd5]/55 text-[var(--md-on-surface)]'
+                            : 'bg-[var(--md-surface-container-low)] border-[var(--md-outline-variant)]/70 hover:border-[#74b4ed]/55 text-[var(--md-on-surface)]'
                         }`}
                       >
                         {checked ? (
@@ -868,7 +868,7 @@ export const ExamChecklistTool: React.FC = () => {
           compact
           title={c.customTitle}
           badge={
-            <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-md bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-[#5b9bd5] tabular-nums">
+            <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-md bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-[#74b4ed] tabular-nums">
               {customList.length}
             </span>
           }
@@ -881,12 +881,12 @@ export const ExamChecklistTool: React.FC = () => {
                 onChange={(e) => setNewText(e.target.value)}
                 placeholder={c.customPlaceholder}
                 maxLength={120}
-                className="flex-1 min-w-0 min-h-[40px] px-3 rounded-xl bg-[#142636] border border-[var(--md-outline-variant)] text-xs text-[var(--md-on-surface)] placeholder:text-[var(--md-on-surface-variant)]/60 focus:outline-none focus:border-[#f2cc4d]/70"
+                className="flex-1 min-w-0 min-h-[40px] px-3 rounded-xl bg-[#1d3954] border border-[var(--md-outline-variant)] text-xs text-[var(--md-on-surface)] placeholder:text-[var(--md-on-surface-variant)]/60 focus:outline-none focus:border-[#f2cc4d]/70"
               />
               <button
                 type="submit"
                 disabled={!newText.trim()}
-                className="min-h-[40px] px-3.5 rounded-xl bg-[#f2cc4d] hover:bg-[#f7d86e] disabled:opacity-45 disabled:cursor-not-allowed text-[#142636] text-xs font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer transition-colors"
+                className="min-h-[40px] px-3.5 rounded-xl bg-[#f2cc4d] hover:bg-[#f7d86e] disabled:opacity-45 disabled:cursor-not-allowed text-[#1d3954] text-xs font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{c.addBtn}</span>
@@ -907,13 +907,13 @@ export const ExamChecklistTool: React.FC = () => {
                         className={`flex-1 min-w-0 rounded-xl px-3 py-2.5 flex items-start gap-2.5 text-left border transition-colors cursor-pointer ${
                           checked
                             ? 'bg-emerald-500/12 border-emerald-500/35 text-[var(--md-on-surface-variant)]'
-                            : 'bg-[var(--md-surface-container-low)] border-[var(--md-outline-variant)]/70 hover:border-[#5b9bd5]/55 text-[var(--md-on-surface)]'
+                            : 'bg-[var(--md-surface-container-low)] border-[var(--md-outline-variant)]/70 hover:border-[#74b4ed]/55 text-[var(--md-on-surface)]'
                         }`}
                       >
                         {checked ? (
                           <CheckSquare className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                         ) : (
-                          <Square className="w-4 h-4 text-[#5b9bd5] shrink-0 mt-0.5" />
+                          <Square className="w-4 h-4 text-[#74b4ed] shrink-0 mt-0.5" />
                         )}
                         <span
                           className={`text-xs leading-snug break-words ${
