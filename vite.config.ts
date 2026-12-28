@@ -24,7 +24,7 @@ export default defineConfig(() => {
           name: 'PostosPT — Patentes e Hierarquias',
           short_name: 'PostosPT',
           description:
-            'Guia interativo de 234 patentes, insígnias e equivalências de 16 forças de Portugal, Brasil e Espanha.',
+            'Guia interativo de 313 postos, insígnias e equivalências de 20 estruturas de Portugal, Brasil, Espanha e Estados Unidos.',
           lang: 'pt',
           theme_color: '#1e3448',
           background_color: '#1e3448',
@@ -57,7 +57,7 @@ export default defineConfig(() => {
             {
               name: 'Explorar Patentes',
               short_name: 'Patentes',
-              description: 'Consultar postos e insígnias das forças portuguesas',
+              description: 'Consultar postos e insígnias de Portugal, Brasil, Espanha e EUA',
               url: '/?tab=explore',
               icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
             },
