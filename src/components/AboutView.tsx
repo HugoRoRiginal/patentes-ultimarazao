@@ -161,6 +161,9 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onOpenGlossary
         </CollapsibleCard>
       </section>
 
+      {/* Live Anonymous Install Counter (directly below Purpose / Hero card) */}
+      <InstallCounterCard />
+
       {/* G.O.E: Última Razão PT — Collapsible Tribute Card */}
       <CollapsibleCard
         className="!rounded-2xl !border-[#d4af5a]/35"
@@ -271,9 +274,6 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onOpenGlossary
 
       {/* Calculators Guidance, Privacy Policy & Analytics Toggle */}
       <AboutLegalSections mode="rest" />
-
-      {/* Live Anonymous Install Counter */}
-      <InstallCounterCard />
 
       {/* What the app does — Collapsible */}
       <CollapsibleCard

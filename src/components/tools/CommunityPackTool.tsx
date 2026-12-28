@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Download, Gift, Image as ImageIcon, Lock, Share2, Sparkles } from 'lucide-react';
+import { Download, Gift, Image as ImageIcon, Lock, Share2, Sparkles, Trophy } from 'lucide-react';
 import { isRunningInstalled } from '../../services/installTracker';
 import { PWAInstallButton } from '../PWAInstallButton';
 import { useI18n } from '../../i18n/I18nContext';
 import type { AppLanguage } from '../../i18n/translations';
+import type { UserProgress } from '../../types/ranks';
 import {
   drawStickerFrame,
   drawWallpaperCanvas,
@@ -14,6 +15,7 @@ import {
   PACK_WALLPAPERS,
   triggerBlobDownload,
   type PackStickerId,
+  type PackUnlockRule,
   type PackWallpaperId,
 } from '../../utils/packRenderer';
 
@@ -36,6 +38,9 @@ const PACK_COPY: Record<
     downloadWp: string;
     generating: string;
     pollTip: string;
+    bonusSummary: (unlocked: number, total: number) => string;
+    bonusBadge: string;
+    bonusUnlocked: string;
   }
 > = {
   pt: {
@@ -57,6 +62,9 @@ const PACK_COPY: Record<
     downloadWp: 'Transferir PNG',
     generating: 'A gerar...',
     pollTip: 'Queres novas frases no próximo pack? Vota ou sugere em Sondagens e Estatísticas!',
+    bonusSummary: (u, t) => `${u}/${t} recompensas bónus do Quiz desbloqueadas`,
+    bonusBadge: 'Bónus',
+    bonusUnlocked: 'Bónus ✓',
   },
   en: {
     eyebrow: 'Installed App Exclusive · 100% Original',
@@ -77,6 +85,9 @@ const PACK_COPY: Record<
     downloadWp: 'Download PNG',
     generating: 'Generating...',
     pollTip: 'Want new phrases in the next pack? Vote in Polls & Stats!',
+    bonusSummary: (u, t) => `${u}/${t} Quiz bonus rewards unlocked`,
+    bonusBadge: 'Bonus',
+    bonusUnlocked: 'Bonus ✓',
   },
   es: {
     eyebrow: 'Exclusivo de la App Instalada · 100% Original',
@@ -97,8 +108,87 @@ const PACK_COPY: Record<
     downloadWp: 'Descargar PNG',
     generating: 'Generando...',
     pollTip: '¿Quieres nuevas frases en el próximo pack? ¡Vota en Encuestas y Estadísticas!',
+    bonusSummary: (u, t) => `${u}/${t} recompensas extra del Quiz desbloqueadas`,
+    bonusBadge: 'Extra',
+    bonusUnlocked: 'Extra ✓',
   },
 };
+
+interface UnlockStatus {
+  unlocked: boolean;
+  pillText: string;
+  hint: string;
+}
+
+function evaluateUnlockRule(
+  rule: PackUnlockRule | undefined,
+  progress: UserProgress | undefined,
+  lang: AppLanguage
+): UnlockStatus {
+  if (!rule) return { unlocked: true, pillText: '', hint: '' };
+
+  const bestQuiz = progress
+    ? Math.max(
+        progress.bestScoreInsignia,
+        progress.bestScoreEquivalence,
+        progress.bestScoreSuperior
+      )
+    : 0;
+  const totalCorrect = progress?.totalCorrect ?? 0;
+  const bestDailyStreak = progress?.dailyBestStreak ?? 0;
+
+  if (rule === 'perfect-quiz') {
+    const unlocked = bestQuiz >= 10;
+    return {
+      unlocked,
+      pillText: `${Math.min(bestQuiz, 10)}/10`,
+      hint:
+        lang === 'en'
+          ? 'Unlock: score 10/10 in any Quiz mode'
+          : lang === 'es'
+            ? 'Desbloqueo: sacar 10/10 en cualquier modo del Quiz'
+            : 'Desbloqueio: atingir 10/10 num modo do Quiz',
+    };
+  }
+  if (rule === 'correct-50') {
+    const unlocked = totalCorrect >= 50;
+    return {
+      unlocked,
+      pillText: `${Math.min(totalCorrect, 50)}/50`,
+      hint:
+        lang === 'en'
+          ? 'Unlock: reach 50 total correct answers'
+          : lang === 'es'
+            ? 'Desbloqueo: alcanzar 50 aciertos acumulados'
+            : 'Desbloqueio: atingir 50 acertos acumulados',
+    };
+  }
+  if (rule === 'correct-25') {
+    const unlocked = totalCorrect >= 25;
+    return {
+      unlocked,
+      pillText: `${Math.min(totalCorrect, 25)}/25`,
+      hint:
+        lang === 'en'
+          ? 'Unlock: reach 25 total correct answers'
+          : lang === 'es'
+            ? 'Desbloqueo: alcanzar 25 aciertos acumulados'
+            : 'Desbloqueio: atingir 25 acertos acumulados',
+    };
+  }
+  // streak-7
+  const unlocked = bestDailyStreak >= 7;
+  return {
+    unlocked,
+    pillText: `${Math.min(bestDailyStreak, 7)}/7d`,
+    hint:
+      lang === 'en'
+        ? 'Unlock: 7-day Daily Challenge streak'
+        : lang === 'es'
+          ? 'Desbloqueo: racha de 7 días en el Desafío Diario'
+          : 'Desbloqueio: 7 dias seguidos no Desafio do Dia',
+  };
+}
 
 const AnimatedStickerPreview: React.FC<{ id: PackStickerId }> = ({ id }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -154,7 +244,11 @@ const WallpaperPreview: React.FC<{ id: PackWallpaperId }> = ({ id }) => {
   );
 };
 
-export const CommunityPackTool: React.FC = () => {
+interface CommunityPackToolProps {
+  progress?: UserProgress;
+}
+
+export const CommunityPackTool: React.FC<CommunityPackToolProps> = ({ progress }) => {
   const { lang } = useI18n();
   const c = PACK_COPY[lang];
 
@@ -167,8 +261,16 @@ export const CommunityPackTool: React.FC = () => {
     return () => window.removeEventListener('appinstalled', onInstalled);
   }, []);
 
-  const handleDownloadGif = (id: PackStickerId) => {
-    if (!installed) return;
+  const bonusItems = [
+    ...PACK_STICKERS.filter((s) => s.unlockRule),
+    ...PACK_WALLPAPERS.filter((w) => w.unlockRule),
+  ];
+  const bonusUnlockedCount = bonusItems.filter(
+    (item) => evaluateUnlockRule(item.unlockRule, progress, lang).unlocked
+  ).length;
+
+  const handleDownloadGif = (id: PackStickerId, canDownload: boolean) => {
+    if (!canDownload) return;
     setBusyKey(`${id}-gif`);
     window.setTimeout(() => {
       try {
@@ -180,8 +282,8 @@ export const CommunityPackTool: React.FC = () => {
     }, 20);
   };
 
-  const handleDownloadPng = async (id: PackStickerId) => {
-    if (!installed) return;
+  const handleDownloadPng = async (id: PackStickerId, canDownload: boolean) => {
+    if (!canDownload) return;
     setBusyKey(`${id}-png`);
     try {
       const blob = await generateStickerPngBlob(id);
@@ -191,8 +293,8 @@ export const CommunityPackTool: React.FC = () => {
     }
   };
 
-  const handleShareSticker = async (id: PackStickerId, title: string) => {
-    if (!installed) return;
+  const handleShareSticker = async (id: PackStickerId, title: string, canDownload: boolean) => {
+    if (!canDownload) return;
     setBusyKey(`${id}-share`);
     try {
       const blob = await generateStickerPngBlob(id);
@@ -218,8 +320,8 @@ export const CommunityPackTool: React.FC = () => {
     }
   };
 
-  const handleDownloadWallpaper = async (id: PackWallpaperId) => {
-    if (!installed) return;
+  const handleDownloadWallpaper = async (id: PackWallpaperId, canDownload: boolean) => {
+    if (!canDownload) return;
     setBusyKey(id);
     try {
       const blob = await generateWallpaperBlob(id);
@@ -253,6 +355,13 @@ export const CommunityPackTool: React.FC = () => {
           </p>
         </div>
 
+        <div className="inline-flex items-center gap-2 self-start px-3 py-1.5 rounded-xl bg-[#142636] border border-[#f2cc4d]/35 text-[11px] font-semibold text-[#f2cc4d]">
+          <Trophy className="w-3.5 h-3.5 shrink-0" />
+          <span className="tabular-nums">
+            {c.bonusSummary(bonusUnlockedCount, bonusItems.length)}
+          </span>
+        </div>
+
         {!installed && (
           <div className="rounded-2xl bg-[#142636] border border-[#f2cc4d]/45 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-2.5 min-w-0">
@@ -281,6 +390,8 @@ export const CommunityPackTool: React.FC = () => {
             const gifBusy = busyKey === `${item.id}-gif`;
             const pngBusy = busyKey === `${item.id}-png`;
             const shareBusy = busyKey === `${item.id}-share`;
+            const unlock = evaluateUnlockRule(item.unlockRule, progress, lang);
+            const canDownload = installed && unlock.unlocked;
 
             return (
               <article
@@ -289,21 +400,39 @@ export const CommunityPackTool: React.FC = () => {
               >
                 <div className="relative">
                   <AnimatedStickerPreview id={item.id} />
-                  {!installed && (
-                    <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/70 border border-[#f2cc4d]/50 text-[10px] font-bold text-[#f2cc4d]">
+                  {item.unlockRule && (
+                    <span
+                      className={`absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-bold ${
+                        unlock.unlocked
+                          ? 'bg-emerald-950/85 border-emerald-400/60 text-emerald-300'
+                          : 'bg-[#142636]/90 border-[#f2cc4d]/50 text-[#f2cc4d]'
+                      }`}
+                    >
+                      <Trophy className="w-3 h-3" />
+                      {unlock.unlocked ? c.bonusUnlocked : `${c.bonusBadge} · ${unlock.pillText}`}
+                    </span>
+                  )}
+                  {!canDownload && (
+                    <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/75 border border-[#f2cc4d]/50 text-[10px] font-bold text-[#f2cc4d]">
                       <Lock className="w-3 h-3" />
-                      PWA
+                      {unlock.unlocked && 'PWA'}
                     </span>
                   )}
                 </div>
 
+                {item.unlockRule && !unlock.unlocked && (
+                  <p className="text-[11px] text-[#f2cc4d]/90 leading-snug -mt-1">
+                    {unlock.hint}
+                  </p>
+                )}
+
                 <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
-                    disabled={!installed || gifBusy}
-                    onClick={() => handleDownloadGif(item.id)}
+                    disabled={!canDownload || gifBusy}
+                    onClick={() => handleDownloadGif(item.id, canDownload)}
                     className={`flex-1 min-h-[36px] px-2.5 rounded-xl text-[11px] font-bold inline-flex items-center justify-center gap-1 transition-colors ${
-                      installed
+                      canDownload
                         ? 'bg-[#f2cc4d] hover:bg-[#f7d86e] text-[#142636] cursor-pointer'
                         : 'bg-[var(--md-surface-container-low)] text-[var(--md-on-surface-variant)]/60 border border-[var(--md-outline-variant)] cursor-not-allowed'
                     }`}
@@ -314,10 +443,10 @@ export const CommunityPackTool: React.FC = () => {
 
                   <button
                     type="button"
-                    disabled={!installed || pngBusy}
-                    onClick={() => void handleDownloadPng(item.id)}
+                    disabled={!canDownload || pngBusy}
+                    onClick={() => void handleDownloadPng(item.id, canDownload)}
                     className={`flex-1 min-h-[36px] px-2.5 rounded-xl text-[11px] font-semibold inline-flex items-center justify-center gap-1 border transition-colors ${
-                      installed
+                      canDownload
                         ? 'bg-[#27425b] hover:bg-[#315270] text-[#f0f5fa] border-[#5b9bd5]/50 cursor-pointer'
                         : 'bg-[var(--md-surface-container-low)] text-[var(--md-on-surface-variant)]/60 border-[var(--md-outline-variant)] cursor-not-allowed'
                     }`}
@@ -328,11 +457,11 @@ export const CommunityPackTool: React.FC = () => {
 
                   <button
                     type="button"
-                    disabled={!installed || shareBusy}
+                    disabled={!canDownload || shareBusy}
                     aria-label={c.shareBtn}
-                    onClick={() => void handleShareSticker(item.id, item.title)}
+                    onClick={() => void handleShareSticker(item.id, item.title, canDownload)}
                     className={`min-h-[36px] w-9 rounded-xl inline-flex items-center justify-center border transition-colors shrink-0 ${
-                      installed
+                      canDownload
                         ? 'bg-[var(--md-surface-container-low)] hover:bg-[#27425b] text-[#f2cc4d] border-[#d4af5a]/45 cursor-pointer'
                         : 'bg-[var(--md-surface-container-low)] text-[var(--md-on-surface-variant)]/50 border-[var(--md-outline-variant)] cursor-not-allowed'
                     }`}
@@ -353,9 +482,12 @@ export const CommunityPackTool: React.FC = () => {
           <p className="text-xs text-[var(--md-on-surface-variant)] mt-0.5">{c.wallpapersHint}</p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {PACK_WALLPAPERS.map((wp) => {
             const busy = busyKey === wp.id;
+            const unlock = evaluateUnlockRule(wp.unlockRule, progress, lang);
+            const canDownload = installed && unlock.unlocked;
+
             return (
               <article
                 key={wp.id}
@@ -363,10 +495,22 @@ export const CommunityPackTool: React.FC = () => {
               >
                 <div className="relative">
                   <WallpaperPreview id={wp.id} />
-                  {!installed && (
-                    <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/70 border border-[#f2cc4d]/50 text-[10px] font-bold text-[#f2cc4d]">
+                  {wp.unlockRule && (
+                    <span
+                      className={`absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-bold ${
+                        unlock.unlocked
+                          ? 'bg-emerald-950/85 border-emerald-400/60 text-emerald-300'
+                          : 'bg-[#142636]/90 border-[#f2cc4d]/50 text-[#f2cc4d]'
+                      }`}
+                    >
+                      <Trophy className="w-3 h-3" />
+                      {unlock.unlocked ? c.bonusUnlocked : `${c.bonusBadge} · ${unlock.pillText}`}
+                    </span>
+                  )}
+                  {!canDownload && (
+                    <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/75 border border-[#f2cc4d]/50 text-[10px] font-bold text-[#f2cc4d]">
                       <Lock className="w-3 h-3" />
-                      PWA
+                      {unlock.unlocked && 'PWA'}
                     </span>
                   )}
                 </div>
@@ -376,14 +520,19 @@ export const CommunityPackTool: React.FC = () => {
                   <div className="text-[10.5px] font-mono text-[var(--md-on-surface-variant)]">
                     {wp.subtitle}
                   </div>
+                  {wp.unlockRule && !unlock.unlocked && (
+                    <p className="text-[10.5px] text-[#f2cc4d]/90 mt-1 leading-snug">
+                      {unlock.hint}
+                    </p>
+                  )}
                 </div>
 
                 <button
                   type="button"
-                  disabled={!installed || busy}
-                  onClick={() => void handleDownloadWallpaper(wp.id)}
-                  className={`w-full min-h-[38px] px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors ${
-                    installed
+                  disabled={!canDownload || busy}
+                  onClick={() => void handleDownloadWallpaper(wp.id, canDownload)}
+                  className={`w-full min-h-[38px] px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors mt-auto ${
+                    canDownload
                       ? 'bg-[#27425b] hover:bg-[#315270] text-[#f2cc4d] border border-[#f2cc4d]/50 cursor-pointer'
                       : 'bg-[var(--md-surface-container-low)] text-[var(--md-on-surface-variant)]/60 border border-[var(--md-outline-variant)] cursor-not-allowed'
                   }`}

@@ -3,6 +3,7 @@ import {
   Activity,
   Award,
   BookText,
+  ClipboardCheck,
   Compass,
   Gift,
   GraduationCap,
@@ -17,7 +18,9 @@ import { AcronymsTool } from './tools/AcronymsTool';
 import { BeretsCoursesTool } from './tools/BeretsCoursesTool';
 import { BugleCallsTool } from './tools/BugleCallsTool';
 import { ExamPrepTool } from './tools/ExamPrepTool';
+import { ExamChecklistTool } from './tools/ExamChecklistTool';
 import { CommunityPackTool } from './tools/CommunityPackTool';
+import type { UserProgress } from '../types/ranks';
 
 export type ToolSectionId =
   | 'paf'
@@ -27,6 +30,7 @@ export type ToolSectionId =
   | 'boinas'
   | 'toques'
   | 'concursos'
+  | 'checklist'
   | 'pack';
 
 const TOOL_TABS: Array<{
@@ -41,14 +45,16 @@ const TOOL_TABS: Array<{
   { id: 'boinas', label: 'Boinas & Cursos', icon: Shield },
   { id: 'toques', label: 'Toques & Bandeira', icon: Volume2 },
   { id: 'concursos', label: 'Concursos', icon: GraduationCap },
+  { id: 'checklist', label: 'Checklist', icon: ClipboardCheck },
   { id: 'pack', label: 'Pack Comunidade', icon: Gift },
 ];
 
 interface ToolsViewProps {
   requestedTool?: { id: ToolSectionId; nonce: number } | null;
+  progress?: UserProgress;
 }
 
-export const ToolsView: React.FC<ToolsViewProps> = ({ requestedTool }) => {
+export const ToolsView: React.FC<ToolsViewProps> = ({ requestedTool, progress }) => {
   const [activeTool, setActiveTool] = useState<ToolSectionId>(requestedTool?.id ?? 'paf');
 
   useEffect(() => {
@@ -100,7 +106,8 @@ export const ToolsView: React.FC<ToolsViewProps> = ({ requestedTool }) => {
       {activeTool === 'boinas' && <BeretsCoursesTool />}
       {activeTool === 'toques' && <BugleCallsTool />}
       {activeTool === 'concursos' && <ExamPrepTool />}
-      {activeTool === 'pack' && <CommunityPackTool />}
+      {activeTool === 'checklist' && <ExamChecklistTool />}
+      {activeTool === 'pack' && <CommunityPackTool progress={progress} />}
     </div>
   );
 };

@@ -994,7 +994,7 @@ export function localizeChangelogEntries(
           'Cleaner minimizable layout across the whole app: legal notices, descriptions, 20 forces (and each country), ephemeris, comparison bands, older polls, stats, profile, older versions and tutorial sections now start collapsed.',
           'Interactive mobile bottom-bar swipe tutorial, dismissible swipe tooltip, gold edge scroll arrows and compact «Polls» label on mobile.',
           'Floating unofficial-project notice modal on entry (with direct shortcut to Community Pack), anonymous statistics opt-out toggle in About and guidance notes for tools.',
-          'G.O.E Facebook page follower count updated to 18,154 followers.',
+          'G.O.E Facebook page follower count updated to 20,402 followers.',
         ],
       },
       es: {
@@ -1006,7 +1006,7 @@ export function localizeChangelogEntries(
           'Diseño más limpio y minimizable en toda la app: aviso legal, descripción, 20 fuerzas (y cada país), efeméride, comparador, encuestas antiguas, estadísticas, perfil, novedades y tutorial comienzan plegados.',
           'Tutorial interactivo de la barra inferior deslizable, aviso flotante al inicio, flechas doradas en los bordes y etiqueta compacta «Encuestas» en móvil.',
           'Aviso flotante de proyecto independiente y no oficial al entrar (con acceso directo al Pack Comunidad), interruptor de estadísticas anónimas en Acerca de y notas orientativas.',
-          'Contador de seguidores de la página G.O.E en Facebook actualizado a 18.154 seguidores.',
+          'Contador de seguidores de la página G.O.E en Facebook actualizado a 20.402 seguidores.',
         ],
       },
     },

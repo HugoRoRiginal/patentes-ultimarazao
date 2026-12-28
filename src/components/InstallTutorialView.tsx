@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   AlertTriangle,
+  ArrowRight,
   CalendarCheck2,
   CheckCircle2,
   ChevronDown,
@@ -225,12 +226,18 @@ const FAQ_ITEMS: Array<{ qKey: TranslationKey; aKey: TranslationKey }> = [
   { qKey: 'tut.faq3.q', aKey: 'tut.faq3.a' },
 ];
 
-export const InstallTutorialView: React.FC = () => {
+interface InstallTutorialViewProps {
+  onOpenExplore?: () => void;
+}
+
+export const InstallTutorialView: React.FC<InstallTutorialViewProps> = ({ onOpenExplore }) => {
   const { t, lang } = useI18n();
   const [platform, setPlatform] = useState<Platform>(getInitialPlatform);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   const mockup = TUTORIAL_MOCKUP_COPY[lang];
+  const exploreLabel =
+    lang === 'en' ? 'Explore Ranks' : lang === 'es' ? 'Explorar Rangos' : 'Explorar Patentes';
   const steps = platform === 'android' ? buildAndroidSteps(mockup) : buildIosSteps(mockup);
 
   return (
@@ -257,30 +264,43 @@ export const InstallTutorialView: React.FC = () => {
           </div>
         </div>
 
-        {/* Platform Switch */}
-        <div className="grid grid-cols-2 p-1 rounded-2xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] max-w-md">
-          <button
-            type="button"
-            onClick={() => setPlatform('android')}
-            className={`min-h-[42px] rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-              platform === 'android'
-                ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)]'
-                : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
-            }`}
-          >
-            {t('tut.androidTab')}
-          </button>
-          <button
-            type="button"
-            onClick={() => setPlatform('ios')}
-            className={`min-h-[42px] rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-              platform === 'ios'
-                ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)]'
-                : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
-            }`}
-          >
-            {t('tut.iosTab')}
-          </button>
+        {/* Platform Switch + Quick Explore Shortcut */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="grid grid-cols-2 p-1 rounded-2xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] w-full sm:max-w-md">
+            <button
+              type="button"
+              onClick={() => setPlatform('android')}
+              className={`min-h-[42px] rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                platform === 'android'
+                  ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)]'
+                  : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
+              }`}
+            >
+              {t('tut.androidTab')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setPlatform('ios')}
+              className={`min-h-[42px] rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                platform === 'ios'
+                  ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)]'
+                  : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
+              }`}
+            >
+              {t('tut.iosTab')}
+            </button>
+          </div>
+
+          {onOpenExplore && (
+            <button
+              type="button"
+              onClick={onOpenExplore}
+              className="min-h-[44px] px-4 rounded-2xl border border-[#f2cc4d]/60 bg-[#f2cc4d]/12 hover:bg-[#f2cc4d]/20 text-[#f2cc4d] text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer"
+            >
+              <span>{exploreLabel}</span>
+              <ArrowRight className="w-4 h-4 shrink-0" />
+            </button>
+          )}
         </div>
 
         <InstallCounterCard compact />

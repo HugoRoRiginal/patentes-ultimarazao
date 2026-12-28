@@ -1,26 +1,33 @@
 import { encodeAnimatedGif } from './gifEncoder';
 
+export type PackUnlockRule = 'perfect-quiz' | 'correct-50' | 'streak-7' | 'correct-25';
+
 export type PackStickerId =
   | 'roger'
   | 'negativo'
   | 'apto'
   | 'cafe'
   | 'fim-turno'
-  | 'boa-guarda';
+  | 'boa-guarda'
+  | 'bravo'
+  | 'veterano'
+  | 'precisao';
 
-export type PackWallpaperId = 'wp-shield' | 'wp-compass' | 'wp-chevrons';
+export type PackWallpaperId = 'wp-shield' | 'wp-compass' | 'wp-chevrons' | 'wp-elite';
 
 export interface PackStickerMeta {
   id: PackStickerId;
   title: string;
   subtitle: string;
   accentHex: string;
+  unlockRule?: PackUnlockRule;
 }
 
 export interface PackWallpaperMeta {
   id: PackWallpaperId;
   title: string;
   subtitle: string;
+  unlockRule?: PackUnlockRule;
 }
 
 export const PACK_STICKERS: PackStickerMeta[] = [
@@ -30,12 +37,39 @@ export const PACK_STICKERS: PackStickerMeta[] = [
   { id: 'cafe', title: 'CAFÉ OP.', subtitle: 'Combustível de serviço', accentHex: '#d97706' },
   { id: 'fim-turno', title: 'FIM DE TURNO', subtitle: 'Rendido e a descansar', accentHex: '#5b9bd5' },
   { id: 'boa-guarda', title: 'BOA GUARDA', subtitle: 'Bom serviço a todos', accentHex: '#f2cc4d' },
+  {
+    id: 'bravo',
+    title: 'BRAVO ZULU',
+    subtitle: 'Nota máxima no quiz',
+    accentHex: '#f2cc4d',
+    unlockRule: 'perfect-quiz',
+  },
+  {
+    id: 'veterano',
+    title: 'VETERANO',
+    subtitle: '50 acertos acumulados',
+    accentHex: '#38bdf8',
+    unlockRule: 'correct-50',
+  },
+  {
+    id: 'precisao',
+    title: 'FOCO 7D',
+    subtitle: '7 dias seguidos no desafio',
+    accentHex: '#a78bfa',
+    unlockRule: 'streak-7',
+  },
 ];
 
 export const PACK_WALLPAPERS: PackWallpaperMeta[] = [
   { id: 'wp-shield', title: 'Escudo Tático', subtitle: '1080×1920 · Minimal Azul-aço' },
   { id: 'wp-compass', title: 'Rosa dos Ventos', subtitle: '1080×1920 · Azimute NATO' },
   { id: 'wp-chevrons', title: 'Divisas & Honra', subtitle: '1080×1920 · Dourado & Aço' },
+  {
+    id: 'wp-elite',
+    title: 'Insígnia de Honra',
+    subtitle: '1080×1920 · Bónus de 25 acertos',
+    unlockRule: 'correct-25',
+  },
 ];
 
 function drawRoundedRect(
@@ -93,15 +127,17 @@ export function drawStickerFrame(
           ? pulse > 0.5 ? '#ef4444' : '#7f1d1d'
           : id === 'cafe'
             ? pulse > 0.5 ? '#f2cc4d' : '#d97706'
-            : id === 'fim-turno'
-              ? pulse > 0.5 ? '#8cbeeb' : '#5b9bd5'
-              : pulse > 0.5 ? '#f2cc4d' : '#d4af5a';
+            : id === 'fim-turno' || id === 'veterano'
+              ? pulse > 0.5 ? '#7dd3fc' : '#38bdf8'
+              : id === 'precisao'
+                ? pulse > 0.5 ? '#c4b5fd' : '#7c3aed'
+                : pulse > 0.5 ? '#f2cc4d' : '#d4af5a';
     ctx.lineWidth = Math.max(3, s * 0.018);
     ctx.strokeStyle = borderColor;
     ctx.stroke();
 
     // Corner reticle marks
-    ctx.strokeStyle = '#5b9bd5';
+    ctx.strokeStyle = id === 'precisao' ? '#a78bfa' : '#5b9bd5';
     ctx.lineWidth = Math.max(2, s * 0.008);
     const pad = s * 0.1;
     const len = s * 0.06;
@@ -118,7 +154,15 @@ export function drawStickerFrame(
     ctx.fill();
     ctx.lineWidth = Math.max(4, s * 0.025);
     ctx.strokeStyle =
-      id === 'roger' ? '#10b981' : id === 'negativo' ? '#ef4444' : '#f2cc4d';
+      id === 'roger'
+        ? '#10b981'
+        : id === 'negativo'
+          ? '#ef4444'
+          : id === 'veterano'
+            ? '#38bdf8'
+            : id === 'precisao'
+              ? '#a78bfa'
+              : '#f2cc4d';
     ctx.stroke();
   }
 
@@ -233,6 +277,81 @@ export function drawStickerFrame(
     ctx.arc(s * 0.032, -s * 0.02, s * 0.068, 0, Math.PI * 2);
     ctx.fillStyle = '#142636';
     ctx.fill();
+  } else if (id === 'bravo') {
+    // Gold medallion with glowing 5-point star
+    ctx.beginPath();
+    ctx.arc(0, 0, s * 0.18, 0, Math.PI * 2);
+    ctx.fillStyle = '#27425b';
+    ctx.fill();
+    ctx.lineWidth = s * 0.024;
+    ctx.strokeStyle = pulse > 0.5 ? '#fde047' : '#d4af5a';
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, s * 0.135, 0, Math.PI * 2);
+    ctx.lineWidth = s * 0.01;
+    ctx.strokeStyle = 'rgba(242,204,77,0.55)';
+    ctx.stroke();
+
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? s * 0.105 : s * 0.044;
+      const a = (i * Math.PI) / 5 - Math.PI / 2;
+      if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.closePath();
+    ctx.fillStyle = pulse > 0.5 ? '#fde047' : '#f2cc4d';
+    ctx.fill();
+  } else if (id === 'veterano') {
+    // Veteran rank bar: two crisp sky-blue chevrons + 3 mini stars
+    ctx.lineWidth = s * 0.03;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (let i = 0; i < 2; i++) {
+      const yOff = -s * 0.03 + i * s * 0.09;
+      ctx.strokeStyle = i === 0 ? '#7dd3fc' : '#38bdf8';
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.13, yOff + s * 0.04);
+      ctx.lineTo(0, yOff - s * 0.05);
+      ctx.lineTo(s * 0.13, yOff + s * 0.04);
+      ctx.stroke();
+    }
+    for (let i = -1; i <= 1; i++) {
+      ctx.beginPath();
+      ctx.arc(i * s * 0.075, -s * 0.125, s * (0.022 + (pulse * 0.006)), 0, Math.PI * 2);
+      ctx.fillStyle = '#f2cc4d';
+      ctx.fill();
+    }
+  } else if (id === 'precisao') {
+    // Precision crosshair reticle rotating subtly
+    ctx.rotate(phase * Math.PI * 0.5);
+    ctx.beginPath();
+    ctx.arc(0, 0, s * 0.145, 0, Math.PI * 2);
+    ctx.strokeStyle = '#a78bfa';
+    ctx.lineWidth = s * 0.02;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, s * 0.075, 0, Math.PI * 2);
+    ctx.strokeStyle = '#c4b5fd';
+    ctx.lineWidth = s * 0.012;
+    ctx.stroke();
+
+    ctx.strokeStyle = '#f2cc4d';
+    ctx.lineWidth = s * 0.016;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.19, 0); ctx.lineTo(-s * 0.09, 0);
+    ctx.moveTo(s * 0.09, 0); ctx.lineTo(s * 0.19, 0);
+    ctx.moveTo(0, -s * 0.19); ctx.lineTo(0, -s * 0.09);
+    ctx.moveTo(0, s * 0.09); ctx.lineTo(0, s * 0.19);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, s * 0.026, 0, Math.PI * 2);
+    ctx.fillStyle = '#f2cc4d';
+    ctx.fill();
   } else {
     // boa-guarda: tactical shield + pulsing beacon arc
     ctx.beginPath();
@@ -275,8 +394,12 @@ export function drawStickerFrame(
       ? '#6ee7b7'
       : id === 'negativo'
         ? '#fca5a5'
-        : '#f2cc4d';
-  ctx.font = `600 ${Math.round(s * 0.048)}px "Plus Jakarta Sans", system-ui, sans-serif`;
+        : id === 'veterano'
+          ? '#7dd3fc'
+          : id === 'precisao'
+            ? '#c4b5fd'
+            : '#f2cc4d';
+  ctx.font = `600 ${Math.round(s * 0.046)}px "Plus Jakarta Sans", system-ui, sans-serif`;
   ctx.fillText(meta.subtitle.toUpperCase(), cx, s * 0.8);
 
   // Subtle watermark
@@ -418,6 +541,48 @@ export function drawWallpaperCanvas(
     ctx.arc(cx, cy, r * 0.07, 0, Math.PI * 2);
     ctx.fillStyle = '#f0f5fa';
     ctx.fill();
+  } else if (id === 'wp-elite') {
+    // Ornate golden tactical crest with concentric rings and 5-point star
+    const r = W * 0.3;
+    for (let i = 0; i < 12; i++) {
+      const ang = (i * Math.PI) / 6;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(ang) * r * 0.92, cy + Math.sin(ang) * r * 0.92);
+      ctx.lineTo(cx + Math.cos(ang) * r * 1.18, cy + Math.sin(ang) * r * 1.18);
+      ctx.strokeStyle = 'rgba(242,204,77,0.32)';
+      ctx.lineWidth = W * 0.005;
+      ctx.stroke();
+    }
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(15,30,44,0.88)';
+    ctx.fill();
+    ctx.strokeStyle = '#f2cc4d';
+    ctx.lineWidth = W * 0.01;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.8, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(91,155,213,0.65)';
+    ctx.lineWidth = W * 0.004;
+    ctx.stroke();
+
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const rad = i % 2 === 0 ? r * 0.52 : r * 0.22;
+      const a = (i * Math.PI) / 5 - Math.PI / 2;
+      if (i === 0) ctx.moveTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
+      else ctx.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
+    }
+    ctx.closePath();
+    ctx.fillStyle = '#f2cc4d';
+    ctx.fill();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#f0f5fa';
+    ctx.font = `800 ${Math.round(W * 0.056)}px "Plus Jakarta Sans", system-ui, sans-serif`;
+    ctx.fillText('HONRA · MÉRITO', cx, cy + r * 1.42);
   } else {
     // wp-chevrons
     ctx.lineWidth = W * 0.032;

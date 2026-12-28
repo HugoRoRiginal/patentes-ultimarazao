@@ -515,7 +515,7 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'tools' && <ToolsView requestedTool={requestedTool} />}
+        {activeTab === 'tools' && <ToolsView requestedTool={requestedTool} progress={progress} />}
 
         {activeTab === 'polls' && <PollsView />}
 
@@ -532,7 +532,9 @@ export default function App() {
 
         {activeTab === 'community' && <CommunityView />}
 
-        {activeTab === 'tutorial' && <InstallTutorialView />}
+        {activeTab === 'tutorial' && (
+          <InstallTutorialView onOpenExplore={() => handleSelectTab('explore')} />
+        )}
 
         {activeTab === 'about' && (
           <AboutView

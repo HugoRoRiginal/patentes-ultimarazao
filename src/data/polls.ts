@@ -44,4 +44,70 @@ export const BUILT_IN_POLLS: BuiltInPoll[] = [
       },
     ],
   },
+  {
+    id: 'proximos-paises',
+    question: 'Que país ou força gostavam de ver adicionado a seguir na PostosPT?',
+    status: 'open',
+    sourceNote: 'Votação direta na aplicação PostosPT',
+    order: 1,
+    options: [
+      {
+        id: 'uk-sas',
+        label: 'Reino Unido (SAS / British Army) 🇬🇧',
+        baseVotes: 0,
+        order: 0,
+      },
+      {
+        id: 'fr-legion',
+        label: 'França (Légion Étrangère / GIGN) 🇫🇷',
+        baseVotes: 0,
+        order: 1,
+      },
+      {
+        id: 'it-carabinieri',
+        label: 'Itália (Carabinieri / Col Moschin) 🇮🇹',
+        baseVotes: 0,
+        order: 2,
+      },
+      {
+        id: 'de-ksk',
+        label: 'Alemanha (KSK / Bundeswehr) 🇩🇪',
+        baseVotes: 0,
+        order: 3,
+      },
+    ],
+  },
+  {
+    id: 'proximos-gifs',
+    question: 'Que frases querem no próximo Pack de GIFs e Stickers?',
+    status: 'open',
+    sourceNote: 'As mais votadas entram na próxima atualização do Pack da Comunidade',
+    order: 2,
+    options: [
+      {
+        id: 'alvorada',
+        label: '«A alvorada custou» ☕',
+        baseVotes: 0,
+        order: 0,
+      },
+      {
+        id: 'paisana',
+        label: '«À paisana» 🕶️',
+        baseVotes: 0,
+        order: 1,
+      },
+      {
+        id: 'silencio',
+        label: '«Em modo silêncio» 🤫',
+        baseVotes: 0,
+        order: 2,
+      },
+      {
+        id: 'aguardar',
+        label: '«A aguardar ordens» 🫡',
+        baseVotes: 0,
+        order: 3,
+      },
+    ],
+  },
 ];

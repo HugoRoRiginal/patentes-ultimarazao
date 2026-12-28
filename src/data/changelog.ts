@@ -24,7 +24,7 @@ export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
       'Visual mais limpo e blocos minimizáveis em toda a aplicação: aviso legal, descrição, 20 forças (e cada país), efeméride, faixas de comparação, sondagens antigas, estatísticas, perfil, novidades antigas e tutorial abrem agora recolhidos.',
       'Tutorial interativo da barra inferior deslizante no telemóvel, aviso flutuante discreto à entrada (que some ao deslizar), setas douradas nos cantos do menu e rótulo compacto «Sondagens» no ecrã móvel.',
       'Aviso flutuante de projeto independente e não oficial ao abrir a aplicação (com atalho direto para o Pack Comunidade), interruptor para ativar/desativar estatísticas anónimas no Sobre e nota orientativa nas ferramentas.',
-      'Contador de seguidores da página G.O.E no Facebook atualizado para 18.154 seguidores.',
+      'Contador de seguidores da página G.O.E no Facebook atualizado para 20.402 seguidores.',
     ],
   },
   {
@@ -394,7 +394,7 @@ export const FEATURE_DIRECTORY: FeatureDirectoryGroup[] = [
     items: [
       'Explicação clara do objetivo do PostosPT e resumo de todas as funcionalidades com atalhos',
       'Redes Sociais & Comunidade (Página G.O.E, Canal Quartel-General, TikTok, Discord Base Gaming e GitHub), botão «Copiar link da app» e Glossário OTAN',
-      'Aviso claro de projeto independente e não oficial (Portugal, Brasil e Espanha)',
+      'Aviso claro de projeto independente e não oficial (Portugal, Brasil, Espanha e EUA)',
       'Contador público e anónimo «Instalações da aplicação» com botão de atualização manual',
       'Lista minimizável das 20 estruturas incluídas (313 postos — Portugal, Brasil, Espanha e EUA)',
       'Interruptor de privacidade para estatísticas anónimas, nota orientativa de calculadoras e política de privacidade',

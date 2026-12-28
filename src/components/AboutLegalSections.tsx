@@ -191,9 +191,9 @@ export const AboutLegalSections: React.FC<AboutLegalSectionsProps> = ({ mode = '
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Collapsible Independent Project Disclaimer */}
+      {/* Independent Project Disclaimer (expanded by default, still minimizable) */}
       {showDisclaimer && (
-        <details className="group rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-secondary-container)]/75 text-[var(--md-on-secondary-container)] overflow-hidden">
+        <details open className="group rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-secondary-container)]/75 text-[var(--md-on-secondary-container)] overflow-hidden">
           <summary className="list-none px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 cursor-pointer hover:bg-white/5 transition-colors">
             <div className="flex items-center gap-3 min-w-0">
               <Info className="w-5 h-5 text-[var(--md-primary)] shrink-0" />
