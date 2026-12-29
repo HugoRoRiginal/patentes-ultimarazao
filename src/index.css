@@ -95,6 +95,14 @@
   }
 }
 
+/* Fixed chrome GPU layer hint for silky 60fps mobile scroll */
+header,
+nav {
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
 /* Frosted Glass Modes: Glass (default) & Glass Escuro */
 html[data-glass="on"] img[data-app-backdrop] {
   opacity: 0.72;
@@ -139,6 +147,8 @@ html[data-glass] nav {
 
 html[data-glass="dark"] header,
 html[data-glass="dark"] nav {
+  background-color: rgba(7, 12, 20, 0.88);
+  border-color: rgba(130, 184, 238, 0.24);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
@@ -163,6 +173,204 @@ html[data-glass="dark"] [data-lang-menu] {
     inset 0 1px 0 rgba(255, 255, 255, 0.09),
     0 14px 36px rgba(0, 0, 0, 0.58);
 }
+
+/* 4th Theme: Caveira (Epic Dark Tactical Skull + Crossed Rifles) */
+img[data-app-backdrop="skull"] {
+  opacity: 0;
+}
+
+html[data-glass="skull"] img[data-app-backdrop="default"] {
+  opacity: 0 !important;
+}
+
+html[data-glass="skull"] img[data-app-backdrop="skull"] {
+  opacity: 0.78;
+}
+
+html[data-glass="skull"] [data-app-vignette] {
+  background:
+    radial-gradient(
+      circle at 50% 44%,
+      rgba(120, 18, 16, 0.14) 0%,
+      rgba(18, 8, 10, 0.56) 54%,
+      rgba(5, 3, 5, 0.90) 100%
+    ) !important;
+}
+
+html[data-glass="skull"] section {
+  background-image:
+    linear-gradient(to right, rgba(245, 185, 66, 0.75) 14px, transparent 14px),
+    linear-gradient(to bottom, rgba(245, 185, 66, 0.75) 14px, transparent 14px),
+    linear-gradient(to left, rgba(235, 92, 62, 0.75) 14px, transparent 14px),
+    linear-gradient(to top, rgba(235, 92, 62, 0.75) 14px, transparent 14px),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.015) 0px,
+      rgba(255, 255, 255, 0.015) 2px,
+      transparent 2px,
+      transparent 8px
+    );
+  background-size:
+    14px 2px,
+    2px 14px,
+    14px 2px,
+    2px 14px,
+    auto;
+  background-position:
+    top left,
+    top left,
+    bottom right,
+    bottom right,
+    0 0;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  border-color: rgba(235, 92, 62, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(245, 185, 66, 0.14),
+    0 14px 36px rgba(0, 0, 0, 0.62),
+    0 0 22px rgba(180, 32, 24, 0.12);
+}
+
+html[data-glass="skull"] header,
+html[data-glass="skull"] nav {
+  background-color: rgba(12, 7, 9, 0.90);
+  border-color: rgba(235, 92, 62, 0.38);
+  box-shadow:
+    inset 0 1px 0 rgba(245, 185, 66, 0.12),
+    0 6px 26px rgba(0, 0, 0, 0.64),
+    0 1px 18px rgba(190, 36, 26, 0.18);
+}
+
+html[data-glass="skull"] [role="tablist"],
+html[data-glass="skull"] [data-lang-menu] {
+  background-color: rgba(16, 9, 11, 0.90);
+  border-color: rgba(235, 92, 62, 0.38);
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  box-shadow:
+    inset 0 1px 0 rgba(245, 185, 66, 0.14),
+    0 14px 38px rgba(0, 0, 0, 0.72),
+    0 0 24px rgba(185, 32, 24, 0.18);
+}
+
+html[data-glass="skull"] [data-tactical-pill] {
+  background-color: rgba(18, 9, 11, 0.92) !important;
+  border-color: rgba(235, 92, 62, 0.56) !important;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.65),
+    0 0 16px rgba(215, 58, 38, 0.25) !important;
+}
+
+@keyframes skullEmberRise {
+  0% {
+    transform: translate3d(0, 12px, 0) scale(0.8);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.78;
+  }
+  80% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(18px, -110vh, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.skull-ember {
+  position: absolute;
+  bottom: -10px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #ffd275 0%, #ef5a34 60%, transparent 100%);
+  animation-name: skullEmberRise;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+html[data-glass="skull"] [data-skull-badge] svg {
+  filter: drop-shadow(0 0 6px rgba(239, 82, 52, 0.82));
+}
+
+html[data-glass="skull"] [data-skull-badge] span {
+  text-shadow: 0 0 12px rgba(245, 185, 66, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skull-ember {
+    display: none;
+  }
+}
+
+/* 5th Theme: Fim de Ano / Passagem de Ano (Champagne Gold + Fireworks) */
+img[data-app-backdrop="newyear"] {
+  opacity: 0;
+}
+
+html[data-glass="newyear"] img[data-app-backdrop="default"],
+html[data-glass="newyear"] img[data-app-backdrop="skull"] {
+  opacity: 0 !important;
+}
+
+html[data-glass="newyear"] img[data-app-backdrop="newyear"] {
+  opacity: 0.72;
+}
+
+html[data-glass="newyear"] [data-app-vignette] {
+  background: radial-gradient(
+    circle at 50% 34%,
+    rgba(245, 200, 86, 0.08) 0%,
+    rgba(12, 16, 34, 0.42) 55%,
+    rgba(6, 8, 18, 0.84) 100%
+  ) !important;
+}
+
+html[data-glass="newyear"] section {
+  backdrop-filter: blur(15px) saturate(140%);
+  -webkit-backdrop-filter: blur(15px) saturate(140%);
+  border-color: rgba(245, 200, 86, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 163, 0.22),
+    0 12px 32px rgba(4, 6, 16, 0.56),
+    0 0 22px rgba(245, 200, 86, 0.10);
+}
+
+html[data-glass="newyear"] header,
+html[data-glass="newyear"] nav {
+  background-color: rgba(11, 14, 28, 0.88);
+  border-color: rgba(245, 200, 86, 0.40);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 163, 0.18),
+    0 6px 26px rgba(4, 6, 16, 0.60),
+    0 1px 18px rgba(245, 200, 86, 0.16);
+}
+
+html[data-glass="newyear"] [role="tablist"],
+html[data-glass="newyear"] [data-lang-menu] {
+  background-color: rgba(14, 18, 36, 0.88);
+  border-color: rgba(245, 200, 86, 0.40);
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 163, 0.18),
+    0 14px 36px rgba(4, 6, 16, 0.68),
+    0 0 22px rgba(245, 200, 86, 0.14);
+}
+
+html[data-glass="newyear"] [data-tactical-pill] {
+  background-color: rgba(14, 18, 36, 0.90) !important;
+  border-color: rgba(245, 200, 86, 0.55) !important;
+  box-shadow:
+    0 8px 24px rgba(4, 6, 16, 0.62),
+    0 0 18px rgba(245, 200, 86, 0.24) !important;
+}
+
+html[data-glass="newyear"] [data-skull-badge] span {
+  text-shadow: 0 0 14px rgba(255, 212, 102, 0.55);
+}
+
+
 
 
 

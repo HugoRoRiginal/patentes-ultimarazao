@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, Layers, Moon, Paintbrush, Sparkles } from 'lucide-react';
+import { Check, Layers, Moon, Paintbrush, PartyPopper, Skull, Sparkles } from 'lucide-react';
 import { useI18n } from '../i18n/I18nContext';
 import {
   loadThemeMode,
@@ -54,6 +54,26 @@ export const ThemeSelector: React.FC = () => {
             ? 'Glass Oscuro'
             : 'Glass Escuro',
       icon: <Moon className="w-3.5 h-3.5 text-[#90CAF9] shrink-0" />,
+    },
+    {
+      id: 'skull',
+      label:
+        lang === 'en'
+          ? 'Skull Ops'
+          : lang === 'es'
+            ? 'Calavera'
+            : 'Caveira',
+      icon: <Skull className="w-3.5 h-3.5 text-[#EF6444] shrink-0" />,
+    },
+    {
+      id: 'newyear',
+      label:
+        lang === 'en'
+          ? 'New Year'
+          : lang === 'es'
+            ? 'Año Nuevo'
+            : 'Fim de Ano',
+      icon: <PartyPopper className="w-3.5 h-3.5 text-[#FFD466] shrink-0" />,
     },
     {
       id: 'classic',

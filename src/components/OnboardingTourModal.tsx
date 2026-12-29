@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Award,
   ChevronLeft,
@@ -22,7 +23,7 @@ import type { AppLanguage } from '../i18n/translations';
 import { APP_VERSION } from '../data/changelog';
 import { SkullBrandIcon } from './icons/TacticalSkullIcons';
 
-export const ONBOARDING_DONE_KEY = 'postospt:onboarding-done-v1';
+export const ONBOARDING_DONE_KEY = 'postospt:onboarding-done-v2';
 
 export function shouldOpenOnboardingOnLoad(): boolean {
   if (typeof window === 'undefined') return false;
@@ -67,9 +68,9 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
         summary:
           'A quick tour of all features: 11 countries, 41 structures, 599 ranks, 32 special units, offline tools, and live GPS maps.',
         bullets: [
-          'Instant language switcher at the top: PT · EN · ES.',
-          'Tap the dots below or arrows to jump through any section.',
-          'You can replay this guide anytime from About or Tutorial.',
+          '5 themes in the paintbrush icon (Glass, Dark Glass, Skull Ops, New Year & Classic) + PT/EN/ES.',
+          '7 offline mini-games inside Quiz and external JogarAirsoft.pt community link.',
+          'Replay this tutorial anytime from About, Install App, or the floating notice.',
         ],
       },
       {
@@ -221,9 +222,9 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
         summary:
           'Un recorrido rápido por todas las funciones: 11 países, 41 estructuras, 599 rangos, 32 unidades especiales, utilidades offline y mapas GPS.',
         bullets: [
-          'Selector de idioma instantáneo arriba: PT · EN · ES.',
-          'Usa los puntos o flechas para avanzar o saltar a cualquier sección.',
-          'Puedes volver a ver este tutorial desde Acerca de o Tutorial.',
+          '5 temas en el icono del pincel (Glass, Glass Oscuro, Calavera, Año Nuevo y Clásico) + PT/EN/ES.',
+          '7 mini-juegos offline en Quiz y enlace externo a JogarAirsoft.pt.',
+          'Puedes repetir este tutorial desde Acerca de, Instalar App o el aviso flotante.',
         ],
       },
       {
@@ -374,9 +375,9 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
       summary:
         'Tour rápido por todas as opções: 11 países, 41 estruturas, 599 postos, 32 unidades especiais, ferramentas offline e mapas GPS.',
       bullets: [
-        'Troca instantânea de idioma no topo: PT · EN · ES.',
-        'Usa as setas ou os pontos em baixo para percorrer ou saltar qualquer secção.',
-        'Podes rever este tutorial a qualquer momento em Sobre ou Tutorial.',
+        '5 temas no ícone de pincel (Glass, Glass Escuro, Caveira, Fim de Ano e Clássico) + PT/EN/ES.',
+        '7 mini-jogos offline no Quiz e ligação externa ao JogarAirsoft.pt.',
+        'Podes rever este tutorial a qualquer momento em Sobre, Instalar App ou no aviso flutuante.',
       ],
     },
     {
@@ -592,22 +593,22 @@ export const OnboardingTourModal: React.FC<OnboardingTourModalProps> = ({
             quickHint: 'Saltar para:',
           };
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="onboarding-tour-title"
-      className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5"
+      className="fixed inset-0 z-[70] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5"
       onClick={handleClose}
     >
       <div
-        className="relative w-full max-w-lg rounded-3xl border border-[#74b4ed]/60 bg-[#26496b] text-[#f5f9fe] shadow-2xl overflow-hidden flex flex-col max-h-[90dvh]"
+        className="relative w-full max-w-lg rounded-3xl border border-[var(--md-outline-variant)] bg-[var(--md-surface)] backdrop-blur-xl text-[var(--md-on-surface)] shadow-2xl overflow-hidden flex flex-col max-h-[90dvh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top progress bar */}
-        <div className="h-1.5 w-full bg-[#1d3954]">
+        <div className="h-1.5 w-full bg-[var(--md-surface-container-low)]">
           <div
-            className="h-full bg-[#f5d04e] transition-all duration-300"
+            className="h-full bg-[var(--md-primary)] transition-all duration-300"
             style={{ width: `${progressPct}%` }}
           />
         </div>
@@ -633,7 +634,7 @@ export const OnboardingTourModal: React.FC<OnboardingTourModalProps> = ({
               type="button"
               onClick={handleClose}
               aria-label={ui.closeAria}
-              className="p-1.5 rounded-xl bg-[#1d3954] hover:bg-[#335f88] text-[#d2e3f3] hover:text-white cursor-pointer"
+              className="p-1.5 rounded-xl bg-[var(--md-surface-container-low)] hover:bg-[var(--md-surface-container-high)] text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -644,7 +645,7 @@ export const OnboardingTourModal: React.FC<OnboardingTourModalProps> = ({
         <div className="px-5 py-3 overflow-y-auto flex flex-col gap-3.5">
           <div className="flex items-start gap-3">
             <span
-              className="w-11 h-11 rounded-2xl bg-[#1d3954] border flex items-center justify-center shrink-0"
+              className="w-11 h-11 rounded-2xl bg-[var(--md-surface-container-low)] border flex items-center justify-center shrink-0"
               style={{ borderColor: `${step.accent}70`, color: step.accent }}
             >
               <Icon className="w-5 h-5" />
@@ -667,7 +668,7 @@ export const OnboardingTourModal: React.FC<OnboardingTourModalProps> = ({
 
           <p className="text-xs sm:text-sm text-[#e4eef7] leading-relaxed">{step.summary}</p>
 
-          <ul className="rounded-2xl bg-[#1d3954]/85 border border-[#74b4ed]/30 p-3.5 flex flex-col gap-2">
+          <ul className="rounded-2xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] p-3.5 flex flex-col gap-2">
             {step.bullets.map((item, idx) => (
               <li key={idx} className="flex items-start gap-2 text-xs sm:text-[13px] leading-snug text-[#f0f6fc]">
                 <span
@@ -716,7 +717,7 @@ export const OnboardingTourModal: React.FC<OnboardingTourModalProps> = ({
                   key={chip.idx}
                   type="button"
                   onClick={() => setStepIndex(chip.idx)}
-                  className="px-2.5 py-1 rounded-full bg-[#335f88] hover:bg-[#3e709e] border border-[#74b4ed]/40 text-[11px] font-semibold text-white inline-flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1 rounded-full bg-[var(--md-surface-container)] hover:bg-[var(--md-surface-container-high)] border border-[var(--md-outline-variant)] text-[11px] font-semibold text-[var(--md-on-surface)] inline-flex items-center gap-1 cursor-pointer"
                 >
                   {'icon' in chip && chip.icon && <MapPin className="w-3 h-3 text-[#f5d04e]" />}
                   {chip.label}
@@ -734,7 +735,7 @@ export const OnboardingTourModal: React.FC<OnboardingTourModalProps> = ({
                 onNavigate(step.targetTab!, step.targetTool);
                 onClose();
               }}
-              className="self-start px-3.5 py-2 rounded-xl bg-[#335f88] hover:bg-[#3e709e] border border-[#74b4ed]/50 text-xs font-bold text-[#f5d04e] inline-flex items-center gap-1.5 cursor-pointer"
+              className="self-start px-3.5 py-2 rounded-xl bg-[var(--md-surface-container)] hover:bg-[var(--md-surface-container-high)] border border-[var(--md-outline-variant)] text-xs font-bold text-[var(--md-primary)] inline-flex items-center gap-1.5 cursor-pointer"
             >
               <span>{step.actionLabel}</span>
               <ChevronRight className="w-3.5 h-3.5" />
@@ -758,12 +759,12 @@ export const OnboardingTourModal: React.FC<OnboardingTourModalProps> = ({
         </div>
 
         {/* Footer controls */}
-        <div className="px-5 pb-4 pt-2 flex items-center justify-between gap-2 border-t border-[#74b4ed]/25">
+        <div className="px-5 pb-4 pt-2 flex items-center justify-between gap-2 border-t border-[var(--md-outline-variant)]/60">
           <button
             type="button"
             disabled={isFirst}
             onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
-            className="min-h-[42px] px-3.5 rounded-xl bg-[#1d3954] border border-[#74b4ed]/35 text-xs font-bold text-white inline-flex items-center gap-1 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer hover:bg-[#335f88]"
+            className="min-h-[42px] px-3.5 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-xs font-bold text-[var(--md-on-surface)] inline-flex items-center gap-1 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer hover:bg-[var(--md-surface-container-high)]"
           >
             <ChevronLeft className="w-4 h-4" />
             {ui.prev}
@@ -790,6 +791,7 @@ export const OnboardingTourModal: React.FC<OnboardingTourModalProps> = ({
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

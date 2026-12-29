@@ -1,4 +1,4 @@
-export type AppThemeMode = 'glass' | 'dark-glass' | 'classic';
+export type AppThemeMode = 'glass' | 'dark-glass' | 'classic' | 'skull' | 'newyear';
 
 const DARK_MILITARY_PALETTE: Record<string, string> = {
   '--md-surface': '#26496B',
@@ -51,29 +51,67 @@ const DARK_GLASS_PALETTE: Record<string, string> = {
   '--md-on-secondary-container': '#E5EEF8',
 };
 
+const SKULL_TACTICAL_PALETTE: Record<string, string> = {
+  '--md-surface': 'rgba(10, 7, 9, 0.86)',
+  '--md-surface-container-low': 'rgba(20, 12, 14, 0.64)',
+  '--md-surface-container': 'rgba(24, 14, 16, 0.74)',
+  '--md-surface-container-high': 'rgba(42, 20, 22, 0.84)',
+  '--md-on-surface': '#FAF4F0',
+  '--md-on-surface-variant': '#D6BEB8',
+  '--md-outline': 'rgba(235, 92, 62, 0.64)',
+  '--md-outline-variant': 'rgba(235, 92, 62, 0.26)',
+  '--md-primary': '#F5B942',
+  '--md-on-primary': '#160908',
+  '--md-primary-container': 'rgba(128, 28, 24, 0.70)',
+  '--md-on-primary-container': '#FFE7BA',
+  '--md-secondary-container': 'rgba(46, 20, 22, 0.74)',
+  '--md-on-secondary-container': '#F5E4DE',
+};
+
+const NEW_YEAR_PALETTE: Record<string, string> = {
+  '--md-surface': 'rgba(11, 14, 28, 0.78)',
+  '--md-surface-container-low': 'rgba(18, 22, 42, 0.56)',
+  '--md-surface-container': 'rgba(20, 25, 48, 0.64)',
+  '--md-surface-container-high': 'rgba(38, 42, 74, 0.76)',
+  '--md-on-surface': '#FFFBF0',
+  '--md-on-surface-variant': '#E3D5AE',
+  '--md-outline': 'rgba(245, 200, 86, 0.66)',
+  '--md-outline-variant': 'rgba(245, 200, 86, 0.28)',
+  '--md-primary': '#FFD466',
+  '--md-on-primary': '#141124',
+  '--md-primary-container': 'rgba(112, 82, 24, 0.62)',
+  '--md-on-primary-container': '#FFF5D1',
+  '--md-secondary-container': 'rgba(42, 38, 66, 0.66)',
+  '--md-on-secondary-container': '#FFF3CC',
+};
+
 const STORAGE_GLASS_KEY = 'postospt:glass-mode';
-const STORAGE_GLASS_NOTICE_KEY = 'postospt:glass-notice-seen';
+const STORAGE_GLASS_NOTICE_KEY = 'postospt:newyear-greeting-seen-2027';
 
 export const THEME_CHANGE_EVENT = 'postospt:glass-change';
 
 function parseStoredTheme(raw: string | null): AppThemeMode {
   if (raw === '0' || raw === 'classic') return 'classic';
   if (raw === 'dark' || raw === 'dark-glass') return 'dark-glass';
-  return 'glass';
+  if (raw === 'skull') return 'skull';
+  if (raw === '1' || raw === 'glass') return 'glass';
+  return 'newyear';
 }
 
 function serializeTheme(mode: AppThemeMode): string {
   if (mode === 'classic') return '0';
   if (mode === 'dark-glass') return 'dark';
-  return '1';
+  if (mode === 'skull') return 'skull';
+  if (mode === 'glass') return '1';
+  return 'newyear';
 }
 
 export function loadThemeMode(): AppThemeMode {
-  if (typeof window === 'undefined') return 'glass';
+  if (typeof window === 'undefined') return 'newyear';
   try {
     return parseStoredTheme(window.localStorage.getItem(STORAGE_GLASS_KEY));
   } catch {
-    return 'glass';
+    return 'newyear';
   }
 }
 
@@ -113,16 +151,24 @@ export function applyMilitaryTheme(modeOverride?: AppThemeMode): void {
     root.setAttribute('data-glass', 'on');
   } else if (mode === 'dark-glass') {
     root.setAttribute('data-glass', 'dark');
+  } else if (mode === 'skull') {
+    root.setAttribute('data-glass', 'skull');
+  } else if (mode === 'newyear') {
+    root.setAttribute('data-glass', 'newyear');
   } else {
     root.removeAttribute('data-glass');
   }
 
   const palette =
-    mode === 'dark-glass'
-      ? DARK_GLASS_PALETTE
-      : mode === 'glass'
-        ? GLASS_MILITARY_PALETTE
-        : DARK_MILITARY_PALETTE;
+    mode === 'newyear'
+      ? NEW_YEAR_PALETTE
+      : mode === 'skull'
+        ? SKULL_TACTICAL_PALETTE
+        : mode === 'dark-glass'
+          ? DARK_GLASS_PALETTE
+          : mode === 'glass'
+            ? GLASS_MILITARY_PALETTE
+            : DARK_MILITARY_PALETTE;
 
   for (const [key, value] of Object.entries(palette)) {
     root.style.setProperty(key, value);
@@ -131,7 +177,15 @@ export function applyMilitaryTheme(modeOverride?: AppThemeMode): void {
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
     const color =
-      mode === 'dark-glass' ? '#070C14' : mode === 'glass' ? '#1A3652' : '#26496B';
+      mode === 'newyear'
+        ? '#0B0E1C'
+        : mode === 'skull'
+          ? '#0A0709'
+          : mode === 'dark-glass'
+            ? '#070C14'
+            : mode === 'glass'
+              ? '#1A3652'
+              : '#26496B';
     metaTheme.setAttribute('content', color);
   }
 }
@@ -148,7 +202,13 @@ export function subscribeThemeMode(listener: (mode: AppThemeMode) => void): () =
   if (typeof window === 'undefined') return () => {};
   const handler = (event: Event) => {
     const custom = event as CustomEvent<AppThemeMode | boolean>;
-    if (custom.detail === 'glass' || custom.detail === 'dark-glass' || custom.detail === 'classic') {
+    if (
+      custom.detail === 'glass' ||
+      custom.detail === 'dark-glass' ||
+      custom.detail === 'classic' ||
+      custom.detail === 'skull' ||
+      custom.detail === 'newyear'
+    ) {
       listener(custom.detail);
     } else {
       listener(loadThemeMode());

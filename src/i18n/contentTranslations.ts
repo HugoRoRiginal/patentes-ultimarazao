@@ -1238,25 +1238,31 @@ export function localizeChangelogEntries(
   const overrides: Record<string, LocalizedPair<{ title: string; highlights: string[] }>> = {
     '3.7.0': {
       en: {
-        title: '3 Themes (Glass, Dark Glass & Classic), 7 Mini-Games, JogarAirsoft.pt & Private Admin',
+        title: '5 Themes (incl. Skull Ops & New Year), 7 Mini-Games, Tour v2, Admin & 75% Faster Load',
         highlights: [
-          '🎨 3 visual themes selectable anytime from the new paintbrush icon in the header (next to language) or the Visual Theme card in Profile: Glass (new translucent default), Dark Glass (obsidian frosted glass), and Classic (solid steel-blue).',
-          '✨ One-time welcome notice letting users know about the new Glass default, with quick buttons to switch to Dark Glass or Classic.',
+          '🎨 5 visual themes selectable from the paintbrush icon in the header or Profile: New Year (seasonal default with Lisbon fireworks, live animated rockets, 2027 countdown & launch button), Glass, Dark Glass, Skull Ops (skull & crossed rifles art, carbon-fiber cards, tactical corner brackets & drifting embers), and Classic.',
+          '🥂 One-time "Happy New Year 2027!" greeting toast with a button to launch extra fireworks and switch themes anytime.',
+          '🌓 Full theme matching across chrome & modals: mobile bottom nav bar, headers, top tactical pill, sub-tabs (`tablist`), Tour, and notice modals all match the active theme with zero hardcoded blue bars.',
+          '⚡ Major speed & fluidity upgrade: initial JS reduced by >75% (3.7 MB → 908 KB) via lazy-loaded tabs, modals, and New Year effects, vendor chunk caching, single active backdrop image decoding, and GPU-composited fixed bars.',
+          '🧭 Welcome Tour updated to v2 (rendered via portal above all layers) featuring the 5 themes and 7 mini-games.',
           '🎮 7 new offline mini-games inside Quiz with local high scores: Insignia Memory, Order the Ranks, Rank Battle, Guess the Force, Quick True/False, Who Am I? (30/20/10), and Acronyms & Berets Bingo.',
-          '🎯 New external community link to JogarAirsoft.pt in Tools (Location & Team) and About, clearly labeled as an independent external service.',
-          '🛡️ New private Admin tab inside More (admin-only) with 6 panels: KPIs, visits & clicks conversion, polls manager, GPS rooms, safe CSV export, and system status.',
-          '📲 Hardened install detector (live standalone media query listener, consent retry, and prompt acceptance tracking) plus audited Firestore security rules.',
+          '🎯 New external community link to JogarAirsoft.pt (clean URL without trackers) in Tools (Location & Team) and About, clearly labeled as an independent external service.',
+          '🛡️ New private Admin tab inside More (admin-only) with 6 panels: KPIs, visits & clicks conversion, polls manager, GPS rooms, formula-safe CSV export, and system status.',
+          '📲 Hardened install detector (live standalone media query listener, consent retry, and prompt acceptance tracking) plus audited & deployed Firestore security rules.',
         ],
       },
       es: {
-        title: '3 Temas (Glass, Glass Oscuro y Clásico), 7 Mini-juegos, JogarAirsoft.pt y Admin Privado',
+        title: '5 Temas (incl. Calavera y Año Nuevo), 7 Mini-juegos, Tour v2, Admin y App 75% Más Rápida',
         highlights: [
-          '🎨 3 temas visuales seleccionables desde el nuevo icono de pincel en la cabecera (junto al idioma) o en la tarjeta Tema visual del Perfil: Glass (nuevo predeterminado translúcido), Glass Oscuro (obsidiana translúcido) y Clásico (azul acero sólido).',
-          '✨ Aviso inicial único informando del nuevo tema Glass, con botones rápidos para pasar a Glass Oscuro o Clásico.',
+          '🎨 5 temas visuales seleccionables desde el pincel en la cabecera o en Perfil: Año Nuevo (predeterminado de temporada con fuegos artificiales de Lisboa, cohetes en vivo, cuenta atrás 2027 y botón de cohetes), Glass, Glass Oscuro, Calavera (arte épico, fibra de carbono, esquinas tácticas y brasas) y Clásico.',
+          '🥂 Mensaje único de «¡Próspero Año Nuevo 2027!» al abrir la app, con botón para lanzar cohetes y cambiar de tema.',
+          '🌓 Barras y modales 100% adaptados al tema: la barra inferior móvil, cabeceras, barra táctica superior, sub-pestañas (`tablist`) y modales (Tour y Aviso) siguen fielmente el tema activo sin barras azules fijas.',
+          '⚡ Gran optimización de velocidad y fluidez: código inicial >75% más ligero (de 3,7 MB a 908 KB) con carga bajo demanda (lazy loading) de pestañas secundarias, modales y efectos, caché independiente, solo el fondo del tema activo y aceleración GPU en las barras fijas.',
+          '🧭 Tour/Tutorial inicial actualizado a v2 (renderizado en portal sobre todas las capas) con los 5 temas y 7 mini-juegos.',
           '🎮 7 nuevos mini-juegos offline dentro de Quiz con récords locales: Memoria de Insignias, Ordenar Jerarquía, Batalla de Rangos, Adivina la Fuerza, Verdadero o Falso Rápido, ¿Quién Soy? (30/20/10) y Bingo de Siglas y Boinas.',
-          '🎯 Nuevo enlace externo a la comunidad JogarAirsoft.pt en Herramientas y Acerca de, identificado como servicio externo independiente.',
+          '🎯 Nuevo enlace externo a la comunidad JogarAirsoft.pt (enlace limpio sin rastreadores) en Herramientas y Acerca de, identificado como servicio externo independiente.',
           '🛡️ Nueva pestaña privada Admin dentro de Más (solo administrador) con 6 paneles: KPIs, conversión y clics, encuestas, salas GPS, exportación CSV segura y estado del sistema.',
-          '📲 Detector de instalaciones reforzado (escucha en vivo del modo standalone, consentimiento y confirmación del navegador) y reglas de seguridad Firestore auditadas.',
+          '📲 Detector de instalaciones reforzado (escucha en vivo del modo standalone, consentimiento y confirmación del navegador) y reglas de seguridad Firestore auditadas y publicadas.',
         ],
       },
     },
@@ -1622,7 +1628,7 @@ const FEATURE_DIRECTORY_I18N: Record<'en' | 'es', FeatureDirectoryGroup[]> = {
     {
       section: 'Profile, Themes, Language & Backup',
       items: [
-        '3 visual themes (Glass, Dark Glass, Classic) via header paintbrush icon or Profile',
+        '5 visual themes (Glass, Dark Glass, Skull Ops, New Year, Classic) via header paintbrush icon or Profile',
         'Instant PT / EN / ES language selector persisted offline',
         '13-tier profile rank progression with shareable Stories card',
         '9 collectible achievements with progress bars',
@@ -1644,6 +1650,7 @@ const FEATURE_DIRECTORY_I18N: Record<'en' | 'es', FeatureDirectoryGroup[]> = {
         'Installable home-screen app with quick shortcuts',
         'Full access to ranks, insignia, comparator, and quiz offline',
         'Automatic offline indicator and floating update toast',
+        'Lazy-loaded tabs, split vendor cache, and GPU-smooth bars (>75% lighter initial load)',
       ],
     },
   ],
@@ -1717,7 +1724,7 @@ const FEATURE_DIRECTORY_I18N: Record<'en' | 'es', FeatureDirectoryGroup[]> = {
     {
       section: 'Perfil, Temas, Idioma y Copia',
       items: [
-        '3 temas visuales (Glass, Glass Oscuro, Clásico) desde el pincel o el Perfil',
+        '5 temas visuales (Glass, Glass Oscuro, Calavera, Año Nuevo, Clásico) desde el pincel o el Perfil',
         'Selector instantáneo PT / EN / ES guardado sin conexión',
         'Progresión de 13 niveles con tarjeta compartible (Stories)',
         '9 logros coleccionables con barra de progreso',
@@ -1739,6 +1746,7 @@ const FEATURE_DIRECTORY_I18N: Record<'en' | 'es', FeatureDirectoryGroup[]> = {
         'App instalable en la pantalla de inicio con accesos rápidos',
         'Acceso completo a rangos, insignias, comparador y quiz sin conexión',
         'Aviso automático de modo offline y notificación flotante de nueva versión',
+        'Carga bajo demanda (lazy loading), caché optimizada y barras GPU (>75% más ligero al iniciar)',
       ],
     },
   ],

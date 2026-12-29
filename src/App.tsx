@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { ShieldCheck } from 'lucide-react';
 import {
@@ -16,19 +16,73 @@ import type {
   Rank,
   UserProgress,
 } from './types/ranks';
-import { applyMilitaryTheme } from './utils/theme';
+import {
+  applyMilitaryTheme,
+  loadThemeMode,
+  subscribeThemeMode,
+  type AppThemeMode,
+} from './utils/theme';
+import skullThemeBg from './assets/images/skull_tactical_art_1798582553686.jpg';
+import newyearFireworksBg from './assets/images/newyear_fireworks_art_1798582701649.jpg';
 import { ExploreView } from './components/ExploreView';
-import { CompareView } from './components/CompareView';
-import { QuizView } from './components/QuizView';
-import { ToolsView, type ToolSectionId } from './components/ToolsView';
-import { ProfileView } from './components/ProfileView';
-import { CommunityView } from './components/CommunityView';
-import { InstallTutorialView } from './components/InstallTutorialView';
-import { AboutView } from './components/AboutView';
-import { PollsView } from './components/PollsView';
-import { AdminView } from './components/AdminView';
-import { RankDetailSheet } from './components/RankDetailSheet';
-import { GlossarySheet } from './components/GlossarySheet';
+import type { ToolSectionId } from './components/ToolsView';
+
+const NewYearFireworksCanvas = lazy(() =>
+  import('./components/NewYearFireworksCanvas').then((m) => ({
+    default: m.NewYearFireworksCanvas,
+  }))
+);
+const NewYearCountdownBanner = lazy(() =>
+  import('./components/NewYearCountdownBanner').then((m) => ({
+    default: m.NewYearCountdownBanner,
+  }))
+);
+const CompareView = lazy(() =>
+  import('./components/CompareView').then((m) => ({ default: m.CompareView }))
+);
+const QuizView = lazy(() =>
+  import('./components/QuizView').then((m) => ({ default: m.QuizView }))
+);
+const ToolsView = lazy(() =>
+  import('./components/ToolsView').then((m) => ({ default: m.ToolsView }))
+);
+const ProfileView = lazy(() =>
+  import('./components/ProfileView').then((m) => ({ default: m.ProfileView }))
+);
+const CommunityView = lazy(() =>
+  import('./components/CommunityView').then((m) => ({ default: m.CommunityView }))
+);
+const InstallTutorialView = lazy(() =>
+  import('./components/InstallTutorialView').then((m) => ({
+    default: m.InstallTutorialView,
+  }))
+);
+const AboutView = lazy(() =>
+  import('./components/AboutView').then((m) => ({ default: m.AboutView }))
+);
+const PollsView = lazy(() =>
+  import('./components/PollsView').then((m) => ({ default: m.PollsView }))
+);
+const AdminView = lazy(() =>
+  import('./components/AdminView').then((m) => ({ default: m.AdminView }))
+);
+const RankDetailSheet = lazy(() =>
+  import('./components/RankDetailSheet').then((m) => ({ default: m.RankDetailSheet }))
+);
+const GlossarySheet = lazy(() =>
+  import('./components/GlossarySheet').then((m) => ({ default: m.GlossarySheet }))
+);
+
+const ViewFallback: React.FC = () => (
+  <div className="rounded-2xl border border-[var(--md-outline-variant)]/50 bg-[var(--md-surface-container)]/60 p-6 animate-pulse">
+    <div className="h-5 w-40 rounded-lg bg-[var(--md-surface-container-high)]/70 mb-4" />
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="h-24 rounded-xl bg-[var(--md-surface-container-low)]/70" />
+      <div className="h-24 rounded-xl bg-[var(--md-surface-container-low)]/70" />
+      <div className="h-24 rounded-xl bg-[var(--md-surface-container-low)]/70 hidden lg:block" />
+    </div>
+  </div>
+);
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { UpdateToast } from './components/UpdateToast';
@@ -212,6 +266,8 @@ export default function App() {
   const [adminUser, setAdminUser] = useState<User | null>(null);
   const isAdmin = isUserPollAdmin(adminUser);
 
+  const [themeMode, setThemeModeState] = useState<AppThemeMode>(loadThemeMode);
+
   useEffect(() => {
     applyMilitaryTheme();
     try {
@@ -219,6 +275,7 @@ export default function App() {
     } catch {
       // Ignore storage errors
     }
+    return subscribeThemeMode(setThemeModeState);
   }, []);
 
   useEffect(() => {
@@ -443,20 +500,59 @@ export default function App() {
         aria-hidden="true"
         className="fixed inset-0 -z-10 pointer-events-none overflow-hidden"
       >
-        <img
-          src="/assets/aistudio/photo_2026-12-26_18-30-23_00d8798b.jpg"
-          alt=""
-          data-app-backdrop=""
-          className="w-full h-full object-cover object-center opacity-50 transition-opacity duration-300"
-        />
+        {themeMode === 'skull' ? (
+          <img
+            src={skullThemeBg}
+            alt=""
+            decoding="async"
+            fetchPriority="high"
+            referrerPolicy="no-referrer"
+            data-app-backdrop="skull"
+            className="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500"
+          />
+        ) : themeMode === 'newyear' ? (
+          <img
+            src={newyearFireworksBg}
+            alt=""
+            decoding="async"
+            fetchPriority="high"
+            referrerPolicy="no-referrer"
+            data-app-backdrop="newyear"
+            className="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500"
+          />
+        ) : (
+          <img
+            src="/assets/aistudio/photo_2026-12-26_18-30-23_00d8798b.jpg"
+            alt=""
+            decoding="async"
+            fetchPriority="high"
+            data-app-backdrop="default"
+            className="w-full h-full object-cover object-center opacity-50 transition-opacity duration-500"
+          />
+        )}
         <div
           data-app-vignette=""
-          className="absolute inset-0 transition-opacity duration-300"
+          className="absolute inset-0 transition-opacity duration-500"
           style={{
             background:
               'radial-gradient(circle at 50% 42%, rgba(38, 73, 107, 0.12) 0%, rgba(38, 73, 107, 0.36) 55%, rgba(29, 57, 84, 0.68) 100%)',
           }}
         />
+        {themeMode === 'skull' && (
+          <div className="absolute inset-0 overflow-hidden">
+            <span className="skull-ember" style={{ left: '12%', width: 4, height: 4, animationDuration: '9s', animationDelay: '0s' }} />
+            <span className="skull-ember" style={{ left: '28%', width: 3, height: 3, animationDuration: '12s', animationDelay: '2.2s' }} />
+            <span className="skull-ember" style={{ left: '46%', width: 5, height: 5, animationDuration: '10s', animationDelay: '1.1s' }} />
+            <span className="skull-ember" style={{ left: '64%', width: 3, height: 3, animationDuration: '11s', animationDelay: '3.6s' }} />
+            <span className="skull-ember" style={{ left: '81%', width: 4, height: 4, animationDuration: '8.5s', animationDelay: '0.7s' }} />
+            <span className="skull-ember" style={{ left: '92%', width: 3, height: 3, animationDuration: '13s', animationDelay: '4.4s' }} />
+          </div>
+        )}
+        {themeMode === 'newyear' && (
+          <Suspense fallback={null}>
+            <NewYearFireworksCanvas />
+          </Suspense>
+        )}
       </div>
 
       {gmpQuotaExceeded && (
@@ -477,7 +573,7 @@ export default function App() {
       )}
 
       {/* Desktop Top Header (3 balanced zones) */}
-      <header className="hidden lg:block sticky top-0 z-30 border-b border-[#74b4ed]/35 bg-[var(--md-surface)]/86 backdrop-blur-lg shadow-[0_6px_24px_rgba(10,22,36,0.28)]">
+      <header className="hidden lg:block sticky top-0 z-30 border-b border-[var(--md-outline-variant)] bg-[var(--md-surface)] backdrop-blur-lg shadow-[0_6px_24px_rgba(0,0,0,0.34)]">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
           <button
             type="button"
@@ -550,14 +646,17 @@ export default function App() {
 
       {/* Mobile Compact Header */}
       <header
-        className="lg:hidden sticky top-0 z-30 border-b border-[#74b4ed]/35 bg-[var(--md-surface)]/88 backdrop-blur-lg shadow-[0_4px_18px_rgba(10,22,36,0.28)]"
+        className="lg:hidden sticky top-0 z-30 border-b border-[var(--md-outline-variant)] bg-[var(--md-surface)] backdrop-blur-lg shadow-[0_4px_18px_rgba(0,0,0,0.32)]"
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
       >
         <div className="relative h-14 px-3 sm:px-4 flex items-center justify-between gap-2">
           <span className="text-xs sm:text-sm font-bold tracking-tight text-[var(--md-on-surface)] truncate min-w-0 max-w-[24vw] sm:max-w-[32vw]">
             {mobileHeaderTitle}
           </span>
-          <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex items-center justify-center gap-1.5 sm:gap-2">
+          <div
+            data-skull-badge=""
+            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex items-center justify-center gap-1.5 sm:gap-2"
+          >
             <SkullBrandIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-[#f2cc4d] shrink-0" />
             <span className="text-[11px] sm:text-[13px] font-bold tracking-tight text-[#f2cc4d] leading-[1.05] text-center uppercase max-w-[106px] sm:max-w-none sm:whitespace-nowrap">
               Grupo Operações Especiais
@@ -574,7 +673,10 @@ export default function App() {
 
       <OfflineIndicator />
       <div className="fixed left-1/2 -translate-x-1/2 top-[calc(env(safe-area-inset-top,0px)+51px)] lg:top-[61px] z-20 pointer-events-none">
-        <div className="relative inline-flex items-center rounded-full bg-[#26496b]/90 border border-[#74b4ed]/55 shadow-[0_8px_24px_rgba(10,22,36,0.45)] backdrop-blur-lg divide-x divide-[#74b4ed]/30 overflow-visible">
+        <div
+          data-tactical-pill=""
+          className="relative inline-flex items-center rounded-full bg-[var(--md-surface)] border border-[var(--md-outline-variant)] shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-lg divide-x divide-[var(--md-outline-variant)]/40 overflow-visible"
+        >
           <MiniCompass />
           <MiniStepCounter />
           <MiniWeatherClock />
@@ -598,12 +700,17 @@ export default function App() {
               : ''
         }`}
       >
+        {themeMode === 'newyear' && (
+          <Suspense fallback={null}>
+            <NewYearCountdownBanner lang={lang} />
+          </Suspense>
+        )}
         {/* Sub-tab switchers for consolidated primary tabs */}
         {(activeTab === 'explore' || activeTab === 'compare') && (
           <div className="mb-5 flex justify-center sm:justify-start">
             <div
               role="tablist"
-              className="inline-flex p-1 rounded-2xl bg-[#26496b]/82 backdrop-blur-md border border-[#74b4ed]/40 shadow-[0_6px_18px_rgba(10,22,36,0.28)] gap-1"
+              className="inline-flex p-1 rounded-2xl bg-[var(--md-surface)] backdrop-blur-md border border-[var(--md-outline-variant)] shadow-[0_6px_18px_rgba(0,0,0,0.28)] gap-1"
             >
               {(
                 [
@@ -620,7 +727,7 @@ export default function App() {
                   className={`min-h-[36px] px-4 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                     activeTab === sub.id
                       ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-sm ring-1 ring-[#fff3c4]/50'
-                      : 'text-[#dcebf8] hover:text-white hover:bg-[#335f88]/70'
+                      : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]/70'
                   }`}
                 >
                   {sub.label}
@@ -634,7 +741,7 @@ export default function App() {
           <div className="mb-5 flex justify-center sm:justify-start">
             <div
               role="tablist"
-              className="inline-flex p-1 rounded-2xl bg-[#26496b]/82 backdrop-blur-md border border-[#74b4ed]/40 shadow-[0_6px_18px_rgba(10,22,36,0.28)] gap-1"
+              className="inline-flex p-1 rounded-2xl bg-[var(--md-surface)] backdrop-blur-md border border-[var(--md-outline-variant)] shadow-[0_6px_18px_rgba(0,0,0,0.28)] gap-1"
             >
               {(
                 [
@@ -658,7 +765,7 @@ export default function App() {
                   className={`min-h-[36px] px-4 rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 transition-all cursor-pointer ${
                     activeTab === sub.id
                       ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-sm ring-1 ring-[#fff3c4]/50'
-                      : 'text-[#dcebf8] hover:text-white hover:bg-[#335f88]/70'
+                      : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]/70'
                   }`}
                 >
                   <span>{sub.label}</span>
@@ -678,7 +785,7 @@ export default function App() {
           <div className="mb-5 flex justify-center sm:justify-start">
             <div
               role="tablist"
-              className="inline-flex max-w-full overflow-x-auto no-scrollbar p-1 rounded-2xl bg-[#26496b]/82 backdrop-blur-md border border-[#74b4ed]/40 shadow-[0_6px_18px_rgba(10,22,36,0.28)] gap-1"
+              className="inline-flex max-w-full overflow-x-auto no-scrollbar p-1 rounded-2xl bg-[var(--md-surface)] backdrop-blur-md border border-[var(--md-outline-variant)] shadow-[0_6px_18px_rgba(0,0,0,0.28)] gap-1"
             >
               {(
                 [
@@ -702,7 +809,7 @@ export default function App() {
                   className={`min-h-[36px] px-3.5 sm:px-4 rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 transition-all cursor-pointer ${
                     activeTab === sub.id
                       ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-sm ring-1 ring-[#fff3c4]/50'
-                      : 'text-[#dcebf8] hover:text-white hover:bg-[#335f88]/70'
+                      : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]/70'
                   }`}
                 >
                   {'isAdminTab' in sub && sub.isAdminTab && (
@@ -733,76 +840,78 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'compare' && <CompareView onOpenRank={setOpenRank} />}
+        <Suspense fallback={<ViewFallback />}>
+          {activeTab === 'compare' && <CompareView onOpenRank={setOpenRank} />}
 
-        {activeTab === 'quiz' && (
-          <QuizView
-            progress={progress}
-            feedbackPrefs={feedbackPrefs}
-            onChangeFeedbackPrefs={handleChangeFeedbackPrefs}
-            onRecordResult={handleRecordQuizResult}
-            onRecordDailyChallenge={handleRecordDailyChallenge}
-            onRecordMistake={handleRecordMistake}
-            onRecordCorrectRank={handleRecordCorrectRank}
-            onMarkFlashcardKnown={handleMarkFlashcardKnown}
-          />
-        )}
+          {activeTab === 'quiz' && (
+            <QuizView
+              progress={progress}
+              feedbackPrefs={feedbackPrefs}
+              onChangeFeedbackPrefs={handleChangeFeedbackPrefs}
+              onRecordResult={handleRecordQuizResult}
+              onRecordDailyChallenge={handleRecordDailyChallenge}
+              onRecordMistake={handleRecordMistake}
+              onRecordCorrectRank={handleRecordCorrectRank}
+              onMarkFlashcardKnown={handleMarkFlashcardKnown}
+            />
+          )}
 
-        {activeTab === 'tools' && (
-          <ToolsView
-            requestedTool={requestedTool}
-            initialRoomCode={initialRoomCode}
-            progress={progress}
-          />
-        )}
+          {activeTab === 'tools' && (
+            <ToolsView
+              requestedTool={requestedTool}
+              initialRoomCode={initialRoomCode}
+              progress={progress}
+            />
+          )}
 
-        {activeTab === 'polls' && (
-          <PollsView
-            onOpenAdmin={isAdmin ? () => handleSelectTab('admin') : undefined}
-          />
-        )}
+          {activeTab === 'polls' && (
+            <PollsView
+              onOpenAdmin={isAdmin ? () => handleSelectTab('admin') : undefined}
+            />
+          )}
 
-        {activeTab === 'profile' && (
-          <ProfileView
-            progress={progress}
-            feedbackPrefs={feedbackPrefs}
-            onChangeFeedbackPrefs={handleChangeFeedbackPrefs}
-            onOpenRank={setOpenRank}
-            onResetProgress={handleResetProgress}
-            onImportProgress={handleImportProgress}
-          />
-        )}
+          {activeTab === 'profile' && (
+            <ProfileView
+              progress={progress}
+              feedbackPrefs={feedbackPrefs}
+              onChangeFeedbackPrefs={handleChangeFeedbackPrefs}
+              onOpenRank={setOpenRank}
+              onResetProgress={handleResetProgress}
+              onImportProgress={handleImportProgress}
+            />
+          )}
 
-        {activeTab === 'community' && <CommunityView />}
+          {activeTab === 'community' && <CommunityView />}
 
-        {activeTab === 'tutorial' && (
-          <InstallTutorialView
-            onOpenExplore={() => handleSelectTab('explore')}
-            onOpenTour={() => setOnboardingOpen(true)}
-          />
-        )}
+          {activeTab === 'tutorial' && (
+            <InstallTutorialView
+              onOpenExplore={() => handleSelectTab('explore')}
+              onOpenTour={() => setOnboardingOpen(true)}
+            />
+          )}
 
-        {activeTab === 'about' && (
-          <AboutView
-            onNavigate={handleSelectTab}
-            onOpenGlossary={() => setGlossaryOpen(true)}
-            onOpenTour={() => setOnboardingOpen(true)}
-          />
-        )}
+          {activeTab === 'about' && (
+            <AboutView
+              onNavigate={handleSelectTab}
+              onOpenGlossary={() => setGlossaryOpen(true)}
+              onOpenTour={() => setOnboardingOpen(true)}
+            />
+          )}
 
-        {isAdmin && adminUser && activeTab === 'admin' && (
-          <AdminView
-            user={adminUser}
-            onSignOut={() => void signOutPollAdmin()}
-            onOpenPolls={() => handleSelectTab('polls')}
-          />
-        )}
+          {isAdmin && adminUser && activeTab === 'admin' && (
+            <AdminView
+              user={adminUser}
+              onSignOut={() => void signOutPollAdmin()}
+              onOpenPolls={() => handleSelectTab('polls')}
+            />
+          )}
+        </Suspense>
       </main>
 
       {/* Mobile Bottom Navigation Bar — 5 primary tabs, zero horizontal scroll */}
       <nav
         aria-label={t('nav.bottomAria')}
-        className="lg:hidden fixed inset-x-0 bottom-0 z-30 border-t border-[#74b4ed]/35 bg-[#26496b]/90 backdrop-blur-lg shadow-[0_-6px_24px_rgba(10,22,36,0.38)]"
+        className="lg:hidden fixed inset-x-0 bottom-0 z-30 border-t border-[var(--md-outline-variant)] bg-[var(--md-surface)] backdrop-blur-lg shadow-[0_-6px_24px_rgba(0,0,0,0.45)]"
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
         <div className="grid grid-cols-5 min-h-[64px] px-1">
@@ -848,7 +957,7 @@ export default function App() {
                   {item.id === 'community' && hasUpdateReady && (
                     <span
                       aria-label={t('nav.updateReadyAria')}
-                      className="absolute -top-0.5 right-0.5 w-2 h-2 rounded-full bg-[#f5d04e] ring-2 ring-[#26496b]"
+                      className="absolute -top-0.5 right-0.5 w-2 h-2 rounded-full bg-[var(--md-primary)] ring-2 ring-[var(--md-surface)]"
                     />
                   )}
                 </span>
@@ -868,22 +977,28 @@ export default function App() {
       </nav>
 
       {/* Rank Detail Sheet (Mobile bottom sheet / Desktop side drawer) */}
-      <RankDetailSheet
-        rank={openRank}
-        isFavorite={openRank ? progress.favorites.includes(openRank.id) : false}
-        onClose={() => setOpenRank(null)}
-        onToggleFavorite={handleToggleFavorite}
-        onSelectRank={setOpenRank}
-        gesturesEnabled={feedbackPrefs.gesturesEnabled}
-        hapticsEnabled={feedbackPrefs.hapticsEnabled}
-      />
+      <Suspense fallback={null}>
+        {openRank && (
+          <RankDetailSheet
+            rank={openRank}
+            isFavorite={progress.favorites.includes(openRank.id)}
+            onClose={() => setOpenRank(null)}
+            onToggleFavorite={handleToggleFavorite}
+            onSelectRank={setOpenRank}
+            gesturesEnabled={feedbackPrefs.gesturesEnabled}
+            hapticsEnabled={feedbackPrefs.hapticsEnabled}
+          />
+        )}
 
-      <GlossarySheet
-        open={glossaryOpen}
-        onClose={() => setGlossaryOpen(false)}
-        gesturesEnabled={feedbackPrefs.gesturesEnabled}
-        hapticsEnabled={feedbackPrefs.hapticsEnabled}
-      />
+        {glossaryOpen && (
+          <GlossarySheet
+            open={glossaryOpen}
+            onClose={() => setGlossaryOpen(false)}
+            gesturesEnabled={feedbackPrefs.gesturesEnabled}
+            hapticsEnabled={feedbackPrefs.hapticsEnabled}
+          />
+        )}
+      </Suspense>
       <UpdateToast />
       <OnboardingTourModal
         open={onboardingOpen}
@@ -928,6 +1043,7 @@ export default function App() {
       <GlassNoticeToast
         lang={lang}
         suppressed={onboardingOpen || navUpdateOpen}
+        onOpenTour={() => setOnboardingOpen(true)}
       />
     </div>
   );

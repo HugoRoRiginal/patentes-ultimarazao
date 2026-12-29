@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Sparkles, X } from 'lucide-react';
+import { PartyPopper, Rocket, X } from 'lucide-react';
 import {
   loadGlassNoticeSeen,
   loadThemeMode,
@@ -7,10 +7,12 @@ import {
   setThemeMode,
   subscribeThemeMode,
 } from '../utils/theme';
+import { triggerFireworkSalvo } from './NewYearFireworksCanvas';
 
 interface GlassNoticeToastProps {
   lang: string;
   suppressed?: boolean;
+  onOpenTour?: () => void;
 }
 
 export const GlassNoticeToast: React.FC<GlassNoticeToastProps> = ({
@@ -18,10 +20,10 @@ export const GlassNoticeToast: React.FC<GlassNoticeToastProps> = ({
   suppressed = false,
 }) => {
   const [visible, setVisible] = useState<boolean>(
-    () => !loadGlassNoticeSeen() && loadThemeMode() === 'glass'
+    () => !loadGlassNoticeSeen() && loadThemeMode() === 'newyear'
   );
 
-  // If the user switches theme manually from the header/profile, consider the notice seen.
+  // If the user switches theme manually, consider the greeting seen.
   useEffect(() => {
     if (!visible) return;
     return subscribeThemeMode(() => {
@@ -37,78 +39,80 @@ export const GlassNoticeToast: React.FC<GlassNoticeToastProps> = ({
     setVisible(false);
   };
 
-  const switchTo = (mode: 'dark-glass' | 'classic') => {
+  const switchToGlass = () => {
     markGlassNoticeSeen();
-    setThemeMode(mode);
+    setThemeMode('glass');
     setVisible(false);
   };
 
   const title =
     lang === 'en'
-      ? 'New Glass theme active'
+      ? 'Happy New Year 2027!'
       : lang === 'es'
-        ? 'Nuevo tema Glass activo'
-        : 'Novo tema Glass ativo';
+        ? '¡Próspero Año Nuevo 2027!'
+        : 'Boas Entradas e Feliz 2027!';
   const body =
     lang === 'en'
-      ? 'Try Dark Glass or Classic anytime using the paintbrush icon next to language or in Profile.'
+      ? 'Wishing you a great year ahead! You can switch themes anytime using the paintbrush icon at the top.'
       : lang === 'es'
-        ? 'Prueba Glass Oscuro o Clásico en el icono del pincel junto al idioma o en Perfil.'
-        : 'Podes mudar para Glass Escuro ou Clássico no ícone do pincel junto ao idioma ou em Perfil.';
-  const darkBtn =
-    lang === 'en' ? 'Dark Glass' : lang === 'es' ? 'Glass Oscuro' : 'Glass Escuro';
-  const classicBtn =
-    lang === 'en' ? 'Classic' : lang === 'es' ? 'Clásico' : 'Clássico';
-  const okBtn = lang === 'en' ? 'Got it' : lang === 'es' ? 'Entendido' : 'Boa';
+        ? '¡Que tengas un gran año! Puedes cambiar de tema en el icono del pincel cuando quieras.'
+        : 'Votos de um excelente 2027 para ti e os teus! Podes mudar de tema no ícone do pincel quando quiseres.';
+  const okBtn =
+    lang === 'en' ? 'Cheers!' : lang === 'es' ? '¡Gracias!' : 'Igualmente!';
+  const launchBtn =
+    lang === 'en' ? 'Fireworks' : lang === 'es' ? 'Cohetes' : 'Foguetes';
+  const glassBtn =
+    lang === 'en' ? 'Glass' : lang === 'es' ? 'Glass' : 'Ver outros';
 
   return (
     <div
       role="status"
       aria-live="polite"
-      className="fixed left-3 right-3 sm:left-auto sm:right-5 sm:max-w-sm bottom-[76px] md:bottom-5 z-40 rounded-2xl border border-[var(--md-outline)]/60 bg-[rgba(18,38,60,0.90)] backdrop-blur-xl shadow-2xl p-3.5 text-[var(--md-on-surface)]"
+      className="fixed left-3 right-3 sm:left-auto sm:right-5 sm:max-w-sm bottom-[76px] md:bottom-5 z-40 rounded-2xl border border-[#f5c856]/60 bg-[rgba(12,16,32,0.92)] backdrop-blur-xl shadow-[0_14px_38px_rgba(0,0,0,0.65),0_0_24px_rgba(245,200,86,0.22)] p-3.5 text-[#fffbf0]"
     >
       <div className="flex items-start gap-3">
-        <div className="w-8 h-8 rounded-xl bg-[var(--md-primary)]/18 border border-[var(--md-primary)]/40 flex items-center justify-center shrink-0 mt-0.5">
-          <Sparkles className="w-4 h-4 text-[var(--md-primary)]" />
+        <div className="w-9 h-9 rounded-xl bg-[#f5c856]/20 border border-[#f5c856]/50 flex items-center justify-center shrink-0 mt-0.5">
+          <PartyPopper className="w-4 h-4 text-[#ffd466]" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
-            <p className="text-xs font-bold leading-snug text-[var(--md-on-surface)]">
+            <p className="text-xs sm:text-sm font-bold leading-snug text-[#ffe8a3]">
               {title}
             </p>
             <button
               type="button"
               onClick={dismiss}
               aria-label={lang === 'en' ? 'Close' : lang === 'es' ? 'Cerrar' : 'Fechar'}
-              className="p-0.5 -mr-1 -mt-0.5 rounded-lg text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+              className="p-0.5 -mr-1 -mt-0.5 rounded-lg text-[#e3d5ae] hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
-          <p className="text-[11px] leading-relaxed text-[var(--md-on-surface-variant)] mt-1">
+          <p className="text-[11px] leading-relaxed text-[#f0e4be] mt-1">
             {body}
           </p>
           <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
             <button
               type="button"
               onClick={dismiss}
-              className="min-h-[30px] px-3 rounded-lg bg-[var(--md-primary)] text-[var(--md-on-primary)] text-[11px] font-bold hover:brightness-105 transition cursor-pointer"
+              className="min-h-[30px] px-3 rounded-lg bg-[#f5c856] text-[#141124] text-[11px] font-bold hover:brightness-110 transition cursor-pointer"
             >
               {okBtn}
             </button>
             <button
               type="button"
-              onClick={() => switchTo('dark-glass')}
-              className="min-h-[30px] px-2.5 rounded-lg border border-[var(--md-outline-variant)] bg-white/8 text-[11px] font-semibold text-[var(--md-on-surface)] hover:bg-white/15 transition-colors cursor-pointer"
+              onClick={() => triggerFireworkSalvo(5)}
+              className="min-h-[30px] px-2.5 rounded-lg border border-[#f5c856]/50 bg-[#f5c856]/15 text-[11px] font-semibold text-[#ffe8a3] inline-flex items-center gap-1 hover:bg-[#f5c856]/25 transition-colors cursor-pointer"
             >
-              {darkBtn}
+              <Rocket className="w-3 h-3 shrink-0" />
+              {launchBtn}
             </button>
             <button
               type="button"
-              onClick={() => switchTo('classic')}
-              className="min-h-[30px] px-2.5 rounded-lg border border-[var(--md-outline-variant)] bg-white/5 text-[11px] font-semibold text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] hover:bg-white/12 transition-colors cursor-pointer"
+              onClick={switchToGlass}
+              className="min-h-[30px] px-2.5 rounded-lg border border-white/20 bg-white/5 text-[11px] font-semibold text-[#e3d5ae] hover:text-white hover:bg-white/12 transition-colors cursor-pointer"
             >
-              {classicBtn}
+              {glassBtn}
             </button>
           </div>
         </div>

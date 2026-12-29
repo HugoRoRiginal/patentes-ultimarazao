@@ -11,9 +11,11 @@ import {
   Info,
   Medal,
   Moon,
+  PartyPopper,
   RotateCcw,
   Share2,
   ShieldCheck,
+  Skull,
   Smartphone,
   Sparkles,
   Upload,
@@ -652,31 +654,51 @@ const GlassThemeCard: React.FC<{ lang: string }> = ({ lang }) => {
     lang === 'en' ? 'Visual theme' : lang === 'es' ? 'Tema visual' : 'Tema visual';
   const subtitle =
     lang === 'en'
-      ? 'Pick Glass (default), darker Dark Glass, or solid Classic.'
+      ? 'Glass (default), Dark Glass, Skull Ops, New Year fireworks, or Classic.'
       : lang === 'es'
-        ? 'Elige Glass (predeterminado), Glass Oscuro o Clásico sólido.'
-        : 'Escolhe Glass (padrão), Glass Escuro ou Clássico sólido.';
+        ? 'Glass (predeterminado), Glass Oscuro, Calavera, Año Nuevo o Clásico.'
+        : 'Glass (padrão), Glass Escuro, Caveira, Fim de Ano ou Clássico.';
   const classicLabel =
     lang === 'en' ? 'Classic' : lang === 'es' ? 'Clásico' : 'Clássico';
   const darkGlassLabel =
     lang === 'en' ? 'Dark Glass' : lang === 'es' ? 'Glass Oscuro' : 'Glass Escuro';
+  const skullLabel =
+    lang === 'en' ? 'Skull Ops' : lang === 'es' ? 'Calavera' : 'Caveira';
+  const newYearLabel =
+    lang === 'en' ? 'New Year' : lang === 'es' ? 'Año Nuevo' : 'Fim de Ano';
   const badgeLabel =
-    mode === 'dark-glass' ? darkGlassLabel : mode === 'glass' ? 'Glass' : classicLabel;
+    mode === 'newyear'
+      ? newYearLabel
+      : mode === 'skull'
+        ? skullLabel
+        : mode === 'dark-glass'
+          ? darkGlassLabel
+          : mode === 'glass'
+            ? 'Glass'
+            : classicLabel;
 
   const buttons: { id: AppThemeMode; label: string; icon?: React.ReactNode }[] = [
     { id: 'glass', label: 'Glass', icon: <Sparkles className="w-3.5 h-3.5 shrink-0" /> },
     { id: 'dark-glass', label: darkGlassLabel, icon: <Moon className="w-3.5 h-3.5 shrink-0" /> },
+    { id: 'skull', label: skullLabel, icon: <Skull className="w-3.5 h-3.5 shrink-0" /> },
+    { id: 'newyear', label: newYearLabel, icon: <PartyPopper className="w-3.5 h-3.5 shrink-0" /> },
     { id: 'classic', label: classicLabel },
   ];
 
   return (
     <section
       aria-label={heading}
-      className="rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container)] px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+      className="rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container)] px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col gap-3"
     >
       <div className="flex items-start gap-3 min-w-0">
         <div className="w-8 h-8 rounded-lg bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] flex items-center justify-center shrink-0 mt-0.5">
-          <Sparkles className="w-4 h-4 text-[var(--md-primary)]" />
+          {mode === 'newyear' ? (
+            <PartyPopper className="w-4 h-4 text-[#FFD466]" />
+          ) : mode === 'skull' ? (
+            <Skull className="w-4 h-4 text-[#EF6444]" />
+          ) : (
+            <Sparkles className="w-4 h-4 text-[var(--md-primary)]" />
+          )}
         </div>
         <div className="min-w-0">
           <div className="flex items-center gap-2">
@@ -696,7 +718,7 @@ const GlassThemeCard: React.FC<{ lang: string }> = ({ lang }) => {
       <div
         role="group"
         aria-label={heading}
-        className="grid grid-cols-3 p-1 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] gap-1 shrink-0"
+        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 p-1 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] gap-1"
       >
         {buttons.map((btn) => {
           const active = mode === btn.id;
@@ -706,7 +728,9 @@ const GlassThemeCard: React.FC<{ lang: string }> = ({ lang }) => {
               type="button"
               aria-pressed={active}
               onClick={() => selectMode(btn.id)}
-              className={`min-h-[38px] px-2.5 rounded-lg text-[11px] sm:text-xs font-bold transition-colors cursor-pointer inline-flex items-center justify-center gap-1 whitespace-nowrap ${
+              className={`min-h-[38px] px-2.5 rounded-lg text-[11px] sm:text-xs font-bold transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                btn.id === 'classic' ? 'col-span-2 sm:col-span-1' : ''
+              } ${
                 active
                   ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-sm'
                   : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]/60'

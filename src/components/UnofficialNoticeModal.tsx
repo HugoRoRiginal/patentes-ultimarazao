@@ -113,11 +113,11 @@ export const UnofficialNoticeModal: React.FC<UnofficialNoticeModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="unofficial-notice-title"
-      className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
       onClick={handleClose}
     >
       <div
-        className="relative w-full max-w-lg rounded-3xl border border-[#74b4ed]/55 bg-[#26496b]/98 text-[#f0f5fa] shadow-2xl p-5 sm:p-6 flex flex-col gap-4 max-h-[88dvh] overflow-y-auto"
+        className="relative w-full max-w-lg rounded-3xl border border-[var(--md-outline-variant)] bg-[var(--md-surface)] backdrop-blur-xl text-[var(--md-on-surface)] shadow-2xl p-5 sm:p-6 flex flex-col gap-4 max-h-[88dvh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <button

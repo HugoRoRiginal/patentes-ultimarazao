@@ -16,14 +16,17 @@ export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
     version: '3.7.0',
     dateLabel: 'Atualização atual',
-    title: '3 Temas (Glass, Glass Escuro e Clássico), 7 Mini-jogos, JogarAirsoft.pt e Admin Privado',
+    title: '5 Temas (incl. Caveira e Fim de Ano), 7 Mini-jogos, Tour v2, Admin e App 75% Mais Rápida',
     highlights: [
-      '🎨 3 temas visuais selecionáveis a qualquer momento pelo novo ícone de pincel no cabeçalho (junto ao idioma) ou no cartão «Tema visual» em Perfil: Glass (novo padrão translúcido), Glass Escuro (obsidiana translúcido) e Clássico (azul-aço sólido).',
-      '✨ Aviso inicial único ao abrir a app a informar sobre o novo tema Glass, com botões rápidos para mudar para Glass Escuro ou Clássico.',
+      '🎨 5 temas visuais selecionáveis pelo ícone de pincel no cabeçalho ou em Perfil: Fim de Ano (novo padrão sazonal com fogo de artifício em Lisboa, foguetes ao vivo, contagem decrescente 2027 e botão Foguetes), Glass, Glass Escuro, Caveira (arte de caveira e armas cruzadas, fibra de carbono, cantos táticos e brasas animadas) e Clássico.',
+      '🥂 Mensagem especial única de «Boas Entradas e Feliz 2027!» ao abrir a app, com botão para disparar salvas de foguetes e atalho rápido para mudar de tema.',
+      '🌓 Barras e modais 100% adaptados a cada tema: barra inferior do telemóvel, cabeçalhos, barra tática do topo, sub-abas (`tablist`) e modais (Tour e Aviso) acompanham fielmente o tema ativo, sem barras azuis fixas.',
+      '⚡ Grande otimização de velocidade e fluidez: carregamento inicial mais de 75% mais leve (de 3,7 MB para 908 KB) com carregamento sob demanda das abas secundárias, modais e efeitos de Fim de Ano, cache independente para bibliotecas pesadas, apenas a imagem de fundo do tema ativo carregada e aceleração GPU nas barras fixas.',
+      '🧭 Tour/Tutorial inicial atualizado para v2 (renderizado em portal acima de todas as camadas) já com os 5 temas e os 7 mini-jogos.',
       '🎮 7 novos mini-jogos offline dentro da aba Quiz com recordes guardados no dispositivo: Memória de Insígnias, Ordenar Hierarquia, Batalha de Patentes, Adivinha a Força, Verdadeiro ou Falso Rápido, Quem Sou Eu? (30/20/10) e Bingo de Siglas e Boinas.',
-      '🎯 Nova ligação externa à comunidade JogarAirsoft.pt em Ferramentas (Localização e Equipa) e Sobre, devidamente identificada como serviço externo independente.',
+      '🎯 Nova ligação externa à comunidade JogarAirsoft.pt (link limpo sem rastreadores) em Ferramentas (Localização e Equipa) e Sobre, identificada como serviço externo independente.',
       '🛡️ Novo separador privado «Admin» em Mais (exclusivo para o administrador) com 6 painéis de gestão: KPIs principais, conversão e cliques, sondagens, salas Radar GPS, exportação CSV protegida e estado do sistema.',
-      '📲 Detetor de instalações reforçado (escuta em tempo real do modo standalone, consentimento e confirmação de instalação do navegador) e regras de segurança Firestore revistas.',
+      '📲 Detetor de instalações reforçado (escuta em tempo real do modo standalone, consentimento e confirmação de instalação do navegador) e regras de segurança Firestore revistas e publicadas.',
     ],
   },
   {
@@ -449,7 +452,7 @@ export const FEATURE_DIRECTORY: FeatureDirectoryGroup[] = [
   {
     section: 'Perfil e Temas (em Mais)',
     items: [
-      'Seletor de 3 temas visuais (Glass, Glass Escuro e Clássico) também no ícone de pincel do cabeçalho',
+      'Seletor de 5 temas visuais (Glass, Glass Escuro, Caveira, Fim de Ano e Clássico) também no ícone de pincel do cabeçalho',
       'Patente do Perfil com 13 níveis de progressão e cartão partilhável (Stories)',
       'Conquistas e Medalhas (9 marcos colecionáveis com progresso)',
       'Sequência do Desafio do dia, favoritos e recordes de todos os modos',
@@ -493,6 +496,7 @@ export const FEATURE_DIRECTORY: FeatureDirectoryGroup[] = [
       'Aviso automático quando o dispositivo fica offline',
       'Aviso flutuante automático em qualquer aba quando há uma nova atualização pronta',
       'Atualização automática e verificação manual de novas versões em Novidades',
+      'Carregamento sob demanda (lazy loading), divisão de cache e aceleração GPU para scroll fluido e arranque >75% mais leve',
     ],
   },
 ];
