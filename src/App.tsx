@@ -572,9 +572,11 @@ export default function App() {
         </div>
       )}
 
-      {/* Desktop Top Header (3 balanced zones) */}
-      <header className="hidden lg:block sticky top-0 z-30 border-b border-[var(--md-outline-variant)] bg-[var(--md-surface)] backdrop-blur-lg shadow-[0_6px_24px_rgba(0,0,0,0.34)]">
-        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
+      {/* Sticky Header + Tactical Pill Wrapper (prevents safe-area clipping on iOS/Android) */}
+      <div className="sticky top-0 z-30">
+        {/* Desktop Top Header (3 balanced zones) */}
+        <header className="hidden lg:block border-b border-[var(--md-outline-variant)] bg-[var(--md-surface)] backdrop-blur-lg shadow-[0_6px_24px_rgba(0,0,0,0.34)]">
+          <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
           <button
             type="button"
             onClick={() => handleSelectTab('explore')}
@@ -644,11 +646,11 @@ export default function App() {
         </div>
       </header>
 
-      {/* Mobile Compact Header */}
-      <header
-        className="lg:hidden sticky top-0 z-30 border-b border-[var(--md-outline-variant)] bg-[var(--md-surface)] backdrop-blur-lg shadow-[0_4px_18px_rgba(0,0,0,0.32)]"
-        style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
-      >
+        {/* Mobile Compact Header */}
+        <header
+          className="lg:hidden border-b border-[var(--md-outline-variant)] bg-[var(--md-surface)] backdrop-blur-lg shadow-[0_4px_18px_rgba(0,0,0,0.32)]"
+          style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
+        >
         <div className="relative h-14 px-3 sm:px-4 flex items-center justify-between gap-2">
           <span className="text-xs sm:text-sm font-bold tracking-tight text-[var(--md-on-surface)] truncate min-w-0 max-w-[24vw] sm:max-w-[32vw]">
             {mobileHeaderTitle}
@@ -671,23 +673,25 @@ export default function App() {
         </div>
       </header>
 
-      <OfflineIndicator />
-      <div className="fixed left-1/2 -translate-x-1/2 top-[calc(env(safe-area-inset-top,0px)+51px)] lg:top-[61px] z-20 pointer-events-none">
-        <div
-          data-tactical-pill=""
-          className="relative inline-flex items-center rounded-full bg-[var(--md-surface)] border border-[var(--md-outline-variant)] shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-lg divide-x divide-[var(--md-outline-variant)]/40 overflow-visible"
-        >
-          <MiniCompass />
-          <MiniStepCounter />
-          <MiniWeatherClock />
-          <MiniWhereAmI
-            onOpenRadar={() => {
-              setRequestedTool({ id: 'radar', nonce: Date.now() });
-              handleSelectTab('tools');
-            }}
-          />
+        <div className="relative h-0 flex justify-center items-start z-20 pointer-events-none">
+          <div
+            data-tactical-pill=""
+            className="mt-2 relative inline-flex items-center rounded-full bg-[var(--md-surface)] border border-[var(--md-outline-variant)] shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-lg divide-x divide-[var(--md-outline-variant)]/40 overflow-visible"
+          >
+            <MiniCompass />
+            <MiniStepCounter />
+            <MiniWeatherClock />
+            <MiniWhereAmI
+              onOpenRadar={() => {
+                setRequestedTool({ id: 'radar', nonce: Date.now() });
+                handleSelectTab('tools');
+              }}
+            />
+          </div>
         </div>
       </div>
+
+      <OfflineIndicator />
 
       {/* Main Content */}
       <main

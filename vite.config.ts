@@ -26,8 +26,8 @@ export default defineConfig(() => {
           description:
             'Guia de 599 postos, insígnias e equivalências de 41 estruturas em 11 países, com ferramentas offline, localizador Onde Estou? e Radar GPS em tempo real.',
           lang: 'pt',
-          theme_color: '#26496b',
-          background_color: '#26496b',
+          theme_color: '#0B0E1C',
+          background_color: '#0B0E1C',
           display: 'standalone',
           orientation: 'portrait-primary',
           start_url: '/',
