@@ -4,6 +4,21 @@ Todas as alterações e novidades da aplicação **PostosPT** (Guia Interativo d
 
 ---
 
+## v3.7.0 — 5 Temas (incl. Caveira e Fim de Ano), 7 Mini-jogos, Tour v2, Admin e App 75% Mais Rápida
+
+- **5 temas visuais (pincel no cabeçalho e em Perfil):** **Fim de Ano** (novo padrão sazonal com fogo de artifício em Lisboa, foguetes ao vivo em canvas, contagem decrescente 2027 e botão **Foguetes**), **Glass**, **Glass Escuro**, **Caveira** (arte de caveira e armas cruzadas, fibra de carbono, cantos táticos e brasas animadas) e **Clássico**.
+- **Mensagem especial «Boas Entradas e Feliz 2027!»:** aviso único ao abrir a app com botão para disparar salvas de foguetes e atalho rápido para mudar de tema.
+- **Barras, modais e arranque 100% adaptados ao tema:** barra inferior móvel, cabeçalhos, barra tática do topo, sub-abas (`tablist`), modais (Tour e Aviso) e cor base PWA (`#0B0E1C`) acompanham fielmente o tema ativo, sem barras azuis fixas nem *flash* azul ao abrir.
+- **Mini-barra tática sem cortes no iPhone/Android:** âncora unificada diretamente abaixo do cabeçalho (respeitando `env(safe-area-inset-top)` / Dynamic Island), mantendo bússola, passos, meteorologia, horas e GPS 100% visíveis.
+- **Grande otimização de velocidade e fluidez:** carregamento inicial **>75% mais leve** (`3,7 MB → 908 KB`) com carregamento sob demanda (*lazy loading*) das abas secundárias, modais e efeitos de Fim de Ano, cache independente (*vendor chunks*), apenas a imagem de fundo do tema ativo carregada e aceleração GPU nas barras fixas.
+- **Tour/Tutorial inicial v2:** renderizado em portal acima de todas as camadas, atualizado em PT/EN/ES já com os 5 temas e os 7 mini-jogos.
+- **7 novos mini-jogos offline em Quiz:** Memória de Insígnias, Ordenar Hierarquia, Batalha de Patentes, Adivinha a Força, Verdadeiro ou Falso Rápido, Quem Sou Eu? (30/20/10) e Bingo de Siglas e Boinas (com recordes locais).
+- **JogarAirsoft.pt (serviço externo independente):** ligação limpa sem rastreadores em **Ferramentas** e **Sobre**.
+- **Separador privado «Admin» em Mais:** exclusivo para o administrador, com 6 painéis (KPIs, conversão e cliques, sondagens, salas Radar GPS, exportação CSV protegida e estado do sistema).
+- **Instalações e segurança:** detetor de instalações reforçado (escuta em tempo real do modo standalone, consentimento e confirmação do navegador) e regras de segurança Firestore auditadas e publicadas.
+
+---
+
 ## v3.6.0 — Menu simplificado (5 abas), Traduções PT/EN/ES, Mini-guia GPS e UI polida
 
 - **Auditoria completa de traduções (PT / EN / ES):** verificadas todas as **513 chaves** sem falhas nem variáveis trocadas; localização dinâmica completa no **Quiz** (Desafio do Dia, troca de idioma a meio da ronda e desafio a amigo).

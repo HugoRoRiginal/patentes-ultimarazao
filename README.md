@@ -1,12 +1,13 @@
-# PostosPT — Guia Interativo de Patentes e Hierarquias (v3.6.0)
+# PostosPT — Guia Interativo de Patentes e Hierarquias (v3.7.0)
 
 Aplicação web progressiva (**PWA offline-first**) para consulta de patentes, insígnias, códigos OTAN (`OF / WO / OR`), equivalências, unidades especiais e ferramentas práticas de treino e instrução.
 
-- **Versão atual:** `v3.6.0`
-- **Tema visual:** Azul-aço claro (`#26496B` / `#335F88` / `#74B4ED`) com fundo atmosférico reforçado
-- **Navegação:** **5 abas principais** (`Patentes` · `Quiz` · `Ferramentas` · `Comunidade` · `Mais`) sem scroll lateral no telemóvel
+- **Versão atual:** `v3.7.0`
+- **Temas visuais (5):** **Fim de Ano** (padrão sazonal `#0B0E1C` com fogo de artifício em Lisboa, contagem decrescente 2027 e foguetes ao vivo), **Glass**, **Glass Escuro**, **Caveira** (arte de caveira e armas cruzadas, fibra de carbono e brasas) e **Clássico** — selecionáveis pelo ícone de pincel no cabeçalho ou em `Mais → Perfil`
+- **Navegação:** **5 abas principais** (`Patentes` · `Quiz` · `Ferramentas` · `Comunidade` · `Mais`) sem scroll lateral no telemóvel, barras e modais adaptados ao tema ativo
 - **Cobertura:** **11 países · 41 estruturas · 599 postos · 32 unidades especiais**
 - **Idiomas da interface:** Português (`PT`), English (`EN`) e Español (`ES`)
+- **Desempenho:** arranque **>75% mais leve** (`3,7 MB → 908 KB` de código inicial) com *lazy loading*, *vendor chunks*, imagem de fundo única e aceleração GPU
 - **Histórico de alterações:** ver [`CHANGELOG.md`](./CHANGELOG.md)
 
 ---
@@ -34,9 +35,9 @@ Aplicação web progressiva (**PWA offline-first**) para consulta de patentes, i
 - **Patentes (Explorar):** pesquisa global por nome, código OTAN, função ou força; filtro por país e categoria; favoritos; identificador visual **«Que patente vi?»**; barra tática no topo (bússola, passos, tempo e relógio).
 - **Comparador de Equivalências:** comparação lado a lado de 2 ou 3 forças em 6 escalões hierárquicos/protocolares, com exportação vertical (Stories).
 - **Glossário OTAN, Unidades Especiais & Protocolo:** tabelas `OF / WO / OR`, siglas das 41 estruturas, mini-guia de **32 unidades especiais** e formas de tratamento/precedência.
-- **Quiz e Estudo:** Desafio do dia, Insígnia → Posto, Equivalências, «Qual é o superior?», Morte Súbita, Contra-Relógio (60s), Flashcards, Favoritos, Pontos fracos e partilha de resultado.
-- **Ferramentas (12 módulos):** **Onde Estou?** (também acessível em qualquer aba pelo botão GPS no topo, com WGS84, DMS e UTM), **Radar GPS** em tempo real (Google Maps, salas privadas de 8 caracteres, distância e azimute em mils OTAN, com mini-tutorial flutuante «Como funciona?»), Calculadora PAF, Simulador de Barretes, Kit de Terreno (NATO, Morse, WGS84/UTM), Ótica (MOA/MRAD), Dicionário de Siglas, Guia de Boinas & Cursos, Toques de Clarim, Estudo para Concursos, Checklist de Concursos e Pack da Comunidade.
-- **Comunidade, Mais & PWA:** Sondagens e Novidades reunidas em **Comunidade**; Sobre, **Perfil** (13 níveis, 9 conquistas, backup local) e Instalar App reunidos em **Mais**; tour de boas-vindas (10 passos, PT/EN/ES), aviso único do novo menu em 5 abas e funcionamento offline.
+- **Quiz, 7 Mini-jogos e Estudo:** Desafio do dia, Insígnia → Posto, Equivalências, «Qual é o superior?», Morte Súbita, Contra-Relógio (60s), **7 mini-jogos offline** (Memória, Ordenar Hierarquia, Batalha de Patentes, Adivinha a Força, Verdadeiro/Falso, Quem Sou Eu? 30/20/10 e Bingo de Siglas e Boinas), Flashcards, Favoritos, Pontos fracos e partilha de resultado.
+- **Ferramentas (12 módulos + Comunidade Airsoft):** **Onde Estou?** (também acessível em qualquer aba pelo botão GPS no topo, com WGS84, DMS e UTM), **Radar GPS** em tempo real (Google Maps, salas privadas de 8 caracteres, distância e azimute em mils OTAN, com mini-tutorial flutuante «Como funciona?»), ligação externa independente **JogarAirsoft.pt**, Calculadora PAF, Simulador de Barretes, Kit de Terreno (NATO, Morse, WGS84/UTM), Ótica (MOA/MRAD), Dicionário de Siglas, Guia de Boinas & Cursos, Toques de Clarim, Estudo para Concursos, Checklist de Concursos e Pack da Comunidade.
+- **Comunidade, Mais, Admin & PWA:** Sondagens e Novidades reunidas em **Comunidade**; Sobre, **Perfil** (seletor de 5 temas, 13 níveis, 9 conquistas, backup local), Instalar App e separador privado **Admin** (6 painéis de gestão) reunidos em **Mais**; **Tour v2** em portal (PT/EN/ES), saudação especial «Boas Entradas e Feliz 2027!», barra tática ancorada sob o cabeçalho (sem cortes em iPhone/Android), regras Firestore publicadas e funcionamento offline.
 
 ---
 

@@ -1242,7 +1242,7 @@ export function localizeChangelogEntries(
         highlights: [
           '🎨 5 visual themes selectable from the paintbrush icon in the header or Profile: New Year (seasonal default with Lisbon fireworks, live animated rockets, 2027 countdown & launch button), Glass, Dark Glass, Skull Ops (skull & crossed rifles art, carbon-fiber cards, tactical corner brackets & drifting embers), and Classic.',
           '🥂 One-time "Happy New Year 2027!" greeting toast with a button to launch extra fireworks and switch themes anytime.',
-          '🌓 Full theme matching across chrome & modals: mobile bottom nav bar, headers, top tactical pill, sub-tabs (`tablist`), Tour, and notice modals all match the active theme with zero hardcoded blue bars.',
+          '🌓 Full theme matching across chrome, modals & launch: mobile bottom nav bar, headers, top tactical pill (anchored below safe areas with zero clipping on iPhone/Android), sub-tabs (`tablist`), Tour/notice modals, and PWA launch color (`#0B0E1C`) all match the active theme with zero blue bars or launch flash.',
           '⚡ Major speed & fluidity upgrade: initial JS reduced by >75% (3.7 MB → 908 KB) via lazy-loaded tabs, modals, and New Year effects, vendor chunk caching, single active backdrop image decoding, and GPU-composited fixed bars.',
           '🧭 Welcome Tour updated to v2 (rendered via portal above all layers) featuring the 5 themes and 7 mini-games.',
           '🎮 7 new offline mini-games inside Quiz with local high scores: Insignia Memory, Order the Ranks, Rank Battle, Guess the Force, Quick True/False, Who Am I? (30/20/10), and Acronyms & Berets Bingo.',
@@ -1256,7 +1256,7 @@ export function localizeChangelogEntries(
         highlights: [
           '🎨 5 temas visuales seleccionables desde el pincel en la cabecera o en Perfil: Año Nuevo (predeterminado de temporada con fuegos artificiales de Lisboa, cohetes en vivo, cuenta atrás 2027 y botón de cohetes), Glass, Glass Oscuro, Calavera (arte épico, fibra de carbono, esquinas tácticas y brasas) y Clásico.',
           '🥂 Mensaje único de «¡Próspero Año Nuevo 2027!» al abrir la app, con botón para lanzar cohetes y cambiar de tema.',
-          '🌓 Barras y modales 100% adaptados al tema: la barra inferior móvil, cabeceras, barra táctica superior, sub-pestañas (`tablist`) y modales (Tour y Aviso) siguen fielmente el tema activo sin barras azules fijas.',
+          '🌓 Barras, modales y arranque 100% adaptados al tema: barra inferior móvil, cabeceras, barra táctica superior (anclada sin cortes en iPhone/Android), sub-pestañas (`tablist`), modales (Tour y Aviso) y color base PWA (`#0B0E1C`) siguen fielmente el tema activo sin barras ni destello azul.',
           '⚡ Gran optimización de velocidad y fluidez: código inicial >75% más ligero (de 3,7 MB a 908 KB) con carga bajo demanda (lazy loading) de pestañas secundarias, modales y efectos, caché independiente, solo el fondo del tema activo y aceleración GPU en las barras fijas.',
           '🧭 Tour/Tutorial inicial actualizado a v2 (renderizado en portal sobre todas las capas) con los 5 temas y 7 mini-juegos.',
           '🎮 7 nuevos mini-juegos offline dentro de Quiz con récords locales: Memoria de Insignias, Ordenar Jerarquía, Batalla de Rangos, Adivina la Fuerza, Verdadero o Falso Rápido, ¿Quién Soy? (30/20/10) y Bingo de Siglas y Boinas.',
