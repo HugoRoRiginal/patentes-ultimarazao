@@ -9,6 +9,7 @@ import {
   History,
   Medal,
   Shield,
+  ShoppingBag,
   Smartphone,
   Sparkles,
   Users,
@@ -17,7 +18,7 @@ import type { AppTab } from '../types/ranks';
 import { COUNTRY_META, COUNTRY_ORDER, FORCES, FORCES_BY_COUNTRY } from '../data/forces';
 import { RANKS } from '../data/ranks';
 import { APP_VERSION } from '../data/changelog';
-import { COMMUNITY_LINKS } from '../data/community';
+import { AIRSOFT_EXTERNAL_LINK, COMMUNITY_LINKS } from '../data/community';
 import { recordCommunityLinkClick } from '../services/linkClickTracker';
 import { AboutLegalSections } from './AboutLegalSections';
 import { CollapsibleCard } from './CollapsibleCard';
@@ -278,6 +279,52 @@ export const AboutView: React.FC<AboutViewProps> = ({
               </a>
             ) : null
           )}
+        </div>
+      </CollapsibleCard>
+
+      {/* External Airsoft Platform & Marketplace */}
+      <CollapsibleCard
+        className="!rounded-2xl !border-[#74b4ed]/35"
+        icon={
+          <div className="w-9 h-9 rounded-xl bg-[#74b4ed]/18 border border-[#74b4ed]/35 text-[#74b4ed] flex items-center justify-center">
+            <ShoppingBag className="w-4 h-4" />
+          </div>
+        }
+        title={AIRSOFT_EXTERNAL_LINK.name}
+        subtitle={AIRSOFT_EXTERNAL_LINK.shortDesc[lang]}
+        badge={
+          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#74b4ed]/15 border border-[#74b4ed]/35 text-[#74b4ed]">
+            {AIRSOFT_EXTERNAL_LINK.tag[lang]}
+          </span>
+        }
+        headerRight={
+          <a
+            href={AIRSOFT_EXTERNAL_LINK.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[34px] px-3 py-1 rounded-xl bg-[#74b4ed]/18 border border-[#74b4ed]/45 hover:bg-[#74b4ed]/28 text-[11px] font-bold text-[#dcebf8] inline-flex items-center gap-1 transition-colors"
+          >
+            <span className="hidden sm:inline">{lang === 'en' ? 'Open' : 'Abrir'}</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+        }
+      >
+        <div className="rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)]/50 p-3.5 flex flex-col gap-2.5">
+          <p className="text-xs text-[var(--md-on-surface)]/90 leading-relaxed">
+            {AIRSOFT_EXTERNAL_LINK.description[lang]}
+          </p>
+          <p className="text-[11px] italic text-[var(--md-on-surface-variant)]">
+            {AIRSOFT_EXTERNAL_LINK.disclaimer[lang]}
+          </p>
+          <a
+            href={AIRSOFT_EXTERNAL_LINK.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="self-start min-h-[38px] px-4 rounded-xl bg-[var(--md-primary)] text-[var(--md-on-primary)] text-xs font-bold inline-flex items-center gap-1.5 hover:brightness-105 transition"
+          >
+            <span>{AIRSOFT_EXTERNAL_LINK.cta[lang]}</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
         </div>
       </CollapsibleCard>
 

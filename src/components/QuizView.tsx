@@ -32,6 +32,15 @@ import { getDailyChallenge, getLocalDateKey, getYesterdayDateKey } from '../util
 import { playAnswerFeedback, type FeedbackPrefs } from '../utils/feedback';
 import { RankInsignia } from './RankInsignia';
 import { FlashcardsView } from './FlashcardsView';
+import { MemoryMatchGame } from './games/MemoryMatchGame';
+import { RankOrderGame } from './games/RankOrderGame';
+import { RankBattleGame } from './games/RankBattleGame';
+import { ForceGuessGame } from './games/ForceGuessGame';
+import { TrueFalseGame } from './games/TrueFalseGame';
+import { WhoAmIGame } from './games/WhoAmIGame';
+import { AcronymBingoGame } from './games/AcronymBingoGame';
+import { MiniGamesSection } from './games/MiniGamesSection';
+import type { MiniGameId } from './games/miniGameStorage';
 import { useI18n } from '../i18n/I18nContext';
 import { localizeForce, localizeSubCategory } from '../i18n/contentTranslations';
 import { isUserPollAdmin, subscribePollAuth } from '../services/polls';
@@ -303,6 +312,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
   const [forceFilter, setForceFilter] = useState<'all' | ForceId>('all');
   const [categoryFilter, setCategoryFilter] = useState<'all' | RankCategory>('all');
   const [showFlashcards, setShowFlashcards] = useState(false);
+  const [activeMiniGame, setActiveMiniGame] = useState<MiniGameId | null>(null);
   const [dailyChoiceId, setDailyChoiceId] = useState<string | null>(null);
 
   const [questions, setQuestions] = useState<QuizQuestion[] | null>(null);
@@ -600,6 +610,74 @@ export const QuizView: React.FC<QuizViewProps> = ({
     );
   }
 
+  if (activeMiniGame === 'memory') {
+    return (
+      <MemoryMatchGame
+        pool={availablePool}
+        feedbackPrefs={feedbackPrefs}
+        onBack={() => setActiveMiniGame(null)}
+      />
+    );
+  }
+
+  if (activeMiniGame === 'order') {
+    return (
+      <RankOrderGame
+        pool={availablePool}
+        feedbackPrefs={feedbackPrefs}
+        onBack={() => setActiveMiniGame(null)}
+      />
+    );
+  }
+
+  if (activeMiniGame === 'battle') {
+    return (
+      <RankBattleGame
+        pool={availablePool}
+        feedbackPrefs={feedbackPrefs}
+        onBack={() => setActiveMiniGame(null)}
+      />
+    );
+  }
+
+  if (activeMiniGame === 'force-guess') {
+    return (
+      <ForceGuessGame
+        feedbackPrefs={feedbackPrefs}
+        onBack={() => setActiveMiniGame(null)}
+      />
+    );
+  }
+
+  if (activeMiniGame === 'true-false') {
+    return (
+      <TrueFalseGame
+        pool={availablePool}
+        feedbackPrefs={feedbackPrefs}
+        onBack={() => setActiveMiniGame(null)}
+      />
+    );
+  }
+
+  if (activeMiniGame === 'who-am-i') {
+    return (
+      <WhoAmIGame
+        pool={availablePool}
+        feedbackPrefs={feedbackPrefs}
+        onBack={() => setActiveMiniGame(null)}
+      />
+    );
+  }
+
+  if (activeMiniGame === 'bingo') {
+    return (
+      <AcronymBingoGame
+        feedbackPrefs={feedbackPrefs}
+        onBack={() => setActiveMiniGame(null)}
+      />
+    );
+  }
+
   if (!questions) {
     return (
       <div className="max-w-3xl mx-auto w-full flex flex-col gap-5">
@@ -881,6 +959,9 @@ export const QuizView: React.FC<QuizViewProps> = ({
             </button>
           </div>
         </section>
+
+        {/* Fun Mini-Games Section */}
+        <MiniGamesSection onSelectGame={setActiveMiniGame} />
 
         {/* Local Stats Strip */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">

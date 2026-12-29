@@ -44,3 +44,34 @@ export const COMMUNITY_LINKS: CommunityLinkItem[] = [
     url: 'https://github.com/HugoRoRiginal/patentes-ultimarazao',
   },
 ];
+
+export const AIRSOFT_EXTERNAL_LINK = {
+  name: 'JogarAirsoft.pt',
+  url: 'https://www.jogarairsoft.pt/',
+  tag: {
+    pt: 'Externo',
+    en: 'External',
+    es: 'Externo',
+  },
+  shortDesc: {
+    pt: 'Clãs, mercado e comunidade de airsoft em Portugal',
+    en: 'Airsoft clans, marketplace & community in Portugal',
+    es: 'Clanes, mercado y comunidad de airsoft en Portugal',
+  },
+  description: {
+    pt: 'Plataforma dedicada ao airsoft em Portugal: aqui podes juntar-te a um clã/equipa, aceder ao mercado para comprar e vender equipamento e ficar a par da comunidade.',
+    en: 'Platform dedicated to airsoft in Portugal: join a clan/team, browse the marketplace to buy and sell gear, and stay up to date with the community.',
+    es: 'Plataforma dedicada al airsoft en Portugal: únete a un clan/equipo, accede al mercado para comprar y vender equipamiento y sigue a la comunidad.',
+  },
+  disclaimer: {
+    pt: 'Serviço externo — não gerido pela PostosPT.',
+    en: 'External service — not managed by PostosPT.',
+    es: 'Servicio externo — no gestionado por PostosPT.',
+  },
+  cta: {
+    pt: 'Abrir JogarAirsoft.pt',
+    en: 'Open JogarAirsoft.pt',
+    es: 'Abrir JogarAirsoft.pt',
+  },
+} as const;
+
