@@ -94,3 +94,75 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Frosted Glass Modes: Glass (default) & Glass Escuro */
+html[data-glass="on"] img[data-app-backdrop] {
+  opacity: 0.72;
+}
+
+html[data-glass="dark"] img[data-app-backdrop] {
+  opacity: 0.36;
+  filter: brightness(0.62) saturate(0.85);
+}
+
+html[data-glass="dark"] [data-app-vignette] {
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(6, 12, 22, 0.42) 0%,
+    rgba(5, 10, 18, 0.72) 55%,
+    rgba(3, 6, 12, 0.92) 100%
+  ) !important;
+}
+
+html[data-glass] section {
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 10px 28px rgba(8, 18, 32, 0.28);
+}
+
+html[data-glass="dark"] section {
+  backdrop-filter: blur(18px) saturate(125%);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 14px 34px rgba(0, 0, 0, 0.52);
+}
+
+html[data-glass] header,
+html[data-glass] nav {
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+html[data-glass="dark"] header,
+html[data-glass="dark"] nav {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+html[data-glass="on"] [role="tablist"],
+html[data-glass="on"] [data-lang-menu] {
+  background-color: rgba(24, 52, 80, 0.72);
+  border-color: rgba(148, 206, 255, 0.34);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 12px 30px rgba(8, 18, 32, 0.36);
+}
+
+html[data-glass="dark"] [role="tablist"],
+html[data-glass="dark"] [data-lang-menu] {
+  background-color: rgba(10, 16, 26, 0.84);
+  border-color: rgba(130, 184, 238, 0.24);
+  backdrop-filter: blur(20px) saturate(130%);
+  -webkit-backdrop-filter: blur(20px) saturate(130%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 14px 36px rgba(0, 0, 0, 0.58);
+}
+
+
+

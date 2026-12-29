@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { recordInstallIfNeeded } from '../services/installTracker';
 
 interface BeforeInstallPromptEvent extends Event {
   readonly platforms: string[];
@@ -77,7 +78,11 @@ export function usePWAInstall() {
     const { outcome } = await deferredPrompt.userChoice;
     setDeferredPrompt(null);
     setIsInstallable(false);
-    return outcome === 'accepted';
+    if (outcome === 'accepted') {
+      void recordInstallIfNeeded('appinstalled');
+      return true;
+    }
+    return false;
   }, [deferredPrompt]);
 
   return {

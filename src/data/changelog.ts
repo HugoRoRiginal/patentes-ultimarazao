@@ -10,12 +10,25 @@ export interface FeatureDirectoryGroup {
   items: string[];
 }
 
-export const APP_VERSION = '3.6.0';
+export const APP_VERSION = '3.7.0';
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
-    version: '3.6.0',
+    version: '3.7.0',
     dateLabel: 'Atualização atual',
+    title: '3 Temas (Glass, Glass Escuro e Clássico), 7 Mini-jogos, JogarAirsoft.pt e Admin Privado',
+    highlights: [
+      '🎨 3 temas visuais selecionáveis a qualquer momento pelo novo ícone de pincel no cabeçalho (junto ao idioma) ou no cartão «Tema visual» em Perfil: Glass (novo padrão translúcido), Glass Escuro (obsidiana translúcido) e Clássico (azul-aço sólido).',
+      '✨ Aviso inicial único ao abrir a app a informar sobre o novo tema Glass, com botões rápidos para mudar para Glass Escuro ou Clássico.',
+      '🎮 7 novos mini-jogos offline dentro da aba Quiz com recordes guardados no dispositivo: Memória de Insígnias, Ordenar Hierarquia, Batalha de Patentes, Adivinha a Força, Verdadeiro ou Falso Rápido, Quem Sou Eu? (30/20/10) e Bingo de Siglas e Boinas.',
+      '🎯 Nova ligação externa à comunidade JogarAirsoft.pt em Ferramentas (Localização e Equipa) e Sobre, devidamente identificada como serviço externo independente.',
+      '🛡️ Novo separador privado «Admin» em Mais (exclusivo para o administrador) com 6 painéis de gestão: KPIs principais, conversão e cliques, sondagens, salas Radar GPS, exportação CSV protegida e estado do sistema.',
+      '📲 Detetor de instalações reforçado (escuta em tempo real do modo standalone, consentimento e confirmação de instalação do navegador) e regras de segurança Firestore revistas.',
+    ],
+  },
+  {
+    version: '3.6.0',
+    dateLabel: 'Versão anterior',
     title: 'Menu simplificado (5 abas), Traduções PT/EN/ES, Mini-guia GPS e UI polida',
     highlights: [
       '🌐 Auditoria completa das traduções (513/513 chaves em PT/EN/ES sem falhas nem variáveis trocadas) e localização total do Quiz em tempo real — incluindo Desafio do Dia, perguntas/explicações ao mudar de idioma a meio da ronda e mensagem «Desafiar um amigo».',
@@ -398,23 +411,25 @@ export const FEATURE_DIRECTORY: FeatureDirectoryGroup[] = [
     ],
   },
   {
-    section: 'Quiz e Estudo',
+    section: 'Quiz, Mini-jogos e Estudo',
     items: [
       'Desafio do dia (igual para todos) com contador de dias seguidos',
       'Filtro por país (Todos / 11 países), força e categoria',
       'Insígnia → Posto e Equivalências (rondas de 10 perguntas)',
       'Modo «Qual é o superior?» (10 duelos frente a frente entre patentes)',
       'Morte Súbita (joga até ao primeiro erro) e Contra-Relógio (60s)',
+      '7 mini-jogos offline (Memória, Ordenar Hierarquia, Batalha, Adivinha a Força, Verdadeiro/Falso, Quem Sou Eu? e Bingo de Siglas)',
       'Flashcards, Quiz dos Favoritos e Rever pontos fracos',
       'Efeitos sonoros e vibração tátil opcionais durante o Quiz',
       'Partilhar resultado (Stories) e botão «Desafiar um amigo»',
     ],
   },
   {
-    section: 'Ferramentas (12 módulos)',
+    section: 'Ferramentas (12 módulos + Comunidade Airsoft)',
     items: [
       'Onde Estou? (atalho global no topo + mapa instantâneo com WGS84, DMS e UTM)',
       'Radar GPS em tempo real (Google Maps, salas privadas por código, distância e mils OTAN)',
+      'Ligação externa JogarAirsoft.pt (equipas/clãs e mercado — serviço externo independente)',
       'Calculadora PAF, Simulador de Barretes e Kit de Terreno (NATO, Morse, WGS84/UTM)',
       'Calculadora de Ótica (MOA / MRAD) com alvo interativo e cliques para tiro desportivo e airsoft',
       'Dicionário de Siglas, Guia de Boinas & Cursos, Toques de Clarim e Estudo para Concursos',
@@ -423,23 +438,22 @@ export const FEATURE_DIRECTORY: FeatureDirectoryGroup[] = [
     ],
   },
   {
-    section: 'Sondagens e Estatísticas',
+    section: 'Sondagens e Estatísticas (e Admin Privado)',
     items: [
       'Resultados públicos com contagem de votos e barras de percentagem em tempo real',
-      'Painel «Estatísticas de Visitas» (últimos 7 dias) com gráfico interativo, erros e países estimados',
-      'Contagem ao vivo de cliques nos links da comunidade (Facebook, Messenger, TikTok, Discord e GitHub)',
       'Votação anónima sem conta (1 voto por dispositivo por sondagem)',
       'Sondagem principal sincronizada com os votos iniciais do canal Messenger',
-      'Painel reservado ao administrador para criar, encerrar/reabrir, apagar ou adicionar opções',
+      'Separador privado «Admin» (em Mais) com KPIs, visitas, cliques, gestão de sondagens, salas GPS e exportação CSV',
     ],
   },
   {
-    section: 'Perfil (em Mais)',
+    section: 'Perfil e Temas (em Mais)',
     items: [
+      'Seletor de 3 temas visuais (Glass, Glass Escuro e Clássico) também no ícone de pincel do cabeçalho',
       'Patente do Perfil com 13 níveis de progressão e cartão partilhável (Stories)',
       'Conquistas e Medalhas (9 marcos colecionáveis com progresso)',
       'Sequência do Desafio do dia, favoritos e recordes de todos os modos',
-      'Interruptores de efeitos sonoros e vibração tátil para o Quiz',
+      'Interruptores de efeitos sonoros, vibração tátil e gestos tácteis',
       'Cópia de segurança sem conta (exportar e importar código de progresso)',
       'Reposição de dados locais',
     ],
@@ -455,19 +469,17 @@ export const FEATURE_DIRECTORY: FeatureDirectoryGroup[] = [
     section: 'Tutorial (Instalação)',
     items: [
       'Aba dedicada com guia visual passo a passo para Android (Chrome) e iPhone (Safari)',
-      'Resumo rápido do número de dispositivos instalados',
       'Aviso destacado para escolher «Instalar aplicação» em vez de criar atalho',
       'Guia rápido «Como usar a app» (identificador visual, Desafio do dia e cópia de segurança)',
       'Secção «Problemas comuns» (FAQ) e botão direto de instalação',
     ],
   },
   {
-    section: 'Sobre (Objetivo, Redes & Instalações)',
+    section: 'Sobre (Objetivo & Redes)',
     items: [
       'Explicação clara do objetivo do PostosPT e resumo de todas as funcionalidades com atalhos',
-      'Redes Sociais & Comunidade (Página G.O.E, Canal Quartel-General, TikTok, Discord Base Gaming e GitHub), botão «Copiar link da app» e Glossário OTAN',
+      'Redes Sociais & Comunidade (Página G.O.E, Canal Quartel-General, TikTok, Discord Base Gaming, GitHub e ligação externa JogarAirsoft.pt), botão «Copiar link da app» e Glossário OTAN',
       'Aviso claro de projeto independente e não oficial (11 países incluídos)',
-      'Contador público e anónimo «Instalações da aplicação» com botão de atualização manual',
       'Lista minimizável das 41 estruturas incluídas (599 postos em 11 países)',
       'Interruptor de privacidade para estatísticas anónimas, nota orientativa de calculadoras e política de privacidade',
     ],

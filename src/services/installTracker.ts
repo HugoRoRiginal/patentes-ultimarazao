@@ -6,7 +6,7 @@ import {
   type Timestamp,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from './firebase';
-import { isAnalyticsEnabled } from './analyticsConsent';
+import { isAnalyticsEnabled, subscribeAnalyticsConsent } from './analyticsConsent';
 
 export type InstallPlatform = 'android' | 'ios' | 'desktop' | 'other';
 export type InstallSource = 'appinstalled' | 'standalone';
@@ -194,7 +194,6 @@ export function subscribeInstallStats(
 let fetchInFlight: Promise<number | null> | null = null;
 let recordInFlight: Promise<boolean> | null = null;
 let trackingCleanup: (() => void) | null = null;
-let hasFetchedOnce = false;
 
 export async function fetchInstallCount(): Promise<number | null> {
   if (fetchInFlight) return fetchInFlight;
@@ -220,7 +219,6 @@ export async function fetchInstallCount(): Promise<number | null> {
   fetchInFlight = (async () => {
     try {
       const snap = await getDoc(doc(db, STATS_COLLECTION, STATS_DOC_ID));
-      hasFetchedOnce = true;
 
       if (!snap.exists()) {
         writeCachedCount(0, null);
@@ -361,7 +359,6 @@ export async function recordInstallIfNeeded(
       safeSetStorage(STORAGE_INSTALL_RECORDED_KEY, '1');
       safeRemoveStorage(STORAGE_INSTALL_PENDING_KEY);
       writeCachedCount(nextCount, now);
-      hasFetchedOnce = true;
 
       emit({
         count: nextCount,
@@ -439,12 +436,32 @@ export function initInstallTracking(): () => void {
     }
   };
 
+  const standaloneMedia = window.matchMedia('(display-mode: standalone)');
+  const handleDisplayModeChange = () => {
+    const nowStandalone = isRunningInstalled();
+    emit({ isStandalone: nowStandalone });
+    if (nowStandalone && isAnalyticsEnabled() && !isDeviceRecorded()) {
+      void recordInstallIfNeeded('standalone');
+    }
+  };
+
+  const unsubConsent = subscribeAnalyticsConsent((enabled) => {
+    if (!enabled || isDeviceRecorded()) return;
+    const retrySource = getPendingSource() ?? (isRunningInstalled() ? 'standalone' : null);
+    if (retrySource) {
+      void recordInstallIfNeeded(retrySource);
+    }
+  });
+
   window.addEventListener('appinstalled', handleAppInstalled);
   window.addEventListener('online', handleOnline);
+  standaloneMedia.addEventListener?.('change', handleDisplayModeChange);
 
   trackingCleanup = () => {
     window.removeEventListener('appinstalled', handleAppInstalled);
     window.removeEventListener('online', handleOnline);
+    standaloneMedia.removeEventListener?.('change', handleDisplayModeChange);
+    unsubConsent();
     trackingCleanup = null;
   };
 

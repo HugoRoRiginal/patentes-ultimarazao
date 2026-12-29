@@ -1236,6 +1236,30 @@ export function localizeChangelogEntries(
     },
   };
   const overrides: Record<string, LocalizedPair<{ title: string; highlights: string[] }>> = {
+    '3.7.0': {
+      en: {
+        title: '3 Themes (Glass, Dark Glass & Classic), 7 Mini-Games, JogarAirsoft.pt & Private Admin',
+        highlights: [
+          '🎨 3 visual themes selectable anytime from the new paintbrush icon in the header (next to language) or the Visual Theme card in Profile: Glass (new translucent default), Dark Glass (obsidian frosted glass), and Classic (solid steel-blue).',
+          '✨ One-time welcome notice letting users know about the new Glass default, with quick buttons to switch to Dark Glass or Classic.',
+          '🎮 7 new offline mini-games inside Quiz with local high scores: Insignia Memory, Order the Ranks, Rank Battle, Guess the Force, Quick True/False, Who Am I? (30/20/10), and Acronyms & Berets Bingo.',
+          '🎯 New external community link to JogarAirsoft.pt in Tools (Location & Team) and About, clearly labeled as an independent external service.',
+          '🛡️ New private Admin tab inside More (admin-only) with 6 panels: KPIs, visits & clicks conversion, polls manager, GPS rooms, safe CSV export, and system status.',
+          '📲 Hardened install detector (live standalone media query listener, consent retry, and prompt acceptance tracking) plus audited Firestore security rules.',
+        ],
+      },
+      es: {
+        title: '3 Temas (Glass, Glass Oscuro y Clásico), 7 Mini-juegos, JogarAirsoft.pt y Admin Privado',
+        highlights: [
+          '🎨 3 temas visuales seleccionables desde el nuevo icono de pincel en la cabecera (junto al idioma) o en la tarjeta Tema visual del Perfil: Glass (nuevo predeterminado translúcido), Glass Oscuro (obsidiana translúcido) y Clásico (azul acero sólido).',
+          '✨ Aviso inicial único informando del nuevo tema Glass, con botones rápidos para pasar a Glass Oscuro o Clásico.',
+          '🎮 7 nuevos mini-juegos offline dentro de Quiz con récords locales: Memoria de Insignias, Ordenar Jerarquía, Batalla de Rangos, Adivina la Fuerza, Verdadero o Falso Rápido, ¿Quién Soy? (30/20/10) y Bingo de Siglas y Boinas.',
+          '🎯 Nuevo enlace externo a la comunidad JogarAirsoft.pt en Herramientas y Acerca de, identificado como servicio externo independiente.',
+          '🛡️ Nueva pestaña privada Admin dentro de Más (solo administrador) con 6 paneles: KPIs, conversión y clics, encuestas, salas GPS, exportación CSV segura y estado del sistema.',
+          '📲 Detector de instalaciones reforzado (escucha en vivo del modo standalone, consentimiento y confirmación del navegador) y reglas de seguridad Firestore auditadas.',
+        ],
+      },
+    },
     '3.6.0': {
       en: {
         title: 'Simplified 5-Tab Menu, Full PT/EN/ES Translations, GPS Mini-Guide & UI Polish',
@@ -1563,21 +1587,23 @@ const FEATURE_DIRECTORY_I18N: Record<'en' | 'es', FeatureDirectoryGroup[]> = {
       ],
     },
     {
-      section: 'Quiz & Study',
+      section: 'Quiz, Mini-Games & Study',
       items: [
         'Daily Challenge (same for everyone) with streak counter',
         'Filter by country (All / 11 countries), force, and category',
         'Insignia → Rank, Equivalences, «Which is higher?», Sudden Death, and Time Attack (60s)',
+        '7 offline mini-games (Memory, Order Ranks, Battle, Guess the Force, True/False, Who Am I? & Bingo)',
         'Flashcards, Favorites Quiz, and Weak Spots review',
         'Optional sound effects and tactile haptics',
         'Share result card (Stories) and «Challenge a friend» button',
       ],
     },
     {
-      section: 'Tools (12 modules)',
+      section: 'Tools (12 modules + Airsoft Community)',
       items: [
         'Where Am I? (global top-bar shortcut + instant map with WGS84, DMS, and UTM)',
         'Live GPS Radar (Google Maps, private 8-char code rooms, distance & NATO mils)',
+        'External JogarAirsoft.pt community & marketplace link (independent service)',
         'PAF Fitness Calculator, Ribbon Rack Simulator, and Field Kit (NATO, Morse, WGS84/UTM)',
         'Optics Zero Calculator (MOA / MRAD) with interactive target and clicks',
         'Acronyms dictionary, Berets & Courses guide, Bugle Calls, and Exam Prep',
@@ -1586,23 +1612,22 @@ const FEATURE_DIRECTORY_I18N: Record<'en' | 'es', FeatureDirectoryGroup[]> = {
       ],
     },
     {
-      section: 'Polls & Stats',
+      section: 'Polls & Private Admin',
       items: [
         'Public live polls with vote counts and percentage bars',
-        '7-day Visits dashboard with interactive chart, error grid, and estimated country origin',
-        'Live community link click counters',
         'Anonymous voting (1 vote per device, no account required)',
-        'Admin management panel for creating, closing, or editing polls',
+        'Private Admin tab (under More) with KPIs, visits, clicks, polls, GPS rooms & CSV export',
       ],
     },
     {
-      section: 'Profile, Language & Backup',
+      section: 'Profile, Themes, Language & Backup',
       items: [
+        '3 visual themes (Glass, Dark Glass, Classic) via header paintbrush icon or Profile',
         'Instant PT / EN / ES language selector persisted offline',
         '13-tier profile rank progression with shareable Stories card',
         '9 collectible achievements with progress bars',
         'Export/import backup code without creating an account',
-        'Quiz sound/haptics toggles and local data reset',
+        'Quiz sound, haptics, and touch gesture toggles plus local reset',
       ],
     },
     {
@@ -1657,21 +1682,23 @@ const FEATURE_DIRECTORY_I18N: Record<'en' | 'es', FeatureDirectoryGroup[]> = {
       ],
     },
     {
-      section: 'Quiz y Estudio',
+      section: 'Quiz, Mini-juegos y Estudio',
       items: [
         'Reto diario (igual para todos) con contador de racha',
         'Filtro por país (Todos / 11 países), fuerza y categoría',
         'Insignia → Rango, Equivalencias, «¿Cuál es superior?», Muerte Súbita y Contrarreloj (60s)',
+        '7 mini-juegos offline (Memoria, Ordenar, Batalla, Adivina la Fuerza, Verdadero/Falso, ¿Quién Soy? y Bingo)',
         'Flashcards, Quiz de Favoritos y repaso de puntos débiles',
         'Efectos sonoros y vibración táctil opcionales',
         'Compartir resultado (Stories) y botón «Desafiar a un amigo»',
       ],
     },
     {
-      section: 'Herramientas (12 módulos)',
+      section: 'Herramientas (12 módulos + Airsoft)',
       items: [
         '¿Dónde Estoy? (acceso rápido global + mapa instantáneo con WGS84, DMS y UTM)',
         'Radar GPS en tiempo real (Google Maps, salas privadas por código, distancia y mils OTAN)',
+        'Enlace externo a JogarAirsoft.pt (equipos y mercado — servicio independiente)',
         'Calculadora PAF, Simulador de Pasadores y Kit de Terreno (OTAN, Morse, WGS84/UTM)',
         'Calculadora de Óptica (MOA / MRAD) con diana interactiva y clics',
         'Diccionario de siglas, Boinas y Cursos, Toques de Clarín y Estudio para Oposiciones',
@@ -1680,23 +1707,22 @@ const FEATURE_DIRECTORY_I18N: Record<'en' | 'es', FeatureDirectoryGroup[]> = {
       ],
     },
     {
-      section: 'Encuestas y Estadísticas',
+      section: 'Encuestas y Admin Privado',
       items: [
         'Encuestas públicas con votos y barras de porcentaje en tiempo real',
-        'Panel de visitas (7 días) con gráfico interactivo, errores y país estimado',
-        'Conteo en vivo de clics en los enlaces de comunidad',
         'Votación anónima (1 voto por dispositivo, sin cuenta)',
-        'Panel de administrador para crear, cerrar o editar encuestas',
+        'Pestaña privada Admin (en Más) con KPIs, visitas, clics, encuestas, salas GPS y CSV',
       ],
     },
     {
-      section: 'Perfil, Idioma y Copia de seguridad',
+      section: 'Perfil, Temas, Idioma y Copia',
       items: [
+        '3 temas visuales (Glass, Glass Oscuro, Clásico) desde el pincel o el Perfil',
         'Selector instantáneo PT / EN / ES guardado sin conexión',
         'Progresión de 13 niveles con tarjeta compartible (Stories)',
         '9 logros coleccionables con barra de progreso',
         'Exportar/importar código de respaldo sin crear cuenta',
-        'Controles de sonido/vibración y reinicio de datos locales',
+        'Controles de sonido, vibración y gestos táctiles más reinicio local',
       ],
     },
     {

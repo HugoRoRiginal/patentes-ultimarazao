@@ -1,9 +1,11 @@
 import { createRoot } from 'react-dom/client';
 import { initPWAUpdate } from './services/pwaUpdate';
 import { I18nProvider } from './i18n/I18nContext';
+import { applyMilitaryTheme } from './utils/theme';
 import App from './App.tsx';
 import './index.css';
 
+applyMilitaryTheme();
 initPWAUpdate();
 
 (window as unknown as Record<string, unknown>).gm_authFailure = () => {

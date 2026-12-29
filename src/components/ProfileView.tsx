@@ -10,10 +10,12 @@ import {
   Hand,
   Info,
   Medal,
+  Moon,
   RotateCcw,
   Share2,
   ShieldCheck,
   Smartphone,
+  Sparkles,
   Upload,
   Volume2,
 } from 'lucide-react';
@@ -26,6 +28,12 @@ import { exportProgressCode, parseProgressCode } from '../utils/progressBackup';
 import { getLocalDateKey, getYesterdayDateKey } from '../utils/dailyChallenge';
 import { shareOrDownloadProfileCard } from '../utils/shareProfileCard';
 import type { FeedbackPrefs } from '../utils/feedback';
+import {
+  loadThemeMode,
+  setThemeMode,
+  subscribeThemeMode,
+  type AppThemeMode,
+} from '../utils/theme';
 import { RankInsignia } from './RankInsignia';
 import { LanguageSelector } from './LanguageSelector';
 import { useI18n } from '../i18n/I18nContext';
@@ -222,6 +230,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           )}
         </div>
       </section>
+
+      {/* Always-visible Theme Selector (Clássico ↔ Glass) */}
+      <GlassThemeCard lang={lang} />
 
       {/* Language Selector Card (minimizable) */}
       <CollapsibleCard
@@ -626,3 +637,88 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     </div>
   );
 };
+
+const GlassThemeCard: React.FC<{ lang: string }> = ({ lang }) => {
+  const [mode, setMode] = useState<AppThemeMode>(loadThemeMode);
+
+  useEffect(() => subscribeThemeMode(setMode), []);
+
+  const selectMode = (next: AppThemeMode) => {
+    setThemeMode(next);
+    setMode(next);
+  };
+
+  const heading =
+    lang === 'en' ? 'Visual theme' : lang === 'es' ? 'Tema visual' : 'Tema visual';
+  const subtitle =
+    lang === 'en'
+      ? 'Pick Glass (default), darker Dark Glass, or solid Classic.'
+      : lang === 'es'
+        ? 'Elige Glass (predeterminado), Glass Oscuro o Clásico sólido.'
+        : 'Escolhe Glass (padrão), Glass Escuro ou Clássico sólido.';
+  const classicLabel =
+    lang === 'en' ? 'Classic' : lang === 'es' ? 'Clásico' : 'Clássico';
+  const darkGlassLabel =
+    lang === 'en' ? 'Dark Glass' : lang === 'es' ? 'Glass Oscuro' : 'Glass Escuro';
+  const badgeLabel =
+    mode === 'dark-glass' ? darkGlassLabel : mode === 'glass' ? 'Glass' : classicLabel;
+
+  const buttons: { id: AppThemeMode; label: string; icon?: React.ReactNode }[] = [
+    { id: 'glass', label: 'Glass', icon: <Sparkles className="w-3.5 h-3.5 shrink-0" /> },
+    { id: 'dark-glass', label: darkGlassLabel, icon: <Moon className="w-3.5 h-3.5 shrink-0" /> },
+    { id: 'classic', label: classicLabel },
+  ];
+
+  return (
+    <section
+      aria-label={heading}
+      className="rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container)] px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+    >
+      <div className="flex items-start gap-3 min-w-0">
+        <div className="w-8 h-8 rounded-lg bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] flex items-center justify-center shrink-0 mt-0.5">
+          <Sparkles className="w-4 h-4 text-[var(--md-primary)]" />
+        </div>
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <h3 className="text-sm sm:text-base font-bold text-[var(--md-on-surface)] leading-snug">
+              {heading}
+            </h3>
+            <span className="font-mono text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-md bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-[#f2cc4d]">
+              {badgeLabel}
+            </span>
+          </div>
+          <p className="text-[11px] sm:text-xs text-[var(--md-on-surface-variant)] mt-0.5 leading-snug">
+            {subtitle}
+          </p>
+        </div>
+      </div>
+
+      <div
+        role="group"
+        aria-label={heading}
+        className="grid grid-cols-3 p-1 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] gap-1 shrink-0"
+      >
+        {buttons.map((btn) => {
+          const active = mode === btn.id;
+          return (
+            <button
+              key={btn.id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => selectMode(btn.id)}
+              className={`min-h-[38px] px-2.5 rounded-lg text-[11px] sm:text-xs font-bold transition-colors cursor-pointer inline-flex items-center justify-center gap-1 whitespace-nowrap ${
+                active
+                  ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-sm'
+                  : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]/60'
+              }`}
+            >
+              {btn.icon}
+              <span>{btn.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+};
+

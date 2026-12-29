@@ -71,7 +71,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ variant = 'c
         aria-label={t('lang.switchAria')}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="inline-flex items-center justify-center gap-1.5 h-10 px-2.5 sm:px-3 rounded-full text-xs font-bold bg-[var(--md-surface-container-high)] text-[var(--md-on-surface)] hover:bg-[var(--md-primary-container)] hover:text-[var(--md-on-primary-container)] border border-[var(--md-outline-variant)]/70 transition-colors whitespace-nowrap cursor-pointer"
+        className="inline-flex items-center justify-center gap-1.5 h-9 sm:h-10 px-2.5 sm:px-3 rounded-full text-xs font-bold bg-[var(--md-surface-container-high)] text-[var(--md-on-surface)] hover:bg-[var(--md-primary-container)] hover:text-[var(--md-on-primary-container)] border border-[var(--md-outline-variant)]/70 transition-colors whitespace-nowrap cursor-pointer"
       >
         <Globe className="w-3.5 h-3.5 text-[var(--md-primary)] shrink-0" />
         <span className="font-mono">{current.shortLabel}</span>
@@ -83,6 +83,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ variant = 'c
       {open && (
         <div
           role="menu"
+          data-lang-menu=""
           aria-label={t('lang.label')}
           className="absolute right-0 mt-2 w-40 rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container)] shadow-2xl p-1.5 z-50"
         >

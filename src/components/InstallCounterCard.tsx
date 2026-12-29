@@ -33,9 +33,7 @@ export const InstallCounterCard: React.FC<InstallCounterCardProps> = ({
   useEffect(() => {
     if (!isAdmin) return;
     const unsubscribe = subscribeInstallStats(setStats);
-    if (getInstallStatsState().count === null && !getInstallStatsState().isRefreshing) {
-      void fetchInstallCount();
-    }
+    void fetchInstallCount();
     return unsubscribe;
   }, [isAdmin]);
 

@@ -32,6 +32,7 @@ import { GlossarySheet } from './components/GlossarySheet';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { UpdateToast } from './components/UpdateToast';
+import { GlassNoticeToast } from './components/GlassNoticeToast';
 import { UnofficialNoticeModal } from './components/UnofficialNoticeModal';
 import {
   OnboardingTourModal,
@@ -43,6 +44,7 @@ import {
   shouldOpenNavUpdateNotice,
 } from './components/NavUpdateNoticeModal';
 import { LanguageSelector } from './components/LanguageSelector';
+import { ThemeSelector } from './components/ThemeSelector';
 import { MiniCompass } from './components/MiniCompass';
 import { MiniStepCounter } from './components/MiniStepCounter';
 import { MiniWeatherClock } from './components/MiniWeatherClock';
@@ -444,10 +446,12 @@ export default function App() {
         <img
           src="/assets/aistudio/photo_2026-12-26_18-30-23_00d8798b.jpg"
           alt=""
-          className="w-full h-full object-cover object-center opacity-50"
+          data-app-backdrop=""
+          className="w-full h-full object-cover object-center opacity-50 transition-opacity duration-300"
         />
         <div
-          className="absolute inset-0"
+          data-app-vignette=""
+          className="absolute inset-0 transition-opacity duration-300"
           style={{
             background:
               'radial-gradient(circle at 50% 42%, rgba(38, 73, 107, 0.12) 0%, rgba(38, 73, 107, 0.36) 55%, rgba(29, 57, 84, 0.68) 100%)',
@@ -537,6 +541,7 @@ export default function App() {
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
+            <ThemeSelector />
             <LanguageSelector variant="compact" />
             <PWAInstallButton variant="compact" />
           </div>
@@ -549,7 +554,7 @@ export default function App() {
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
       >
         <div className="relative h-14 px-3 sm:px-4 flex items-center justify-between gap-2">
-          <span className="text-xs sm:text-sm font-bold tracking-tight text-[var(--md-on-surface)] truncate min-w-0 max-w-[28vw] sm:max-w-[34vw]">
+          <span className="text-xs sm:text-sm font-bold tracking-tight text-[var(--md-on-surface)] truncate min-w-0 max-w-[24vw] sm:max-w-[32vw]">
             {mobileHeaderTitle}
           </span>
           <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex items-center justify-center gap-1.5 sm:gap-2">
@@ -559,7 +564,8 @@ export default function App() {
             </span>
             <SkullBrandIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-[#f2cc4d] shrink-0" />
           </div>
-          <div className="flex items-center justify-end gap-1.5 shrink-0">
+          <div className="flex items-center justify-end gap-1 sm:gap-1.5 shrink-0">
+            <ThemeSelector />
             <LanguageSelector variant="compact" />
             <PWAInstallButton variant="compact" />
           </div>
@@ -918,6 +924,10 @@ export default function App() {
           setRequestedTool({ id: 'pack', nonce: Date.now() });
           handleSelectTab('tools');
         }}
+      />
+      <GlassNoticeToast
+        lang={lang}
+        suppressed={onboardingOpen || navUpdateOpen}
       />
     </div>
   );
