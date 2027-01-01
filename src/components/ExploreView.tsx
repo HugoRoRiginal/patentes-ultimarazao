@@ -22,6 +22,97 @@ interface ExploreViewProps {
   onOpenTutorial: () => void;
 }
 
+interface ExploreRankCardProps {
+  rank: Rank;
+  isFav: boolean;
+  showForcePrefix: boolean;
+  lang: 'pt' | 'en' | 'es';
+  addFavLabel: string;
+  removeFavLabel: string;
+  viewDetailsLabel: string;
+  onOpenRank: (rank: Rank) => void;
+  onToggleFavorite: (rankId: string) => void;
+}
+
+const ExploreRankCard: React.FC<ExploreRankCardProps> = React.memo(
+  ({
+    rank,
+    isFav,
+    showForcePrefix,
+    lang,
+    addFavLabel,
+    removeFavLabel,
+    viewDetailsLabel,
+    onOpenRank,
+    onToggleFavorite,
+  }) => {
+    const force = FORCE_MAP[rank.forceId];
+    const cMeta = COUNTRY_META[force.country];
+    return (
+      <div
+        className={`rank-card-fast group rounded-3xl p-3.5 sm:p-4 flex items-center gap-3.5 sm:gap-4 border ${cMeta.cardClass} ${cMeta.cardHoverClass}`}
+      >
+        <button
+          type="button"
+          onClick={() => onOpenRank(rank)}
+          className="flex items-center gap-3.5 sm:gap-4 min-w-0 flex-1 text-left cursor-pointer"
+        >
+          <div className="rounded-2xl bg-[var(--md-surface-container-low)] ring-1 ring-white/8 p-2 shrink-0 transition-transform duration-150 group-hover:scale-[1.03]">
+            <RankInsignia spec={rank.insignia} size="md" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-[11px] text-[var(--md-on-surface-variant)] flex items-center gap-1.5 min-w-0">
+              <span
+                className={`text-[9.5px] font-bold px-1.5 py-0.5 rounded-md shrink-0 ${cMeta.badgeClass}`}
+              >
+                {cMeta.flag} {cMeta.code}
+              </span>
+              <span className="truncate">
+                {showForcePrefix ? `${force.shortName} · ` : ''}
+                {localizeSubCategory(rank.subCategory, lang)}
+                {rank.natoCode ? (
+                  <>
+                    {' '}· <span className="font-mono tabular-nums">{rank.natoCode}</span>
+                  </>
+                ) : null}
+              </span>
+            </div>
+            <div className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--md-on-surface)] leading-snug mt-0.5 truncate">
+              {rank.shortName || rank.name}
+            </div>
+            <div className="text-xs text-[var(--md-on-surface-variant)] mt-1 line-clamp-2 leading-relaxed">
+              {rank.roleSummary}
+            </div>
+          </div>
+        </button>
+
+        <div className="flex flex-col items-center gap-0.5 shrink-0">
+          <button
+            type="button"
+            aria-label={isFav ? removeFavLabel : addFavLabel}
+            onClick={() => onToggleFavorite(rank.id)}
+            className={`tap-snappy min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center cursor-pointer ${
+              isFav
+                ? 'text-[var(--md-primary)]'
+                : 'text-[var(--md-on-surface-variant)] hover:bg-[var(--md-surface-container)]'
+            }`}
+          >
+            <Bookmark className={`w-4 h-4 ${isFav ? 'fill-current' : ''}`} />
+          </button>
+          <button
+            type="button"
+            aria-label={viewDetailsLabel}
+            onClick={() => onOpenRank(rank)}
+            className="tap-snappy min-w-[44px] min-h-[36px] rounded-full flex items-center justify-center text-[var(--md-on-surface-variant)] hover:text-[var(--md-primary)] cursor-pointer"
+          >
+            <ChevronRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+          </button>
+        </div>
+      </div>
+    );
+  }
+);
+
 export const ExploreView: React.FC<ExploreViewProps> = ({
   selectedForce,
   onSelectForce,
@@ -53,6 +144,8 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
     }
   };
 
+  const favoritesSet = useMemo(() => new Set(favorites), [favorites]);
+
   const filteredRanks = useMemo(() => {
     const q = search.trim().toLowerCase();
     const base = q
@@ -63,7 +156,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
 
     return base
       .filter((r) => {
-        if (onlyFavorites && !favorites.includes(r.id)) return false;
+        if (onlyFavorites && !favoritesSet.has(r.id)) return false;
         if (category !== 'all' && r.category !== category) return false;
         if (!q) return true;
         const f = FORCE_MAP[r.forceId];
@@ -87,7 +180,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         }
         return b.tier - a.tier;
       });
-  }, [selectedForce, countryView, category, search, onlyFavorites, favorites]);
+  }, [selectedForce, countryView, category, search, onlyFavorites, favoritesSet]);
 
   const clearFilters = () => {
     setCategory('all');
@@ -162,7 +255,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             )}
           </div>
 
-          <div className="text-[11px] font-mono tabular-nums text-[#e6e9e1] bg-black/50 backdrop-blur-sm border border-white/12 px-2.5 py-1 rounded-full shrink-0 whitespace-nowrap">
+          <div className="text-[11px] font-mono tabular-nums text-[#eef2ea]/90 shrink-0 whitespace-nowrap drop-shadow-sm">
             {COUNTRY_ORDER.length} países · {FORCES.length} {t('common.structures')} · {RANKS.length} {t('common.ranks')}
           </div>
         </div>
@@ -175,14 +268,14 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('explore.searchPlaceholder')}
-            className="w-full min-h-[44px] pl-11 pr-11 rounded-2xl bg-[#102030]/80 backdrop-blur-md border border-white/15 text-sm text-[#f4f5f0] placeholder:text-[#c7d6e4] focus:outline-none focus:ring-2 focus:ring-[#d4af5a]"
+            className="w-full min-h-[46px] pl-11 pr-11 rounded-2xl bg-[#0d1926]/82 backdrop-blur-xl border border-white/18 text-sm text-[#f4f5f0] placeholder:text-[#c7d6e4]/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] focus:outline-none focus:ring-2 focus:ring-[var(--md-primary)]/80 focus:border-[var(--md-primary)]/60 transition-shadow"
           />
           {search && (
             <button
               type="button"
               aria-label={t('explore.clearSearchAria')}
               onClick={() => setSearch('')}
-              className="absolute right-2 top-1/2 -translate-y-1/2 min-w-[34px] min-h-[34px] rounded-full flex items-center justify-center text-[#d5dad0] hover:bg-white/10 cursor-pointer"
+              className="tap-snappy absolute right-2 top-1/2 -translate-y-1/2 min-w-[34px] min-h-[34px] rounded-full flex items-center justify-center text-[#d5dad0] hover:bg-white/10 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -199,10 +292,10 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
           type="button"
           onClick={() => setShowIdentifier((v) => !v)}
           aria-expanded={showIdentifier}
-          className={`min-h-[46px] px-3 sm:px-4 py-2 rounded-2xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 sm:gap-2 transition-colors cursor-pointer ${
+          className={`tap-snappy min-h-[46px] px-3 sm:px-4 py-2 rounded-2xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 sm:gap-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_4px_14px_rgba(0,0,0,0.18)] cursor-pointer ${
             showIdentifier
               ? 'bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] ring-1 ring-[var(--md-primary)]'
-              : 'bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]'
+              : 'bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)]/85 text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]'
           }`}
         >
           <Eye className="w-4 h-4 text-[var(--md-primary)] shrink-0" />
@@ -212,7 +305,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         <button
           type="button"
           onClick={onOpenGlossary}
-          className="min-h-[46px] px-3 sm:px-4 py-2 rounded-2xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] hover:bg-[var(--md-surface-container-high)] text-xs font-semibold text-[var(--md-on-surface)] inline-flex items-center justify-center gap-1.5 sm:gap-2 transition-colors cursor-pointer"
+          className="tap-snappy min-h-[46px] px-3 sm:px-4 py-2 rounded-2xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)]/85 hover:bg-[var(--md-surface-container-high)] text-xs font-semibold text-[var(--md-on-surface)] inline-flex items-center justify-center gap-1.5 sm:gap-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_4px_14px_rgba(0,0,0,0.18)] cursor-pointer"
         >
           <BookOpen className="w-4 h-4 text-[var(--md-primary)] shrink-0" />
           <span className="truncate">{t('explore.glossaryBtn')}</span>
@@ -228,13 +321,13 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
 
       {/* Country Tabs + Separated Portugal & Brasil Force Groups */}
       <section aria-label={t('explore.selectCountryAria')} className="flex flex-col gap-4">
-        <div className="flex items-center gap-1 p-1 rounded-2xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] w-full overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-1 p-1 rounded-2xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)]/85 w-full overflow-x-auto no-scrollbar">
           <button
             type="button"
             onClick={() => handleSelectCountry('all')}
-            className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+            className={`tap-snappy min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer ${
               countryView === 'all'
-                ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)]'
+                ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-[0_3px_12px_rgba(245,208,78,0.22)]'
                 : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
             }`}
           >
@@ -249,7 +342,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                 key={code}
                 type="button"
                 onClick={() => handleSelectCountry(code)}
-                className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors border ${
+                className={`tap-snappy min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer border ${
                   active
                     ? meta.tabActiveClass
                     : 'border-transparent text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
@@ -291,7 +384,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                           onSelectForce(force.id);
                           if (search.trim()) setSearch('');
                         }}
-                        className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer border ${
+                        className={`tap-snappy min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer border ${
                           active ? meta.forceActiveClass : meta.forceIdleClass
                         }`}
                       >
@@ -333,7 +426,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
           </div>
 
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar max-w-full shrink-0 pb-0.5">
-            <div className="inline-flex items-center p-1 rounded-2xl bg-[var(--md-surface-container)] shrink-0">
+            <div className="inline-flex items-center p-1 rounded-2xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)]/60 shrink-0">
               {(
                 [
                   { id: 'all', label: t('common.all') },
@@ -348,9 +441,9 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                     key={tab.id}
                     type="button"
                     onClick={() => setCategory(tab.id)}
-                    className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`tap-snappy min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
                       active
-                        ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)]'
+                        ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-[0_3px_12px_rgba(245,208,78,0.22)]'
                         : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
                     }`}
                   >
@@ -364,10 +457,10 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
               type="button"
               onClick={() => setOnlyFavorites((v) => !v)}
               aria-pressed={onlyFavorites}
-              className={`min-h-[44px] px-3.5 py-2 rounded-2xl text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`tap-snappy min-h-[44px] px-3.5 py-2 rounded-2xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer border ${
                 onlyFavorites
-                  ? 'bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]'
-                  : 'bg-[var(--md-surface-container)] text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
+                  ? 'bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] border-[var(--md-primary)]/60'
+                  : 'bg-[var(--md-surface-container)] border-[var(--md-outline-variant)]/60 text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
               }`}
             >
               <Bookmark className={`w-3.5 h-3.5 ${onlyFavorites ? 'fill-current' : ''}`} />
@@ -395,74 +488,20 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
-          {filteredRanks.map((rank) => {
-            const force = FORCE_MAP[rank.forceId];
-            const cMeta = COUNTRY_META[force.country];
-            const isFav = favorites.includes(rank.id);
-            return (
-              <div
-                key={rank.id}
-                className={`group rounded-3xl p-4 flex items-center gap-4 transition-colors border ${cMeta.cardClass} ${cMeta.cardHoverClass}`}
-              >
-                <button
-                  type="button"
-                  onClick={() => onOpenRank(rank)}
-                  className="flex items-center gap-4 min-w-0 flex-1 text-left cursor-pointer"
-                >
-                  <div className="rounded-2xl bg-[var(--md-surface-container-low)] p-2 shrink-0">
-                    <RankInsignia spec={rank.insignia} size="md" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[11px] text-[var(--md-on-surface-variant)] flex items-center gap-1.5 min-w-0">
-                      <span
-                        className={`text-[9.5px] font-bold px-1.5 py-0.5 rounded shrink-0 ${cMeta.badgeClass}`}
-                      >
-                        {cMeta.flag} {cMeta.code}
-                      </span>
-                      <span className="truncate">
-                        {search.trim() ? `${force.shortName} · ` : ''}
-                        {localizeSubCategory(rank.subCategory, lang)}
-                        {rank.natoCode ? (
-                          <>
-                            {' '}· <span className="font-mono tabular-nums">{rank.natoCode}</span>
-                          </>
-                        ) : null}
-                      </span>
-                    </div>
-                    <div className="text-[15px] font-semibold text-[var(--md-on-surface)] leading-snug mt-0.5 truncate">
-                      {rank.shortName || rank.name}
-                    </div>
-                    <div className="text-xs text-[var(--md-on-surface-variant)] mt-1 line-clamp-2 leading-relaxed">
-                      {rank.roleSummary}
-                    </div>
-                  </div>
-                </button>
-
-                <div className="flex flex-col items-center gap-0.5 shrink-0">
-                  <button
-                    type="button"
-                    aria-label={isFav ? t('common.removeFav') : t('common.addFav')}
-                    onClick={() => onToggleFavorite(rank.id)}
-                    className={`min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center transition-colors cursor-pointer ${
-                      isFav
-                        ? 'text-[var(--md-primary)]'
-                        : 'text-[var(--md-on-surface-variant)] hover:bg-[var(--md-surface-container)]'
-                    }`}
-                  >
-                    <Bookmark className={`w-4 h-4 ${isFav ? 'fill-current' : ''}`} />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={t('explore.viewDetailsAria', { name: rank.name })}
-                    onClick={() => onOpenRank(rank)}
-                    className="min-w-[44px] min-h-[36px] rounded-full flex items-center justify-center text-[var(--md-on-surface-variant)] hover:text-[var(--md-primary)] cursor-pointer"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            );
-          })}
+          {filteredRanks.map((rank) => (
+            <ExploreRankCard
+              key={rank.id}
+              rank={rank}
+              isFav={favoritesSet.has(rank.id)}
+              showForcePrefix={search.trim().length > 0}
+              lang={lang}
+              addFavLabel={t('common.addFav')}
+              removeFavLabel={t('common.removeFav')}
+              viewDetailsLabel={t('explore.viewDetailsAria', { name: rank.name })}
+              onOpenRank={onOpenRank}
+              onToggleFavorite={onToggleFavorite}
+            />
+          ))}
         </div>
       )}
     </div>

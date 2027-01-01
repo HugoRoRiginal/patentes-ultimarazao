@@ -18,7 +18,7 @@ function StarShape({ cx, cy, r, fill }: { cx: number; cy: number; r: number; fil
   return <polygon points={points.join(' ')} fill={fill} />;
 }
 
-export const RankInsignia: React.FC<RankInsigniaProps> = ({
+export const RankInsignia: React.FC<RankInsigniaProps> = React.memo(({
   spec,
   size = 'md',
   className = '',
@@ -262,4 +262,4 @@ export const RankInsignia: React.FC<RankInsigniaProps> = ({
       })()}
     </svg>
   );
-};
+});

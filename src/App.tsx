@@ -27,6 +27,17 @@ import newyearFireworksBg from './assets/images/newyear_fireworks_art_1798582701
 import { ExploreView } from './components/ExploreView';
 import type { ToolSectionId } from './components/ToolsView';
 
+const loadCompareView = () => import('./components/CompareView');
+const loadQuizView = () => import('./components/QuizView');
+const loadToolsView = () => import('./components/ToolsView');
+const loadProfileView = () => import('./components/ProfileView');
+const loadCommunityView = () => import('./components/CommunityView');
+const loadInstallTutorialView = () => import('./components/InstallTutorialView');
+const loadAboutView = () => import('./components/AboutView');
+const loadPollsView = () => import('./components/PollsView');
+const loadRankDetailSheet = () => import('./components/RankDetailSheet');
+const loadGlossarySheet = () => import('./components/GlossarySheet');
+
 const NewYearFireworksCanvas = lazy(() =>
   import('./components/NewYearFireworksCanvas').then((m) => ({
     default: m.NewYearFireworksCanvas,
@@ -38,39 +49,39 @@ const NewYearCountdownBanner = lazy(() =>
   }))
 );
 const CompareView = lazy(() =>
-  import('./components/CompareView').then((m) => ({ default: m.CompareView }))
+  loadCompareView().then((m) => ({ default: m.CompareView }))
 );
 const QuizView = lazy(() =>
-  import('./components/QuizView').then((m) => ({ default: m.QuizView }))
+  loadQuizView().then((m) => ({ default: m.QuizView }))
 );
 const ToolsView = lazy(() =>
-  import('./components/ToolsView').then((m) => ({ default: m.ToolsView }))
+  loadToolsView().then((m) => ({ default: m.ToolsView }))
 );
 const ProfileView = lazy(() =>
-  import('./components/ProfileView').then((m) => ({ default: m.ProfileView }))
+  loadProfileView().then((m) => ({ default: m.ProfileView }))
 );
 const CommunityView = lazy(() =>
-  import('./components/CommunityView').then((m) => ({ default: m.CommunityView }))
+  loadCommunityView().then((m) => ({ default: m.CommunityView }))
 );
 const InstallTutorialView = lazy(() =>
-  import('./components/InstallTutorialView').then((m) => ({
+  loadInstallTutorialView().then((m) => ({
     default: m.InstallTutorialView,
   }))
 );
 const AboutView = lazy(() =>
-  import('./components/AboutView').then((m) => ({ default: m.AboutView }))
+  loadAboutView().then((m) => ({ default: m.AboutView }))
 );
 const PollsView = lazy(() =>
-  import('./components/PollsView').then((m) => ({ default: m.PollsView }))
+  loadPollsView().then((m) => ({ default: m.PollsView }))
 );
 const AdminView = lazy(() =>
   import('./components/AdminView').then((m) => ({ default: m.AdminView }))
 );
 const RankDetailSheet = lazy(() =>
-  import('./components/RankDetailSheet').then((m) => ({ default: m.RankDetailSheet }))
+  loadRankDetailSheet().then((m) => ({ default: m.RankDetailSheet }))
 );
 const GlossarySheet = lazy(() =>
-  import('./components/GlossarySheet').then((m) => ({ default: m.GlossarySheet }))
+  loadGlossarySheet().then((m) => ({ default: m.GlossarySheet }))
 );
 
 const ViewFallback: React.FC = () => (
@@ -310,9 +321,31 @@ export default function App() {
 
   useEffect(() => subscribePollAuth(setAdminUser), []);
 
+  // Eager background preload of all lazy tabs & sheets for instant 0ms switching
+  useEffect(() => {
+    const t1 = window.setTimeout(() => {
+      void loadCompareView();
+      void loadQuizView();
+      void loadToolsView();
+      void loadRankDetailSheet();
+    }, 120);
+    const t2 = window.setTimeout(() => {
+      void loadPollsView();
+      void loadCommunityView();
+      void loadAboutView();
+      void loadProfileView();
+      void loadInstallTutorialView();
+      void loadGlossarySheet();
+    }, 340);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, []);
+
   const handleSelectTab = useCallback((tab: AppTab) => {
     setActiveTab(tab);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
       url.searchParams.set('tab', tab);
@@ -498,6 +531,7 @@ export default function App() {
       {/* Global atmospheric backdrop */}
       <div
         aria-hidden="true"
+        data-app-backdrop-wrap=""
         className="fixed inset-0 -z-10 pointer-events-none overflow-hidden"
       >
         {themeMode === 'skull' ? (
@@ -575,7 +609,7 @@ export default function App() {
       {/* Sticky Header + Tactical Pill Wrapper (prevents safe-area clipping on iOS/Android) */}
       <div className="sticky top-0 z-30">
         {/* Desktop Top Header (3 balanced zones) */}
-        <header className="hidden lg:block border-b border-[var(--md-outline-variant)] bg-[var(--md-surface)] backdrop-blur-lg shadow-[0_6px_24px_rgba(0,0,0,0.34)]">
+        <header className="hidden lg:block border-b border-[var(--md-outline-variant)]/85 bg-[var(--md-surface)] backdrop-blur-xl shadow-[0_8px_30px_rgba(0,0,0,0.34)]">
           <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
           <button
             type="button"
@@ -714,7 +748,7 @@ export default function App() {
           <div className="mb-5 flex justify-center sm:justify-start">
             <div
               role="tablist"
-              className="inline-flex p-1 rounded-2xl bg-[var(--md-surface)] backdrop-blur-md border border-[var(--md-outline-variant)] shadow-[0_6px_18px_rgba(0,0,0,0.28)] gap-1"
+              className="inline-flex p-1 rounded-2xl bg-[var(--md-surface)] backdrop-blur-xl border border-[var(--md-outline-variant)]/85 shadow-[0_8px_24px_rgba(0,0,0,0.28)] gap-1"
             >
               {(
                 [
@@ -728,9 +762,9 @@ export default function App() {
                   role="tab"
                   aria-selected={activeTab === sub.id}
                   onClick={() => handleSelectTab(sub.id)}
-                  className={`min-h-[36px] px-4 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+                  className={`tap-snappy min-h-[36px] px-4 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer ${
                     activeTab === sub.id
-                      ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-sm ring-1 ring-[#fff3c4]/50'
+                      ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-[0_4px_14px_rgba(245,208,78,0.28)] ring-1 ring-[#fff3c4]/55'
                       : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]/70'
                   }`}
                 >
@@ -745,7 +779,7 @@ export default function App() {
           <div className="mb-5 flex justify-center sm:justify-start">
             <div
               role="tablist"
-              className="inline-flex p-1 rounded-2xl bg-[var(--md-surface)] backdrop-blur-md border border-[var(--md-outline-variant)] shadow-[0_6px_18px_rgba(0,0,0,0.28)] gap-1"
+              className="inline-flex p-1 rounded-2xl bg-[var(--md-surface)] backdrop-blur-xl border border-[var(--md-outline-variant)]/85 shadow-[0_8px_24px_rgba(0,0,0,0.28)] gap-1"
             >
               {(
                 [
@@ -766,9 +800,9 @@ export default function App() {
                   role="tab"
                   aria-selected={activeTab === sub.id}
                   onClick={() => handleSelectTab(sub.id)}
-                  className={`min-h-[36px] px-4 rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+                  className={`tap-snappy min-h-[36px] px-4 rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 cursor-pointer ${
                     activeTab === sub.id
-                      ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-sm ring-1 ring-[#fff3c4]/50'
+                      ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-[0_4px_14px_rgba(245,208,78,0.28)] ring-1 ring-[#fff3c4]/55'
                       : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]/70'
                   }`}
                 >
@@ -789,7 +823,7 @@ export default function App() {
           <div className="mb-5 flex justify-center sm:justify-start">
             <div
               role="tablist"
-              className="inline-flex max-w-full overflow-x-auto no-scrollbar p-1 rounded-2xl bg-[var(--md-surface)] backdrop-blur-md border border-[var(--md-outline-variant)] shadow-[0_6px_18px_rgba(0,0,0,0.28)] gap-1"
+              className="inline-flex max-w-full overflow-x-auto no-scrollbar p-1 rounded-2xl bg-[var(--md-surface)] backdrop-blur-xl border border-[var(--md-outline-variant)]/85 shadow-[0_8px_24px_rgba(0,0,0,0.28)] gap-1"
             >
               {(
                 [
@@ -810,9 +844,9 @@ export default function App() {
                   role="tab"
                   aria-selected={activeTab === sub.id}
                   onClick={() => handleSelectTab(sub.id)}
-                  className={`min-h-[36px] px-3.5 sm:px-4 rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+                  className={`tap-snappy min-h-[36px] px-3.5 sm:px-4 rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 cursor-pointer ${
                     activeTab === sub.id
-                      ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-sm ring-1 ring-[#fff3c4]/50'
+                      ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-[0_4px_14px_rgba(245,208,78,0.28)] ring-1 ring-[#fff3c4]/55'
                       : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]/70'
                   }`}
                 >
@@ -832,6 +866,7 @@ export default function App() {
           </div>
         )}
 
+        <div key={activeTab} className="view-enter">
         {activeTab === 'explore' && (
           <ExploreView
             selectedForce={selectedForce}
@@ -910,15 +945,16 @@ export default function App() {
             />
           )}
         </Suspense>
+        </div>
       </main>
 
-      {/* Mobile Bottom Navigation Bar — 5 primary tabs, zero horizontal scroll */}
+      {/* Mobile Floating Glass Dock — 5 primary tabs, zero horizontal scroll */}
       <nav
         aria-label={t('nav.bottomAria')}
-        className="lg:hidden fixed inset-x-0 bottom-0 z-30 border-t border-[var(--md-outline-variant)] bg-[var(--md-surface)] backdrop-blur-lg shadow-[0_-6px_24px_rgba(0,0,0,0.45)]"
-        style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+        className="lg:hidden fixed inset-x-3 z-30 rounded-[26px] border border-[var(--md-outline-variant)]/90 bg-[var(--md-surface)] backdrop-blur-2xl shadow-[0_14px_34px_rgba(0,0,0,0.52)]"
+        style={{ bottom: 'max(10px, env(safe-area-inset-bottom, 0px))' }}
       >
-        <div className="grid grid-cols-5 min-h-[64px] px-1">
+        <div className="grid grid-cols-5 min-h-[60px] px-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = tabToPrimary(activeTab) === item.id;
@@ -948,16 +984,16 @@ export default function App() {
                 type="button"
                 onClick={() => handleSelectTab(item.id === 'community' ? 'polls' : item.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className="flex flex-col items-center justify-center gap-1 py-1.5 min-h-[64px] min-w-0 active:scale-95 transition-transform cursor-pointer"
+                className="tap-snappy flex flex-col items-center justify-center gap-0.5 py-1.5 min-h-[60px] min-w-0 cursor-pointer"
               >
                 <span
-                  className={`relative w-10 h-7 rounded-full flex items-center justify-center transition-all ${
+                  className={`relative w-11 h-7 rounded-full flex items-center justify-center transition-transform duration-150 ${
                     isActive
-                      ? 'bg-[var(--md-primary-container)] text-[#f5d04e] ring-1 ring-[#f5d04e]/45 shadow-[0_2px_10px_rgba(245,208,78,0.22)]'
+                      ? 'bg-[var(--md-primary-container)] text-[#f5d04e] ring-1 ring-[#f5d04e]/50 shadow-[0_4px_14px_rgba(245,208,78,0.28)] scale-[1.04]'
                       : 'text-[var(--md-on-surface-variant)]'
                   }`}
                 >
-                  <Icon className="w-[21px] h-[21px]" />
+                  <Icon className="w-[20px] h-[20px]" />
                   {item.id === 'community' && hasUpdateReady && (
                     <span
                       aria-label={t('nav.updateReadyAria')}

@@ -185,7 +185,7 @@ export const MiniGamesSection: React.FC<MiniGamesSectionProps> = ({
   };
 
   return (
-    <section className="rounded-3xl bg-[var(--md-surface-container)] border border-[#74b4ed]/35 p-5 sm:p-6 flex flex-col gap-3.5">
+    <section className="rounded-3xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)]/85 p-5 sm:p-6 flex flex-col gap-3.5">
       <div className="flex items-start gap-2.5">
         <div className="w-9 h-9 rounded-xl bg-[#f5d04e]/18 border border-[#f5d04e]/40 text-[#f5d04e] flex items-center justify-center shrink-0">
           <Gamepad2 className="w-4 h-4" />
@@ -209,9 +209,9 @@ export const MiniGamesSection: React.FC<MiniGamesSectionProps> = ({
               key={game.id}
               type="button"
               onClick={() => onSelectGame(game.id)}
-              className="group min-h-[78px] rounded-2xl border border-[var(--md-outline-variant)]/80 bg-[var(--md-surface-container-low)] hover:bg-[var(--md-surface-container-high)] hover:border-[#f5d04e]/55 p-3.5 flex items-start gap-3 text-left transition-all active:scale-[0.99] cursor-pointer"
+              className="tap-snappy group min-h-[78px] rounded-2xl border border-[var(--md-outline-variant)]/80 bg-[var(--md-surface-container-low)] hover:bg-[var(--md-surface-container-high)] hover:border-[var(--md-primary)]/55 hover:-translate-y-0.5 p-3.5 flex items-start gap-3 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] cursor-pointer"
             >
-              <div className="w-9 h-9 rounded-xl bg-[var(--md-primary-container)] text-[#f5d04e] flex items-center justify-center shrink-0 mt-0.5">
+              <div className="w-9 h-9 rounded-xl bg-[var(--md-primary-container)] text-[#f5d04e] flex items-center justify-center shrink-0 mt-0.5 ring-1 ring-white/10">
                 <Icon className="w-4 h-4" />
               </div>
               <div className="min-w-0 flex-1">

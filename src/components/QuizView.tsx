@@ -46,11 +46,14 @@ import { localizeForce, localizeSubCategory } from '../i18n/contentTranslations'
 import { isUserPollAdmin, subscribePollAuth } from '../services/polls';
 import type { TranslationKey } from '../i18n/translations';
 
+const loadTetrisGame = () => import('./games/TetrisTaticoGame');
+const loadPinballGame = () => import('./games/PinballTaticoGame');
+
 const TetrisTaticoGame = React.lazy(() =>
-  import('./games/TetrisTaticoGame').then((m) => ({ default: m.TetrisTaticoGame }))
+  loadTetrisGame().then((m) => ({ default: m.TetrisTaticoGame }))
 );
 const PinballTaticoGame = React.lazy(() =>
-  import('./games/PinballTaticoGame').then((m) => ({ default: m.PinballTaticoGame }))
+  loadPinballGame().then((m) => ({ default: m.PinballTaticoGame }))
 );
 
 interface QuizViewProps {
@@ -337,6 +340,14 @@ export const QuizView: React.FC<QuizViewProps> = ({
   const [isFounderAdmin, setIsFounderAdmin] = useState(false);
 
   useEffect(() => subscribePollAuth((user) => setIsFounderAdmin(isUserPollAdmin(user))), []);
+
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      void loadTetrisGame();
+      void loadPinballGame();
+    }, 150);
+    return () => window.clearTimeout(id);
+  }, []);
 
   const resultRecordedRef = useRef(false);
   const autoAdvanceTimerRef = useRef<number | null>(null);
