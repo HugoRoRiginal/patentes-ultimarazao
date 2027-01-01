@@ -124,7 +124,7 @@ export const UnofficialNoticeModal: React.FC<UnofficialNoticeModalProps> = ({
           type="button"
           onClick={handleClose}
           aria-label={m.closeAria}
-          className="absolute top-3.5 right-3.5 p-1.5 rounded-xl text-[#c3d4e4] hover:text-white hover:bg-[#335f88] cursor-pointer"
+          className="absolute top-3.5 right-3.5 p-1.5 rounded-xl text-[var(--md-on-surface-variant)] hover:text-white hover:bg-[var(--md-surface-container-high)] cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
@@ -147,7 +147,7 @@ export const UnofficialNoticeModal: React.FC<UnofficialNoticeModalProps> = ({
         </div>
 
         {/* Highlight box announcing the Community Pack and where to find it */}
-        <div className="rounded-2xl bg-[#1d3954] border border-[#f2cc4d]/45 p-3.5 flex items-start gap-3">
+        <div className="rounded-2xl bg-[var(--md-surface-container-low)] border border-[#f2cc4d]/45 p-3.5 flex items-start gap-3">
           <span className="w-8 h-8 rounded-xl bg-[#f2cc4d]/15 border border-[#f2cc4d]/40 text-[#f2cc4d] flex items-center justify-center shrink-0 mt-0.5">
             <Gift className="w-4 h-4" />
           </span>
@@ -170,7 +170,7 @@ export const UnofficialNoticeModal: React.FC<UnofficialNoticeModalProps> = ({
         </div>
 
         {/* Step counter activation tip */}
-        <div className="rounded-2xl bg-[#1d3954] border border-[#74b4ed]/35 p-3.5 flex items-start gap-3">
+        <div className="rounded-2xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)]/50 p-3.5 flex items-start gap-3">
           <span className="w-8 h-8 rounded-xl bg-[#74b4ed]/15 border border-[#74b4ed]/40 text-[#8cbeeb] flex items-center justify-center shrink-0 mt-0.5">
             <Footprints className="w-4 h-4" />
           </span>

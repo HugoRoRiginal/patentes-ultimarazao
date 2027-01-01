@@ -1,6 +1,8 @@
 import React from 'react';
 import {
   ArrowUpDown,
+  Blocks,
+  CircleDot,
   Flag,
   Gamepad2,
   Grid3X3,
@@ -25,6 +27,36 @@ const GAMES: Array<{
   desc: Record<AppLanguage, string>;
   bestSuffix: Record<AppLanguage, string>;
 }> = [
+  {
+    id: 'tetris',
+    icon: Blocks,
+    title: {
+      pt: 'Tetris Tático',
+      en: 'Tactical Blocks',
+      es: 'Bloques Tácticos',
+    },
+    desc: {
+      pt: 'Arcade clássico: encaixa peças, faz combos e sobe de nível.',
+      en: 'Classic arcade: stack blocks, chain combos and level up.',
+      es: 'Arcade clásico: encaja piezas, haz combos y sube de nivel.',
+    },
+    bestSuffix: { pt: 'pts', en: 'pts', es: 'pts' },
+  },
+  {
+    id: 'pinball',
+    icon: CircleDot,
+    title: {
+      pt: 'Pinball Tático',
+      en: 'Tactical Pinball',
+      es: 'Pinball Táctico',
+    },
+    desc: {
+      pt: 'Lança a bola, acerta nos bumpers e ativa multiplicadores.',
+      en: 'Launch the ball, hit bumpers and trigger multipliers.',
+      es: 'Lanza la bola, golpea bumpers y activa multiplicadores.',
+    },
+    bestSuffix: { pt: 'pts', en: 'pts', es: 'pts' },
+  },
   {
     id: 'memory',
     icon: Sparkles,
@@ -146,10 +178,10 @@ export const MiniGamesSection: React.FC<MiniGamesSectionProps> = ({
           : 'Minijogos divertidos',
     subtitle:
       lang === 'en'
-        ? 'Quick offline games using your selected country or force filter.'
+        ? 'Quick offline rank games and classic arcades with local high scores.'
         : lang === 'es'
-          ? 'Juegos rápidos offline usando tu filtro de país o fuerza.'
-          : 'Jogos rápidos 100% offline — usam o filtro de país/força escolhido acima.',
+          ? 'Juegos rápidos de rangos y arcades clásicos offline con récords locales.'
+          : 'Jogos rápidos 100% offline — inclui arcades clássicos e jogos de patentes.',
   };
 
   return (

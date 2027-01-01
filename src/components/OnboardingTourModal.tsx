@@ -187,7 +187,7 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
         summary: 'Add PostosPT to your home screen on Android or iPhone.',
         bullets: [
           'Step-by-step illustrated guides for Chrome (Android) and Safari (iPhone).',
-          'Works offline for ranks, compare, quiz, and all 10 offline tools.',
+          'Works offline for ranks, compare, quiz, 7 mini-games, and field tools.',
           'Unlocks bonus GIFs, stickers, and wallpapers in the Community Pack.',
         ],
         actionLabel: 'Open Install Guide',

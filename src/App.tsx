@@ -666,7 +666,7 @@ export default function App() {
             <SkullBrandIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-[#f2cc4d] shrink-0" />
           </div>
           <div className="flex items-center justify-end gap-1 sm:gap-1.5 shrink-0">
-            <ThemeSelector />
+            <ThemeSelector buttonClassName="border-[#ee4f3d]" />
             <LanguageSelector variant="compact" />
             <PWAInstallButton variant="compact" />
           </div>

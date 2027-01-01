@@ -33,6 +33,7 @@ import {
 } from '../services/polls';
 import { useI18n } from '../i18n/I18nContext';
 import { POLL_ADMIN_COPY } from '../i18n/contentTranslations';
+import { localizeBuiltInOptionLabel, localizeBuiltInPollText } from '../data/polls';
 import { CollapsibleCard } from './CollapsibleCard';
 
 interface PollsViewProps {
@@ -388,13 +389,16 @@ export const PollsView: React.FC<PollsViewProps> = ({ onOpenAdmin }) => {
             0
           );
           const pollFeedback = feedback?.pollId === poll.id ? feedback : null;
+          const localizedPoll = poll.isBuiltIn
+            ? localizeBuiltInPollText(poll.id, lang, poll.question, poll.sourceNote)
+            : { question: poll.question, sourceNote: poll.sourceNote };
 
           return (
             <CollapsibleCard
               key={poll.id}
               defaultOpen={pollIdx === 0}
               className="!rounded-3xl !border-[#d4af5a]/30 shadow-md"
-              title={poll.question}
+              title={localizedPoll.question}
               badge={
                 <span
                   className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md border ${
@@ -529,7 +533,9 @@ export const PollsView: React.FC<PollsViewProps> = ({ onOpenAdmin }) => {
 
                           <div className="min-w-0 flex-1">
                             <span className="block text-sm font-semibold text-[var(--md-on-surface)] leading-snug">
-                              {opt.label}
+                              {opt.isBuiltIn
+                                ? localizeBuiltInOptionLabel(poll.id, opt.id, lang, opt.label)
+                                : opt.label}
                             </span>
                             {isChosenByMe && (
                               <span className="text-[11px] font-medium text-[#f2cc4d]">
@@ -649,9 +655,9 @@ export const PollsView: React.FC<PollsViewProps> = ({ onOpenAdmin }) => {
                 </div>
               )}
 
-              {poll.sourceNote && (
+              {localizedPoll.sourceNote && (
                 <p className="text-[11px] text-[var(--md-on-surface-variant)] leading-relaxed pt-1 border-t border-[var(--md-outline-variant)]/40">
-                  {poll.sourceNote}
+                  {localizedPoll.sourceNote}
                 </p>
               )}
             </CollapsibleCard>

@@ -31,7 +31,7 @@ export const MiniWhereAmI: React.FC<MiniWhereAmIProps> = ({ onOpenRadar }) => {
         onClick={() => setOpen(true)}
         aria-label={label}
         title={label}
-        className="pointer-events-auto inline-flex items-center gap-1 px-2 h-[26px] hover:bg-[#335f88]/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#f2cc4d]"
+        className="pointer-events-auto inline-flex items-center gap-1 px-2 h-[26px] hover:bg-[var(--md-surface-container-high)]/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--md-primary)]"
       >
         <MapPin className="w-3.5 h-3.5 text-[#f2cc4d] shrink-0" />
         <span className="hidden sm:inline font-mono text-[10.5px] font-bold text-[#f0f5fa] leading-none">
@@ -50,10 +50,10 @@ export const MiniWhereAmI: React.FC<MiniWhereAmIProps> = ({ onOpenRadar }) => {
             onClick={() => setOpen(false)}
           >
             <div
-              className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-[#26496b] border border-[#74b4ed]/55 shadow-2xl p-4 sm:p-5 flex flex-col gap-3 text-[#f0f5fa]"
+              className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-[var(--md-surface)] backdrop-blur-xl border border-[var(--md-outline-variant)] shadow-2xl p-4 sm:p-5 flex flex-col gap-3 text-[var(--md-on-surface)]"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center justify-between gap-2 border-b border-[#74b4ed]/25 pb-2.5">
+              <div className="flex items-center justify-between gap-2 border-b border-[var(--md-outline-variant)]/50 pb-2.5">
                 <div className="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-[#f2cc4d]">
                   <MapPin className="w-4 h-4 shrink-0" />
                   <span>{label}</span>
@@ -62,7 +62,7 @@ export const MiniWhereAmI: React.FC<MiniWhereAmIProps> = ({ onOpenRadar }) => {
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="Fechar"
-                  className="p-1.5 rounded-xl bg-[#1d3954] hover:bg-[#335f88] text-[#c3d4e4] hover:text-white cursor-pointer"
+                  className="p-1.5 rounded-xl bg-[var(--md-surface-container-low)] hover:bg-[var(--md-surface-container-high)] text-[var(--md-on-surface-variant)] hover:text-white cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>

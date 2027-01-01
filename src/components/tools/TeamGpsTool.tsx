@@ -521,11 +521,31 @@ export const TeamGpsTool: React.FC<TeamGpsToolProps> = ({ initialRoomCode }) => 
     try {
       await signInGpsUser();
     } catch (err) {
-      setErrorMsg(
-        err instanceof Error && err.message.includes('popup-closed')
-          ? 'Início de sessão cancelado.'
-          : 'Não foi possível iniciar sessão com Google. Tenta novamente.'
-      );
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code?: unknown }).code)
+          : err instanceof Error
+            ? err.message
+            : '';
+      if (code.includes('popup-closed') || code.includes('cancelled-popup-request')) {
+        setErrorMsg('Início de sessão cancelado.');
+      } else if (code.includes('popup-blocked')) {
+        setErrorMsg(
+          'O navegador bloqueou a janela do Google. Permite pop-ups ou abre o link no Chrome/Safari e tenta novamente.'
+        );
+      } else if (code.includes('unauthorized-domain')) {
+        setErrorMsg(
+          'Este domínio ainda não está autorizado para login Google no Firebase.'
+        );
+      } else if (code.includes('operation-not-supported')) {
+        setErrorMsg(
+          'Este navegador interno não suporta login Google. Abre a app diretamente no Chrome ou Safari.'
+        );
+      } else if (code.includes('network-request-failed')) {
+        setErrorMsg('Sem ligação à internet. Verifica a rede e tenta novamente.');
+      } else {
+        setErrorMsg('Não foi possível iniciar sessão com Google. Tenta novamente.');
+      }
     } finally {
       setBusy(false);
     }

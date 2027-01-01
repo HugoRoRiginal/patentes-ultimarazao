@@ -73,11 +73,11 @@ export const LEGAL_COPY: Record<
       'Para aplicar o limite de 1 voto por dispositivo e apresentar os resultados agregados na aplicação, é utilizado um marcador técnico no navegador (localStorage / sessionStorage), sem associação a uma conta pessoal.',
     privacyLinksTitle: 'Ligações externas',
     privacyLinksBody:
-      'Os atalhos para plataformas de terceiros (GitHub, Facebook, Messenger, TikTok ou Discord) estão sujeitos às políticas de privacidade e termos de utilização desses serviços.',
+      'Os atalhos para plataformas de terceiros (GitHub, Facebook, Messenger, TikTok, Discord ou JogarAirsoft.pt) estão sujeitos às políticas de privacidade e termos de utilização desses serviços.',
     privacyRightsTitle: 'Direitos do utilizador e contacto',
     privacyRightsBody:
       'Nos termos do Regulamento Geral sobre a Proteção de Dados (RGPD) e da Lei n.º 58/2019, podes pedir esclarecimentos ou exercer eventuais direitos aplicáveis (acesso, retificação ou eliminação) através dos canais da comunidade Última Razão ou do separador Issues do repositório público no GitHub. Assiste-te igualmente o direito de apresentar reclamação junto da Comissão Nacional de Proteção de Dados (CNPD).',
-    privacyUpdated: 'Última atualização: dezembro de 2026.',
+    privacyUpdated: 'Última atualização: janeiro de 2027.',
     statsToggleTitle: 'Estatísticas anónimas',
     statsToggleDesc: 'Registar visitas, instalações e cliques em links neste dispositivo.',
     statsToggleOn: 'Ativadas',
@@ -115,11 +115,11 @@ export const LEGAL_COPY: Record<
       'A technical browser marker (localStorage / sessionStorage) enforces 1 vote per device without linking votes to any personal account.',
     privacyLinksTitle: 'External links',
     privacyLinksBody:
-      'Shortcuts to third-party platforms (GitHub, Facebook, Messenger, TikTok, Discord) are governed by their own privacy policies and terms.',
+      'Shortcuts to third-party platforms (GitHub, Facebook, Messenger, TikTok, Discord, JogarAirsoft.pt) are governed by their own privacy policies and terms.',
     privacyRightsTitle: 'User rights & contact',
     privacyRightsBody:
       'Under the GDPR and Portuguese Law 58/2019, you may request clarification or exercise applicable rights via the Última Razão community channels or the public GitHub repository Issues tab. You also have the right to lodge a complaint with CNPD.',
-    privacyUpdated: 'Last updated: December 2026.',
+    privacyUpdated: 'Last updated: January 2027.',
     statsToggleTitle: 'Anonymous statistics',
     statsToggleDesc: 'Record visits, installs and link clicks on this device.',
     statsToggleOn: 'Enabled',
@@ -157,11 +157,11 @@ export const LEGAL_COPY: Record<
       'Se utiliza un marcador técnico local (localStorage / sessionStorage) para aplicar el límite de 1 voto por dispositivo sin cuenta personal.',
     privacyLinksTitle: 'Enlaces externos',
     privacyLinksBody:
-      'Los enlaces a plataformas de terceros (GitHub, Facebook, Messenger, TikTok o Discord) están sujetos a sus propias políticas.',
+      'Los enlaces a plataformas de terceros (GitHub, Facebook, Messenger, TikTok, Discord o JogarAirsoft.pt) están sujetos a sus propias políticas.',
     privacyRightsTitle: 'Derechos del usuario y contacto',
     privacyRightsBody:
       'De acuerdo con el RGPD y la Ley portuguesa 58/2019, puedes contactar a través de la comunidad Última Razão o de la pestaña Issues en GitHub. También tienes derecho a reclamar ante la CNPD.',
-    privacyUpdated: 'Última actualización: diciembre de 2026.',
+    privacyUpdated: 'Última actualización: enero de 2027.',
     statsToggleTitle: 'Estadísticas anónimas',
     statsToggleDesc: 'Registrar visitas, instalaciones y clics en enlaces en este dispositivo.',
     statsToggleOn: 'Activadas',

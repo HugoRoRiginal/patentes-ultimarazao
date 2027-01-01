@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Award,
@@ -45,6 +45,13 @@ import { useI18n } from '../i18n/I18nContext';
 import { localizeForce, localizeSubCategory } from '../i18n/contentTranslations';
 import { isUserPollAdmin, subscribePollAuth } from '../services/polls';
 import type { TranslationKey } from '../i18n/translations';
+
+const TetrisTaticoGame = React.lazy(() =>
+  import('./games/TetrisTaticoGame').then((m) => ({ default: m.TetrisTaticoGame }))
+);
+const PinballTaticoGame = React.lazy(() =>
+  import('./games/PinballTaticoGame').then((m) => ({ default: m.PinballTaticoGame }))
+);
 
 interface QuizViewProps {
   progress: UserProgress;
@@ -675,6 +682,28 @@ export const QuizView: React.FC<QuizViewProps> = ({
         feedbackPrefs={feedbackPrefs}
         onBack={() => setActiveMiniGame(null)}
       />
+    );
+  }
+
+  if (activeMiniGame === 'tetris') {
+    return (
+      <Suspense fallback={null}>
+        <TetrisTaticoGame
+          feedbackPrefs={feedbackPrefs}
+          onBack={() => setActiveMiniGame(null)}
+        />
+      </Suspense>
+    );
+  }
+
+  if (activeMiniGame === 'pinball') {
+    return (
+      <Suspense fallback={null}>
+        <PinballTaticoGame
+          feedbackPrefs={feedbackPrefs}
+          onBack={() => setActiveMiniGame(null)}
+        />
+      </Suspense>
     );
   }
 

@@ -5,7 +5,9 @@ export type MiniGameId =
   | 'force-guess'
   | 'true-false'
   | 'who-am-i'
-  | 'bingo';
+  | 'bingo'
+  | 'tetris'
+  | 'pinball';
 
 const PREFIX = 'postospt:minigame:';
 

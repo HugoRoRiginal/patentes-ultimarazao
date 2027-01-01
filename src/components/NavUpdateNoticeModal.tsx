@@ -108,7 +108,7 @@ export const NavUpdateNoticeModal: React.FC<NavUpdateNoticeModalProps> = ({
               targetTab: 'tools',
               icon: SkullToolsIcon,
               newLabel: 'Tools',
-              oldParts: 'Where Am I?, Radar GPS + 10 offline tools',
+              oldParts: 'Where Am I?, Radar GPS + 10 more tools',
               accent: '#34d399',
               unchanged: true,
             },
@@ -162,7 +162,7 @@ export const NavUpdateNoticeModal: React.FC<NavUpdateNoticeModalProps> = ({
                 targetTab: 'tools',
                 icon: SkullToolsIcon,
                 newLabel: 'Herramientas',
-                oldParts: '¿Dónde Estoy?, Radar GPS + 10 offline',
+                oldParts: '¿Dónde Estoy?, Radar GPS + 10 más (12 total)',
                 accent: '#34d399',
                 unchanged: true,
               },
@@ -215,7 +215,7 @@ export const NavUpdateNoticeModal: React.FC<NavUpdateNoticeModalProps> = ({
                 targetTab: 'tools',
                 icon: SkullToolsIcon,
                 newLabel: 'Ferramentas',
-                oldParts: 'Onde Estou?, Radar GPS + 10 offline',
+                oldParts: 'Onde Estou?, Radar GPS + 10 (12 no total)',
                 accent: '#34d399',
                 unchanged: true,
               },
@@ -247,18 +247,18 @@ export const NavUpdateNoticeModal: React.FC<NavUpdateNoticeModalProps> = ({
       onClick={handleClose}
     >
       <div
-        className="relative w-full max-w-md rounded-3xl border border-[#74b4ed]/60 bg-[#26496b] text-[#f5f9fe] shadow-2xl overflow-hidden flex flex-col max-h-[90dvh]"
+        className="relative w-full max-w-md rounded-3xl border border-[var(--md-outline-variant)] bg-[var(--md-surface)] backdrop-blur-xl text-[var(--md-on-surface)] shadow-2xl overflow-hidden flex flex-col max-h-[90dvh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top gold accent bar */}
-        <div className="h-1.5 w-full bg-[#f5d04e]" />
+        <div className="h-1.5 w-full bg-[var(--md-primary)]" />
 
         {/* Header */}
         <div className="px-5 pt-4 pb-2 flex items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-2 text-xs font-bold text-[#f5d04e]">
+          <div className="inline-flex items-center gap-2 text-xs font-bold text-[var(--md-primary)]">
             <SkullBrandIcon className="w-4 h-4 shrink-0" />
             <span>PostosPT</span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#1d3954] border border-[#f5d04e]/40 text-[10.5px] font-bold text-[#f5d04e]">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--md-surface-container-low)] border border-[var(--md-primary)]/40 text-[10.5px] font-bold text-[var(--md-primary)]">
               <Layers className="w-3 h-3" />
               {copy.badge}
             </span>
@@ -267,7 +267,7 @@ export const NavUpdateNoticeModal: React.FC<NavUpdateNoticeModalProps> = ({
             type="button"
             onClick={handleClose}
             aria-label={copy.closeAria}
-            className="p-1.5 rounded-xl bg-[#1d3954] hover:bg-[#335f88] text-[#d2e3f3] hover:text-white cursor-pointer"
+            className="p-1.5 rounded-xl bg-[var(--md-surface-container-low)] hover:bg-[var(--md-surface-container-high)] text-[var(--md-on-surface-variant)] hover:text-white cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -300,10 +300,10 @@ export const NavUpdateNoticeModal: React.FC<NavUpdateNoticeModalProps> = ({
                     onNavigate(row.targetTab);
                     onClose();
                   }}
-                  className="w-full text-left rounded-2xl bg-[#1d3954]/90 hover:bg-[#335f88] border border-[#74b4ed]/30 px-3 py-2.5 flex items-center gap-3 transition-colors cursor-pointer group"
+                  className="w-full text-left rounded-2xl bg-[var(--md-surface-container-low)] hover:bg-[var(--md-surface-container-high)] border border-[var(--md-outline-variant)]/60 px-3 py-2.5 flex items-center gap-3 transition-colors cursor-pointer group"
                 >
                   <span
-                    className="w-9 h-9 rounded-xl bg-[#26496b] border flex items-center justify-center shrink-0"
+                    className="w-9 h-9 rounded-xl bg-[var(--md-surface)] border flex items-center justify-center shrink-0"
                     style={{ borderColor: `${row.accent}66`, color: row.accent }}
                   >
                     <Icon className="w-4 h-4" />
@@ -331,29 +331,29 @@ export const NavUpdateNoticeModal: React.FC<NavUpdateNoticeModalProps> = ({
           </div>
 
           {/* Visual example of sub-tab switcher */}
-          <div className="rounded-2xl bg-[#1d3954]/70 border border-[#74b4ed]/25 p-3 flex flex-col gap-2">
-            <div className="text-[11px] font-bold text-[#f5d04e] uppercase tracking-wider">
+          <div className="rounded-2xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)]/50 p-3 flex flex-col gap-2">
+            <div className="text-[11px] font-bold text-[var(--md-primary)] uppercase tracking-wider">
               {copy.tipLabel}
             </div>
-            <p className="text-[11.5px] text-[#e4eef7] leading-snug">{copy.tipText}</p>
-            <div className="inline-flex self-start p-1 rounded-xl bg-[#26496b] border border-[#74b4ed]/35 gap-1">
-              <span className="px-3 py-1 rounded-lg bg-[#74b4ed] text-[#0c1c2b] text-[11px] font-bold">
+            <p className="text-[11.5px] text-[var(--md-on-surface)]/90 leading-snug">{copy.tipText}</p>
+            <div className="inline-flex self-start p-1 rounded-xl bg-[var(--md-surface)] border border-[var(--md-outline-variant)]/60 gap-1">
+              <span className="px-3 py-1 rounded-lg bg-[var(--md-primary)] text-[var(--md-on-primary)] text-[11px] font-bold">
                 {copy.demoA}
               </span>
-              <span className="px-3 py-1 rounded-lg text-[#d2e3f3] text-[11px] font-bold">
+              <span className="px-3 py-1 rounded-lg text-[var(--md-on-surface-variant)] text-[11px] font-bold">
                 {copy.demoB}
               </span>
             </div>
-            <p className="text-[10.5px] text-[#b9d2ea]">{copy.tapHint}</p>
+            <p className="text-[10.5px] text-[var(--md-on-surface-variant)]">{copy.tapHint}</p>
           </div>
         </div>
 
         {/* Footer */}
-        <div className="px-5 pb-4 pt-2.5 border-t border-[#74b4ed]/25">
+        <div className="px-5 pb-4 pt-2.5 border-t border-[var(--md-outline-variant)]/40">
           <button
             type="button"
             onClick={handleClose}
-            className="w-full min-h-[44px] px-4 rounded-xl bg-[#f5d04e] hover:brightness-105 text-[#13263a] text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            className="w-full min-h-[44px] px-4 rounded-xl bg-[var(--md-primary)] hover:brightness-105 text-[var(--md-on-primary)] text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
           >
             {copy.cta}
             <ChevronRight className="w-4 h-4" />

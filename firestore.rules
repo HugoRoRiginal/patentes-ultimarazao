@@ -94,11 +94,13 @@ service cloud.firestore {
     }
 
     function isBuiltInPoll(pollId) {
-      return pollId in ['conteudos-pausa', 'proximos-gifs'];
+      return pollId in ['prioridades-2027', 'conteudos-pausa', 'proximos-gifs'];
     }
 
     function isBuiltInOption(pollId, optionId) {
-      return (pollId == 'conteudos-pausa'
+      return (pollId == 'prioridades-2027'
+          && optionId in ['mais-paises', 'mais-jogos', 'mais-radar', 'mais-ferramentas'])
+        || (pollId == 'conteudos-pausa'
           && optionId in ['psp-eir', 'goe-arquivo', 'historia-equipamento'])
         || (pollId == 'proximos-gifs'
           && optionId in ['alvorada', 'paisana', 'silencio', 'aguardar']);

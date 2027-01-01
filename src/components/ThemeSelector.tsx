@@ -8,7 +8,11 @@ import {
   type AppThemeMode,
 } from '../utils/theme';
 
-export const ThemeSelector: React.FC = () => {
+interface ThemeSelectorProps {
+  buttonClassName?: string;
+}
+
+export const ThemeSelector: React.FC<ThemeSelectorProps> = ({ buttonClassName }) => {
   const { lang } = useI18n();
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<AppThemeMode>(loadThemeMode);
@@ -98,7 +102,9 @@ export const ThemeSelector: React.FC = () => {
         title={ariaLabel}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[var(--md-surface-container-high)] text-[var(--md-on-surface)] hover:bg-[var(--md-primary-container)] hover:text-[var(--md-on-primary-container)] border border-[var(--md-outline-variant)]/70 transition-colors cursor-pointer"
+        className={`inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[var(--md-surface-container-high)] text-[var(--md-on-surface)] hover:bg-[var(--md-primary-container)] hover:text-[var(--md-on-primary-container)] border ${
+          buttonClassName || 'border-[var(--md-outline-variant)]/70'
+        } transition-colors cursor-pointer`}
       >
         <Paintbrush className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--md-primary)] shrink-0" />
       </button>
