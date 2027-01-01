@@ -374,6 +374,41 @@
         }
       },
       "required": ["uid", "callsign", "roleLabel", "status", "sharing", "lat", "lng", "accuracyM", "headingDeg", "speedMs", "note", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Public real-time community chat message authored by a verified Google user. Contains no email or photo PII.",
+      "type": "object",
+      "properties": {
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Auth UID of the message author."
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24,
+          "description": "Short display nickname/callsign chosen by the author."
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "Message text content."
+        },
+        "isAdmin": {
+          "type": "boolean",
+          "description": "True only when authored by the verified app administrator."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the message was posted."
+        }
+      },
+      "required": ["authorUid", "authorName", "text", "isAdmin", "createdAt"]
     }
   },
   "firestore": {
@@ -448,6 +483,12 @@
         "$ref": "#/entities/GpsMember"
       },
       "description": "Live member GPS positions scoped strictly to room members, room owner, and verified admin; each member may only write their own doc."
+    },
+    "/chatMessages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/ChatMessage"
+      },
+      "description": "Publicly readable (bounded list) real-time community chat messages. Creating requires verified Google Auth with immutable text and server-verified admin badge; deleting allowed only by message author or verified admin."
     }
   }
 }

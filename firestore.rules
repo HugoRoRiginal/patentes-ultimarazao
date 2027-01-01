@@ -293,6 +293,22 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidChatMessage(data) {
+      return data.keys().hasAll(['authorUid', 'authorName', 'text', 'isAdmin', 'createdAt'])
+        && data.keys().hasOnly(['authorUid', 'authorName', 'text', 'isAdmin', 'createdAt'])
+        && data.authorUid is string
+        && data.authorUid.size() >= 1
+        && data.authorUid.size() <= 128
+        && data.authorName is string
+        && data.authorName.size() >= 2
+        && data.authorName.size() <= 24
+        && data.text is string
+        && data.text.size() >= 1
+        && data.text.size() <= 400
+        && data.isAdmin is bool
+        && data.createdAt is timestamp;
+    }
+
     // --- Public Aggregate Counter (/stats/app) ---
     match /stats/{statId} {
       allow get: if isValidId(statId) && statId == 'app';
@@ -626,6 +642,25 @@ service cloud.firestore {
           && isValidId(memberUid)
           && (memberUid == request.auth.uid || isRoomOwner(roomId) || isAdmin());
       }
+    }
+
+    // --- Public Community Chat (/chatMessages/{messageId}) ---
+    match /chatMessages/{messageId} {
+      allow get: if isValidId(messageId);
+      allow list: if request.query.limit <= 100;
+
+      allow create: if isVerifiedUser()
+        && isValidId(messageId)
+        && isValidChatMessage(incoming())
+        && incoming().authorUid == request.auth.uid
+        && incoming().isAdmin == isAdmin()
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isVerifiedUser()
+        && isValidId(messageId)
+        && (existing().authorUid == request.auth.uid || isAdmin());
     }
   }
 }

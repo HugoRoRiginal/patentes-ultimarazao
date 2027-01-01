@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { ShieldCheck } from 'lucide-react';
 import {
@@ -35,6 +35,7 @@ const loadCommunityView = () => import('./components/CommunityView');
 const loadInstallTutorialView = () => import('./components/InstallTutorialView');
 const loadAboutView = () => import('./components/AboutView');
 const loadPollsView = () => import('./components/PollsView');
+const loadCommunityChatView = () => import('./components/CommunityChatView');
 const loadRankDetailSheet = () => import('./components/RankDetailSheet');
 const loadGlossarySheet = () => import('./components/GlossarySheet');
 
@@ -73,6 +74,9 @@ const AboutView = lazy(() =>
 );
 const PollsView = lazy(() =>
   loadPollsView().then((m) => ({ default: m.PollsView }))
+);
+const CommunityChatView = lazy(() =>
+  loadCommunityChatView().then((m) => ({ default: m.CommunityChatView }))
 );
 const AdminView = lazy(() =>
   import('./components/AdminView').then((m) => ({ default: m.AdminView }))
@@ -117,9 +121,11 @@ import { MiniWhereAmI } from './components/MiniWhereAmI';
 import { useI18n } from './i18n/I18nContext';
 import type { TranslationKey } from './i18n/translations';
 import { getYesterdayDateKey } from './utils/dailyChallenge';
+import { TabSkullPulse, type SkullPulseOrigin } from './components/TabSkullPulse';
 import {
   loadFeedbackPrefs,
   saveFeedbackPrefs,
+  triggerGestureTick,
   type FeedbackPrefs,
 } from './utils/feedback';
 import { initInstallTracking, isRunningInstalled } from './services/installTracker';
@@ -171,7 +177,7 @@ const NAV_ITEMS: Array<{
 function tabToPrimary(tab: AppTab): PrimaryTab {
   if (tab === 'compare') return 'explore';
   if (tab === 'tools') return 'tools';
-  if (tab === 'polls' || tab === 'community') return 'community';
+  if (tab === 'polls' || tab === 'chat' || tab === 'community') return 'community';
   if (tab === 'profile' || tab === 'tutorial' || tab === 'about' || tab === 'admin') {
     return 'about';
   }
@@ -187,6 +193,7 @@ function getInitialTab(): AppTab {
     param === 'quiz' ||
     param === 'tools' ||
     param === 'polls' ||
+    param === 'chat' ||
     param === 'profile' ||
     param === 'community' ||
     param === 'tutorial' ||
@@ -331,6 +338,7 @@ export default function App() {
     }, 120);
     const t2 = window.setTimeout(() => {
       void loadPollsView();
+      void loadCommunityChatView();
       void loadCommunityView();
       void loadAboutView();
       void loadProfileView();
@@ -343,7 +351,25 @@ export default function App() {
     };
   }, []);
 
-  const handleSelectTab = useCallback((tab: AppTab) => {
+  const [tabPulse, setTabPulse] = useState<{ key: number; origin: SkullPulseOrigin | null }>({
+    key: 0,
+    origin: null,
+  });
+  const activeTabRef = useRef(activeTab);
+  const hapticsRef = useRef(feedbackPrefs.hapticsEnabled);
+  useEffect(() => {
+    activeTabRef.current = activeTab;
+  }, [activeTab]);
+  useEffect(() => {
+    hapticsRef.current = feedbackPrefs.hapticsEnabled;
+  }, [feedbackPrefs.hapticsEnabled]);
+
+  const handleSelectTab = useCallback((tab: AppTab, origin?: SkullPulseOrigin | null) => {
+    if (activeTabRef.current !== tab) {
+      setTabPulse((prev) => ({ key: prev.key + 1, origin: origin ?? null }));
+      triggerGestureTick(hapticsRef.current);
+    }
+    activeTabRef.current = tab;
     setActiveTab(tab);
     window.scrollTo({ top: 0, behavior: 'auto' });
     if (typeof window !== 'undefined') {
@@ -353,11 +379,19 @@ export default function App() {
     }
   }, []);
 
+  const getClickOrigin = useCallback((e: React.MouseEvent<HTMLElement>): SkullPulseOrigin => {
+    if (e.clientX > 0 || e.clientY > 0) {
+      return { x: e.clientX, y: e.clientY };
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  }, []);
+
   useEffect(() => {
     if (!isAdmin && activeTab === 'admin') {
-      handleSelectTab('about');
+      setActiveTab('about');
     }
-  }, [isAdmin, activeTab, handleSelectTab]);
+  }, [isAdmin, activeTab]);
 
   const handleToggleFavorite = useCallback((rankId: string) => {
     setProgress((prev) => {
@@ -522,9 +556,11 @@ export default function App() {
                 : lang === 'es'
                   ? 'Encuestas'
                   : 'Sondagens'
-              : activeTab === 'admin'
-                ? 'Admin'
-                : t(currentNavItem.titleKey);
+              : activeTab === 'chat'
+                ? 'Chat'
+                : activeTab === 'admin'
+                  ? 'Admin'
+                  : t(currentNavItem.titleKey);
 
   return (
     <div className="relative isolate min-h-dvh flex flex-col bg-transparent text-[var(--md-on-surface)]">
@@ -613,7 +649,7 @@ export default function App() {
           <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
           <button
             type="button"
-            onClick={() => handleSelectTab('explore')}
+            onClick={(e) => handleSelectTab('explore', getClickOrigin(e))}
             className="inline-flex items-center gap-2 text-lg font-bold tracking-tight text-[var(--md-on-surface)] whitespace-nowrap shrink-0 cursor-pointer"
           >
             <SkullBrandIcon className="w-6 h-6 text-[#f2cc4d]" />
@@ -642,8 +678,8 @@ export default function App() {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() =>
-                    handleSelectTab(item.id === 'community' ? 'polls' : item.id)
+                  onClick={(e) =>
+                    handleSelectTab(item.id === 'community' ? 'polls' : item.id, getClickOrigin(e))
                   }
                   aria-current={isActive ? 'page' : undefined}
                   className={`relative py-2 text-xs xl:text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
@@ -761,7 +797,7 @@ export default function App() {
                   type="button"
                   role="tab"
                   aria-selected={activeTab === sub.id}
-                  onClick={() => handleSelectTab(sub.id)}
+                  onClick={(e) => handleSelectTab(sub.id, getClickOrigin(e))}
                   className={`tap-snappy min-h-[36px] px-4 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer ${
                     activeTab === sub.id
                       ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-[0_4px_14px_rgba(245,208,78,0.28)] ring-1 ring-[#fff3c4]/55'
@@ -775,17 +811,21 @@ export default function App() {
           </div>
         )}
 
-        {(activeTab === 'polls' || activeTab === 'community') && (
+        {(activeTab === 'polls' || activeTab === 'chat' || activeTab === 'community') && (
           <div className="mb-5 flex justify-center sm:justify-start">
             <div
               role="tablist"
-              className="inline-flex p-1 rounded-2xl bg-[var(--md-surface)] backdrop-blur-xl border border-[var(--md-outline-variant)]/85 shadow-[0_8px_24px_rgba(0,0,0,0.28)] gap-1"
+              className="inline-flex max-w-full overflow-x-auto no-scrollbar p-1 rounded-2xl bg-[var(--md-surface)] backdrop-blur-xl border border-[var(--md-outline-variant)]/85 shadow-[0_8px_24px_rgba(0,0,0,0.28)] gap-1"
             >
               {(
                 [
                   {
                     id: 'polls' as const,
                     label: lang === 'en' ? 'Polls' : lang === 'es' ? 'Encuestas' : 'Sondagens',
+                  },
+                  {
+                    id: 'chat' as const,
+                    label: 'Chat',
                   },
                   {
                     id: 'community' as const,
@@ -799,7 +839,7 @@ export default function App() {
                   type="button"
                   role="tab"
                   aria-selected={activeTab === sub.id}
-                  onClick={() => handleSelectTab(sub.id)}
+                  onClick={(e) => handleSelectTab(sub.id, getClickOrigin(e))}
                   className={`tap-snappy min-h-[36px] px-4 rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 cursor-pointer ${
                     activeTab === sub.id
                       ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-[0_4px_14px_rgba(245,208,78,0.28)] ring-1 ring-[#fff3c4]/55'
@@ -843,7 +883,7 @@ export default function App() {
                   type="button"
                   role="tab"
                   aria-selected={activeTab === sub.id}
-                  onClick={() => handleSelectTab(sub.id)}
+                  onClick={(e) => handleSelectTab(sub.id, getClickOrigin(e))}
                   className={`tap-snappy min-h-[36px] px-3.5 sm:px-4 rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 cursor-pointer ${
                     activeTab === sub.id
                       ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-[0_4px_14px_rgba(245,208,78,0.28)] ring-1 ring-[#fff3c4]/55'
@@ -908,6 +948,8 @@ export default function App() {
               onOpenAdmin={isAdmin ? () => handleSelectTab('admin') : undefined}
             />
           )}
+
+          {activeTab === 'chat' && <CommunityChatView />}
 
           {activeTab === 'profile' && (
             <ProfileView
@@ -982,14 +1024,15 @@ export default function App() {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => handleSelectTab(item.id === 'community' ? 'polls' : item.id)}
+                onClick={(e) => handleSelectTab(item.id === 'community' ? 'polls' : item.id, getClickOrigin(e))}
                 aria-current={isActive ? 'page' : undefined}
                 className="tap-snappy flex flex-col items-center justify-center gap-0.5 py-1.5 min-h-[60px] min-w-0 cursor-pointer"
               >
                 <span
+                  key={isActive ? `${item.id}-${tabPulse.key}` : item.id}
                   className={`relative w-11 h-7 rounded-full flex items-center justify-center transition-transform duration-150 ${
                     isActive
-                      ? 'bg-[var(--md-primary-container)] text-[#f5d04e] ring-1 ring-[#f5d04e]/50 shadow-[0_4px_14px_rgba(245,208,78,0.28)] scale-[1.04]'
+                      ? 'nav-icon-pop bg-[var(--md-primary-container)] text-[#f5d04e] ring-1 ring-[#f5d04e]/50 shadow-[0_4px_14px_rgba(245,208,78,0.28)]'
                       : 'text-[var(--md-on-surface-variant)]'
                   }`}
                 >
@@ -1084,6 +1127,11 @@ export default function App() {
         lang={lang}
         suppressed={onboardingOpen || navUpdateOpen}
         onOpenTour={() => setOnboardingOpen(true)}
+      />
+      <TabSkullPulse
+        pulseKey={tabPulse.key}
+        origin={tabPulse.origin}
+        isSkullTheme={themeMode === 'skull'}
       />
     </div>
   );

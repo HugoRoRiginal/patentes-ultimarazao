@@ -1236,6 +1236,30 @@ export function localizeChangelogEntries(
     },
   };
   const overrides: Record<string, LocalizedPair<{ title: string; highlights: string[] }>> = {
+    '3.8.0': {
+      en: {
+        title: 'Tactical Tetris & Pinball, Modern UI, Faster Navigation & Tap-Point Skull Animation',
+        highlights: [
+          '🕹️ 2 new 100% offline arcade games inside Quiz → Fun Mini-Games (9 total): Tactical Blocks / Tetris (7-bag, ghost piece, Hold, always-visible Next preview on mobile, levels & combos) and Tactical Pinball (smooth physics, bumpers, slingshots, 2×–4× multipliers, Ball Save & multi-touch flippers).',
+          '💀 New tactical skull burst animation anchored directly where you click/tap when switching tabs (not always center): shockwave rings, snapping crosshair, active icon bounce & micro-haptic tick — theme-aware and reduced-motion friendly.',
+          '✨ Modern visual polish: floating frosted-glass bottom dock on mobile, sharper specular card depth, subtle thin desktop scrollbars, and snappier tactile button press states.',
+          '⚡ Faster performance & instant feel: background preloading of all tabs, sheets & arcade games, instant tab switching, GPU-isolated rank cards (`content-visibility: auto`), O(1) favorites lookup, and memoized SVG insignias.',
+          '📊 New official 2027 poll ("Priorities for 2027") with 4 PT/EN/ES options plus updated & deployed Firestore rules.',
+          '🛠️ Full audit & fixes: metadata, copy & privacy policy updated to January 2027 (9 mini-games, 12 tools & JogarAirsoft.pt), clearer Google sign-in error messages in GPS Radar, theme-matched modals/popovers, and unused files removed.',
+        ],
+      },
+      es: {
+        title: 'Tetris y Pinball Táctico, Visual Moderno, Más Velocidad y Animación Calavera al Toque',
+        highlights: [
+          '🕹️ 2 nuevos juegos arcade 100% offline dentro de Quiz → Minijuegos divertidos (9 en total): Bloques Tácticos / Tetris (7-bag, pieza fantasma, Hold, vista previa Next visible en móvil, niveles y combos) y Pinball Táctico (física fluida, bumpers, slingshots, multiplicadores 2×–4×, Ball Save y flippers multitáctiles).',
+          '💀 Nueva animación táctica de calavera justo donde haces clic/tocas al cambiar de pestaña (en lugar de siempre en el centro): ondas de choque, mira táctica, salto del icono y vibración ligera, adaptada a cada tema y respetando movimiento reducido.',
+          '✨ Visual más moderno: barra inferior flotante de cristal esmerilado en móvil, profundidad y brillo especular mejorados en las tarjetas, barras de desplazamiento finas en escritorio y respuesta táctil más rápida.',
+          '⚡ Más velocidad y fluidez: precarga en segundo plano de todas las pestañas, paneles y juegos arcade, cambio inmediato de pestaña, tarjetas de rangos aisladas en GPU (`content-visibility: auto`), favoritos O(1) e insignias memoizadas.',
+          '📊 Nueva encuesta oficial de 2027 («Prioridades para 2027») con 4 opciones en PT/EN/ES y reglas Firestore actualizadas y publicadas.',
+          '🛠️ Auditoría completa y correcciones: metadatos, textos y política de privacidad actualizados a enero de 2027 (9 mini-juegos, 12 herramientas y JogarAirsoft.pt), errores de inicio de sesión Google más claros en el Radar GPS, modales/popovers adaptados a los 5 temas y limpieza de archivos sin uso.',
+        ],
+      },
+    },
     '3.7.0': {
       en: {
         title: '5 Themes (incl. Skull Ops & New Year), 7 Mini-Games, Tour v2, Admin & 75% Faster Load',

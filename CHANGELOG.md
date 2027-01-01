@@ -4,6 +4,17 @@ Todas as alterações e novidades da aplicação **PostosPT** (Guia Interativo d
 
 ---
 
+## v3.8.0 — Tetris & Pinball Tático, Visual Moderno, App Mais Rápida e Animação Caveira no Toque
+
+- **2 novos jogos arcade offline em Quiz → Minijogos divertidos (total 9):** **Tetris Tático** (7-bag, peça fantasma, Hold, pré-visualização da próxima peça sempre visível no telemóvel, níveis e combos) e **Pinball Tático** (física fluida com bumpers, slingshots, multiplicadores `2×–4×`, Ball Save e flippers multi-toque), ambos com recordes guardados no dispositivo.
+- **Animação tática da caveira no ponto do clique:** ao mudar de separador, surge um pulso rápido (`~0,4s`) com caveira, ondas de choque e mira a fechar **exatamente onde clicaste/tocaste**, com salto no ícone e vibração leve (adaptado ao tema e respeitando movimento reduzido).
+- **Visual mais moderno:** barra inferior flutuante em vidro fosco no telemóvel, profundidade e brilho especular refinados nos cartões, *scrollbars* discretas no computador e feedback tátil mais rápido nos botões.
+- **Velocidade e fluidez máximas:** pré-carregamento em segundo plano de todas as abas, folhas e jogos arcade para abertura instantânea, troca imediata de separadores sem atraso, isolamento GPU nos cartões de patentes (`content-visibility: auto`), pesquisa de favoritos `O(1)` e insígnias SVG memoizadas.
+- **Nova sondagem «Prioridades para 2027»:** 4 opções em PT/EN/ES e regras de segurança Firestore atualizadas e publicadas.
+- **Auditoria geral e correções:** metadados, textos e política de privacidade atualizados para **janeiro de 2027** (9 mini-jogos, 12 ferramentas e ligação JogarAirsoft.pt), mensagens de erro Google claras no Radar GPS, modais/popovers alinhados aos 5 temas e ficheiros não usados removidos.
+
+---
+
 ## v3.7.0 — 5 Temas (incl. Caveira e Fim de Ano), 7 Mini-jogos, Tour v2, Admin e App 75% Mais Rápida
 
 - **5 temas visuais (pincel no cabeçalho e em Perfil):** **Fim de Ano** (novo padrão sazonal com fogo de artifício em Lisboa, foguetes ao vivo em canvas, contagem decrescente 2027 e botão **Foguetes**), **Glass**, **Glass Escuro**, **Caveira** (arte de caveira e armas cruzadas, fibra de carbono, cantos táticos e brasas animadas) e **Clássico**.

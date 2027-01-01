@@ -119,6 +119,7 @@ export type AppTab =
   | 'quiz'
   | 'tools'
   | 'polls'
+  | 'chat'
   | 'profile'
   | 'community'
   | 'tutorial'

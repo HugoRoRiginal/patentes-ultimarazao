@@ -10,12 +10,25 @@ export interface FeatureDirectoryGroup {
   items: string[];
 }
 
-export const APP_VERSION = '3.7.0';
+export const APP_VERSION = '3.8.0';
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
-    version: '3.7.0',
+    version: '3.8.0',
     dateLabel: 'Atualização atual',
+    title: 'Tetris & Pinball Tático, Visual Moderno, App Mais Rápida e Animação Caveira no Toque',
+    highlights: [
+      '🕹️ 2 novos jogos arcade 100% offline dentro de Quiz → Minijogos divertidos (total 9 mini-jogos): Tetris Tático (7-bag, peça fantasma, Hold, próxima peça sempre visível no telemóvel, níveis e combos) e Pinball Tático (física 60fps com bumpers, slingshots, multiplicadores 2×–4×, Ball Save e flippers multi-toque).',
+      '💀 Nova animação tática da caveira exatamente onde clicas/tocas ao mudar de aba (em vez de sempre no centro): onda de choque, mira a fechar, salto animado no ícone e vibração leve, adaptada a cada tema e respeitando movimento reduzido.',
+      '✨ Visual mais moderno: barra inferior flutuante em vidro fosco no telemóvel, profundidade e brilho especular refinados nos cartões, scrollbars finas no computador e feedback tátil mais rápido nos botões.',
+      '⚡ Mais velocidade e fluidez: pré-carregamento em segundo plano de todas as abas, folhas e jogos arcade para abertura instantânea, troca imediata de separadores sem atraso, cartões de patentes isolados na GPU (`content-visibility: auto`), pesquisa de favoritos O(1) e insígnias memoizadas.',
+      '📊 Nova sondagem oficial de 2027 («Prioridades para 2027») com 4 opções em PT/EN/ES e regras de segurança Firestore atualizadas e publicadas.',
+      '🛠️ Auditoria geral e correções: textos, metadados e política de privacidade atualizados para janeiro de 2027 (9 mini-jogos, 12 ferramentas e JogarAirsoft.pt), mensagens de erro Google claras no Radar GPS, modais/popovers alinhados aos 5 temas e ficheiros não usados removidos.',
+    ],
+  },
+  {
+    version: '3.7.0',
+    dateLabel: 'Versão anterior',
     title: '5 Temas (incl. Caveira e Fim de Ano), 7 Mini-jogos, Tour v2, Admin e App 75% Mais Rápida',
     highlights: [
       '🎨 5 temas visuais selecionáveis pelo ícone de pincel no cabeçalho ou em Perfil: Fim de Ano (novo padrão sazonal com fogo de artifício em Lisboa, foguetes ao vivo, contagem decrescente 2027 e botão Foguetes), Glass, Glass Escuro, Caveira (arte de caveira e armas cruzadas, fibra de carbono, cantos táticos e brasas animadas) e Clássico.',
