@@ -1,5 +1,5 @@
 export interface CommunityLinkItem {
-  id: 'goe' | 'fbgrupo' | 'quartel' | 'tiktok' | 'discord' | 'github';
+  id: 'goe' | 'fbgrupo' | 'quartel' | 'tiktok' | 'discord' | 'github' | 'airsoft';
   label: string;
   subtitle: string;
   /** Preencher apenas com os endereços oficiais reais */

@@ -10,16 +10,41 @@ export interface FeatureDirectoryGroup {
   items: string[];
 }
 
-export const APP_VERSION = '3.8.0';
+export const APP_VERSION = '4.0.0';
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
-    version: '3.8.0',
+    version: '4.0.0',
     dateLabel: 'Atualização atual',
+    title: '10 Temas Táticos, Modo Escuro/Claro, Mais Transparência, Cliques Airsoft e Chat com Emojis',
+    highlights: [
+      '🪖 5 novos temas ligados à tropa e ao grupo (total 10): Camuflado, Deserto, Noite GOE, Naval (costa atlântica) e Ártico (serra nevada) — disponíveis no ícone de pincel e em Perfil.',
+      '🌗 Novo botão rápido Escuro / Claro ao lado do seletor de temas (e dentro do menu e do Perfil) para alternar qualquer um dos 10 temas entre vidro escuro e vidro claro.',
+      '🪟 Mais transparência no efeito vidro (glass) em todos os temas: cartões ligeiramente mais translúcidos e fundo mais visível atrás do conteúdo, mantendo contraste e leitura nítida.',
+      '🎯 Contagem de cliques na comunidade externa JogarAirsoft.pt: acessos feitos em Ferramentas e Sobre passam a aparecer ao vivo no cartão de cliques e no painel Admin, com regras de segurança Firestore atualizadas e publicadas.',
+      '😄 Chat da Comunidade melhorado: novo painel de emojis/smiles em 4 categorias (Expressões, Tático, Apoio e Bandeiras), botão rápido @Indicativo para responder a outros utilizadores, destaque seguro das menções e contador de mensagens em direto.',
+      '🧭 Tutoriais, changelog e documentação atualizados para v4.0.0: Tour inicial, README, lista de funcionalidades e segurança sincronizados em PT / EN / ES.',
+    ],
+  },
+  {
+    version: '3.9.0',
+    dateLabel: 'Versão anterior',
+    title: 'Chat da Comunidade em Tempo Real, Polimento Profundo da UI e Caveira Minimalista',
+    highlights: [
+      '💬 Novo Chat da Comunidade em tempo real em Comunidade → Chat: qualquer utilizador pode ler as conversas e iniciar sessão com conta Google para escrever com indicativo personalizável (sem expor email), proteção anti-spam, eliminação pelo autor ou administrador e mensagens de erro limpas.',
+      '📅 Experiência de chat refinada: separadores automáticos de data («Hoje», «Ontem», data), suavização nas margens superior/inferior, botão flutuante para descer até às mensagens mais recentes, esqueletos de carregamento e entrada animada das bolhas.',
+      '✨ Polimento visual profundo em toda a app: tipografia equilibrada nos títulos (`text-wrap: balance`), foco visível para teclado (`focus-visible`), suavização de fontes, reflexo especular no topo da dock móvel e no separador ativo desktop, scrollbars discretas (incl. Firefox) e abertura animada nos cartões expansíveis.',
+      '🧹 Interface mais limpa (menos caixas/cápsulas desnecessárias): etiquetas de país integradas no texto dos cartões de patentes, estado das sondagens e versão do changelog exibidos em tipografia limpa, barras de votação com gradiente suave e resposta tátil mais rápida em todos os botões.',
+      '💀 Animação da caveira simplificada: removidos os anéis e a mira à volta, mantendo apenas a caveira minimalista exatamente no ponto onde clicas/tocas ao mudar de separador.',
+    ],
+  },
+  {
+    version: '3.8.0',
+    dateLabel: 'Versão anterior',
     title: 'Tetris & Pinball Tático, Visual Moderno, App Mais Rápida e Animação Caveira no Toque',
     highlights: [
       '🕹️ 2 novos jogos arcade 100% offline dentro de Quiz → Minijogos divertidos (total 9 mini-jogos): Tetris Tático (7-bag, peça fantasma, Hold, próxima peça sempre visível no telemóvel, níveis e combos) e Pinball Tático (física 60fps com bumpers, slingshots, multiplicadores 2×–4×, Ball Save e flippers multi-toque).',
-      '💀 Nova animação tática da caveira exatamente onde clicas/tocas ao mudar de aba (em vez de sempre no centro): onda de choque, mira a fechar, salto animado no ícone e vibração leve, adaptada a cada tema e respeitando movimento reduzido.',
+      '💀 Nova animação tática da caveira exatamente onde clicas/tocas ao mudar de aba (em vez de sempre no centro), adaptada a cada tema e respeitando movimento reduzido.',
       '✨ Visual mais moderno: barra inferior flutuante em vidro fosco no telemóvel, profundidade e brilho especular refinados nos cartões, scrollbars finas no computador e feedback tátil mais rápido nos botões.',
       '⚡ Mais velocidade e fluidez: pré-carregamento em segundo plano de todas as abas, folhas e jogos arcade para abertura instantânea, troca imediata de separadores sem atraso, cartões de patentes isolados na GPU (`content-visibility: auto`), pesquisa de favoritos O(1) e insígnias memoizadas.',
       '📊 Nova sondagem oficial de 2027 («Prioridades para 2027») com 4 opções em PT/EN/ES e regras de segurança Firestore atualizadas e publicadas.',
@@ -434,7 +459,7 @@ export const FEATURE_DIRECTORY: FeatureDirectoryGroup[] = [
       'Insígnia → Posto e Equivalências (rondas de 10 perguntas)',
       'Modo «Qual é o superior?» (10 duelos frente a frente entre patentes)',
       'Morte Súbita (joga até ao primeiro erro) e Contra-Relógio (60s)',
-      '7 mini-jogos offline (Memória, Ordenar Hierarquia, Batalha, Adivinha a Força, Verdadeiro/Falso, Quem Sou Eu? e Bingo de Siglas)',
+      '9 mini-jogos offline (Tetris Tático, Pinball Tático, Memória, Ordenar Hierarquia, Batalha, Adivinha a Força, Verdadeiro/Falso, Quem Sou Eu? e Bingo de Siglas)',
       'Flashcards, Quiz dos Favoritos e Rever pontos fracos',
       'Efeitos sonoros e vibração tátil opcionais durante o Quiz',
       'Partilhar resultado (Stories) e botão «Desafiar um amigo»',
@@ -454,18 +479,19 @@ export const FEATURE_DIRECTORY: FeatureDirectoryGroup[] = [
     ],
   },
   {
-    section: 'Sondagens e Estatísticas (e Admin Privado)',
+    section: 'Comunidade: Chat, Sondagens e Admin Privado',
     items: [
+      'Chat da Comunidade em tempo real (Firebase) com login Google, indicativo personalizável sem expor email, emojis/smiles, menções @indicativo, separadores de data e proteção anti-spam',
       'Resultados públicos com contagem de votos e barras de percentagem em tempo real',
       'Votação anónima sem conta (1 voto por dispositivo por sondagem)',
-      'Sondagem principal sincronizada com os votos iniciais do canal Messenger',
-      'Separador privado «Admin» (em Mais) com KPIs, visitas, cliques, gestão de sondagens, salas GPS e exportação CSV',
+      'Sondagem principal sincronizada com os votos iniciais do canal Messenger e sondagem Prioridades 2027',
+      'Separador privado «Admin» (em Mais) com KPIs, visitas, cliques (incl. JogarAirsoft.pt), gestão de sondagens, salas GPS e exportação CSV',
     ],
   },
   {
     section: 'Perfil e Temas (em Mais)',
     items: [
-      'Seletor de 5 temas visuais (Glass, Glass Escuro, Caveira, Fim de Ano e Clássico) também no ícone de pincel do cabeçalho',
+      'Seletor de 10 temas visuais (Fim de Ano, Glass, Glass Escuro, Caveira, Camuflado, Deserto, Noite GOE, Naval, Ártico e Clássico) + alternância rápida Escuro/Claro',
       'Patente do Perfil com 13 níveis de progressão e cartão partilhável (Stories)',
       'Conquistas e Medalhas (9 marcos colecionáveis com progresso)',
       'Sequência do Desafio do dia, favoritos e recordes de todos os modos',

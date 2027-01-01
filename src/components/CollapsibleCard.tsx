@@ -34,7 +34,7 @@ export const CollapsibleCard: React.FC<CollapsibleCardProps> = ({
 
   return (
     <section
-      className={`rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container)] overflow-hidden ${className}`}
+      className={`rounded-2xl border border-[var(--md-outline-variant)]/85 bg-[var(--md-surface-container)] overflow-hidden transition-colors duration-150 ${className}`}
     >
       <div
         className={`flex items-center justify-between gap-2.5 ${
@@ -45,14 +45,14 @@ export const CollapsibleCard: React.FC<CollapsibleCardProps> = ({
           type="button"
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
-          className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f2cc4d] rounded-xl -m-1 p-1"
+          className="tap-snappy flex items-center gap-3 min-w-0 min-h-[40px] flex-1 text-left cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--md-primary)] rounded-xl -mx-1.5 px-1.5 py-1 hover:bg-white/[0.035]"
         >
           {icon && <div className="shrink-0">{icon}</div>}
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2 min-w-0">
               <span
-                className={`font-bold text-[var(--md-on-surface)] leading-snug ${
-                  compact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base'
+                className={`font-bold text-[var(--md-on-surface)] leading-snug tracking-[-0.005em] ${
+                  compact ? 'text-xs sm:text-sm' : 'text-sm sm:text-[15px]'
                 }`}
               >
                 {title}
@@ -67,25 +67,25 @@ export const CollapsibleCard: React.FC<CollapsibleCardProps> = ({
           </div>
           {!headerRight && (
             <ChevronDown
-              className={`w-4 h-4 shrink-0 transition-transform duration-200 ${chevronClassName} ${
-                open ? 'rotate-180' : ''
+              className={`w-4 h-4 shrink-0 transition-transform duration-200 ease-out ${chevronClassName} ${
+                open ? 'rotate-180' : 'opacity-80 group-hover:opacity-100'
               }`}
             />
           )}
         </button>
 
         {headerRight && (
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             {headerRight}
             <button
               type="button"
               aria-expanded={open}
               aria-label={open ? 'Minimizar' : 'Expandir'}
               onClick={() => setOpen((v) => !v)}
-              className="p-1.5 rounded-lg hover:bg-[var(--md-surface-container-high)] cursor-pointer transition-colors"
+              className="tap-snappy min-w-[38px] min-h-[38px] flex items-center justify-center rounded-xl hover:bg-[var(--md-surface-container-high)] cursor-pointer"
             >
               <ChevronDown
-                className={`w-4 h-4 transition-transform duration-200 ${chevronClassName} ${
+                className={`w-4 h-4 transition-transform duration-200 ease-out ${chevronClassName} ${
                   open ? 'rotate-180' : ''
                 }`}
               />
@@ -96,8 +96,8 @@ export const CollapsibleCard: React.FC<CollapsibleCardProps> = ({
 
       {open && (
         <div
-          className={`border-t border-[var(--md-outline-variant)]/40 ${
-            compact ? 'px-3.5 pb-3.5 pt-2.5 sm:px-4' : 'px-4 pb-4 pt-3 sm:px-5 sm:pb-5'
+          className={`card-expand-enter border-t border-[var(--md-outline-variant)]/45 ${
+            compact ? 'px-3.5 pb-3.5 pt-3 sm:px-4' : 'px-4 pb-4 pt-3.5 sm:px-5 sm:pb-5'
           } ${bodyClassName}`}
         >
           {children}

@@ -302,6 +302,7 @@ export const AboutView: React.FC<AboutViewProps> = ({
             href={AIRSOFT_EXTERNAL_LINK.url}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => void recordCommunityLinkClick('airsoft')}
             className="min-h-[34px] px-3 py-1 rounded-xl bg-[#74b4ed]/18 border border-[#74b4ed]/45 hover:bg-[#74b4ed]/28 text-[11px] font-bold text-[#dcebf8] inline-flex items-center gap-1 transition-colors"
           >
             <span className="hidden sm:inline">{lang === 'en' ? 'Open' : 'Abrir'}</span>
@@ -320,6 +321,7 @@ export const AboutView: React.FC<AboutViewProps> = ({
             href={AIRSOFT_EXTERNAL_LINK.url}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => void recordCommunityLinkClick('airsoft')}
             className="self-start min-h-[38px] px-4 rounded-xl bg-[var(--md-primary)] text-[var(--md-on-primary)] text-xs font-bold inline-flex items-center gap-1.5 hover:brightness-105 transition"
           >
             <span>{AIRSOFT_EXTERNAL_LINK.cta[lang]}</span>

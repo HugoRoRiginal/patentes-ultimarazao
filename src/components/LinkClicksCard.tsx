@@ -8,10 +8,15 @@ import {
   MousePointerClick,
   Music2,
   RefreshCw,
+  ShoppingBag,
   Users,
   WifiOff,
 } from 'lucide-react';
-import { COMMUNITY_LINKS, type CommunityLinkItem } from '../data/community';
+import {
+  AIRSOFT_EXTERNAL_LINK,
+  COMMUNITY_LINKS,
+  type CommunityLinkItem,
+} from '../data/community';
 import {
   fetchLinkClicks,
   getLinkClicksState,
@@ -32,6 +37,7 @@ const LINK_ICONS: Record<
   tiktok: Music2,
   discord: Gamepad2,
   github: Github,
+  airsoft: ShoppingBag,
 };
 
 export const LinkClicksCard: React.FC = () => {
@@ -44,7 +50,17 @@ export const LinkClicksCard: React.FC = () => {
     return unsub;
   }, []);
 
-  const rows = [...COMMUNITY_LINKS]
+  const trackedItems: CommunityLinkItem[] = [
+    ...COMMUNITY_LINKS,
+    {
+      id: 'airsoft',
+      label: `${AIRSOFT_EXTERNAL_LINK.name} (${AIRSOFT_EXTERNAL_LINK.tag[lang]})`,
+      subtitle: AIRSOFT_EXTERNAL_LINK.shortDesc[lang],
+      url: AIRSOFT_EXTERNAL_LINK.url,
+    },
+  ];
+
+  const rows = trackedItems
     .map((item) => ({
       item,
       clicks: state.counts[item.id] ?? 0,
@@ -144,7 +160,9 @@ export const LinkClicksCard: React.FC = () => {
                     {item.label}
                   </div>
                   <div className="text-[11px] text-[var(--md-on-surface-variant)] truncate">
-                    {localizeCommunitySubtitle(item.id, lang, item.subtitle)}
+                    {item.id === 'airsoft'
+                      ? item.subtitle
+                      : localizeCommunitySubtitle(item.id, lang, item.subtitle)}
                   </div>
                 </div>
               </div>

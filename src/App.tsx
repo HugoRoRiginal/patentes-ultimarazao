@@ -24,6 +24,11 @@ import {
 } from './utils/theme';
 import skullThemeBg from './assets/images/skull_tactical_art_1798582553686.jpg';
 import newyearFireworksBg from './assets/images/newyear_fireworks_art_1798582701649.jpg';
+import themeCamoBg from './assets/images/theme_camo_woodland_1798832386395.jpg';
+import themeDesertBg from './assets/images/theme_desert_multicam_1798832388123.jpg';
+import themeNightOpsBg from './assets/images/theme_nightops_nvg_1798832386859.jpg';
+import themeNavalBg from './assets/images/theme_naval_maritime_1798832797795.jpg';
+import themeArcticBg from './assets/images/theme_arctic_tactical_1798832798433.jpg';
 import { ExploreView } from './components/ExploreView';
 import type { ToolSectionId } from './components/ToolsView';
 
@@ -113,7 +118,7 @@ import {
   shouldOpenNavUpdateNotice,
 } from './components/NavUpdateNoticeModal';
 import { LanguageSelector } from './components/LanguageSelector';
-import { ThemeSelector } from './components/ThemeSelector';
+import { ColorSchemeToggle, ThemeSelector } from './components/ThemeSelector';
 import { MiniCompass } from './components/MiniCompass';
 import { MiniStepCounter } from './components/MiniStepCounter';
 import { MiniWeatherClock } from './components/MiniWeatherClock';
@@ -590,6 +595,56 @@ export default function App() {
             data-app-backdrop="newyear"
             className="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500"
           />
+        ) : themeMode === 'camo' ? (
+          <img
+            src={themeCamoBg}
+            alt=""
+            decoding="async"
+            fetchPriority="high"
+            referrerPolicy="no-referrer"
+            data-app-backdrop="camo"
+            className="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500"
+          />
+        ) : themeMode === 'desert' ? (
+          <img
+            src={themeDesertBg}
+            alt=""
+            decoding="async"
+            fetchPriority="high"
+            referrerPolicy="no-referrer"
+            data-app-backdrop="desert"
+            className="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500"
+          />
+        ) : themeMode === 'nightops' ? (
+          <img
+            src={themeNightOpsBg}
+            alt=""
+            decoding="async"
+            fetchPriority="high"
+            referrerPolicy="no-referrer"
+            data-app-backdrop="nightops"
+            className="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500"
+          />
+        ) : themeMode === 'naval' ? (
+          <img
+            src={themeNavalBg}
+            alt=""
+            decoding="async"
+            fetchPriority="high"
+            referrerPolicy="no-referrer"
+            data-app-backdrop="naval"
+            className="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500"
+          />
+        ) : themeMode === 'arctic' ? (
+          <img
+            src={themeArcticBg}
+            alt=""
+            decoding="async"
+            fetchPriority="high"
+            referrerPolicy="no-referrer"
+            data-app-backdrop="arctic"
+            className="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500"
+          />
         ) : (
           <img
             src="/assets/aistudio/photo_2026-12-26_18-30-23_00d8798b.jpg"
@@ -597,7 +652,7 @@ export default function App() {
             decoding="async"
             fetchPriority="high"
             data-app-backdrop="default"
-            className="w-full h-full object-cover object-center opacity-50 transition-opacity duration-500"
+            className="w-full h-full object-cover object-center opacity-70 transition-opacity duration-500"
           />
         )}
         <div
@@ -605,7 +660,7 @@ export default function App() {
           className="absolute inset-0 transition-opacity duration-500"
           style={{
             background:
-              'radial-gradient(circle at 50% 42%, rgba(38, 73, 107, 0.12) 0%, rgba(38, 73, 107, 0.36) 55%, rgba(29, 57, 84, 0.68) 100%)',
+              'radial-gradient(circle at 50% 42%, rgba(38, 73, 107, 0.06) 0%, rgba(38, 73, 107, 0.24) 55%, rgba(29, 57, 84, 0.56) 100%)',
           }}
         />
         {themeMode === 'skull' && (
@@ -682,9 +737,9 @@ export default function App() {
                     handleSelectTab(item.id === 'community' ? 'polls' : item.id, getClickOrigin(e))
                   }
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative py-2 text-xs xl:text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  className={`tap-snappy relative py-2 text-xs xl:text-sm font-medium whitespace-nowrap shrink-0 cursor-pointer ${
                     isActive
-                      ? 'text-[var(--md-primary)]'
+                      ? 'text-[var(--md-primary)] font-semibold'
                       : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
                   }`}
                 >
@@ -700,7 +755,7 @@ export default function App() {
                   {isActive && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-0 -bottom-[15px] h-0.5 rounded-full bg-[var(--md-primary)] shadow-[0_0_10px_rgba(245,208,78,0.65)]"
+                      className="absolute -inset-x-1 -bottom-[15px] h-0.5 rounded-full bg-gradient-to-r from-transparent via-[var(--md-primary)] to-transparent shadow-[0_0_12px_rgba(245,208,78,0.68)]"
                     />
                   )}
                 </button>
@@ -709,6 +764,7 @@ export default function App() {
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
+            <ColorSchemeToggle />
             <ThemeSelector />
             <LanguageSelector variant="compact" />
             <PWAInstallButton variant="compact" />
@@ -736,6 +792,9 @@ export default function App() {
             <SkullBrandIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-[#f2cc4d] shrink-0" />
           </div>
           <div className="flex items-center justify-end gap-1 sm:gap-1.5 shrink-0">
+            <span className="hidden sm:inline-flex">
+              <ColorSchemeToggle />
+            </span>
             <ThemeSelector buttonClassName="border-[#ee4f3d]" />
             <LanguageSelector variant="compact" />
             <PWAInstallButton variant="compact" />
@@ -798,7 +857,7 @@ export default function App() {
                   role="tab"
                   aria-selected={activeTab === sub.id}
                   onClick={(e) => handleSelectTab(sub.id, getClickOrigin(e))}
-                  className={`tap-snappy min-h-[36px] px-4 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer ${
+                  className={`tap-snappy min-h-[38px] px-4 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer ${
                     activeTab === sub.id
                       ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-[0_4px_14px_rgba(245,208,78,0.28)] ring-1 ring-[#fff3c4]/55'
                       : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]/70'
@@ -840,7 +899,7 @@ export default function App() {
                   role="tab"
                   aria-selected={activeTab === sub.id}
                   onClick={(e) => handleSelectTab(sub.id, getClickOrigin(e))}
-                  className={`tap-snappy min-h-[36px] px-4 rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 cursor-pointer ${
+                  className={`tap-snappy min-h-[38px] px-4 rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 cursor-pointer ${
                     activeTab === sub.id
                       ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-[0_4px_14px_rgba(245,208,78,0.28)] ring-1 ring-[#fff3c4]/55'
                       : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]/70'
@@ -884,7 +943,7 @@ export default function App() {
                   role="tab"
                   aria-selected={activeTab === sub.id}
                   onClick={(e) => handleSelectTab(sub.id, getClickOrigin(e))}
-                  className={`tap-snappy min-h-[36px] px-3.5 sm:px-4 rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 cursor-pointer ${
+                  className={`tap-snappy min-h-[38px] px-3.5 sm:px-4 rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 cursor-pointer ${
                     activeTab === sub.id
                       ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-[0_4px_14px_rgba(245,208,78,0.28)] ring-1 ring-[#fff3c4]/55'
                       : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]/70'
@@ -993,10 +1052,14 @@ export default function App() {
       {/* Mobile Floating Glass Dock — 5 primary tabs, zero horizontal scroll */}
       <nav
         aria-label={t('nav.bottomAria')}
-        className="lg:hidden fixed inset-x-3 z-30 rounded-[26px] border border-[var(--md-outline-variant)]/90 bg-[var(--md-surface)] backdrop-blur-2xl shadow-[0_14px_34px_rgba(0,0,0,0.52)]"
+        className="lg:hidden fixed inset-x-3 z-30 rounded-[26px] border border-[var(--md-outline-variant)]/90 bg-[var(--md-surface)] backdrop-blur-2xl shadow-[0_16px_38px_rgba(0,0,0,0.56),inset_0_1px_0_rgba(255,255,255,0.16)] overflow-hidden"
         style={{ bottom: 'max(10px, env(safe-area-inset-bottom, 0px))' }}
       >
-        <div className="grid grid-cols-5 min-h-[60px] px-1">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent"
+        />
+        <div className="grid grid-cols-5 min-h-[62px] px-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = tabToPrimary(activeTab) === item.id;

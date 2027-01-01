@@ -62,11 +62,10 @@ const ExploreRankCard: React.FC<ExploreRankCardProps> = React.memo(
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-[11px] text-[var(--md-on-surface-variant)] flex items-center gap-1.5 min-w-0">
-              <span
-                className={`text-[9.5px] font-bold px-1.5 py-0.5 rounded-md shrink-0 ${cMeta.badgeClass}`}
-              >
+              <span className="font-semibold text-[var(--md-on-surface)]/85 shrink-0">
                 {cMeta.flag} {cMeta.code}
               </span>
+              <span aria-hidden="true" className="opacity-45 shrink-0">·</span>
               <span className="truncate">
                 {showForcePrefix ? `${force.shortName} · ` : ''}
                 {localizeSubCategory(rank.subCategory, lang)}
@@ -220,7 +219,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => void recordCommunityLinkClick(facebookLink.id)}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#102030]/80 hover:bg-[#1a3044]/95 backdrop-blur-md border border-[#d4af5a]/45 px-3 py-1.5 text-[11px] font-semibold text-[#f4f5f0] transition-colors"
+                className="tap-snappy min-h-[34px] inline-flex items-center gap-1.5 rounded-full bg-[#102030]/82 hover:bg-[#1a3044]/95 backdrop-blur-md border border-[#d4af5a]/45 px-3 py-1.5 text-[11px] font-semibold text-[#f4f5f0] whitespace-nowrap"
               >
                 <Users className="w-3.5 h-3.5 text-[#f2cc4d]" />
                 <span>Facebook</span>
@@ -233,7 +232,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => void recordCommunityLinkClick(tiktokLink.id)}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#102030]/80 hover:bg-[#1a3044]/95 backdrop-blur-md border border-[#d4af5a]/45 px-3 py-1.5 text-[11px] font-semibold text-[#f4f5f0] transition-colors"
+                className="tap-snappy min-h-[34px] inline-flex items-center gap-1.5 rounded-full bg-[#102030]/82 hover:bg-[#1a3044]/95 backdrop-blur-md border border-[#d4af5a]/45 px-3 py-1.5 text-[11px] font-semibold text-[#f4f5f0] whitespace-nowrap"
               >
                 <Music2 className="w-3.5 h-3.5 text-[#f2cc4d]" />
                 <span>TikTok</span>
@@ -246,7 +245,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => void recordCommunityLinkClick(discordLink.id)}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#102030]/80 hover:bg-[#1a3044]/95 backdrop-blur-md border border-[#d4af5a]/45 px-3 py-1.5 text-[11px] font-semibold text-[#f4f5f0] transition-colors"
+                className="tap-snappy min-h-[34px] inline-flex items-center gap-1.5 rounded-full bg-[#102030]/82 hover:bg-[#1a3044]/95 backdrop-blur-md border border-[#d4af5a]/45 px-3 py-1.5 text-[11px] font-semibold text-[#f4f5f0] whitespace-nowrap"
               >
                 <Gamepad2 className="w-3.5 h-3.5 text-[#f2cc4d]" />
                 <span>Discord</span>

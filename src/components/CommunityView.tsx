@@ -119,13 +119,13 @@ export const CommunityView: React.FC = () => {
             </div>
           </div>
 
-          <div className="inline-flex p-1 rounded-2xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] w-full sm:w-auto">
+          <div className="inline-flex p-1 rounded-2xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)]/85 w-full sm:w-auto gap-1">
             <button
               type="button"
               onClick={() => setChangelogTab('history')}
-              className={`flex-1 sm:flex-initial min-h-[38px] px-4 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+              className={`tap-snappy flex-1 sm:flex-initial min-h-[38px] px-4 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
                 changelogTab === 'history'
-                  ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)]'
+                  ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-[0_4px_14px_rgba(245,208,78,0.24)]'
                   : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
               }`}
             >
@@ -135,9 +135,9 @@ export const CommunityView: React.FC = () => {
             <button
               type="button"
               onClick={() => setChangelogTab('all')}
-              className={`flex-1 sm:flex-initial min-h-[38px] px-4 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+              className={`tap-snappy flex-1 sm:flex-initial min-h-[38px] px-4 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
                 changelogTab === 'all'
-                  ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)]'
+                  ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-[0_4px_14px_rgba(245,208,78,0.24)]'
                   : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
               }`}
             >
@@ -160,7 +160,7 @@ export const CommunityView: React.FC = () => {
             <button
               type="button"
               onClick={() => void applyAppUpdate()}
-              className="min-h-[38px] px-4 py-1.5 rounded-xl bg-[var(--md-primary)] text-[var(--md-on-primary)] text-xs font-semibold hover:opacity-90 inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-opacity"
+              className="tap-snappy min-h-[40px] px-4 py-1.5 rounded-xl bg-[var(--md-primary)] text-[var(--md-on-primary)] text-xs font-semibold hover:opacity-95 inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               {t('comm.updateNow')}
@@ -170,7 +170,7 @@ export const CommunityView: React.FC = () => {
               type="button"
               onClick={() => void checkForAppUpdate()}
               disabled={isChecking}
-              className="min-h-[38px] px-4 py-1.5 rounded-xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] text-xs font-semibold text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)] disabled:opacity-60 disabled:cursor-wait inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-colors"
+              className="tap-snappy min-h-[40px] px-4 py-1.5 rounded-xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] text-xs font-semibold text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)] disabled:opacity-60 disabled:cursor-wait inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 text-[var(--md-primary)] ${isChecking ? 'animate-spin' : ''}`} />
               {isChecking ? t('comm.checkingBtn') : t('comm.checkBtn')}
@@ -205,14 +205,17 @@ export const CommunityView: React.FC = () => {
                 compact
                 className="!rounded-2xl !bg-[var(--md-surface-container-low)] !border-[#d4af5a]/25"
                 title={<span className="text-[#f2cc4d]">{entry.title}</span>}
-                badge={
-                  <span className="font-mono text-[10.5px] font-bold tabular-nums px-2 py-0.5 rounded-md bg-[#d4af5a]/20 border border-[#d4af5a]/45 text-[#f2cc4d]">
-                    v{entry.version}
+                subtitle={
+                  <span className="inline-flex items-center gap-1.5 text-[#e5c86b]/85">
+                    <span className="font-mono font-bold tabular-nums text-[#f2cc4d]">
+                      v{entry.version}
+                    </span>
+                    <span aria-hidden="true" className="opacity-45">·</span>
+                    <span>{entry.dateLabel}</span>
                   </span>
                 }
-                subtitle={<span className="text-[#e5c86b]/85">{entry.dateLabel}</span>}
               >
-                <ul className="space-y-1.5 text-xs text-[#e5c86b] leading-relaxed list-disc pl-4 marker:text-[#f2cc4d]">
+                <ul className="space-y-2 text-[12.5px] text-[#e5c86b] leading-[1.6] list-disc pl-4 marker:text-[#f2cc4d]">
                   {entry.highlights.map((item, idx) => (
                     <li key={idx}>{item}</li>
                   ))}
@@ -228,13 +231,13 @@ export const CommunityView: React.FC = () => {
                 compact
                 className="!rounded-2xl !bg-[var(--md-surface-container-low)] !border-[#d4af5a]/20"
                 title={<span className="text-[#f2cc4d]">{group.section}</span>}
-                badge={
-                  <span className="font-mono text-[10px] font-bold text-[#e5c86b]/80 tabular-nums">
+                subtitle={
+                  <span className="font-mono text-[11px] text-[#e5c86b]/80 tabular-nums">
                     {group.items.length}
                   </span>
                 }
               >
-                <ul className="space-y-1.5 text-xs text-[#e5c86b] leading-relaxed list-disc pl-4 marker:text-[#f2cc4d]">
+                <ul className="space-y-2 text-[12.5px] text-[#e5c86b] leading-[1.6] list-disc pl-4 marker:text-[#f2cc4d]">
                   {group.items.map((item, idx) => (
                     <li key={idx}>{item}</li>
                   ))}

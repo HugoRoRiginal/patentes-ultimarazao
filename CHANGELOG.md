@@ -4,10 +4,31 @@ Todas as alterações e novidades da aplicação **PostosPT** (Guia Interativo d
 
 ---
 
+## v4.0.0 — 10 Temas Táticos, Modo Escuro/Claro, Mais Transparência, Cliques Airsoft e Chat com Emojis
+
+- **5 novos temas táticos de tropa e grupo (10 no total):** **Camuflado**, **Deserto**, **Noite GOE**, **Naval** (costa atlântica) e **Ártico** (serra nevada) — acessíveis pelo pincel no cabeçalho ou em `Mais → Perfil`.
+- **Alternância rápida Escuro / Claro:** novo botão de sol/lua ao lado do seletor de temas (também dentro do menu e do Perfil) para usar qualquer um dos 10 temas em vidro escuro ou vidro claro.
+- **Mais transparência glass em todos os temas:** cartões translúcidos refinados e maior opacidade das imagens de fundo para destacar melhor a arte atrás da interface mantendo boa leitura.
+- **Cliques externos de JogarAirsoft.pt:** registos em tempo real a partir de **Ferramentas** e **Sobre**, visíveis no cartão de cliques e no painel **Admin**, com regras Firestore atualizadas e publicadas.
+- **Chat da Comunidade melhorado:** seletor de **emojis/smiles** em 4 categorias (`Expressões`, `Tático`, `Apoio` e `Bandeiras`), botão rápido **`@Indicativo`** para responder, destaque seguro de menções e contador em direto.
+- **Tutoriais, changelog e documentação atualizados:** Tour inicial, `README.md`, diretório de funcionalidades e regras de segurança sincronizados em PT / EN / ES.
+
+---
+
+## v3.9.0 — Chat da Comunidade em Tempo Real, Polimento Profundo da UI e Caveira Minimalista
+
+- **Chat da Comunidade em tempo real (`Comunidade → Chat`):** leitura pública via Firebase e envio com conta Google usando indicativo personalizável (sem expor email), proteção anti-spam, eliminação pelo autor ou administrador, regras de segurança publicadas e sanitização de mensagens de erro.
+- **Experiência de chat refinada:** separadores automáticos de data (`Hoje`, `Ontem`, data), suavização nas margens superior/inferior, botão flutuante para descer até às mensagens recentes, esqueletos de carregamento e entrada suave das bolhas.
+- **Polimento visual profundo em toda a app:** tipografia equilibrada nos títulos (`text-wrap: balance`), foco visível para teclado (`focus-visible`), suavização de fontes, reflexo especular no topo da dock móvel e no separador ativo desktop, *scrollbars* discretas (incl. Firefox) e abertura animada nos cartões expansíveis.
+- **Interface mais limpa:** etiquetas de país integradas no texto dos cartões de patentes, estado das sondagens e versão do changelog sem cápsulas desnecessárias, barras de votação com gradiente suave e resposta tátil mais rápida em todos os botões.
+- **Animação da caveira minimalista:** removidos os anéis e a mira à volta, mantendo apenas a caveira limpa exatamente onde clicas/tocas ao mudar de separador.
+
+---
+
 ## v3.8.0 — Tetris & Pinball Tático, Visual Moderno, App Mais Rápida e Animação Caveira no Toque
 
 - **2 novos jogos arcade offline em Quiz → Minijogos divertidos (total 9):** **Tetris Tático** (7-bag, peça fantasma, Hold, pré-visualização da próxima peça sempre visível no telemóvel, níveis e combos) e **Pinball Tático** (física fluida com bumpers, slingshots, multiplicadores `2×–4×`, Ball Save e flippers multi-toque), ambos com recordes guardados no dispositivo.
-- **Animação tática da caveira no ponto do clique:** ao mudar de separador, surge um pulso rápido (`~0,4s`) com caveira, ondas de choque e mira a fechar **exatamente onde clicaste/tocaste**, com salto no ícone e vibração leve (adaptado ao tema e respeitando movimento reduzido).
+- **Animação tática da caveira no ponto do clique:** ao mudar de separador, surge um pulso rápido (`~0,4s`) com caveira **exatamente onde clicaste/tocaste** (adaptado ao tema e respeitando movimento reduzido).
 - **Visual mais moderno:** barra inferior flutuante em vidro fosco no telemóvel, profundidade e brilho especular refinados nos cartões, *scrollbars* discretas no computador e feedback tátil mais rápido nos botões.
 - **Velocidade e fluidez máximas:** pré-carregamento em segundo plano de todas as abas, folhas e jogos arcade para abertura instantânea, troca imediata de separadores sem atraso, isolamento GPU nos cartões de patentes (`content-visibility: auto`), pesquisa de favoritos `O(1)` e insígnias SVG memoizadas.
 - **Nova sondagem «Prioridades para 2027»:** 4 opções em PT/EN/ES e regras de segurança Firestore atualizadas e publicadas.

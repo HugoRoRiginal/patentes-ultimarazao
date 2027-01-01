@@ -17,6 +17,7 @@ export const TRACKED_LINK_IDS: readonly CommunityLinkId[] = [
   'tiktok',
   'discord',
   'github',
+  'airsoft',
 ] as const;
 
 export type LinkClickCounts = Record<CommunityLinkId, number>;
@@ -41,6 +42,7 @@ const EMPTY_COUNTS: LinkClickCounts = {
   tiktok: 0,
   discord: 0,
   github: 0,
+  airsoft: 0,
 };
 
 function toSafeInt(value: unknown): number {

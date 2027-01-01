@@ -997,6 +997,7 @@ export const COMMUNITY_SUBTITLE_TRANSLATIONS: Record<
   tiktok: { en: '@g.o.e.tuga · Videos about ranks', es: '@g.o.e.tuga · Vídeos sobre rangos' },
   discord: { en: 'Discord · Our Gaming base & community', es: 'Discord · Nuestra base Gaming y comunidad' },
   github: { en: 'Source code & technical feedback', es: 'Código fuente y sugerencias técnicas' },
+  airsoft: { en: 'External community & marketplace', es: 'Comunidad externa y mercado' },
 };
 
 // --- Achievements ---
@@ -1236,12 +1237,58 @@ export function localizeChangelogEntries(
     },
   };
   const overrides: Record<string, LocalizedPair<{ title: string; highlights: string[] }>> = {
+    '4.0.0': {
+      en: {
+        title: '10 Tactical Themes, Dark/Light Toggle, Clearer Glass, Airsoft Clicks & Emoji Chat',
+        highlights: [
+          '🪖 5 new troop & group themes (10 total): Woodland Camo, Desert, Night Ops GOE, Maritime/Naval, and Arctic — selectable from the header paintbrush or Profile.',
+          '🌗 New quick Dark / Light toggle right beside the theme picker (and inside the menu & Profile) to flip any of the 10 themes between dark and light frosted glass.',
+          '🪟 Stronger glass transparency across all themes: slightly lighter frosted panels and boosted background opacity so the tactical art behind the cards shines through while keeping text crisp and readable.',
+          '🎯 External community click tracking for JogarAirsoft.pt: taps from Tools and About are now counted live in the Community Links card and Admin dashboard, with updated & deployed Firestore rules.',
+          '😄 Upgraded Community Chat: new emoji / smiles picker organized in 4 categories (Expressions, Tactical, Support & Flags), one-tap @Callsign reply button on other operators’ messages, safe @mention highlighting, and live message counter.',
+          '🧭 Tutorials, changelog & docs refreshed to v4.0.0: Welcome Tour, README, feature directory, and security rules all synced across PT / EN / ES.',
+        ],
+      },
+      es: {
+        title: '10 Temas Tácticos, Modo Oscuro/Claro, Más Transparencia, Clics Airsoft y Chat con Emojis',
+        highlights: [
+          '🪖 5 nuevos temas tácticos de tropa y grupo (10 en total): Camuflaje, Desierto, Nocturno GOE, Naval y Ártico — disponibles en el pincel y en Perfil.',
+          '🌗 Nuevo botón rápido Oscuro / Claro junto al selector de temas (y dentro del menú y Perfil) para alternar cualquiera de los 10 temas entre cristal oscuro y claro.',
+          '🪟 Más transparencia glass en todos los temas: paneles esmerilados más ligeros y fondo más visible detrás de las tarjetas manteniendo contraste y lectura clara.',
+          '🎯 Conteo de clics para la comunidad externa JogarAirsoft.pt: los accesos desde Herramientas y Acerca de ahora se contabilizan en vivo en la tarjeta de clics y en Admin, con reglas Firestore actualizadas y publicadas.',
+          '😄 Chat de la Comunidad mejorado: nuevo selector de emojis / smiles en 4 categorías (Expresiones, Táctico, Apoyo y Banderas), botón rápido @Indicativo para responder, resaltado seguro de menciones y contador en directo.',
+          '🧭 Tutoriales, changelog y documentación actualizados a v4.0.0: Tour inicial, README, directorio de funciones y seguridad sincronizados en PT / EN / ES.',
+        ],
+      },
+    },
+    '3.9.0': {
+      en: {
+        title: 'Real-Time Community Chat, Deep UI Polish & Clean Minimal Skull',
+        highlights: [
+          '💬 New real-time Community Chat under Community → Chat: anyone can read messages, and Google Sign-In lets you post with a customizable callsign (never exposing your email), anti-spam cooldown, author/admin deletion, and safe user-friendly error messages.',
+          '📅 Polished chat experience: automatic date dividers (Today, Yesterday, date), soft top/bottom edge fade, floating scroll-to-latest button, loading skeletons, and subtle bubble entrance animation.',
+          '✨ Deep UI polish across the app: balanced heading typography (`text-wrap: balance`), crisp keyboard focus rings (`focus-visible`), smoother font rendering, top specular rim on the floating mobile dock and desktop active indicator, thin scrollbars (incl. Firefox), and animated expandable cards.',
+          '🧹 Cleaner visual rhythm (fewer nested boxes/pills): unboxed country labels in rank cards, quiet inline poll status and changelog version metadata, gradient-smoothed vote bars, and snappier tactile button press feedback.',
+          '💀 Minimal skull tab animation: removed surrounding rings and crosshair, keeping only the clean skull emblem at the exact click/tap point.',
+        ],
+      },
+      es: {
+        title: 'Chat de la Comunidad en Tiempo Real, Pulido Profundo de la UI y Calavera Minimalista',
+        highlights: [
+          '💬 Nuevo Chat de la Comunidad en tiempo real en Comunidad → Chat: cualquiera puede leer mensajes y entrar con Google para escribir con indicativo personalizable (sin exponer tu correo), protección anti-spam, borrado por autor o admin y mensajes de error claros.',
+          '📅 Experiencia de chat mejorada: separadores automáticos de fecha (Hoy, Ayer, fecha), degradado suave en bordes, botón flotante para bajar a lo más reciente, esqueletos de carga y animación sutil de entrada.',
+          '✨ Pulido visual profundo en toda la app: tipografía equilibrada en títulos (`text-wrap: balance`), anillo de foco visible (`focus-visible`), suavizado tipográfico, brillo especular superior en el dock móvil y en el indicador activo de escritorio, barras de desplazamiento finas (incl. Firefox) y apertura animada en tarjetas desplegables.',
+          '🧹 Interfaz más limpia (menos cápsulas innecesarias): etiquetas de país integradas en texto en las tarjetas de rangos, estado de encuestas y versión del changelog sin cajas extra, barras de voto con degradado suave y respuesta táctil más rápida.',
+          '💀 Animación de calavera minimalista: retirados los anillos y la mira exterior, dejando solo la calavera limpia exactamente donde pulsas.',
+        ],
+      },
+    },
     '3.8.0': {
       en: {
         title: 'Tactical Tetris & Pinball, Modern UI, Faster Navigation & Tap-Point Skull Animation',
         highlights: [
           '🕹️ 2 new 100% offline arcade games inside Quiz → Fun Mini-Games (9 total): Tactical Blocks / Tetris (7-bag, ghost piece, Hold, always-visible Next preview on mobile, levels & combos) and Tactical Pinball (smooth physics, bumpers, slingshots, 2×–4× multipliers, Ball Save & multi-touch flippers).',
-          '💀 New tactical skull burst animation anchored directly where you click/tap when switching tabs (not always center): shockwave rings, snapping crosshair, active icon bounce & micro-haptic tick — theme-aware and reduced-motion friendly.',
+          '💀 New tactical skull animation anchored directly where you click/tap when switching tabs (not always center) — theme-aware and reduced-motion friendly.',
           '✨ Modern visual polish: floating frosted-glass bottom dock on mobile, sharper specular card depth, subtle thin desktop scrollbars, and snappier tactile button press states.',
           '⚡ Faster performance & instant feel: background preloading of all tabs, sheets & arcade games, instant tab switching, GPU-isolated rank cards (`content-visibility: auto`), O(1) favorites lookup, and memoized SVG insignias.',
           '📊 New official 2027 poll ("Priorities for 2027") with 4 PT/EN/ES options plus updated & deployed Firestore rules.',
@@ -1252,7 +1299,7 @@ export function localizeChangelogEntries(
         title: 'Tetris y Pinball Táctico, Visual Moderno, Más Velocidad y Animación Calavera al Toque',
         highlights: [
           '🕹️ 2 nuevos juegos arcade 100% offline dentro de Quiz → Minijuegos divertidos (9 en total): Bloques Tácticos / Tetris (7-bag, pieza fantasma, Hold, vista previa Next visible en móvil, niveles y combos) y Pinball Táctico (física fluida, bumpers, slingshots, multiplicadores 2×–4×, Ball Save y flippers multitáctiles).',
-          '💀 Nueva animación táctica de calavera justo donde haces clic/tocas al cambiar de pestaña (en lugar de siempre en el centro): ondas de choque, mira táctica, salto del icono y vibración ligera, adaptada a cada tema y respetando movimiento reducido.',
+          '💀 Nueva animación táctica de calavera justo donde haces clic/tocas al cambiar de pestaña (en lugar de siempre en el centro), adaptada a cada tema y respetando movimiento reducido.',
           '✨ Visual más moderno: barra inferior flotante de cristal esmerilado en móvil, profundidad y brillo especular mejorados en las tarjetas, barras de desplazamiento finas en escritorio y respuesta táctil más rápida.',
           '⚡ Más velocidad y fluidez: precarga en segundo plano de todas las pestañas, paneles y juegos arcade, cambio inmediato de pestaña, tarjetas de rangos aisladas en GPU (`content-visibility: auto`), favoritos O(1) e insignias memoizadas.',
           '📊 Nueva encuesta oficial de 2027 («Prioridades para 2027») con 4 opciones en PT/EN/ES y reglas Firestore actualizadas y publicadas.',
@@ -1622,7 +1669,7 @@ const FEATURE_DIRECTORY_I18N: Record<'en' | 'es', FeatureDirectoryGroup[]> = {
         'Daily Challenge (same for everyone) with streak counter',
         'Filter by country (All / 11 countries), force, and category',
         'Insignia → Rank, Equivalences, «Which is higher?», Sudden Death, and Time Attack (60s)',
-        '7 offline mini-games (Memory, Order Ranks, Battle, Guess the Force, True/False, Who Am I? & Bingo)',
+        '9 offline mini-games (Tactical Tetris, Pinball, Memory, Order Ranks, Battle, Guess the Force, True/False, Who Am I? & Bingo)',
         'Flashcards, Favorites Quiz, and Weak Spots review',
         'Optional sound effects and tactile haptics',
         'Share result card (Stories) and «Challenge a friend» button',
@@ -1642,8 +1689,9 @@ const FEATURE_DIRECTORY_I18N: Record<'en' | 'es', FeatureDirectoryGroup[]> = {
       ],
     },
     {
-      section: 'Polls & Private Admin',
+      section: 'Community: Chat, Polls & Private Admin',
       items: [
+        'Real-time Community Chat (Firebase) with Google Sign-In, custom callsign (no email exposed), emoji picker, @callsign replies, date dividers & anti-spam',
         'Public live polls with vote counts and percentage bars',
         'Anonymous voting (1 vote per device, no account required)',
         'Private Admin tab (under More) with KPIs, visits, clicks, polls, GPS rooms & CSV export',
@@ -1652,7 +1700,7 @@ const FEATURE_DIRECTORY_I18N: Record<'en' | 'es', FeatureDirectoryGroup[]> = {
     {
       section: 'Profile, Themes, Language & Backup',
       items: [
-        '5 visual themes (Glass, Dark Glass, Skull Ops, New Year, Classic) via header paintbrush icon or Profile',
+        '10 visual themes (New Year, Glass, Dark Glass, Skull Ops, Woodland, Desert, Night Ops, Maritime, Arctic, Classic) + instant Dark/Light toggle',
         'Instant PT / EN / ES language selector persisted offline',
         '13-tier profile rank progression with shareable Stories card',
         '9 collectible achievements with progress bars',
@@ -1718,7 +1766,7 @@ const FEATURE_DIRECTORY_I18N: Record<'en' | 'es', FeatureDirectoryGroup[]> = {
         'Reto diario (igual para todos) con contador de racha',
         'Filtro por país (Todos / 11 países), fuerza y categoría',
         'Insignia → Rango, Equivalencias, «¿Cuál es superior?», Muerte Súbita y Contrarreloj (60s)',
-        '7 mini-juegos offline (Memoria, Ordenar, Batalla, Adivina la Fuerza, Verdadero/Falso, ¿Quién Soy? y Bingo)',
+        '9 mini-juegos offline (Tetris Táctico, Pinball, Memoria, Ordenar, Batalla, Adivina la Fuerza, Verdadero/Falso, ¿Quién Soy? y Bingo)',
         'Flashcards, Quiz de Favoritos y repaso de puntos débiles',
         'Efectos sonoros y vibración táctil opcionales',
         'Compartir resultado (Stories) y botón «Desafiar a un amigo»',
@@ -1738,8 +1786,9 @@ const FEATURE_DIRECTORY_I18N: Record<'en' | 'es', FeatureDirectoryGroup[]> = {
       ],
     },
     {
-      section: 'Encuestas y Admin Privado',
+      section: 'Comunidad: Chat, Encuestas y Admin Privado',
       items: [
+        'Chat de la Comunidad en tiempo real (Firebase) con Google, indicativo propio sin correo público, selector de emojis, menciones @indicativo, separadores de fecha y anti-spam',
         'Encuestas públicas con votos y barras de porcentaje en tiempo real',
         'Votación anónima (1 voto por dispositivo, sin cuenta)',
         'Pestaña privada Admin (en Más) con KPIs, visitas, clics, encuestas, salas GPS y CSV',
@@ -1748,7 +1797,7 @@ const FEATURE_DIRECTORY_I18N: Record<'en' | 'es', FeatureDirectoryGroup[]> = {
     {
       section: 'Perfil, Temas, Idioma y Copia',
       items: [
-        '5 temas visuales (Glass, Glass Oscuro, Calavera, Año Nuevo, Clásico) desde el pincel o el Perfil',
+        '10 temas visuales (Año Nuevo, Glass, Glass Oscuro, Calavera, Camuflaje, Desierto, Nocturno GOE, Naval, Ártico, Clásico) + modo Oscuro/Claro',
         'Selector instantáneo PT / EN / ES guardado sin conexión',
         'Progresión de 13 niveles con tarjeta compartible (Stories)',
         '9 logros coleccionables con barra de progreso',

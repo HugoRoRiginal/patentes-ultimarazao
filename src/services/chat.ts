@@ -39,6 +39,16 @@ export const CHAT_TEXT_MIN = 1;
 export const CHAT_TEXT_MAX = 400;
 export const CHAT_FETCH_LIMIT = 60;
 
+const RESERVED_ADMIN_NAMES = new Set([
+  'admin',
+  'administrador',
+  'administrator',
+  'moderador',
+  'moderator',
+  'goe admin',
+  'postospt admin',
+]);
+
 export function loadChatNickname(fallbackUser?: User | null): string {
   if (typeof window !== 'undefined') {
     try {
@@ -146,6 +156,10 @@ export async function sendChatMessage(payload: {
   if (authorName.length < CHAT_NAME_MIN) {
     throw new Error('O indicativo precisa de pelo menos 2 caracteres.');
   }
+  const isAdminUser = isUserPollAdmin(user);
+  if (!isAdminUser && RESERVED_ADMIN_NAMES.has(authorName.toLowerCase())) {
+    throw new Error('Esse indicativo está reservado para a administração.');
+  }
   if (text.length < CHAT_TEXT_MIN) {
     throw new Error('Escreve uma mensagem antes de enviar.');
   }
@@ -157,7 +171,7 @@ export async function sendChatMessage(payload: {
       authorUid: user.uid,
       authorName,
       text,
-      isAdmin: isUserPollAdmin(user),
+      isAdmin: isAdminUser,
       createdAt: serverTimestamp(),
     });
   } catch (err) {

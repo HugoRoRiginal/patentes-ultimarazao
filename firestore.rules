@@ -62,7 +62,7 @@ service cloud.firestore {
     }
 
     function isValidLinkId(id) {
-      return id is string && id.size() >= 3 && id.size() <= 16 && id in ['goe', 'fbgrupo', 'quartel', 'tiktok', 'discord', 'github'];
+      return id is string && id.size() >= 3 && id.size() <= 16 && id in ['goe', 'fbgrupo', 'quartel', 'tiktok', 'discord', 'github', 'airsoft'];
     }
 
     function isValidClickId(id) {
@@ -357,7 +357,8 @@ service cloud.firestore {
     // --- Community Polls (/polls/{pollId}) ---
     match /polls/{pollId} {
       allow get: if isValidPollId(pollId);
-      allow list: if resource.data.status in ['open', 'closed'];
+      allow list: if resource.data.status in ['open', 'closed']
+        && request.query.limit <= 50;
 
       allow create: if isAdmin()
         && isValidPollId(pollId)
@@ -379,7 +380,8 @@ service cloud.firestore {
       // --- Poll Options (/polls/{pollId}/options/{optionId}) ---
       match /options/{optionId} {
         allow get: if isValidPollId(pollId) && isValidOptionId(optionId);
-        allow list: if resource.data.votes >= 0;
+        allow list: if resource.data.votes >= 0
+          && request.query.limit <= 50;
 
         // Admin creates option, OR first anonymous vote initializes a built-in option doc atomically
         allow create: if (
@@ -654,6 +656,15 @@ service cloud.firestore {
         && isValidChatMessage(incoming())
         && incoming().authorUid == request.auth.uid
         && incoming().isAdmin == isAdmin()
+        && (isAdmin() || !(incoming().authorName.lower() in [
+          'admin',
+          'administrador',
+          'administrator',
+          'moderador',
+          'moderator',
+          'goe admin',
+          'postospt admin'
+        ]))
         && incoming().createdAt == request.time;
 
       allow update: if false;

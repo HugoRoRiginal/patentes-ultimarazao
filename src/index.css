@@ -38,8 +38,21 @@
     background-color: var(--md-surface);
     color: var(--md-on-surface);
     letter-spacing: 0.004em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: contain;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--md-primary);
+    outline-offset: 2px;
   }
 }
 
@@ -101,6 +114,42 @@
   will-change: transform, opacity;
 }
 
+@keyframes cardExpandEnter {
+  from {
+    opacity: 0.01;
+    transform: translate3d(0, -4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.card-expand-enter {
+  animation: cardExpandEnter 165ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes msgEnter {
+  from {
+    opacity: 0.01;
+    transform: translate3d(0, 6px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.msg-enter {
+  animation: msgEnter 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Soft fade at top/bottom edge of scrollable chat feeds */
+.chat-feed-mask {
+  mask-image: linear-gradient(to bottom, transparent 0%, black 14px, black calc(100% - 14px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 14px, black calc(100% - 14px), transparent 100%);
+}
+
 /* Tactical skull tab-switch icon (compositor-only, ~420ms) */
 @keyframes skullPulseIcon {
   0% {
@@ -155,7 +204,8 @@
     background-color 140ms ease,
     border-color 140ms ease,
     color 140ms ease,
-    box-shadow 140ms ease;
+    box-shadow 140ms ease,
+    filter 140ms ease;
 }
 
 .tap-snappy:active {
@@ -192,6 +242,10 @@
 
 /* Subtle modern desktop scrollbar */
 @media (pointer: fine) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+  }
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
@@ -204,7 +258,7 @@
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.30);
+    background: rgba(255, 255, 255, 0.32);
   }
 }
 
@@ -236,73 +290,73 @@ nav,
 
 /* Frosted Glass Modes: Glass (default) & Glass Escuro */
 html[data-glass="on"] img[data-app-backdrop] {
-  opacity: 0.72;
+  opacity: 0.88;
 }
 
 html[data-glass="dark"] img[data-app-backdrop] {
-  opacity: 0.36;
-  filter: brightness(0.62) saturate(0.85);
+  opacity: 0.58;
+  filter: brightness(0.76) saturate(0.92);
 }
 
 html[data-glass="dark"] [data-app-vignette] {
   background: radial-gradient(
     circle at 50% 42%,
-    rgba(6, 12, 22, 0.42) 0%,
-    rgba(5, 10, 18, 0.72) 55%,
-    rgba(3, 6, 12, 0.92) 100%
+    rgba(6, 12, 22, 0.24) 0%,
+    rgba(5, 10, 18, 0.54) 56%,
+    rgba(3, 6, 12, 0.80) 100%
   ) !important;
 }
 
 html[data-glass] section {
-  backdrop-filter: blur(16px) saturate(150%);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(11px) saturate(148%);
+  -webkit-backdrop-filter: blur(11px) saturate(148%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 12px 32px rgba(6, 14, 28, 0.30);
+    0 12px 30px rgba(6, 14, 28, 0.26);
 }
 
 html[data-glass="dark"] section {
-  backdrop-filter: blur(20px) saturate(140%);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(13px) saturate(138%);
+  -webkit-backdrop-filter: blur(13px) saturate(138%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.10),
-    0 16px 38px rgba(0, 0, 0, 0.56);
+    0 14px 34px rgba(0, 0, 0, 0.48);
 }
 
 html[data-glass] header,
 html[data-glass] nav {
-  backdrop-filter: blur(24px) saturate(160%);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(155%);
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 html[data-glass="dark"] header,
 html[data-glass="dark"] nav {
-  background-color: rgba(7, 12, 20, 0.88);
-  border-color: rgba(130, 184, 238, 0.24);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  background-color: rgba(7, 12, 20, 0.78);
+  border-color: rgba(130, 184, 238, 0.26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 html[data-glass="on"] [role="tablist"],
 html[data-glass="on"] [data-lang-menu] {
-  background-color: rgba(24, 52, 80, 0.72);
-  border-color: rgba(148, 206, 255, 0.34);
-  backdrop-filter: blur(18px) saturate(145%);
-  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  background-color: rgba(24, 52, 80, 0.62);
+  border-color: rgba(148, 206, 255, 0.36);
+  backdrop-filter: blur(14px) saturate(145%);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 12px 30px rgba(8, 18, 32, 0.36);
+    0 12px 30px rgba(8, 18, 32, 0.32);
 }
 
 html[data-glass="dark"] [role="tablist"],
 html[data-glass="dark"] [data-lang-menu] {
-  background-color: rgba(10, 16, 26, 0.84);
-  border-color: rgba(130, 184, 238, 0.24);
-  backdrop-filter: blur(20px) saturate(130%);
-  -webkit-backdrop-filter: blur(20px) saturate(130%);
+  background-color: rgba(10, 16, 26, 0.74);
+  border-color: rgba(130, 184, 238, 0.26);
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.09),
-    0 14px 36px rgba(0, 0, 0, 0.58);
+    0 14px 36px rgba(0, 0, 0, 0.54);
 }
 
 /* 4th Theme: Caveira (Epic Dark Tactical Skull + Crossed Rifles) */
@@ -315,16 +369,16 @@ html[data-glass="skull"] img[data-app-backdrop="default"] {
 }
 
 html[data-glass="skull"] img[data-app-backdrop="skull"] {
-  opacity: 0.78;
+  opacity: 0.90;
 }
 
 html[data-glass="skull"] [data-app-vignette] {
   background:
     radial-gradient(
       circle at 50% 44%,
-      rgba(120, 18, 16, 0.14) 0%,
-      rgba(18, 8, 10, 0.56) 54%,
-      rgba(5, 3, 5, 0.90) 100%
+      rgba(120, 18, 16, 0.08) 0%,
+      rgba(18, 8, 10, 0.38) 54%,
+      rgba(5, 3, 5, 0.76) 100%
     ) !important;
 }
 
@@ -336,8 +390,8 @@ html[data-glass="skull"] section {
     linear-gradient(to top, rgba(235, 92, 62, 0.75) 14px, transparent 14px),
     repeating-linear-gradient(
       -45deg,
-      rgba(255, 255, 255, 0.015) 0px,
-      rgba(255, 255, 255, 0.015) 2px,
+      rgba(255, 255, 255, 0.014) 0px,
+      rgba(255, 255, 255, 0.014) 2px,
       transparent 2px,
       transparent 8px
     );
@@ -354,42 +408,42 @@ html[data-glass="skull"] section {
     bottom right,
     0 0;
   background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat;
-  backdrop-filter: blur(16px) saturate(135%);
-  -webkit-backdrop-filter: blur(16px) saturate(135%);
-  border-color: rgba(235, 92, 62, 0.34);
+  backdrop-filter: blur(11px) saturate(135%);
+  -webkit-backdrop-filter: blur(11px) saturate(135%);
+  border-color: rgba(235, 92, 62, 0.36);
   box-shadow:
     inset 0 1px 0 rgba(245, 185, 66, 0.14),
-    0 14px 36px rgba(0, 0, 0, 0.62),
+    0 14px 34px rgba(0, 0, 0, 0.54),
     0 0 22px rgba(180, 32, 24, 0.12);
 }
 
 html[data-glass="skull"] header,
 html[data-glass="skull"] nav {
-  background-color: rgba(12, 7, 9, 0.90);
+  background-color: rgba(12, 7, 9, 0.78);
   border-color: rgba(235, 92, 62, 0.38);
   box-shadow:
     inset 0 1px 0 rgba(245, 185, 66, 0.12),
-    0 6px 26px rgba(0, 0, 0, 0.64),
+    0 6px 26px rgba(0, 0, 0, 0.58),
     0 1px 18px rgba(190, 36, 26, 0.18);
 }
 
 html[data-glass="skull"] [role="tablist"],
 html[data-glass="skull"] [data-lang-menu] {
-  background-color: rgba(16, 9, 11, 0.90);
+  background-color: rgba(16, 9, 11, 0.80);
   border-color: rgba(235, 92, 62, 0.38);
-  backdrop-filter: blur(20px) saturate(135%);
-  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
   box-shadow:
     inset 0 1px 0 rgba(245, 185, 66, 0.14),
-    0 14px 38px rgba(0, 0, 0, 0.72),
+    0 14px 38px rgba(0, 0, 0, 0.68),
     0 0 24px rgba(185, 32, 24, 0.18);
 }
 
 html[data-glass="skull"] [data-tactical-pill] {
-  background-color: rgba(18, 9, 11, 0.92) !important;
+  background-color: rgba(18, 9, 11, 0.86) !important;
   border-color: rgba(235, 92, 62, 0.56) !important;
   box-shadow:
-    0 8px 24px rgba(0, 0, 0, 0.65),
+    0 8px 24px rgba(0, 0, 0, 0.60),
     0 0 16px rgba(215, 58, 38, 0.25) !important;
 }
 
@@ -445,60 +499,335 @@ html[data-glass="newyear"] img[data-app-backdrop="skull"] {
 }
 
 html[data-glass="newyear"] img[data-app-backdrop="newyear"] {
-  opacity: 0.72;
+  opacity: 0.86;
 }
 
 html[data-glass="newyear"] [data-app-vignette] {
   background: radial-gradient(
     circle at 50% 34%,
-    rgba(245, 200, 86, 0.08) 0%,
-    rgba(12, 16, 34, 0.42) 55%,
-    rgba(6, 8, 18, 0.84) 100%
+    rgba(245, 200, 86, 0.06) 0%,
+    rgba(12, 16, 34, 0.28) 55%,
+    rgba(6, 8, 18, 0.72) 100%
   ) !important;
 }
 
 html[data-glass="newyear"] section {
-  backdrop-filter: blur(18px) saturate(155%);
-  -webkit-backdrop-filter: blur(18px) saturate(155%);
-  border-color: rgba(245, 200, 86, 0.30);
+  backdrop-filter: blur(12px) saturate(152%);
+  -webkit-backdrop-filter: blur(12px) saturate(152%);
+  border-color: rgba(245, 200, 86, 0.32);
   box-shadow:
     inset 0 1px 0 rgba(255, 232, 163, 0.22),
-    0 14px 36px rgba(4, 6, 16, 0.56),
-    0 0 24px rgba(245, 200, 86, 0.09);
+    0 14px 34px rgba(4, 6, 16, 0.48),
+    0 0 22px rgba(245, 200, 86, 0.09);
 }
 
 html[data-glass="newyear"] header,
 html[data-glass="newyear"] nav {
-  background-color: rgba(11, 14, 28, 0.80);
+  background-color: rgba(11, 14, 28, 0.72);
   border-color: rgba(245, 200, 86, 0.36);
   box-shadow:
     inset 0 1px 0 rgba(255, 232, 163, 0.20),
-    0 10px 30px rgba(4, 6, 16, 0.62),
+    0 10px 28px rgba(4, 6, 16, 0.56),
     0 1px 18px rgba(245, 200, 86, 0.14);
 }
 
 html[data-glass="newyear"] [role="tablist"],
 html[data-glass="newyear"] [data-lang-menu] {
-  background-color: rgba(14, 18, 36, 0.88);
+  background-color: rgba(14, 18, 36, 0.78);
   border-color: rgba(245, 200, 86, 0.40);
-  backdrop-filter: blur(20px) saturate(145%);
-  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  backdrop-filter: blur(16px) saturate(145%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
   box-shadow:
     inset 0 1px 0 rgba(255, 232, 163, 0.18),
-    0 14px 36px rgba(4, 6, 16, 0.68),
+    0 14px 36px rgba(4, 6, 16, 0.64),
     0 0 22px rgba(245, 200, 86, 0.14);
 }
 
 html[data-glass="newyear"] [data-tactical-pill] {
-  background-color: rgba(14, 18, 36, 0.90) !important;
+  background-color: rgba(14, 18, 36, 0.84) !important;
   border-color: rgba(245, 200, 86, 0.55) !important;
   box-shadow:
-    0 8px 24px rgba(4, 6, 16, 0.62),
+    0 8px 24px rgba(4, 6, 16, 0.56),
     0 0 18px rgba(245, 200, 86, 0.24) !important;
 }
 
 html[data-glass="newyear"] [data-skull-badge] span {
   text-shadow: 0 0 14px rgba(255, 212, 102, 0.55);
+}
+
+/* 6th Theme: Camuflado / Selva (Woodland Olive + Brass) */
+html[data-glass="camo"] img[data-app-backdrop="camo"] {
+  opacity: 0.90;
+}
+
+html[data-glass="camo"] [data-app-vignette] {
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(24, 38, 26, 0.08) 0%,
+    rgba(14, 24, 16, 0.34) 56%,
+    rgba(6, 12, 8, 0.74) 100%
+  ) !important;
+}
+
+html[data-glass="camo"] section {
+  backdrop-filter: blur(11px) saturate(135%);
+  -webkit-backdrop-filter: blur(11px) saturate(135%);
+  border-color: rgba(156, 186, 126, 0.30);
+  box-shadow:
+    inset 0 1px 0 rgba(233, 200, 94, 0.14),
+    0 12px 32px rgba(4, 10, 6, 0.50);
+}
+
+html[data-glass="camo"] header,
+html[data-glass="camo"] nav {
+  background-color: rgba(14, 22, 16, 0.74);
+  border-color: rgba(156, 186, 126, 0.32);
+}
+
+html[data-glass="camo"] [role="tablist"],
+html[data-glass="camo"] [data-lang-menu] {
+  background-color: rgba(18, 30, 20, 0.78);
+  border-color: rgba(156, 186, 126, 0.36);
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+}
+
+html[data-glass="camo"] [data-tactical-pill] {
+  background-color: rgba(16, 26, 18, 0.86) !important;
+  border-color: rgba(233, 200, 94, 0.48) !important;
+}
+
+/* 7th Theme: Deserto / Multicam (Coyote Sand + Bronze) */
+html[data-glass="desert"] img[data-app-backdrop="desert"] {
+  opacity: 0.90;
+}
+
+html[data-glass="desert"] [data-app-vignette] {
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(64, 46, 26, 0.08) 0%,
+    rgba(28, 20, 12, 0.34) 56%,
+    rgba(12, 9, 6, 0.74) 100%
+  ) !important;
+}
+
+html[data-glass="desert"] section {
+  backdrop-filter: blur(11px) saturate(135%);
+  -webkit-backdrop-filter: blur(11px) saturate(135%);
+  border-color: rgba(218, 182, 124, 0.30);
+  box-shadow:
+    inset 0 1px 0 rgba(240, 200, 110, 0.14),
+    0 12px 32px rgba(10, 6, 2, 0.50);
+}
+
+html[data-glass="desert"] header,
+html[data-glass="desert"] nav {
+  background-color: rgba(24, 18, 12, 0.74);
+  border-color: rgba(218, 182, 124, 0.32);
+}
+
+html[data-glass="desert"] [role="tablist"],
+html[data-glass="desert"] [data-lang-menu] {
+  background-color: rgba(32, 24, 16, 0.78);
+  border-color: rgba(218, 182, 124, 0.36);
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+}
+
+html[data-glass="desert"] [data-tactical-pill] {
+  background-color: rgba(28, 20, 14, 0.86) !important;
+  border-color: rgba(240, 200, 110, 0.48) !important;
+}
+
+/* 8th Theme: Noite GOE / Visão Noturna (Graphite + Phosphor Emerald) */
+html[data-glass="nightops"] img[data-app-backdrop="nightops"] {
+  opacity: 0.90;
+}
+
+html[data-glass="nightops"] [data-app-vignette] {
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(22, 64, 48, 0.08) 0%,
+    rgba(8, 20, 16, 0.36) 56%,
+    rgba(3, 8, 6, 0.78) 100%
+  ) !important;
+}
+
+html[data-glass="nightops"] section {
+  backdrop-filter: blur(11px) saturate(140%);
+  -webkit-backdrop-filter: blur(11px) saturate(140%);
+  border-color: rgba(108, 214, 166, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(124, 226, 178, 0.14),
+    0 12px 34px rgba(0, 0, 0, 0.56);
+}
+
+html[data-glass="nightops"] header,
+html[data-glass="nightops"] nav {
+  background-color: rgba(7, 16, 13, 0.76);
+  border-color: rgba(108, 214, 166, 0.30);
+}
+
+html[data-glass="nightops"] [role="tablist"],
+html[data-glass="nightops"] [data-lang-menu] {
+  background-color: rgba(10, 22, 18, 0.80);
+  border-color: rgba(108, 214, 166, 0.34);
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+}
+
+html[data-glass="nightops"] [data-tactical-pill] {
+  background-color: rgba(8, 18, 15, 0.86) !important;
+  border-color: rgba(124, 226, 178, 0.48) !important;
+}
+
+/* 9th Theme: Naval / Marítimo (Atlantic Coast + Sea Steel) */
+html[data-glass="naval"] img[data-app-backdrop="naval"] {
+  opacity: 0.90;
+}
+
+html[data-glass="naval"] [data-app-vignette] {
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(16, 48, 66, 0.08) 0%,
+    rgba(10, 28, 40, 0.34) 56%,
+    rgba(4, 12, 18, 0.74) 100%
+  ) !important;
+}
+
+html[data-glass="naval"] section {
+  backdrop-filter: blur(11px) saturate(142%);
+  -webkit-backdrop-filter: blur(11px) saturate(142%);
+  border-color: rgba(103, 184, 206, 0.30);
+  box-shadow:
+    inset 0 1px 0 rgba(168, 224, 240, 0.14),
+    0 12px 32px rgba(2, 10, 16, 0.52);
+}
+
+html[data-glass="naval"] header,
+html[data-glass="naval"] nav {
+  background-color: rgba(8, 22, 32, 0.76);
+  border-color: rgba(103, 184, 206, 0.32);
+}
+
+html[data-glass="naval"] [role="tablist"],
+html[data-glass="naval"] [data-lang-menu] {
+  background-color: rgba(12, 30, 42, 0.80);
+  border-color: rgba(103, 184, 206, 0.36);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+
+html[data-glass="naval"] [data-tactical-pill] {
+  background-color: rgba(10, 26, 36, 0.86) !important;
+  border-color: rgba(242, 202, 88, 0.48) !important;
+}
+
+/* 10th Theme: Ártico / Neve (Alpine Ridge + Ice Slate) */
+html[data-glass="arctic"] img[data-app-backdrop="arctic"] {
+  opacity: 0.90;
+}
+
+html[data-glass="arctic"] [data-app-vignette] {
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(28, 44, 62, 0.08) 0%,
+    rgba(16, 26, 38, 0.32) 56%,
+    rgba(8, 12, 20, 0.72) 100%
+  ) !important;
+}
+
+html[data-glass="arctic"] section {
+  backdrop-filter: blur(11px) saturate(135%);
+  -webkit-backdrop-filter: blur(11px) saturate(135%);
+  border-color: rgba(158, 198, 230, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(224, 240, 255, 0.18),
+    0 12px 32px rgba(4, 10, 18, 0.48);
+}
+
+html[data-glass="arctic"] header,
+html[data-glass="arctic"] nav {
+  background-color: rgba(16, 24, 34, 0.74);
+  border-color: rgba(158, 198, 230, 0.34);
+}
+
+html[data-glass="arctic"] [role="tablist"],
+html[data-glass="arctic"] [data-lang-menu] {
+  background-color: rgba(22, 34, 48, 0.78);
+  border-color: rgba(158, 198, 230, 0.38);
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+}
+
+html[data-glass="arctic"] [data-tactical-pill] {
+  background-color: rgba(20, 28, 38, 0.86) !important;
+  border-color: rgba(158, 212, 255, 0.52) !important;
+}
+
+/* Light Mode Polarity (html[data-scheme="light"]) across all 10 themes */
+html[data-scheme="light"] [data-app-vignette] {
+  background: radial-gradient(
+    circle at 50% 40%,
+    rgba(248, 251, 255, 0.34) 0%,
+    rgba(232, 240, 248, 0.54) 58%,
+    rgba(216, 228, 240, 0.76) 100%
+  ) !important;
+}
+
+html[data-scheme="light"] img[data-app-backdrop] {
+  opacity: 0.72 !important;
+  filter: brightness(1.06) saturate(0.92);
+}
+
+html[data-scheme="light"] section {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 10px 26px rgba(15, 32, 54, 0.12) !important;
+}
+
+html[data-scheme="light"] header,
+html[data-scheme="light"] nav {
+  background-color: var(--md-surface) !important;
+  border-color: var(--md-outline-variant) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 6px 20px rgba(15, 32, 54, 0.12) !important;
+}
+
+html[data-scheme="light"] [role="tablist"],
+html[data-scheme="light"] [data-lang-menu] {
+  background-color: var(--md-surface-container-high) !important;
+  border-color: var(--md-outline-variant) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 12px 28px rgba(15, 32, 54, 0.16) !important;
+}
+
+html[data-scheme="light"] [data-tactical-pill] {
+  background-color: rgba(244, 248, 253, 0.90) !important;
+  border-color: var(--md-outline-variant) !important;
+  color: var(--md-on-surface) !important;
+  box-shadow: 0 8px 22px rgba(15, 32, 54, 0.14) !important;
+}
+
+html[data-scheme="light"] [data-skull-badge] span,
+html[data-scheme="light"] [data-skull-badge] svg {
+  color: var(--md-primary) !important;
+  text-shadow: none !important;
+  filter: none !important;
+}
+
+@media (pointer: fine) {
+  html[data-scheme="light"] * {
+    scrollbar-color: rgba(16, 36, 58, 0.24) transparent;
+  }
+  html[data-scheme="light"] ::-webkit-scrollbar-thumb {
+    background: rgba(16, 36, 58, 0.24);
+  }
+  html[data-scheme="light"] ::-webkit-scrollbar-thumb:hover {
+    background: rgba(16, 36, 58, 0.40);
+  }
 }
 
 

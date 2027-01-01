@@ -1,13 +1,17 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
 import {
+  ChevronDown,
   LogIn,
   LogOut,
   MessageSquare,
   Pencil,
+  Reply,
   Send,
   ShieldCheck,
+  Smile,
   Trash2,
+  X,
 } from 'lucide-react';
 import {
   CHAT_NAME_MAX,
@@ -29,21 +33,34 @@ import { useI18n } from '../i18n/I18nContext';
 function formatMessageTime(ms: number, lang: 'pt' | 'en' | 'es'): string {
   try {
     const d = new Date(ms);
-    const now = new Date();
-    const sameDay =
-      d.getFullYear() === now.getFullYear() &&
-      d.getMonth() === now.getMonth() &&
-      d.getDate() === now.getDate();
     const locale = lang === 'en' ? 'en-GB' : lang === 'es' ? 'es-ES' : 'pt-PT';
-    if (sameDay) {
-      return d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+  } catch {
+    return '';
+  }
+}
+
+function getDayKey(ms: number): string {
+  const d = new Date(ms);
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+}
+
+function formatDaySeparator(ms: number, lang: 'pt' | 'en' | 'es'): string {
+  try {
+    const d = new Date(ms);
+    const now = new Date();
+    const todayKey = getDayKey(now.getTime());
+    const yest = new Date(now);
+    yest.setDate(now.getDate() - 1);
+    const key = getDayKey(ms);
+    if (key === todayKey) {
+      return lang === 'en' ? 'Today' : lang === 'es' ? 'Hoy' : 'Hoje';
     }
-    return d.toLocaleString(locale, {
-      day: '2-digit',
-      month: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+    if (key === getDayKey(yest.getTime())) {
+      return lang === 'en' ? 'Yesterday' : lang === 'es' ? 'Ayer' : 'Ontem';
+    }
+    const locale = lang === 'en' ? 'en-GB' : lang === 'es' ? 'es-ES' : 'pt-PT';
+    return d.toLocaleDateString(locale, { day: '2-digit', month: 'short', year: 'numeric' });
   } catch {
     return '';
   }
@@ -57,6 +74,72 @@ function getInitials(name: string): string {
     return `${parts[0][0] ?? ''}${parts[1][0] ?? ''}`.toUpperCase();
   }
   return clean.slice(0, 2).toUpperCase();
+}
+
+type EmojiCategoryId = 'smiles' | 'tactical' | 'support' | 'flags';
+
+const EMOJI_GROUPS: {
+  id: EmojiCategoryId;
+  icon: string;
+  label: Record<'pt' | 'en' | 'es', string>;
+  emojis: string[];
+}[] = [
+  {
+    id: 'smiles',
+    icon: '😄',
+    label: { pt: 'Expressões', en: 'Smiles', es: 'Expresiones' },
+    emojis: [
+      '😀', '😄', '😁', '😂', '🤣', '😉', '😊', '😎',
+      '🤩', '🤔', '😏', '😮', '😅', '😬', '😴', '🤯',
+      '😇', '🥳', '😤', '😡', '😢', '🙏', '🤝', '👀',
+    ],
+  },
+  {
+    id: 'tactical',
+    icon: '🎖️',
+    label: { pt: 'Tático', en: 'Tactical', es: 'Táctico' },
+    emojis: [
+      '💀', '🪖', '🎖️', '🛡️', '⚔️', '🎯', '🧭', '🗺️',
+      '📍', '📡', '📻', '🔦', '🚁', '✈️', '🚢', '🚓',
+      '🚒', '⚡', '🔥', '⏱️', '🦅', '🐺', '⭐', '🏆',
+    ],
+  },
+  {
+    id: 'support',
+    icon: '👍',
+    label: { pt: 'Apoio', en: 'Support', es: 'Apoyo' },
+    emojis: [
+      '👍', '👎', '🫡', '💪', '👏', '🙌', '👌', '✌️',
+      '✊', '👊', '🤙', '☝️', '✅', '❌', '⚠️', 'ℹ️',
+      '❓', '❗', '💯', '🚀', '💬', '📸', '🎮', '☕',
+    ],
+  },
+  {
+    id: 'flags',
+    icon: '🇵🇹',
+    label: { pt: 'Bandeiras', en: 'Flags', es: 'Banderas' },
+    emojis: [
+      '🇵🇹', '🇧🇷', '🇪🇸', '🇺🇸', '🇬🇧', '🇫🇷',
+      '🇮🇹', '🇩🇪', '🇦🇴', '🇨🇻', '🇲🇿', '🇪🇺',
+    ],
+  },
+];
+
+function renderMessageWithMentions(text: string): React.ReactNode {
+  // Safe React tokenization for @callsign highlights without HTML injection
+  const parts = text.split(/(@[\p{L}\p{N}_.-]{2,24})/gu);
+  return parts.map((part, idx) =>
+    part.startsWith('@') && part.length >= 3 ? (
+      <span
+        key={idx}
+        className="font-bold text-[var(--md-primary)] underline decoration-[var(--md-primary)]/40 underline-offset-2"
+      >
+        {part}
+      </span>
+    ) : (
+      <React.Fragment key={idx}>{part}</React.Fragment>
+    )
+  );
 }
 
 export const CommunityChatView: React.FC = () => {
@@ -76,8 +159,13 @@ export const CommunityChatView: React.FC = () => {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [cooldownUntil, setCooldownUntil] = useState(0);
+  const [showScrollBtn, setShowScrollBtn] = useState(false);
+  const [emojiOpen, setEmojiOpen] = useState(false);
+  const [emojiTab, setEmojiTab] = useState<EmojiCategoryId>('smiles');
 
   const scrollBoxRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const emojiPanelRef = useRef<HTMLDivElement | null>(null);
   const didInitialScrollRef = useRef(false);
   const isAdmin = isUserPollAdmin(user);
 
@@ -104,6 +192,12 @@ export const CommunityChatView: React.FC = () => {
         cooldown: 'Wait a moment before sending again.',
         offline: 'You are offline. Reconnect to send messages.',
         nickTooShort: 'Callsign needs at least 2 characters.',
+        emojiAria: 'Open emoji picker',
+        emojiTitle: 'Emojis & reactions',
+        closeEmoji: 'Close emojis',
+        replyAria: 'Reply / mention',
+        liveTag: 'Live',
+        latestSuffix: 'latest',
       };
     }
     if (lang === 'es') {
@@ -128,6 +222,12 @@ export const CommunityChatView: React.FC = () => {
         cooldown: 'Espera un momento antes de volver a enviar.',
         offline: 'Sin conexión. Conéctate para enviar mensajes.',
         nickTooShort: 'El indicativo necesita al menos 2 caracteres.',
+        emojiAria: 'Abrir emojis',
+        emojiTitle: 'Emojis y reacciones',
+        closeEmoji: 'Cerrar emojis',
+        replyAria: 'Responder / mencionar',
+        liveTag: 'En directo',
+        latestSuffix: 'últimas',
       };
     }
     return {
@@ -151,6 +251,12 @@ export const CommunityChatView: React.FC = () => {
       cooldown: 'Aguarda um instante antes de enviar novamente.',
       offline: 'Sem ligação à internet. Liga-te para enviar mensagens.',
       nickTooShort: 'O indicativo precisa de pelo menos 2 caracteres.',
+      emojiAria: 'Abrir emojis',
+      emojiTitle: 'Emojis e reações',
+      closeEmoji: 'Fechar emojis',
+      replyAria: 'Responder / mencionar',
+      liveTag: 'Em direto',
+      latestSuffix: 'últimas',
     };
   }, [lang]);
 
@@ -194,6 +300,47 @@ export const CommunityChatView: React.FC = () => {
       el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
     }
   }, [messages]);
+
+  // Close emoji popover on outside click or Escape
+  useEffect(() => {
+    if (!emojiOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (emojiPanelRef.current && !emojiPanelRef.current.contains(e.target as Node)) {
+        setEmojiOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setEmojiOpen(false);
+    };
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [emojiOpen]);
+
+  const handleInsertEmoji = (emoji: string) => {
+    setDraft((prev) => {
+      if (prev.length + emoji.length > CHAT_TEXT_MAX) return prev;
+      return `${prev}${emoji}`;
+    });
+    if (errorMsg) setErrorMsg(null);
+    requestAnimationFrame(() => inputRef.current?.focus());
+  };
+
+  const handleMentionAuthor = (authorName: string) => {
+    const cleanTag = authorName.trim().replace(/\s+/g, '_').slice(0, 24);
+    if (!cleanTag) return;
+    setDraft((prev) => {
+      const prefix = `@${cleanTag} `;
+      if (prev.includes(prefix.trim())) return prev;
+      const next = prev ? `${prev.trimEnd()} ${prefix}` : prefix;
+      return next.slice(0, CHAT_TEXT_MAX);
+    });
+    setEmojiOpen(false);
+    requestAnimationFrame(() => inputRef.current?.focus());
+  };
 
   const handleSignIn = async () => {
     setErrorMsg(null);
@@ -288,6 +435,7 @@ export const CommunityChatView: React.FC = () => {
     try {
       await sendChatMessage({ authorName: nickname, text });
       setDraft('');
+      setEmojiOpen(false);
       setCooldownUntil(Date.now() + 2500);
       requestAnimationFrame(() => {
         const el = scrollBoxRef.current;
@@ -340,7 +488,9 @@ export const CommunityChatView: React.FC = () => {
                 {copy.title}
               </h1>
               <p className="text-[11px] text-[var(--md-on-surface-variant)] truncate">
-                {copy.subtitle}
+                {messages.length > 0
+                  ? `${copy.liveTag} · ${messages.length} ${copy.latestSuffix} · ${copy.subtitle}`
+                  : copy.subtitle}
               </p>
             </div>
           </div>
@@ -406,34 +556,54 @@ export const CommunityChatView: React.FC = () => {
         )}
 
         {/* Messages Feed */}
-        <div
-          ref={scrollBoxRef}
-          className="h-[52dvh] min-h-[320px] max-h-[520px] overflow-y-auto px-3.5 sm:px-5 py-4 flex flex-col gap-2.5"
-        >
-          {loading ? (
-            <div className="m-auto text-xs text-[var(--md-on-surface-variant)]">
-              {copy.loading}
-            </div>
-          ) : loadError ? (
-            <div className="m-auto text-center max-w-xs text-xs text-amber-200 leading-relaxed">
-              {copy.loadError}
-            </div>
-          ) : messages.length === 0 ? (
-            <div className="m-auto text-center max-w-xs flex flex-col items-center gap-2 text-[var(--md-on-surface-variant)]">
-              <MessageSquare className="w-7 h-7 opacity-45" />
-              <p className="text-xs leading-relaxed">{copy.empty}</p>
-            </div>
-          ) : (
-            messages.map((msg) => {
-              const isMine = user !== null && msg.authorUid === user.uid;
-              const canDelete = isMine || isAdmin;
-              const isConfirming = confirmDeleteId === msg.id;
+        <div className="relative">
+          <div
+            ref={scrollBoxRef}
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              const dist = el.scrollHeight - el.scrollTop - el.clientHeight;
+              setShowScrollBtn(dist > 140);
+            }}
+            className="chat-feed-mask h-[52dvh] min-h-[320px] max-h-[540px] overflow-y-auto px-3.5 sm:px-5 py-5 flex flex-col gap-2.5"
+          >
+            {loading ? (
+              <div className="m-auto flex flex-col gap-2.5 w-full max-w-sm opacity-70">
+                <div className="h-12 w-3/4 rounded-2xl bg-[var(--md-surface-container-low)] animate-pulse" />
+                <div className="h-10 w-2/3 rounded-2xl bg-[var(--md-primary-container)]/50 self-end animate-pulse" />
+                <div className="h-14 w-4/5 rounded-2xl bg-[var(--md-surface-container-low)] animate-pulse" />
+              </div>
+            ) : loadError ? (
+              <div className="m-auto text-center max-w-xs text-xs text-amber-200 leading-relaxed">
+                {copy.loadError}
+              </div>
+            ) : messages.length === 0 ? (
+              <div className="m-auto text-center max-w-xs flex flex-col items-center gap-2 text-[var(--md-on-surface-variant)]">
+                <MessageSquare className="w-7 h-7 opacity-45" />
+                <p className="text-xs leading-relaxed">{copy.empty}</p>
+              </div>
+            ) : (
+              messages.map((msg, idx) => {
+                const prev = idx > 0 ? messages[idx - 1] : null;
+                const showDay =
+                  !prev || getDayKey(prev.createdAtMs) !== getDayKey(msg.createdAtMs);
+                const isMine = user !== null && msg.authorUid === user.uid;
+                const canDelete = isMine || isAdmin;
+                const isConfirming = confirmDeleteId === msg.id;
 
-              return (
-                <div
-                  key={msg.id}
-                  className={`flex items-end gap-2 ${isMine ? 'justify-end' : 'justify-start'}`}
-                >
+                return (
+                  <React.Fragment key={msg.id}>
+                    {showDay && (
+                      <div className="my-2 flex items-center gap-3 text-[10.5px] font-medium text-[var(--md-on-surface-variant)]/80">
+                        <span className="h-px flex-1 bg-[var(--md-outline-variant)]/35" />
+                        <span className="whitespace-nowrap">
+                          {formatDaySeparator(msg.createdAtMs, lang)}
+                        </span>
+                        <span className="h-px flex-1 bg-[var(--md-outline-variant)]/35" />
+                      </div>
+                    )}
+                    <div
+                      className={`msg-enter flex items-end gap-2 ${isMine ? 'justify-end' : 'justify-start'}`}
+                    >
                   {!isMine && (
                     <div
                       aria-hidden="true"
@@ -448,7 +618,7 @@ export const CommunityChatView: React.FC = () => {
                   )}
 
                   <div
-                    className={`group max-w-[82%] sm:max-w-[74%] rounded-2xl px-3.5 py-2 border ${
+                    className={`group max-w-[82%] sm:max-w-[74%] rounded-2xl px-3.5 py-2.5 border shadow-[0_4px_14px_rgba(0,0,0,0.18)] ${
                       isMine
                         ? 'bg-[var(--md-primary-container)] border-[var(--md-primary)]/40 text-[var(--md-on-primary-container)] rounded-br-md'
                         : 'bg-[var(--md-surface-container-low)] border-[var(--md-outline-variant)]/55 text-[var(--md-on-surface)] rounded-bl-md'
@@ -475,45 +645,80 @@ export const CommunityChatView: React.FC = () => {
                       </span>
                     </div>
 
-                    <p className="text-[13px] leading-relaxed whitespace-pre-wrap break-words">
-                      {msg.text}
+                    <p className="text-[13.5px] leading-[1.52] whitespace-pre-wrap break-words">
+                      {renderMessageWithMentions(msg.text)}
                     </p>
 
-                    {canDelete && (
-                      <div className="mt-1 flex justify-end">
-                        {isConfirming ? (
-                          <div className="flex items-center gap-2 text-[10px]">
-                            <button
-                              type="button"
-                              onClick={() => void handleDelete(msg.id)}
-                              className="font-bold text-rose-300 hover:text-rose-200 cursor-pointer"
-                            >
-                              {copy.confirmDelete}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setConfirmDeleteId(null)}
-                              className="opacity-70 hover:opacity-100 cursor-pointer"
-                            >
-                              {copy.cancel}
-                            </button>
-                          </div>
-                        ) : (
+                    {(canDelete || (!isMine && user !== null)) && (
+                      <div className="mt-1 flex items-center justify-end gap-1.5">
+                        {!isMine && user !== null && (
                           <button
                             type="button"
-                            onClick={() => setConfirmDeleteId(msg.id)}
-                            aria-label={copy.deleteAria}
-                            className="opacity-55 hover:opacity-100 hover:text-rose-300 transition-opacity p-0.5 cursor-pointer"
+                            onClick={() => handleMentionAuthor(msg.authorName)}
+                            title={`${copy.replyAria} @${msg.authorName}`}
+                            aria-label={`${copy.replyAria} @${msg.authorName}`}
+                            className="tap-snappy opacity-60 hover:opacity-100 hover:text-[var(--md-primary)] transition-opacity p-1 -m-0.5 rounded-lg cursor-pointer inline-flex items-center gap-1 text-[10.5px]"
                           >
-                            <Trash2 className="w-3 h-3" />
+                            <Reply className="w-3.5 h-3.5" />
                           </button>
+                        )}
+                        {canDelete && (
+                          isConfirming ? (
+                            <div className="flex items-center gap-2 text-[10.5px]">
+                              <button
+                                type="button"
+                                onClick={() => void handleDelete(msg.id)}
+                                className="tap-snappy font-bold text-rose-300 hover:text-rose-200 px-1.5 py-0.5 cursor-pointer"
+                              >
+                                {copy.confirmDelete}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(null)}
+                                className="tap-snappy opacity-70 hover:opacity-100 px-1.5 py-0.5 cursor-pointer"
+                              >
+                                {copy.cancel}
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(msg.id)}
+                              aria-label={copy.deleteAria}
+                              className="tap-snappy opacity-55 hover:opacity-100 hover:text-rose-300 transition-opacity p-1 -m-0.5 rounded-lg cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )
                         )}
                       </div>
                     )}
                   </div>
-                </div>
-              );
-            })
+                    </div>
+                  </React.Fragment>
+                );
+              })
+            )}
+          </div>
+
+          {showScrollBtn && (
+            <button
+              type="button"
+              aria-label={
+                lang === 'en'
+                  ? 'Scroll to latest messages'
+                  : lang === 'es'
+                    ? 'Bajar a los mensajes recientes'
+                    : 'Descer para as mensagens recentes'
+              }
+              onClick={() => {
+                const el = scrollBoxRef.current;
+                if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+              }}
+              className="tap-snappy absolute right-4 bottom-4 w-9 h-9 rounded-full bg-[var(--md-surface)] border border-[var(--md-outline-variant)] shadow-[0_6px_18px_rgba(0,0,0,0.42)] text-[var(--md-primary)] flex items-center justify-center cursor-pointer"
+            >
+              <ChevronDown className="w-4 h-4" />
+            </button>
           )}
         </div>
 
@@ -528,11 +733,84 @@ export const CommunityChatView: React.FC = () => {
         )}
 
         {/* Composer or Sign-in Gate */}
-        <div className="p-3 sm:p-3.5 border-t border-[var(--md-outline-variant)]/55 bg-[var(--md-surface-container-low)]/80">
+        <div
+          ref={emojiPanelRef}
+          className="relative p-3 sm:p-3.5 border-t border-[var(--md-outline-variant)]/55 bg-[var(--md-surface-container-low)]/80"
+        >
+          {user && emojiOpen && (
+            <div
+              role="dialog"
+              aria-label={copy.emojiTitle}
+              className="card-expand-enter absolute left-3 right-3 sm:right-auto sm:w-[340px] bottom-[calc(100%+8px)] z-20 rounded-2xl bg-[var(--md-surface)]/95 backdrop-blur-xl border border-[var(--md-outline-variant)] shadow-[0_18px_40px_rgba(0,0,0,0.48)] overflow-hidden"
+            >
+              <div className="px-3 py-2 border-b border-[var(--md-outline-variant)]/50 flex items-center justify-between gap-2 bg-[var(--md-surface-container-low)]/75">
+                <div className="flex items-center gap-1 overflow-x-auto">
+                  {EMOJI_GROUPS.map((group) => {
+                    const active = emojiTab === group.id;
+                    return (
+                      <button
+                        key={group.id}
+                        type="button"
+                        onClick={() => setEmojiTab(group.id)}
+                        title={group.label[lang]}
+                        aria-label={group.label[lang]}
+                        className={`tap-snappy px-2 py-1 rounded-xl text-xs font-semibold inline-flex items-center gap-1 shrink-0 cursor-pointer transition-colors ${
+                          active
+                            ? 'bg-[var(--md-primary-container)] text-[var(--md-primary)] border border-[var(--md-primary)]/40'
+                            : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] border border-transparent'
+                        }`}
+                      >
+                        <span aria-hidden="true">{group.icon}</span>
+                        <span className="hidden sm:inline text-[10.5px]">{group.label[lang]}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setEmojiOpen(false)}
+                  aria-label={copy.closeEmoji}
+                  className="tap-snappy p-1 rounded-lg text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] cursor-pointer shrink-0"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <div className="p-2.5 grid grid-cols-8 gap-1 max-h-[190px] overflow-y-auto">
+                {(EMOJI_GROUPS.find((g) => g.id === emojiTab) ?? EMOJI_GROUPS[0]).emojis.map(
+                  (emoji) => (
+                    <button
+                      key={emoji}
+                      type="button"
+                      onClick={() => handleInsertEmoji(emoji)}
+                      className="tap-snappy h-9 w-9 mx-auto rounded-xl text-lg flex items-center justify-center hover:bg-[var(--md-surface-container-high)] cursor-pointer transition-colors"
+                    >
+                      {emoji}
+                    </button>
+                  )
+                )}
+              </div>
+            </div>
+          )}
+
           {user ? (
             <form onSubmit={(e) => void handleSend(e)} className="flex items-end gap-2">
+              <button
+                type="button"
+                onClick={() => setEmojiOpen((prev) => !prev)}
+                aria-label={copy.emojiAria}
+                aria-expanded={emojiOpen}
+                title={copy.emojiTitle}
+                className={`tap-snappy min-w-[44px] min-h-[44px] rounded-2xl border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
+                  emojiOpen
+                    ? 'bg-[var(--md-primary-container)] border-[var(--md-primary)]/50 text-[var(--md-primary)]'
+                    : 'bg-[var(--md-surface)] border-[var(--md-outline-variant)]/80 text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
+                }`}
+              >
+                <Smile className="w-5 h-5" />
+              </button>
               <div className="relative flex-1 min-w-0">
                 <input
+                  ref={inputRef}
                   type="text"
                   value={draft}
                   maxLength={CHAT_TEXT_MAX}

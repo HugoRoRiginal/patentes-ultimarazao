@@ -1,10 +1,10 @@
-# PostosPT — Guia Interativo de Patentes e Hierarquias (v3.8.0)
+# PostosPT — Guia Interativo de Patentes e Hierarquias (v4.0.0)
 
 Aplicação web progressiva (**PWA offline-first**) para consulta de patentes, insígnias, códigos OTAN (`OF / WO / OR`), equivalências, unidades especiais e ferramentas práticas de treino e instrução.
 
-- **Versão atual:** `v3.8.0`
-- **Temas visuais (5):** **Fim de Ano** (padrão sazonal `#0B0E1C` com fogo de artifício em Lisboa, contagem decrescente 2027 e foguetes ao vivo), **Glass**, **Glass Escuro**, **Caveira** (arte de caveira e armas cruzadas, fibra de carbono e brasas) e **Clássico** — selecionáveis pelo ícone de pincel no cabeçalho ou em `Mais → Perfil`
-- **Navegação:** **5 abas principais** (`Patentes` · `Quiz` · `Ferramentas` · `Comunidade` · `Mais`) com **barra inferior flutuante em vidro fosco** no telemóvel, **animação tática da caveira no ponto do clique** e barras/modais adaptados ao tema ativo
+- **Versão atual:** `v4.0.0`
+- **Temas visuais (10) + Escuro/Claro:** **Fim de Ano**, **Glass**, **Glass Escuro**, **Caveira**, **Camuflado**, **Deserto**, **Noite GOE**, **Naval**, **Ártico** e **Clássico** — com botão rápido **Escuro / Claro** ao lado do seletor de temas no cabeçalho e em `Mais → Perfil`
+- **Navegação:** **5 abas principais** (`Patentes` · `Quiz` · `Ferramentas` · `Comunidade` · `Mais`) com **barra inferior flutuante em vidro fosco** no telemóvel, **Chat da Comunidade com emojis e menções**, **caveira minimalista no ponto do clique** e barras/modais adaptados ao tema ativo
 - **Cobertura:** **11 países · 41 estruturas · 599 postos · 32 unidades especiais · 9 mini-jogos offline (incl. Tetris & Pinball Tático)**
 - **Idiomas da interface:** Português (`PT`), English (`EN`) e Español (`ES`)
 - **Desempenho:** arranque **>75% mais leve** (`3,7 MB → 908 KB` de código inicial) com pré-carregamento instantâneo das abas e jogos, *vendor chunks*, imagem de fundo única, `content-visibility: auto`, insígnias memoizadas e aceleração GPU
@@ -36,8 +36,8 @@ Aplicação web progressiva (**PWA offline-first**) para consulta de patentes, i
 - **Comparador de Equivalências:** comparação lado a lado de 2 ou 3 forças em 6 escalões hierárquicos/protocolares, com exportação vertical (Stories).
 - **Glossário OTAN, Unidades Especiais & Protocolo:** tabelas `OF / WO / OR`, siglas das 41 estruturas, mini-guia de **32 unidades especiais** e formas de tratamento/precedência.
 - **Quiz, 9 Mini-jogos e Estudo:** Desafio do dia, Insígnia → Posto, Equivalências, «Qual é o superior?», Morte Súbita, Contra-Relógio (60s), **9 mini-jogos offline** (Tetris Tático, Pinball Tático, Memória, Ordenar Hierarquia, Batalha de Patentes, Adivinha a Força, Verdadeiro/Falso, Quem Sou Eu? 30/20/10 e Bingo de Siglas e Boinas), Flashcards, Favoritos, Pontos fracos e partilha de resultado.
-- **Ferramentas (12 módulos + Comunidade Airsoft):** **Onde Estou?** (também acessível em qualquer aba pelo botão GPS no topo, com WGS84, DMS e UTM), **Radar GPS** em tempo real (Google Maps, salas privadas de 8 caracteres, distância e azimute em mils OTAN, com mini-tutorial flutuante «Como funciona?»), ligação externa independente **JogarAirsoft.pt**, Calculadora PAF, Simulador de Barretes, Kit de Terreno (NATO, Morse, WGS84/UTM), Ótica (MOA/MRAD), Dicionário de Siglas, Guia de Boinas & Cursos, Toques de Clarim, Estudo para Concursos, Checklist de Concursos e Pack da Comunidade.
-- **Comunidade, Mais, Admin & PWA:** Sondagens e Novidades reunidas em **Comunidade**; Sobre, **Perfil** (seletor de 5 temas, 13 níveis, 9 conquistas, backup local), Instalar App e separador privado **Admin** (6 painéis de gestão) reunidos em **Mais**; **Tour v2** em portal (PT/EN/ES), saudação especial «Boas Entradas e Feliz 2027!», barra tática ancorada sob o cabeçalho (sem cortes em iPhone/Android), regras Firestore publicadas e funcionamento offline.
+- **Ferramentas (12 módulos + Comunidade Airsoft):** **Onde Estou?** (também acessível em qualquer aba pelo botão GPS no topo, com WGS84, DMS e UTM), **Radar GPS** em tempo real (Google Maps, salas privadas de 8 caracteres, distância e azimute em mils OTAN, com mini-tutorial flutuante «Como funciona?»), ligação externa independente **JogarAirsoft.pt** (com contagem ao vivo de cliques), Calculadora PAF, Simulador de Barretes, Kit de Terreno (NATO, Morse, WGS84/UTM), Ótica (MOA/MRAD), Dicionário de Siglas, Guia de Boinas & Cursos, Toques de Clarim, Estudo para Concursos, Checklist de Concursos e Pack da Comunidade.
+- **Comunidade, Mais, Admin & PWA:** **Chat da Comunidade** em tempo real (Firebase + Google Sign-In sem expor email, indicativo próprio, emojis/smiles, respostas `@indicativo` e anti-spam), Sondagens e Novidades reunidas em **Comunidade**; Sobre, **Perfil** (seletor de 10 temas + Escuro/Claro, 13 níveis, 9 conquistas, backup local), Instalar App e separador privado **Admin** (6 painéis de gestão) reunidos em **Mais**; **Tour v2** em portal (PT/EN/ES), saudação especial «Boas Entradas e Feliz 2027!», barra tática ancorada sob o cabeçalho (sem cortes em iPhone/Android), regras Firestore publicadas e funcionamento offline.
 
 ---
 

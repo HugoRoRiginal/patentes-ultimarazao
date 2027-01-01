@@ -260,7 +260,7 @@
       "properties": {
         "linkId": {
           "type": "string",
-          "enum": ["goe", "fbgrupo", "quartel", "tiktok", "discord", "github"],
+          "enum": ["goe", "fbgrupo", "quartel", "tiktok", "discord", "github", "airsoft"],
           "description": "Identifier of the clicked community link."
         },
         "createdAt": {

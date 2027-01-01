@@ -34,6 +34,7 @@ import { useI18n } from '../i18n/I18nContext';
 import type { AppLanguage } from '../i18n/translations';
 import type { UserProgress } from '../types/ranks';
 import { AIRSOFT_EXTERNAL_LINK } from '../data/community';
+import { recordCommunityLinkClick } from '../services/linkClickTracker';
 
 export type ToolSectionId =
   | 'onde'
@@ -368,6 +369,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                       href={AIRSOFT_EXTERNAL_LINK.url}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={() => void recordCommunityLinkClick('airsoft')}
                       title={AIRSOFT_EXTERNAL_LINK.disclaimer[lang]}
                       className="group min-h-[72px] w-full rounded-2xl border border-[#74b4ed]/40 bg-[var(--md-surface-container)]/92 hover:bg-[var(--md-surface-container-high)] hover:border-[#f2cc4d]/55 p-3.5 flex items-center gap-3 text-left transition-all active:scale-[0.99]"
                     >

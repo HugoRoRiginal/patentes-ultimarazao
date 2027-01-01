@@ -3,7 +3,7 @@ import { Award, TrendingUp } from 'lucide-react';
 import type { InstallStatsSnapshot } from '../../services/installTracker';
 import type { VisitStatsSnapshot } from '../../services/visitTracker';
 import type { LinkClicksSnapshot } from '../../services/linkClickTracker';
-import { COMMUNITY_LINKS } from '../../data/community';
+import { AIRSOFT_EXTERNAL_LINK, COMMUNITY_LINKS } from '../../data/community';
 import { CollapsibleCard } from '../CollapsibleCard';
 import { useI18n } from '../../i18n/I18nContext';
 
@@ -36,7 +36,12 @@ export const AdminConversionCard: React.FC<AdminConversionCardProps> = ({
     .sort((a, b) => b.visits - a.visits)
     .slice(0, 6);
 
-  const linkRows = [...COMMUNITY_LINKS]
+  const trackedItems: Array<{ id: keyof LinkClicksSnapshot['counts']; label: string }> = [
+    ...COMMUNITY_LINKS.map((item) => ({ id: item.id, label: item.label })),
+    { id: 'airsoft', label: `${AIRSOFT_EXTERNAL_LINK.name} (${AIRSOFT_EXTERNAL_LINK.tag[lang]})` },
+  ];
+
+  const linkRows = trackedItems
     .map((item) => {
       const clicks = linkState.counts[item.id] ?? 0;
       const sharePct =

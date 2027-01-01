@@ -5,7 +5,7 @@ import type { VisitStatsSnapshot } from '../../services/visitTracker';
 import type { LinkClicksSnapshot } from '../../services/linkClickTracker';
 import type { PollView } from '../../services/polls';
 import type { AdminGpsRoomSummary } from '../../services/adminRooms';
-import { COMMUNITY_LINKS } from '../../data/community';
+import { AIRSOFT_EXTERNAL_LINK, COMMUNITY_LINKS } from '../../data/community';
 import { CollapsibleCard } from '../CollapsibleCard';
 import { useI18n } from '../../i18n/I18nContext';
 
@@ -82,11 +82,18 @@ export const AdminExportCard: React.FC<AdminExportCardProps> = ({
       },
       communityLinkClicks: {
         total: linkState.totalClicks,
-        links: COMMUNITY_LINKS.map((item) => ({
-          id: item.id,
-          title: item.label,
-          clicks: linkState.counts[item.id] ?? 0,
-        })),
+        links: [
+          ...COMMUNITY_LINKS.map((item) => ({
+            id: item.id,
+            title: item.label,
+            clicks: linkState.counts[item.id] ?? 0,
+          })),
+          {
+            id: 'airsoft',
+            title: `${AIRSOFT_EXTERNAL_LINK.name} (${AIRSOFT_EXTERNAL_LINK.tag[lang]})`,
+            clicks: linkState.counts.airsoft ?? 0,
+          },
+        ],
       },
       polls: polls.map((poll) => ({
         id: poll.id,
@@ -137,6 +144,13 @@ export const AdminExportCard: React.FC<AdminExportCardProps> = ({
     for (const item of COMMUNITY_LINKS) {
       pushRow(['Cliques por link', item.id, item.label, linkState.counts[item.id] ?? 0, '']);
     }
+    pushRow([
+      'Cliques por link',
+      'airsoft',
+      `${AIRSOFT_EXTERNAL_LINK.name} (${AIRSOFT_EXTERNAL_LINK.tag[lang]})`,
+      linkState.counts.airsoft ?? 0,
+      'Externo',
+    ]);
     for (const p of polls) {
       const totalVotes = p.options.reduce((sum, o) => sum + o.totalVotes, 0);
       pushRow(['Sondagens', p.id, p.question, totalVotes, p.status]);

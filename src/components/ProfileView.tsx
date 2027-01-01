@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Anchor,
   Bookmark,
   Check,
   ChevronRight,
   Copy,
+  Crosshair,
   Download,
   Flame,
   Globe,
@@ -11,13 +13,17 @@ import {
   Info,
   Medal,
   Moon,
+  Mountain,
   PartyPopper,
   RotateCcw,
   Share2,
   ShieldCheck,
   Skull,
   Smartphone,
+  Snowflake,
   Sparkles,
+  Sun,
+  Trees,
   Upload,
   Volume2,
 } from 'lucide-react';
@@ -31,9 +37,13 @@ import { getLocalDateKey, getYesterdayDateKey } from '../utils/dailyChallenge';
 import { shareOrDownloadProfileCard } from '../utils/shareProfileCard';
 import type { FeedbackPrefs } from '../utils/feedback';
 import {
+  loadColorScheme,
   loadThemeMode,
+  setColorScheme,
   setThemeMode,
+  subscribeColorScheme,
   subscribeThemeMode,
+  type AppColorScheme,
   type AppThemeMode,
 } from '../utils/theme';
 import { RankInsignia } from './RankInsignia';
@@ -642,22 +652,31 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
 const GlassThemeCard: React.FC<{ lang: string }> = ({ lang }) => {
   const [mode, setMode] = useState<AppThemeMode>(loadThemeMode);
+  const [scheme, setScheme] = useState<AppColorScheme>(loadColorScheme);
 
   useEffect(() => subscribeThemeMode(setMode), []);
+  useEffect(() => subscribeColorScheme(setScheme), []);
 
   const selectMode = (next: AppThemeMode) => {
     setThemeMode(next);
     setMode(next);
   };
 
+  const selectScheme = (next: AppColorScheme) => {
+    setColorScheme(next);
+    setScheme(next);
+  };
+
   const heading =
     lang === 'en' ? 'Visual theme' : lang === 'es' ? 'Tema visual' : 'Tema visual';
   const subtitle =
     lang === 'en'
-      ? 'Glass (default), Dark Glass, Skull Ops, New Year fireworks, or Classic.'
+      ? '10 tactical themes with instant Dark / Light polarity.'
       : lang === 'es'
-        ? 'Glass (predeterminado), Glass Oscuro, Calavera, Año Nuevo o Clásico.'
-        : 'Glass (padrão), Glass Escuro, Caveira, Fim de Ano ou Clássico.';
+        ? '10 temas tácticos con modo Oscuro / Claro instantáneo.'
+        : '10 temas táticos com troca rápida entre modo Escuro e Claro.';
+  const darkLabel = lang === 'en' ? 'Dark' : lang === 'es' ? 'Oscuro' : 'Escuro';
+  const lightLabel = lang === 'en' ? 'Light' : lang === 'es' ? 'Claro' : 'Claro';
   const classicLabel =
     lang === 'en' ? 'Classic' : lang === 'es' ? 'Clásico' : 'Clássico';
   const darkGlassLabel =
@@ -666,22 +685,47 @@ const GlassThemeCard: React.FC<{ lang: string }> = ({ lang }) => {
     lang === 'en' ? 'Skull Ops' : lang === 'es' ? 'Calavera' : 'Caveira';
   const newYearLabel =
     lang === 'en' ? 'New Year' : lang === 'es' ? 'Año Nuevo' : 'Fim de Ano';
+  const camoLabel =
+    lang === 'en' ? 'Woodland' : lang === 'es' ? 'Bosque' : 'Camuflado';
+  const desertLabel =
+    lang === 'en' ? 'Desert' : lang === 'es' ? 'Desierto' : 'Deserto';
+  const nightOpsLabel =
+    lang === 'en' ? 'Night Ops' : lang === 'es' ? 'Nocturno GOE' : 'Noite GOE';
+  const navalLabel =
+    lang === 'en' ? 'Maritime' : lang === 'es' ? 'Naval' : 'Naval';
+  const arcticLabel =
+    lang === 'en' ? 'Arctic' : lang === 'es' ? 'Ártico' : 'Ártico';
   const badgeLabel =
     mode === 'newyear'
       ? newYearLabel
       : mode === 'skull'
         ? skullLabel
-        : mode === 'dark-glass'
-          ? darkGlassLabel
-          : mode === 'glass'
-            ? 'Glass'
-            : classicLabel;
+        : mode === 'camo'
+          ? camoLabel
+          : mode === 'desert'
+            ? desertLabel
+            : mode === 'nightops'
+              ? nightOpsLabel
+              : mode === 'naval'
+                ? navalLabel
+                : mode === 'arctic'
+                  ? arcticLabel
+                  : mode === 'dark-glass'
+                    ? darkGlassLabel
+                    : mode === 'glass'
+                      ? 'Glass'
+                      : classicLabel;
 
   const buttons: { id: AppThemeMode; label: string; icon?: React.ReactNode }[] = [
     { id: 'glass', label: 'Glass', icon: <Sparkles className="w-3.5 h-3.5 shrink-0" /> },
     { id: 'dark-glass', label: darkGlassLabel, icon: <Moon className="w-3.5 h-3.5 shrink-0" /> },
     { id: 'skull', label: skullLabel, icon: <Skull className="w-3.5 h-3.5 shrink-0" /> },
     { id: 'newyear', label: newYearLabel, icon: <PartyPopper className="w-3.5 h-3.5 shrink-0" /> },
+    { id: 'camo', label: camoLabel, icon: <Trees className="w-3.5 h-3.5 shrink-0" /> },
+    { id: 'desert', label: desertLabel, icon: <Mountain className="w-3.5 h-3.5 shrink-0" /> },
+    { id: 'nightops', label: nightOpsLabel, icon: <Crosshair className="w-3.5 h-3.5 shrink-0" /> },
+    { id: 'naval', label: navalLabel, icon: <Anchor className="w-3.5 h-3.5 shrink-0" /> },
+    { id: 'arctic', label: arcticLabel, icon: <Snowflake className="w-3.5 h-3.5 shrink-0" /> },
     { id: 'classic', label: classicLabel },
   ];
 
@@ -690,35 +734,80 @@ const GlassThemeCard: React.FC<{ lang: string }> = ({ lang }) => {
       aria-label={heading}
       className="rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container)] px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col gap-3"
     >
-      <div className="flex items-start gap-3 min-w-0">
-        <div className="w-8 h-8 rounded-lg bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] flex items-center justify-center shrink-0 mt-0.5">
-          {mode === 'newyear' ? (
-            <PartyPopper className="w-4 h-4 text-[#FFD466]" />
-          ) : mode === 'skull' ? (
-            <Skull className="w-4 h-4 text-[#EF6444]" />
-          ) : (
-            <Sparkles className="w-4 h-4 text-[var(--md-primary)]" />
-          )}
-        </div>
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <h3 className="text-sm sm:text-base font-bold text-[var(--md-on-surface)] leading-snug">
-              {heading}
-            </h3>
-            <span className="font-mono text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-md bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-[#f2cc4d]">
-              {badgeLabel}
-            </span>
+      <div className="flex flex-wrap items-start justify-between gap-2.5">
+        <div className="flex items-start gap-3 min-w-0">
+          <div className="w-8 h-8 rounded-lg bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] flex items-center justify-center shrink-0 mt-0.5">
+            {mode === 'newyear' ? (
+              <PartyPopper className="w-4 h-4 text-[#D89A1C]" />
+            ) : mode === 'skull' ? (
+              <Skull className="w-4 h-4 text-[#EF6444]" />
+            ) : mode === 'camo' ? (
+              <Trees className="w-4 h-4 text-[#6D9B52]" />
+            ) : mode === 'desert' ? (
+              <Mountain className="w-4 h-4 text-[#B5894A]" />
+            ) : mode === 'nightops' ? (
+              <Crosshair className="w-4 h-4 text-[#34A879]" />
+            ) : mode === 'naval' ? (
+              <Anchor className="w-4 h-4 text-[#499EB8]" />
+            ) : mode === 'arctic' ? (
+              <Snowflake className="w-4 h-4 text-[#69A4D4]" />
+            ) : (
+              <Sparkles className="w-4 h-4 text-[var(--md-primary)]" />
+            )}
           </div>
-          <p className="text-[11px] sm:text-xs text-[var(--md-on-surface-variant)] mt-0.5 leading-snug">
-            {subtitle}
-          </p>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="text-sm sm:text-base font-bold text-[var(--md-on-surface)] leading-snug">
+                {heading}
+              </h3>
+              <span className="font-mono text-[10px] font-bold uppercase text-[var(--md-primary)]">
+                · {badgeLabel} · {scheme === 'light' ? lightLabel : darkLabel}
+              </span>
+            </div>
+            <p className="text-[11px] sm:text-xs text-[var(--md-on-surface-variant)] mt-0.5 leading-snug">
+              {subtitle}
+            </p>
+          </div>
+        </div>
+
+        <div
+          role="group"
+          aria-label={`${darkLabel} / ${lightLabel}`}
+          className="inline-flex items-center p-1 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] gap-1 shrink-0"
+        >
+          <button
+            type="button"
+            aria-pressed={scheme === 'dark'}
+            onClick={() => selectScheme('dark')}
+            className={`tap-snappy min-h-[32px] px-2.5 rounded-lg text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors ${
+              scheme === 'dark'
+                ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)]'
+                : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
+            }`}
+          >
+            <Moon className="w-3.5 h-3.5 shrink-0" />
+            <span>{darkLabel}</span>
+          </button>
+          <button
+            type="button"
+            aria-pressed={scheme === 'light'}
+            onClick={() => selectScheme('light')}
+            className={`tap-snappy min-h-[32px] px-2.5 rounded-lg text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors ${
+              scheme === 'light'
+                ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)]'
+                : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
+            }`}
+          >
+            <Sun className="w-3.5 h-3.5 shrink-0" />
+            <span>{lightLabel}</span>
+          </button>
         </div>
       </div>
 
       <div
         role="group"
         aria-label={heading}
-        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 p-1 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] gap-1"
+        className="grid grid-cols-2 sm:grid-cols-5 p-1 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] gap-1"
       >
         {buttons.map((btn) => {
           const active = mode === btn.id;
@@ -728,9 +817,7 @@ const GlassThemeCard: React.FC<{ lang: string }> = ({ lang }) => {
               type="button"
               aria-pressed={active}
               onClick={() => selectMode(btn.id)}
-              className={`min-h-[38px] px-2.5 rounded-lg text-[11px] sm:text-xs font-bold transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${
-                btn.id === 'classic' ? 'col-span-2 sm:col-span-1' : ''
-              } ${
+              className={`tap-snappy min-h-[38px] px-2 rounded-lg text-[11px] sm:text-xs font-bold transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${
                 active
                   ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-sm'
                   : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]/60'

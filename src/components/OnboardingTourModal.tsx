@@ -68,8 +68,8 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
         summary:
           'A quick tour of all features: 11 countries, 41 structures, 599 ranks, 32 special units, offline tools, and live GPS maps.',
         bullets: [
-          '5 themes in the paintbrush icon (Glass, Dark Glass, Skull Ops, New Year & Classic) + PT/EN/ES.',
-          '7 offline mini-games inside Quiz and external JogarAirsoft.pt community link.',
+          '10 themes (incl. Camo, Desert, Night Ops, Maritime & Arctic) + Dark/Light toggle & PT/EN/ES.',
+          '9 offline mini-games inside Quiz (incl. Tetris & Pinball) and JogarAirsoft.pt community link.',
           'Replay this tutorial anytime from About, Install App, or the floating notice.',
         ],
       },
@@ -172,8 +172,8 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
         summary: 'Track your mastery locally without needing an account.',
         bullets: [
           '13 progression ranks, 9 collectible medals, and local backup/import.',
-          'Vote anonymously in live community polls and view visit stats.',
-          'Check live click stats for community links.',
+          'Real-time Community Chat with emojis, @callsign replies & anonymous live polls.',
+          'Check live click stats for community links (including JogarAirsoft.pt).',
         ],
         actionLabel: 'Open Profile',
         targetTab: 'profile',
@@ -187,7 +187,7 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
         summary: 'Add PostosPT to your home screen on Android or iPhone.',
         bullets: [
           'Step-by-step illustrated guides for Chrome (Android) and Safari (iPhone).',
-          'Works offline for ranks, compare, quiz, 7 mini-games, and field tools.',
+          'Works offline for ranks, compare, quiz, 9 mini-games, and field tools.',
           'Unlocks bonus GIFs, stickers, and wallpapers in the Community Pack.',
         ],
         actionLabel: 'Open Install Guide',
@@ -222,8 +222,8 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
         summary:
           'Un recorrido rápido por todas las funciones: 11 países, 41 estructuras, 599 rangos, 32 unidades especiales, utilidades offline y mapas GPS.',
         bullets: [
-          '5 temas en el icono del pincel (Glass, Glass Oscuro, Calavera, Año Nuevo y Clásico) + PT/EN/ES.',
-          '7 mini-juegos offline en Quiz y enlace externo a JogarAirsoft.pt.',
+          '10 temas (incl. Bosque, Desierto, Nocturno GOE, Naval y Ártico) + modo Oscuro/Claro y PT/EN/ES.',
+          '9 mini-juegos offline en Quiz (incl. Tetris y Pinball) y enlace a JogarAirsoft.pt.',
           'Puedes repetir este tutorial desde Acerca de, Instalar App o el aviso flotante.',
         ],
       },
@@ -326,8 +326,8 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
         summary: 'Sigue tu avance localmente sin necesidad de crear cuenta.',
         bullets: [
           '13 rangos de perfil, 9 medallas y copia de seguridad local.',
-          'Vota anónimamente en encuestas comunitarias y revisa estadísticas.',
-          'Consulta el conteo de clics de los enlaces de comunidad.',
+          'Chat de la Comunidad en tiempo real con emojis, menciones @indicativo y encuestas.',
+          'Consulta el conteo de clics de los enlaces de comunidad (incl. JogarAirsoft.pt).',
         ],
         actionLabel: 'Abrir Perfil',
         targetTab: 'profile',
@@ -341,7 +341,7 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
         summary: 'Añade PostosPT a tu pantalla de inicio en Android o iPhone.',
         bullets: [
           'Guías ilustradas paso a paso para Chrome (Android) y Safari (iPhone).',
-          'Funciona sin conexión en rangos, comparador, quiz y utilidades offline.',
+          'Funciona sin conexión en rangos, comparador, quiz, 9 mini-juegos y utilidades offline.',
           'Desbloquea GIFs, stickers y fondos extra en el Pack Comunidad.',
         ],
         actionLabel: 'Ver Guía',
@@ -375,8 +375,8 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
       summary:
         'Tour rápido por todas as opções: 11 países, 41 estruturas, 599 postos, 32 unidades especiais, ferramentas offline e mapas GPS.',
       bullets: [
-        '5 temas no ícone de pincel (Glass, Glass Escuro, Caveira, Fim de Ano e Clássico) + PT/EN/ES.',
-        '7 mini-jogos offline no Quiz e ligação externa ao JogarAirsoft.pt.',
+        '10 temas (incl. Camuflado, Deserto, Noite GOE, Naval e Ártico) + modo Escuro/Claro e PT/EN/ES.',
+        '9 mini-jogos offline no Quiz (incl. Tetris e Pinball) e ligação externa ao JogarAirsoft.pt.',
         'Podes rever este tutorial a qualquer momento em Sobre, Instalar App ou no aviso flutuante.',
       ],
     },
@@ -479,8 +479,8 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
       summary: 'Acompanha a tua evolução localmente, sem precisar de criar conta.',
       bullets: [
         '13 níveis de patente, 9 medalhas/conquistas e backup/importação local.',
-        'Vota anonimamente em sondagens da comunidade e vê estatísticas de visitas.',
-        'Contagem ao vivo de cliques nos links da comunidade.',
+        'Chat da Comunidade em direto com emojis, menções @indicativo e sondagens.',
+        'Contagem ao vivo de cliques nos links da comunidade (incl. JogarAirsoft.pt).',
       ],
       actionLabel: 'Abrir Perfil',
       targetTab: 'profile',
@@ -494,7 +494,7 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
       summary: 'Adiciona o PostosPT ao ecrã principal no Android ou iPhone.',
       bullets: [
         'Guia ilustrado passo a passo para Chrome (Android) e Safari (iPhone).',
-        'Funciona offline nas patentes, comparador, quiz e ferramentas offline.',
+        'Funciona offline nas patentes, comparador, quiz, 9 mini-jogos e ferramentas offline.',
         'Desbloqueia GIFs, stickers e fundos bónus no Pack da Comunidade.',
       ],
       actionLabel: 'Ver Guia',

@@ -318,7 +318,7 @@ export const PollsView: React.FC<PollsViewProps> = ({ onOpenAdmin }) => {
             type="button"
             onClick={() => void loadPolls()}
             disabled={isRefreshing}
-            className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-xs font-semibold text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)] disabled:opacity-60 disabled:cursor-wait inline-flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
+            className="tap-snappy min-h-[40px] px-4 py-1.5 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-xs font-semibold text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)] disabled:opacity-60 disabled:cursor-wait inline-flex items-center gap-1.5 cursor-pointer shrink-0"
           >
             <RefreshCw
               className={`w-3.5 h-3.5 text-[#f2cc4d] ${isRefreshing ? 'animate-spin' : ''}`}
@@ -399,21 +399,25 @@ export const PollsView: React.FC<PollsViewProps> = ({ onOpenAdmin }) => {
               defaultOpen={pollIdx === 0}
               className="!rounded-3xl !border-[#d4af5a]/30 shadow-md"
               title={localizedPoll.question}
-              badge={
-                <span
-                  className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md border ${
-                    isOpen
-                      ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                      : 'bg-[var(--md-surface-container-low)] border-[var(--md-outline-variant)] text-[var(--md-on-surface-variant)]'
-                  }`}
-                >
-                  {isOpen ? t('polls.open') : t('polls.closed')}
-                </span>
-              }
               subtitle={
-                <span className="font-mono font-semibold tabular-nums text-[#e5c86b]">
-                  {poll.totalVotes.toLocaleString(locale)}{' '}
-                  {poll.totalVotes === 1 ? t('polls.vote') : t('polls.votes')}
+                <span className="inline-flex flex-wrap items-center gap-1.5 text-[11.5px]">
+                  <span className="font-mono font-semibold tabular-nums text-[#e5c86b]">
+                    {poll.totalVotes.toLocaleString(locale)}{' '}
+                    {poll.totalVotes === 1 ? t('polls.vote') : t('polls.votes')}
+                  </span>
+                  <span aria-hidden="true" className="opacity-40">·</span>
+                  <span
+                    className={`inline-flex items-center gap-1 font-medium ${
+                      isOpen ? 'text-emerald-300' : 'text-[var(--md-on-surface-variant)]'
+                    }`}
+                  >
+                    {isOpen ? (
+                      <CheckCircle2 className="w-3 h-3 shrink-0" />
+                    ) : (
+                      <Lock className="w-3 h-3 shrink-0" />
+                    )}
+                    {isOpen ? t('polls.open') : t('polls.closed')}
+                  </span>
                 </span>
               }
               bodyClassName="flex flex-col gap-4"
@@ -495,23 +499,23 @@ export const PollsView: React.FC<PollsViewProps> = ({ onOpenAdmin }) => {
                         setSelections((prev) => ({ ...prev, [poll.id]: opt.id }));
                         setFeedback(null);
                       }}
-                      className={`relative overflow-hidden w-full text-left rounded-2xl border p-3.5 sm:p-4 transition-colors ${
+                      className={`tap-snappy relative overflow-hidden w-full text-left rounded-2xl border p-3.5 sm:p-4 ${
                         canVote ? 'cursor-pointer' : 'cursor-default'
                       } ${
                         isChosenByMe || isPending
-                          ? 'border-[#f2cc4d] bg-[#d4af5a]/14'
-                          : 'border-[var(--md-outline-variant)] bg-[var(--md-surface-container-low)] hover:border-[#d4af5a]/50'
+                          ? 'border-[#f2cc4d] bg-[#d4af5a]/14 shadow-[0_6px_18px_rgba(242,204,77,0.12)]'
+                          : 'border-[var(--md-outline-variant)]/85 bg-[var(--md-surface-container-low)] hover:border-[#d4af5a]/55'
                       }`}
                     >
                       {/* Public percentage progress bar background */}
                       <div
                         aria-hidden="true"
-                        className={`absolute inset-y-0 left-0 transition-all duration-500 ${
+                        className={`absolute inset-y-0 left-0 transition-all duration-500 ease-out ${
                           isChosenByMe
-                            ? 'bg-[#f2cc4d]/22'
+                            ? 'bg-gradient-to-r from-[#f2cc4d]/26 to-[#f2cc4d]/14'
                             : isLeading
-                              ? 'bg-emerald-500/16'
-                              : 'bg-white/6'
+                              ? 'bg-gradient-to-r from-emerald-500/20 to-emerald-500/10'
+                              : 'bg-white/[0.06]'
                         }`}
                         style={{ width: `${pct}%` }}
                       />
