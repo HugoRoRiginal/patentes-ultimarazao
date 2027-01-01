@@ -295,8 +295,8 @@ export const MiniWeatherClock: React.FC = () => {
         aria-expanded={open}
         className="pointer-events-auto inline-flex items-center gap-1 px-2 h-[26px] hover:bg-[var(--md-surface-container-high)]/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--md-primary)]"
       >
-        <WeatherIcon className="w-3.5 h-3.5 text-[#8cbeeb] shrink-0" />
-        <span className="font-mono text-[11px] font-bold text-[#f0f5fa] tabular-nums leading-none">
+        <WeatherIcon className="w-3.5 h-3.5 text-[var(--md-on-surface-variant)] shrink-0" />
+        <span className="font-mono text-[11px] font-bold text-[var(--md-on-surface)] tabular-nums leading-none">
           {weather ? `${weather.tempC}°` : '—°'}
         </span>
       </button>
@@ -304,7 +304,7 @@ export const MiniWeatherClock: React.FC = () => {
       {/* Ultra-compact live clock segment */}
       <span
         aria-label={timeStr}
-        className="pointer-events-auto inline-flex items-center px-2 h-[26px] border-l border-[#74b4ed]/25 font-mono text-[11px] font-bold text-[#f2cc4d] tabular-nums leading-none select-none"
+        className="pointer-events-auto inline-flex items-center px-2 h-[26px] border-l border-[var(--md-outline-variant)] font-mono text-[11px] font-bold text-[var(--md-primary)] tabular-nums leading-none select-none"
       >
         {timeStr}
       </span>

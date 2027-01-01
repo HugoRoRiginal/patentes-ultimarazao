@@ -26,7 +26,7 @@ export const CollapsibleCard: React.FC<CollapsibleCardProps> = ({
   className = '',
   headerClassName = '',
   bodyClassName = '',
-  chevronClassName = 'text-[#f2cc4d]',
+  chevronClassName = 'text-[var(--md-primary)]',
   compact = false,
   children,
 }) => {

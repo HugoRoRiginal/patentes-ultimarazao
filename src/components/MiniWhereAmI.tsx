@@ -33,8 +33,8 @@ export const MiniWhereAmI: React.FC<MiniWhereAmIProps> = ({ onOpenRadar }) => {
         title={label}
         className="pointer-events-auto inline-flex items-center gap-1 px-2 h-[26px] hover:bg-[var(--md-surface-container-high)]/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--md-primary)]"
       >
-        <MapPin className="w-3.5 h-3.5 text-[#f2cc4d] shrink-0" />
-        <span className="hidden sm:inline font-mono text-[10.5px] font-bold text-[#f0f5fa] leading-none">
+        <MapPin className="w-3.5 h-3.5 text-[var(--md-primary)] shrink-0" />
+        <span className="hidden sm:inline font-mono text-[10.5px] font-bold text-[var(--md-on-surface)] leading-none">
           {shortLabel}
         </span>
       </button>

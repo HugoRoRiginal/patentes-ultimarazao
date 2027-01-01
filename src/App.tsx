@@ -707,7 +707,7 @@ export default function App() {
             onClick={(e) => handleSelectTab('explore', getClickOrigin(e))}
             className="inline-flex items-center gap-2 text-lg font-bold tracking-tight text-[var(--md-on-surface)] whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <SkullBrandIcon className="w-6 h-6 text-[#f2cc4d]" />
+            <SkullBrandIcon className="w-6 h-6 text-[var(--md-primary)]" />
             <span>PostosPT</span>
           </button>
 
@@ -782,11 +782,11 @@ export default function App() {
             data-skull-badge=""
             className="w-full flex items-center justify-center gap-1.5 sm:gap-2"
           >
-            <SkullBrandIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#f2cc4d] shrink-0" />
-            <span className="text-[11px] sm:text-xs font-bold tracking-[0.06em] text-[#f2cc4d] leading-none text-center uppercase whitespace-nowrap">
+            <SkullBrandIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--md-primary)] shrink-0" />
+            <span className="text-[11px] sm:text-xs font-bold tracking-[0.06em] text-[var(--md-primary)] leading-none text-center uppercase whitespace-nowrap">
               Grupo Operações Especiais
             </span>
-            <SkullBrandIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#f2cc4d] shrink-0" />
+            <SkullBrandIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--md-primary)] shrink-0" />
           </div>
           <div className="min-h-[40px] flex items-center justify-between gap-2">
             <span className="text-sm font-bold tracking-tight text-[var(--md-on-surface)] truncate min-w-0">
@@ -859,7 +859,7 @@ export default function App() {
                   onClick={(e) => handleSelectTab(sub.id, getClickOrigin(e))}
                   className={`tap-snappy min-h-[38px] px-4 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer ${
                     activeTab === sub.id
-                      ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-[0_4px_14px_rgba(245,208,78,0.28)] ring-1 ring-[#fff3c4]/55'
+                      ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-[0_4px_14px_rgba(245,208,78,0.28)] ring-1 ring-[var(--md-primary)]/40'
                       : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]/70'
                   }`}
                 >
@@ -901,7 +901,7 @@ export default function App() {
                   onClick={(e) => handleSelectTab(sub.id, getClickOrigin(e))}
                   className={`tap-snappy min-h-[38px] px-4 rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 cursor-pointer ${
                     activeTab === sub.id
-                      ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-[0_4px_14px_rgba(245,208,78,0.28)] ring-1 ring-[#fff3c4]/55'
+                      ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-[0_4px_14px_rgba(245,208,78,0.28)] ring-1 ring-[var(--md-primary)]/40'
                       : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]/70'
                   }`}
                 >
@@ -945,7 +945,7 @@ export default function App() {
                   onClick={(e) => handleSelectTab(sub.id, getClickOrigin(e))}
                   className={`tap-snappy min-h-[38px] px-3.5 sm:px-4 rounded-xl text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 cursor-pointer ${
                     activeTab === sub.id
-                      ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-[0_4px_14px_rgba(245,208,78,0.28)] ring-1 ring-[#fff3c4]/55'
+                      ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-[0_4px_14px_rgba(245,208,78,0.28)] ring-1 ring-[var(--md-primary)]/40'
                       : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]/70'
                   }`}
                 >
@@ -1095,7 +1095,7 @@ export default function App() {
                   key={isActive ? `${item.id}-${tabPulse.key}` : item.id}
                   className={`relative w-11 h-7 rounded-full flex items-center justify-center transition-transform duration-150 ${
                     isActive
-                      ? 'nav-icon-pop bg-[var(--md-primary-container)] text-[#f5d04e] ring-1 ring-[#f5d04e]/50 shadow-[0_4px_14px_rgba(245,208,78,0.28)]'
+                      ? 'nav-icon-pop bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] ring-1 ring-[var(--md-primary)]/45 shadow-[0_4px_12px_rgba(15,23,42,0.16)]'
                       : 'text-[var(--md-on-surface-variant)]'
                   }`}
                 >
@@ -1110,7 +1110,7 @@ export default function App() {
                 <span
                   className={`text-[10px] leading-none tracking-tight whitespace-nowrap truncate max-w-full ${
                     isActive
-                      ? 'text-[#f5d04e] font-bold'
+                      ? 'text-[var(--md-primary)] font-bold'
                       : 'text-[var(--md-on-surface-variant)] font-medium'
                   }`}
                 >

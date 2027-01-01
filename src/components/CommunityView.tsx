@@ -181,17 +181,17 @@ export const CommunityView: React.FC = () => {
         {/* New App Icon Reinstall Tip (minimizable) */}
         <CollapsibleCard
           compact
-          className="!rounded-2xl !bg-[#d4af5a]/10 !border-[#d4af5a]/40"
+          className="!rounded-2xl !bg-[var(--md-primary-container)]/35 !border-[var(--md-outline-variant)]"
           icon={
             <img
               src="/pwa-192x192.png"
               alt="PostosPT"
-              className="w-8 h-8 rounded-lg border border-[#d4af5a]/50 shrink-0 shadow-sm object-cover"
+              className="w-8 h-8 rounded-lg border border-[var(--md-outline)]/60 shrink-0 shadow-sm object-cover"
             />
           }
-          title={<span className="text-[#f2cc4d]">{t('comm.iconTipTitle')}</span>}
+          title={<span className="text-[var(--md-primary)]">{t('comm.iconTipTitle')}</span>}
         >
-          <p className="text-xs text-[#e5c86b] leading-relaxed">
+          <p className="text-xs text-[var(--md-on-surface)] leading-relaxed">
             {t('comm.iconTipBody')}
           </p>
         </CollapsibleCard>
@@ -203,19 +203,19 @@ export const CommunityView: React.FC = () => {
                 key={entry.version}
                 defaultOpen={entryIdx === 0}
                 compact
-                className="!rounded-2xl !bg-[var(--md-surface-container-low)] !border-[#d4af5a]/25"
-                title={<span className="text-[#f2cc4d]">{entry.title}</span>}
+                className="!rounded-2xl !bg-[var(--md-surface-container-low)] !border-[var(--md-outline-variant)]"
+                title={<span className="text-[var(--md-on-surface)]">{entry.title}</span>}
                 subtitle={
-                  <span className="inline-flex items-center gap-1.5 text-[#e5c86b]/85">
-                    <span className="font-mono font-bold tabular-nums text-[#f2cc4d]">
+                  <span className="inline-flex items-center gap-1.5 text-[var(--md-on-surface-variant)]">
+                    <span className="font-mono font-bold tabular-nums text-[var(--md-primary)]">
                       v{entry.version}
                     </span>
-                    <span aria-hidden="true" className="opacity-45">·</span>
+                    <span aria-hidden="true" className="opacity-50">·</span>
                     <span>{entry.dateLabel}</span>
                   </span>
                 }
               >
-                <ul className="space-y-2 text-[12.5px] text-[#e5c86b] leading-[1.6] list-disc pl-4 marker:text-[#f2cc4d]">
+                <ul className="space-y-2 text-[12.5px] text-[var(--md-on-surface)] leading-[1.6] list-disc pl-4 marker:text-[var(--md-primary)]">
                   {entry.highlights.map((item, idx) => (
                     <li key={idx}>{item}</li>
                   ))}
@@ -229,15 +229,15 @@ export const CommunityView: React.FC = () => {
               <CollapsibleCard
                 key={group.section}
                 compact
-                className="!rounded-2xl !bg-[var(--md-surface-container-low)] !border-[#d4af5a]/20"
-                title={<span className="text-[#f2cc4d]">{group.section}</span>}
+                className="!rounded-2xl !bg-[var(--md-surface-container-low)] !border-[var(--md-outline-variant)]"
+                title={<span className="text-[var(--md-on-surface)]">{group.section}</span>}
                 subtitle={
-                  <span className="font-mono text-[11px] text-[#e5c86b]/80 tabular-nums">
+                  <span className="font-mono text-[11px] text-[var(--md-on-surface-variant)] tabular-nums">
                     {group.items.length}
                   </span>
                 }
               >
-                <ul className="space-y-2 text-[12.5px] text-[#e5c86b] leading-[1.6] list-disc pl-4 marker:text-[#f2cc4d]">
+                <ul className="space-y-2 text-[12.5px] text-[var(--md-on-surface)] leading-[1.6] list-disc pl-4 marker:text-[var(--md-primary)]">
                   {group.items.map((item, idx) => (
                     <li key={idx}>{item}</li>
                   ))}

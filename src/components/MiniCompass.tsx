@@ -206,7 +206,7 @@ export const MiniCompass: React.FC = () => {
         className="pointer-events-auto inline-flex items-center gap-1 pl-1.5 pr-2 h-[26px] hover:bg-[var(--md-surface-container-high)]/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--md-primary)]"
       >
         {/* Live rotating miniature compass dial */}
-        <span className="relative w-5 h-5 rounded-full bg-[var(--md-surface-container-low)] border border-[#f2cc4d]/50 flex items-center justify-center shrink-0">
+        <span className="relative w-5 h-5 rounded-full bg-[var(--md-surface-container-low)] border border-[var(--md-outline)]/70 flex items-center justify-center shrink-0">
           <svg
             viewBox="0 0 36 36"
             className="w-4 h-4 transition-transform duration-150 ease-out"
@@ -214,23 +214,23 @@ export const MiniCompass: React.FC = () => {
             aria-hidden="true"
           >
             {/* Cardinal ticks */}
-            <line x1="18" y1="2" x2="18" y2="6" stroke="#f2cc4d" strokeWidth="1.8" />
-            <line x1="18" y1="30" x2="18" y2="34" stroke="#74b4ed" strokeWidth="1.2" />
-            <line x1="2" y1="18" x2="6" y2="18" stroke="#74b4ed" strokeWidth="1.2" />
-            <line x1="30" y1="18" x2="34" y2="18" stroke="#74b4ed" strokeWidth="1.2" />
-            {/* North needle (gold) */}
-            <polygon points="18,6 21.5,18 14.5,18" fill="#f2cc4d" />
-            {/* South needle (steel blue) */}
-            <polygon points="18,30 21.5,18 14.5,18" fill="#74b4ed" opacity="0.85" />
+            <line x1="18" y1="2" x2="18" y2="6" stroke="currentColor" strokeWidth="2" className="text-[var(--md-primary)]" />
+            <line x1="18" y1="30" x2="18" y2="34" stroke="currentColor" strokeWidth="1.4" className="text-[var(--md-outline)]" />
+            <line x1="2" y1="18" x2="6" y2="18" stroke="currentColor" strokeWidth="1.4" className="text-[var(--md-outline)]" />
+            <line x1="30" y1="18" x2="34" y2="18" stroke="currentColor" strokeWidth="1.4" className="text-[var(--md-outline)]" />
+            {/* North needle */}
+            <polygon points="18,6 21.5,18 14.5,18" fill="currentColor" className="text-[var(--md-primary)]" />
+            {/* South needle */}
+            <polygon points="18,30 21.5,18 14.5,18" fill="currentColor" opacity="0.85" className="text-[var(--md-outline)]" />
             {/* Center pivot */}
-            <circle cx="18" cy="18" r="2.2" fill="#f0f5fa" />
+            <circle cx="18" cy="18" r="2.2" fill="currentColor" className="text-[var(--md-on-surface)]" />
           </svg>
         </span>
 
-        <span className="font-mono text-[11px] font-bold text-[#f2cc4d] tabular-nums leading-none">
+        <span className="font-mono text-[11px] font-bold text-[var(--md-primary)] tabular-nums leading-none">
           {formattedDeg}
         </span>
-        <span className="text-[10px] font-bold text-[#f0f5fa] leading-none min-w-[16px] text-left">
+        <span className="text-[10px] font-bold text-[var(--md-on-surface)] leading-none min-w-[16px] text-left">
           {cardinal}
         </span>
       </button>

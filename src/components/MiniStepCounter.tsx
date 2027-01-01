@@ -293,10 +293,10 @@ export const MiniStepCounter: React.FC = () => {
       >
         <Footprints
           className={`w-3.5 h-3.5 shrink-0 ${
-            tracking ? 'text-emerald-300' : 'text-[#74b4ed]'
+            tracking ? 'text-emerald-600 dark:text-emerald-300' : 'text-[var(--md-on-surface-variant)]'
           }`}
         />
-        <span className="font-mono text-[11px] font-bold text-[#f2cc4d] tabular-nums leading-none">
+        <span className="font-mono text-[11px] font-bold text-[var(--md-primary)] tabular-nums leading-none">
           {formattedPill}
         </span>
         {tracking && (
