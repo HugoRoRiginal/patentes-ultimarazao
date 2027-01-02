@@ -16,6 +16,7 @@ import {
 import type { FeedbackPrefs } from '../../utils/feedback';
 import { useI18n } from '../../i18n/I18nContext';
 import { readMiniGameBest, saveMiniGameBest } from './miniGameStorage';
+import { GameTop10Panel } from './GameTop10Panel';
 
 interface TetrisTaticoGameProps {
   feedbackPrefs: FeedbackPrefs;
@@ -512,6 +513,7 @@ export const TetrisTaticoGame: React.FC<TetrisTaticoGameProps> = ({
   const [canHoldUi, setCanHoldUi] = useState(true);
   const [paused, setPaused] = useState(false);
   const [gameOver, setGameOver] = useState(false);
+  const [runId, setRunId] = useState(0);
   const [started, setStarted] = useState(false);
 
   const stateRef = useRef({
@@ -856,6 +858,7 @@ export const TetrisTaticoGame: React.FC<TetrisTaticoGameProps> = ({
     setNextKey(s.next);
     setPaused(false);
     setGameOver(false);
+    setRunId((n) => n + 1);
     setStarted(true);
     spawnPiece(first);
   }, [pullFromBag, spawnPiece]);
@@ -1773,6 +1776,14 @@ export const TetrisTaticoGame: React.FC<TetrisTaticoGameProps> = ({
           </button>
         </div>
       </section>
+
+      <GameTop10Panel
+        game="tetris"
+        finalScore={score}
+        finalMeta={level}
+        gameOver={gameOver}
+        runId={runId}
+      />
     </div>
   );
 };

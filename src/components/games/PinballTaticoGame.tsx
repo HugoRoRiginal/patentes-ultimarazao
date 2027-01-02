@@ -3,6 +3,7 @@ import { ChevronLeft, Flame, Play, RotateCcw, Rocket, Trophy } from 'lucide-reac
 import type { FeedbackPrefs } from '../../utils/feedback';
 import { useI18n } from '../../i18n/I18nContext';
 import { readMiniGameBest, saveMiniGameBest } from './miniGameStorage';
+import { GameTop10Panel } from './GameTop10Panel';
 
 interface PinballTaticoGameProps {
   feedbackPrefs: FeedbackPrefs;
@@ -526,6 +527,7 @@ export const PinballTaticoGame: React.FC<PinballTaticoGameProps> = ({
   const [combo, setCombo] = useState(0);
   const [started, setStarted] = useState(false);
   const [gameOver, setGameOver] = useState(false);
+  const [runId, setRunId] = useState(0);
   const [inLane, setInLane] = useState(true);
   const [ballSaveActive, setBallSaveActive] = useState(false);
   const [nudgeReady, setNudgeReady] = useState(true);
@@ -711,6 +713,7 @@ export const PinballTaticoGame: React.FC<PinballTaticoGameProps> = ({
     setNudgeReady(true);
     setStarted(true);
     setGameOver(false);
+    setRunId((n) => n + 1);
     resetBallToLane();
   }, [resetBallToLane]);
 
@@ -1994,6 +1997,14 @@ export const PinballTaticoGame: React.FC<PinballTaticoGameProps> = ({
           {copy.hint}
         </p>
       </section>
+
+      <GameTop10Panel
+        game="pinball"
+        finalScore={score}
+        finalMeta={multiplier}
+        gameOver={gameOver}
+        runId={runId}
+      />
     </div>
   );
 };

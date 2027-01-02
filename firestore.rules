@@ -345,6 +345,27 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidLeaderboardGameId(gameId) {
+      return gameId is string && gameId in ['tetris', 'pinball'];
+    }
+
+    function isValidLeaderboardEntry(data, gameId) {
+      return data.keys().hasAll(['game', 'playerName', 'score', 'meta', 'createdAt'])
+        && data.keys().hasOnly(['game', 'playerName', 'score', 'meta', 'createdAt'])
+        && data.game is string
+        && data.game == gameId
+        && data.playerName is string
+        && data.playerName.size() >= 2
+        && data.playerName.size() <= 20
+        && data.score is int
+        && data.score >= 10
+        && data.score <= 500000
+        && data.meta is int
+        && data.meta >= 0
+        && data.meta <= 500
+        && data.createdAt is timestamp;
+    }
+
     // --- Public Aggregate Counter (/stats/app) ---
     match /stats/{statId} {
       allow get: if isValidId(statId) && statId == 'app';
@@ -762,6 +783,39 @@ service cloud.firestore {
         && incoming().updatedAt == request.time;
 
       allow delete: if isAdmin() && isValidId(noticeId);
+    }
+
+    // --- Public Arcade Top 10 Leaderboards (/gameLeaderboards/{gameId}/entries/{entryId}) ---
+    match /gameLeaderboards/{gameId}/entries/{entryId} {
+      allow get: if isValidLeaderboardGameId(gameId) && isValidId(entryId);
+      allow list: if isValidLeaderboardGameId(gameId) && request.query.limit <= 10;
+
+      allow create: if isValidLeaderboardGameId(gameId)
+        && isValidId(entryId)
+        && isValidLeaderboardEntry(incoming(), gameId)
+        && (isAdmin() || !(incoming().playerName.lower() in [
+          'admin',
+          'administrador',
+          'administrator',
+          'moderador',
+          'moderator',
+          'goe admin',
+          'postospt admin',
+          'postospt',
+          'equipa postospt',
+          'ultima razao',
+          'última razão',
+          'suporte',
+          'staff',
+          'oficial'
+        ]))
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isAdmin()
+        && isValidLeaderboardGameId(gameId)
+        && isValidId(entryId);
     }
   }
 }

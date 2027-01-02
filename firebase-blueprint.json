@@ -485,6 +485,38 @@
         }
       },
       "required": ["title", "body", "linkUrl", "pinned", "authorUid", "createdAt", "updatedAt"]
+    },
+    "GameLeaderboardEntry": {
+      "title": "GameLeaderboardEntry",
+      "description": "Public write-once Top 10 arcade leaderboard entry for Tetris Tático 3D or Pinball Tático 3D. Contains no email or PII.",
+      "type": "object",
+      "properties": {
+        "game": {
+          "type": "string",
+          "enum": ["tetris", "pinball"],
+          "description": "Mini-game identifier matching parent {gameId}."
+        },
+        "playerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 20,
+          "description": "Short arcade nickname/callsign chosen by the player."
+        },
+        "score": {
+          "type": "integer",
+          "description": "Final run score (10 to 500000)."
+        },
+        "meta": {
+          "type": "integer",
+          "description": "Bonus run metric (Tetris level or Pinball multiplier, 0 to 500)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the score was recorded."
+        }
+      },
+      "required": ["game", "playerName", "score", "meta", "createdAt"]
     }
   },
   "firestore": {
@@ -577,6 +609,12 @@
         "$ref": "#/entities/CommunityNotice"
       },
       "description": "Publicly readable (bounded list <= 30) admin announcements shown above the embedded Facebook feed. Create, update, and delete restricted strictly to verified admin."
+    },
+    "/gameLeaderboards/{gameId}/entries/{entryId}": {
+      "schema": {
+        "$ref": "#/entities/GameLeaderboardEntry"
+      },
+      "description": "Publicly readable Top 10 arcade leaderboard entries for tetris and pinball (bounded list <= 10). Write-once creation with strict score/name validation and reserved-name protection; delete restricted strictly to verified admin."
     }
   }
 }
