@@ -22,13 +22,13 @@ import {
   subscribeThemeMode,
   type AppThemeMode,
 } from './utils/theme';
-import skullThemeBg from './assets/images/skull_tactical_art_1798582553686.jpg';
-import newyearFireworksBg from './assets/images/newyear_fireworks_art_1798582701649.jpg';
-import themeCamoBg from './assets/images/theme_camo_woodland_1798832386395.jpg';
-import themeDesertBg from './assets/images/theme_desert_multicam_1798832388123.jpg';
-import themeNightOpsBg from './assets/images/theme_nightops_nvg_1798832386859.jpg';
-import themeNavalBg from './assets/images/theme_naval_maritime_1798832797795.jpg';
-import themeArcticBg from './assets/images/theme_arctic_tactical_1798832798433.jpg';
+import skullThemeBg from './assets/images/skull_tactical_art_1798582553686.webp';
+import newyearFireworksBg from './assets/images/newyear_fireworks_art_1798582701649.webp';
+import themeCamoBg from './assets/images/theme_camo_woodland_1798832386395.webp';
+import themeDesertBg from './assets/images/theme_desert_multicam_1798832388123.webp';
+import themeNightOpsBg from './assets/images/theme_nightops_nvg_1798832386859.webp';
+import themeNavalBg from './assets/images/theme_naval_maritime_1798832797795.webp';
+import themeArcticBg from './assets/images/theme_arctic_tactical_1798832798433.webp';
 import { ExploreView } from './components/ExploreView';
 import type { ToolSectionId } from './components/ToolsView';
 

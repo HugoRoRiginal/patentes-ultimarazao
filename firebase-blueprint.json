@@ -488,12 +488,12 @@
     },
     "GameLeaderboardEntry": {
       "title": "GameLeaderboardEntry",
-      "description": "Public write-once Top 10 arcade leaderboard entry for Tetris Tático 3D or Pinball Tático 3D. Contains no email or PII.",
+      "description": "Public write-once Top 10 arcade leaderboard entry for all 9 PostosPT mini-games. Contains no email or PII.",
       "type": "object",
       "properties": {
         "game": {
           "type": "string",
-          "enum": ["tetris", "pinball"],
+          "enum": ["tetris", "pinball", "memory", "order", "battle", "force-guess", "true-false", "who-am-i", "bingo"],
           "description": "Mini-game identifier matching parent {gameId}."
         },
         "playerName": {
@@ -504,11 +504,11 @@
         },
         "score": {
           "type": "integer",
-          "description": "Final run score (10 to 500000)."
+          "description": "Final run score (1 to 500000)."
         },
         "meta": {
           "type": "integer",
-          "description": "Bonus run metric (Tetris level or Pinball multiplier, 0 to 500)."
+          "description": "Bonus run metric (level, multiplier, moves, or rounds, 0 to 500)."
         },
         "createdAt": {
           "type": "string",
@@ -517,6 +517,105 @@
         }
       },
       "required": ["game", "playerName", "score", "meta", "createdAt"]
+    },
+    "UserProfileSync": {
+      "title": "UserProfileSync",
+      "description": "Optional owner-only cloud backup of quiz stats, favorites, daily streak and mini-game records for verified Google users. Contains no email, photo, or PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Auth UID matching the document ID."
+        },
+        "favorites": {
+          "type": "array",
+          "description": "Bounded list (max 200) of saved rank IDs."
+        },
+        "bestScoreInsignia": {
+          "type": "integer",
+          "description": "Best score in Insignia Quiz (0 to 100)."
+        },
+        "bestScoreEquivalence": {
+          "type": "integer",
+          "description": "Best score in Equivalence Quiz (0 to 100)."
+        },
+        "bestScoreSuperior": {
+          "type": "integer",
+          "description": "Best score in Superior Quiz (0 to 100)."
+        },
+        "bestStreak": {
+          "type": "integer",
+          "description": "Best answer streak (0 to 10000)."
+        },
+        "bestSuddenDeath": {
+          "type": "integer",
+          "description": "Best Sudden Death streak (0 to 10000)."
+        },
+        "bestTimeAttack": {
+          "type": "integer",
+          "description": "Best 60s Time Attack score (0 to 1000)."
+        },
+        "totalQuizzes": {
+          "type": "integer",
+          "description": "Total completed quiz rounds (0 to 1000000)."
+        },
+        "totalCorrect": {
+          "type": "integer",
+          "description": "Total correct quiz answers (0 to 10000000)."
+        },
+        "totalAnswered": {
+          "type": "integer",
+          "description": "Total answered quiz questions (0 to 10000000)."
+        },
+        "flashcardsReviewed": {
+          "type": "integer",
+          "description": "Total reviewed flashcards (0 to 1000000)."
+        },
+        "dailyStreak": {
+          "type": "integer",
+          "description": "Current daily challenge streak (0 to 10000)."
+        },
+        "dailyBestStreak": {
+          "type": "integer",
+          "description": "Best daily challenge streak (0 to 10000)."
+        },
+        "dailyLastDate": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^(|\\d{4}-\\d{2}-\\d{2})$",
+          "description": "Date key (YYYY-MM-DD) of last daily challenge attempt, or empty string."
+        },
+        "miniGameBests": {
+          "type": "object",
+          "description": "Map of personal bests keyed by allowlisted mini-game IDs (max 9 keys)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last cloud sync."
+        }
+      },
+      "required": [
+        "uid",
+        "favorites",
+        "bestScoreInsignia",
+        "bestScoreEquivalence",
+        "bestScoreSuperior",
+        "bestStreak",
+        "bestSuddenDeath",
+        "bestTimeAttack",
+        "totalQuizzes",
+        "totalCorrect",
+        "totalAnswered",
+        "flashcardsReviewed",
+        "dailyStreak",
+        "dailyBestStreak",
+        "dailyLastDate",
+        "miniGameBests",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -614,7 +713,13 @@
       "schema": {
         "$ref": "#/entities/GameLeaderboardEntry"
       },
-      "description": "Publicly readable Top 10 arcade leaderboard entries for tetris and pinball (bounded list <= 10). Write-once creation with strict score/name validation and reserved-name protection; delete restricted strictly to verified admin."
+      "description": "Publicly readable Top 10 arcade leaderboard entries for all 9 mini-games (bounded list <= 10). Write-once creation with strict score/name validation and reserved-name protection; delete restricted strictly to verified admin."
+    },
+    "/userProfiles/{uid}": {
+      "schema": {
+        "$ref": "#/entities/UserProfileSync"
+      },
+      "description": "Private owner-only cloud sync document storing progress, favorites, daily streak and mini-game records for verified Google users. List is denied globally; get/create/update/delete restricted strictly to the owning UID."
     }
   }
 }

@@ -15,6 +15,7 @@ import { RankInsignia } from '../RankInsignia';
 import { playAnswerFeedback, type FeedbackPrefs } from '../../utils/feedback';
 import { useI18n } from '../../i18n/I18nContext';
 import { readMiniGameBest, saveMiniGameBest, shuffleArray } from './miniGameStorage';
+import { GameTop10Panel } from './GameTop10Panel';
 
 interface ForceGuessGameProps {
   feedbackPrefs: FeedbackPrefs;
@@ -50,6 +51,7 @@ export const ForceGuessGame: React.FC<ForceGuessGameProps> = ({
   const [streak, setStreak] = useState(0);
   const [picked, setPicked] = useState<ForceId | null>(null);
   const [finished, setFinished] = useState(false);
+  const [runId, setRunId] = useState(1);
   const [best, setBest] = useState<number | null>(() =>
     readMiniGameBest('force-guess')
   );
@@ -87,6 +89,7 @@ export const ForceGuessGame: React.FC<ForceGuessGameProps> = ({
     setStreak(0);
     setPicked(null);
     setFinished(false);
+    setRunId((id) => id + 1);
     setQ(buildQuestion());
   }, []);
 
@@ -266,6 +269,14 @@ export const ForceGuessGame: React.FC<ForceGuessGameProps> = ({
           </>
         )}
       </section>
+
+      <GameTop10Panel
+        game="force-guess"
+        finalScore={score}
+        finalMeta={0}
+        gameOver={finished}
+        runId={runId}
+      />
     </div>
   );
 };

@@ -10,12 +10,25 @@ export interface FeatureDirectoryGroup {
   items: string[];
 }
 
-export const APP_VERSION = '4.8.0';
+export const APP_VERSION = '4.9.0';
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
-    version: '4.8.0',
+    version: '4.9.0',
     dateLabel: 'Atualização atual',
+    title: 'Top 10 Global nos 9 Mini-Jogos, Sincronização na Nuvem, XP de Carreira e Fundos WebP (-88%)',
+    highlights: [
+      '🏆 Top 10 Global em todos os 9 mini-jogos: além de Tetris e Pinball Tático 3D, também Memória, Ordenar Hierarquia, Batalha de Patentes, Adivinha a Força, Verdadeiro/Falso, Quem Sou Eu? e Bingo de Siglas têm agora ranking global e um painel unificado «Ranking Top 10» em Quiz → Minijogos.',
+      '☁️ Sincronização na Nuvem opcional (Perfil → Conta Google): guarda e funde favoritos, sequência diária, estatísticas do Quiz e recordes arcade entre vários dispositivos de forma privada (sem expor email publicamente).',
+      '🎖️ XP de Carreira unificado e 14 Medalhas (5 novas): os recordes dos mini-jogos, flashcards e sequência diária passam a somar XP para subir de patente no Perfil, com 5 novas conquistas — Estreia Arcade, Mestre Arcade, Explorador Global, Compromisso Total (30d) e Alto Comando.',
+      '⚡ App ainda mais rápida e leve (-88% a -94% nos fundos): os 7 fundos dos temas restantes foram convertidos para WebP otimizado (612 KB no total em vez de ~5,2 MB), juntando-se ao fundo padrão Sniper WebP (-94%).',
+      '✨ 11 temas com efeitos animados e transições direcionais entre abas: faíscas, fumo, chuva, radar NVG, aurora boreal, raios e feixe direcional ao mudar de separador, respeitando Movimento Reduzido.',
+      '🛡️ Privacidade RGPD/LGPD, Facebook e mobile corrigidos: política atualizada para 15 países (PT/EN/ES), cartão oficial da comunidade Facebook estável no telemóvel/PWA (com botão para alternar para o Widget Meta) e sobreposição do topo corrigida em ecrãs móveis.',
+    ],
+  },
+  {
+    version: '4.8.0',
+    dateLabel: 'Versão anterior',
     title: 'Grande Expansão Global — 15 Países, 61 Estruturas e 796 Patentes em 3D!',
     highlights: [
       '🌍 +20 novas estruturas e +197 novas patentes em todos os países (passando de 11 para 15 países, de 41 para 61 estruturas e de 599 para 796 postos com insígnias 3D automáticas).',
@@ -517,12 +530,12 @@ export const FEATURE_DIRECTORY: FeatureDirectoryGroup[] = [
     section: 'Patentes (Explorar)',
     items: [
       'Foto de capa com ligações rápidas para o Facebook (Página G.O.E), TikTok (@g.o.e.tuga) e Discord · Base Gaming',
-      'Filtro por país (Todos / 11 países: PT, BR, ES, EUA, UK, FR, IT, DE, AO, CV e MZ) com cores e bandeiras próprias',
-      'Pesquisa global por nome, código OTAN, função ou força',
-      'Filtro por força (41 estruturas e 599 postos no total em 11 países)',
+      'Filtro por país (Todos / 15 países: PT, BR, ES, EUA, UK, FR, IT, DE, AO, CV, MZ, GW, ST, TL e UA) com cores e bandeiras próprias',
+      'Pesquisa global por nome, código OTAN, função ou força (índice otimizado)',
+      'Filtro por força (61 estruturas e 796 postos no total em 15 países)',
       'Filtros por categoria adaptados a cada instituição e filtro só de Favoritos',
       'Identificador visual «Que patente vi?» (cor incl. Preto BOPE, elemento e símbolo incl. Caveira)',
-      'Atalho rápido para o Glossário OTAN (OF/WO/OR), 32 Unidades Especiais, siglas das 41 forças e Protocolo',
+      'Atalho rápido para o Glossário OTAN (OF/WO/OR), 32 Unidades Especiais, siglas das 61 forças e Protocolo',
       'Barra tática compacta no topo com bússola, contador de passos, meteorologia e horas',
     ],
   },
@@ -540,7 +553,7 @@ export const FEATURE_DIRECTORY: FeatureDirectoryGroup[] = [
   {
     section: 'Comparar Forças',
     items: [
-      'Comparação lado a lado de 2 ou 3 forças em simultâneo entre os 11 países incluídos',
+      'Comparação lado a lado de 2 ou 3 forças em simultâneo entre os 15 países incluídos',
       'Botão «Partilhar (Stories)» para gerar imagem vertical da comparação',
       'Agrupamento em 6 escalões hierárquicos/protocolares',
       'Filtro por categoria (Tudo, Oficiais, Sargentos / Chefes, Praças / Base)',
@@ -550,11 +563,11 @@ export const FEATURE_DIRECTORY: FeatureDirectoryGroup[] = [
     section: 'Quiz, Mini-jogos e Estudo',
     items: [
       'Desafio do dia (igual para todos) com contador de dias seguidos',
-      'Filtro por país (Todos / 11 países), força e categoria',
+      'Filtro por país (Todos / 15 países), força e categoria',
       'Insígnia → Posto e Equivalências (rondas de 10 perguntas)',
       'Modo «Qual é o superior?» (10 duelos frente a frente entre patentes)',
       'Morte Súbita (joga até ao primeiro erro) e Contra-Relógio (60s)',
-      '9 mini-jogos offline (Tetris Tático, Pinball Tático, Memória, Ordenar Hierarquia, Batalha, Adivinha a Força, Verdadeiro/Falso, Quem Sou Eu? e Bingo de Siglas)',
+      '9 mini-jogos com Top 10 Global e painel unificado «Ranking Top 10» (Tetris 3D, Pinball 3D, Memória, Ordenar Hierarquia, Batalha, Adivinha a Força, Verdadeiro/Falso, Quem Sou Eu? e Bingo de Siglas)',
       'Flashcards, Quiz dos Favoritos e Rever pontos fracos',
       'Efeitos sonoros e vibração tátil opcionais durante o Quiz',
       'Partilhar resultado (Stories) e botão «Desafiar um amigo»',
@@ -583,9 +596,10 @@ export const FEATURE_DIRECTORY: FeatureDirectoryGroup[] = [
   {
     section: 'Perfil e Temas (em Mais)',
     items: [
-      'Seletor de 11 temas visuais (incl. o novo tema animado padrão Última Razão, Fim de Ano, Glass, Glass Escuro, Caveira, Camuflado, Deserto, Noite GOE, Naval, Ártico e Clássico) em vidro escuro de alto contraste',
-      'Patente do Perfil com 13 níveis de progressão e cartão partilhável (Stories)',
-      'Conquistas e Medalhas (9 marcos colecionáveis com progresso)',
+      'Seletor de 11 temas visuais animados em WebP otimizado (Última Razão, Fim de Ano, Glass, Glass Escuro, Caveira, Camuflado, Deserto, Noite GOE, Naval, Ártico e Clássico) com transições direcionais entre abas',
+      'Patente do Perfil com 13 níveis, XP de Carreira unificado (Quiz + Arcade + Estudo + Sequência) e cartão partilhável (Stories)',
+      'Conquistas e Medalhas (14 marcos colecionáveis com progresso)',
+      'Sincronização na Nuvem opcional via Google (privada, sem expor email) para favoritos, sequência e recordes',
       'Sequência do Desafio do dia, favoritos e recordes de todos os modos',
       'Interruptores de efeitos sonoros, vibração tátil, gestos tácteis e movimento reduzido',
       'Cartão dedicado «GPS e Dados Locais» (formato WGS84/DMS/UTM, velocidade e limpeza confirmada de recordes/pontos GPS)',
@@ -614,9 +628,9 @@ export const FEATURE_DIRECTORY: FeatureDirectoryGroup[] = [
     items: [
       'Explicação clara do objetivo do PostosPT e resumo de todas as funcionalidades com atalhos',
       'Redes Sociais & Comunidade (Página G.O.E, Canal Quartel-General, TikTok, Discord Base Gaming, GitHub e ligação externa JogarAirsoft.pt), botão «Copiar link da app» e Glossário OTAN',
-      'Aviso claro de projeto independente e não oficial (11 países incluídos)',
-      'Lista minimizável das 41 estruturas incluídas (599 postos em 11 países)',
-      'Interruptor de privacidade para estatísticas anónimas, nota orientativa de calculadoras e política de privacidade',
+      'Aviso claro de projeto independente e não oficial (15 países incluídos)',
+      'Lista minimizável das 61 estruturas incluídas (796 postos em 15 países)',
+      'Interruptor de privacidade para estatísticas anónimas, nota orientativa de calculadoras e política de privacidade RGPD/LGPD',
     ],
   },
   {

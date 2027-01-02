@@ -4,6 +4,17 @@ Todas as alterações e novidades da aplicação **PostosPT** (Guia Interativo d
 
 ---
 
+## v4.9.0 — Top 10 Global nos 9 Mini-Jogos, Sincronização na Nuvem, XP de Carreira e Fundos WebP (-88%)
+
+- **Top 10 Global em todos os 9 mini-jogos:** além de Tetris e Pinball Tático 3D, também **Memória de Insígnias**, **Ordenar Hierarquia**, **Batalha de Patentes**, **Adivinha a Força**, **Verdadeiro ou Falso**, **Quem Sou Eu?** e **Bingo de Siglas e Boinas** passam a ter tabela de recordes global e um painel unificado **Ranking Top 10** em `Quiz → Minijogos`.
+- **Sincronização na Nuvem opcional (`Perfil`):** cópia privada com conta Google (`/userProfiles/{uid}`, sem expor email) para guardar e fundir favoritos, sequência diária, estatísticas do Quiz e recordes arcade entre vários dispositivos.
+- **XP de Carreira unificado e 14 Medalhas (`+5 novas`):** os recordes arcade, flashcards e sequência diária passam a contribuir para o XP de patente (`Quiz + Arcade + Estudo + Sequência`), com 5 novas conquistas (**Estreia Arcade**, **Mestre Arcade**, **Explorador Global**, **Compromisso Total 30d** e **Alto Comando**).
+- **Fundos dos temas em WebP (`-88%` a `-94%`):** os 7 fundos restantes foram convertidos para WebP (`~612 KB` no total em vez de `~5,2 MB`), juntando-se ao fundo padrão Sniper WebP (`-94%`).
+- **Efeitos animados em 11 temas e transições direcionais entre abas:** partículas temáticas dedicadas em cada um dos 11 temas e feixe direcional com energia ao trocar de separador (respeitando Movimento Reduzido).
+- **Privacidade RGPD/LGPD, Facebook e mobile corrigidos:** política atualizada para 15 países (`PT/EN/ES`), cartão oficial da comunidade Facebook estável em mobile/PWA (com alternância para o widget Meta) e cabeçalho móvel sem sobreposição.
+
+---
+
 ## v4.8.0 — Grande Expansão Global (15 Países, 61 Estruturas e 796 Patentes em 3D!)
 
 - **+20 novas estruturas e +197 novas patentes:** expansão em todos os países existentes e 4 novos países, passando de `11 → 15 países`, `41 → 61 estruturas` e `599 → 796 postos` com insígnias 3D automáticas.

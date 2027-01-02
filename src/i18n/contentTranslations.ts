@@ -1281,6 +1281,26 @@ export const ACHIEVEMENT_TRANSLATIONS: Record<
     en: { title: 'Veteran', description: 'Reach 100 correct answers in the Quiz.' },
     es: { title: 'Veterano', description: 'Acumula 100 respuestas correctas en el Quiz.' },
   },
+  'daily-30': {
+    en: { title: 'Full Commitment', description: 'Maintain a 30-day streak in the Daily Challenge.', unit: 'days' },
+    es: { title: 'Compromiso Total', description: 'Mantén 30 días seguidos en el Reto diario.', unit: 'días' },
+  },
+  'world-collector': {
+    en: { title: 'Global Explorer', description: 'Save favorites from 5 different countries.', unit: 'countries' },
+    es: { title: 'Explorador Global', description: 'Guarda favoritos de 5 países diferentes.', unit: 'países' },
+  },
+  'arcade-starter': {
+    en: { title: 'Arcade Debut', description: 'Set a personal record in 3 different mini-games.', unit: 'games' },
+    es: { title: 'Estreno Arcade', description: 'Logra récord en 3 minijuegos distintos.', unit: 'juegos' },
+  },
+  'arcade-master': {
+    en: { title: 'Arcade Master', description: 'Set a personal record in all 9 mini-games.', unit: 'games' },
+    es: { title: 'Maestro Arcade', description: 'Logra récord en los 9 minijuegos de la app.', unit: 'juegos' },
+  },
+  'general-250': {
+    en: { title: 'High Command', description: 'Reach 250 correct answers in the Quiz.' },
+    es: { title: 'Alto Mando', description: 'Acumula 250 respuestas correctas en el Quiz.' },
+  },
 };
 
 // --- Rank subCategory & note translations ---

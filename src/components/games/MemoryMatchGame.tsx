@@ -7,6 +7,7 @@ import { RankInsignia } from '../RankInsignia';
 import { playAnswerFeedback, type FeedbackPrefs } from '../../utils/feedback';
 import { useI18n } from '../../i18n/I18nContext';
 import { readMiniGameBest, saveMiniGameBest, shuffleArray } from './miniGameStorage';
+import { GameTop10Panel } from './GameTop10Panel';
 
 interface MemoryCard {
   uid: string;
@@ -58,6 +59,7 @@ export const MemoryMatchGame: React.FC<MemoryMatchGameProps> = ({
   const [combo, setCombo] = useState(0);
   const [elapsedSec, setElapsedSec] = useState(0);
   const [bestMoves, setBestMoves] = useState<number | null>(() => readMiniGameBest('memory'));
+  const [runId, setRunId] = useState(1);
   const lockRef = useRef(false);
   const timerRef = useRef<number | null>(null);
 
@@ -93,6 +95,7 @@ export const MemoryMatchGame: React.FC<MemoryMatchGameProps> = ({
     setMoves(0);
     setCombo(0);
     setElapsedSec(0);
+    setRunId((id) => id + 1);
   };
 
   const handleFlip = (card: MemoryCard) => {
@@ -289,6 +292,14 @@ export const MemoryMatchGame: React.FC<MemoryMatchGameProps> = ({
           </div>
         )}
       </section>
+
+      <GameTop10Panel
+        game="memory"
+        finalScore={won && moves > 0 ? Math.max(10, 220 - moves * 10) : 0}
+        finalMeta={moves}
+        gameOver={won}
+        runId={runId}
+      />
     </div>
   );
 };

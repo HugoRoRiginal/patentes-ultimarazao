@@ -13,7 +13,28 @@ import {
 import { auth, db, handleFirestoreError, OperationType } from './firebase';
 import { isUserPollAdmin } from './polls';
 
-export type LeaderboardGameId = 'tetris' | 'pinball';
+export type LeaderboardGameId =
+  | 'tetris'
+  | 'pinball'
+  | 'memory'
+  | 'order'
+  | 'battle'
+  | 'force-guess'
+  | 'true-false'
+  | 'who-am-i'
+  | 'bingo';
+
+export const ALL_LEADERBOARD_GAMES: LeaderboardGameId[] = [
+  'tetris',
+  'pinball',
+  'memory',
+  'order',
+  'battle',
+  'force-guess',
+  'true-false',
+  'who-am-i',
+  'bingo',
+];
 
 export interface LeaderboardEntry {
   id: string;
@@ -26,7 +47,7 @@ export interface LeaderboardEntry {
 
 export const LEADERBOARD_NAME_MIN = 2;
 export const LEADERBOARD_NAME_MAX = 20;
-export const LEADERBOARD_MIN_SCORE = 10;
+export const LEADERBOARD_MIN_SCORE = 1;
 export const LEADERBOARD_MAX_SCORE = 500000;
 export const LEADERBOARD_MAX_META = 500;
 export const LEADERBOARD_LIMIT = 10;

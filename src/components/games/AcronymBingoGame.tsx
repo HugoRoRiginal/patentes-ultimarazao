@@ -11,6 +11,7 @@ import { BERET_GUIDE } from '../../data/berets';
 import { playAnswerFeedback, type FeedbackPrefs } from '../../utils/feedback';
 import { useI18n } from '../../i18n/I18nContext';
 import { readMiniGameBest, saveMiniGameBest, shuffleArray } from './miniGameStorage';
+import { GameTop10Panel } from './GameTop10Panel';
 
 interface BingoTile {
   id: string;
@@ -80,6 +81,7 @@ export const AcronymBingoGame: React.FC<AcronymBingoGameProps> = ({
   const [queueIdx, setQueueIdx] = useState(0);
   const [wrongId, setWrongId] = useState<string | null>(null);
   const [bingosWon, setBingosWon] = useState(0);
+  const [runId, setRunId] = useState(1);
   const [best, setBest] = useState<number | null>(() => readMiniGameBest('bingo'));
 
   const currentTargetId = board.queue[queueIdx] ?? null;
@@ -134,6 +136,7 @@ export const AcronymBingoGame: React.FC<AcronymBingoGameProps> = ({
     setBoard(buildBoard(lang));
     setMarked([]);
     setQueueIdx(0);
+    setRunId((id) => id + 1);
     setWrongId(null);
   };
 
@@ -271,6 +274,14 @@ export const AcronymBingoGame: React.FC<AcronymBingoGameProps> = ({
           })}
         </div>
       </section>
+
+      <GameTop10Panel
+        game="bingo"
+        finalScore={bingosWon}
+        finalMeta={0}
+        gameOver={hasBingo || fullCard}
+        runId={runId}
+      />
     </div>
   );
 };

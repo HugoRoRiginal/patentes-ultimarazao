@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ArrowUpDown,
   Blocks,
@@ -13,6 +13,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { countMiniGameRecords, readMiniGameBest, type MiniGameId } from './miniGameStorage';
+import { GameTop10Panel } from './GameTop10Panel';
 import { useI18n } from '../../i18n/I18nContext';
 import type { AppLanguage } from '../../i18n/translations';
 
@@ -168,6 +169,8 @@ export const MiniGamesSection: React.FC<MiniGamesSectionProps> = ({
   onSelectGame,
 }) => {
   const { lang } = useI18n();
+  const [showRanking, setShowRanking] = useState(false);
+  const [rankingGame, setRankingGame] = useState<MiniGameId>('tetris');
 
   const headerCopy = {
     title:
@@ -178,10 +181,14 @@ export const MiniGamesSection: React.FC<MiniGamesSectionProps> = ({
           : 'Minijogos divertidos',
     subtitle:
       lang === 'en'
-        ? 'Quick offline rank games and classic arcades with local high scores.'
+        ? 'Quick offline rank games and classic arcades with global Top 10 rankings.'
         : lang === 'es'
-          ? 'Juegos rápidos de rangos y arcades clásicos offline con récords locales.'
-          : 'Jogos rápidos 100% offline — inclui arcades clássicos e jogos de patentes.',
+          ? 'Juegos rápidos de rangos y arcades clásicos con Top 10 global.'
+          : 'Jogos rápidos offline e arcades clássicos — agora todos com Top 10 global.',
+    rankingBtn:
+      lang === 'en' ? 'Top 10 Ranking' : lang === 'es' ? 'Ranking Top 10' : 'Ranking Top 10',
+    hideRanking:
+      lang === 'en' ? 'Hide Ranking' : lang === 'es' ? 'Ocultar Ranking' : 'Fechar Ranking',
   };
 
   const recordsCount = countMiniGameRecords();
@@ -205,19 +212,36 @@ export const MiniGamesSection: React.FC<MiniGamesSectionProps> = ({
               </p>
             </div>
           </div>
-          <span
-            className="shrink-0 font-mono text-[11px] font-bold text-[#f5d04e] bg-[#f5d04e]/12 border border-[#f5d04e]/35 px-2 py-1 rounded-xl inline-flex items-center gap-1 tabular-nums"
-            title={
-              lang === 'en'
-                ? 'Games with a personal record'
-                : lang === 'es'
-                  ? 'Juegos con récord personal'
-                  : 'Jogos com recorde pessoal'
-            }
-          >
-            <Trophy className="w-3 h-3" />
-            {recordsCount}/{totalGames}
-          </span>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowRanking((v) => !v)}
+              aria-expanded={showRanking}
+              className={`tap-snappy min-h-[30px] px-2.5 rounded-xl border text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                showRanking
+                  ? 'bg-[#f5d04e] text-[#141124] border-[#f5d04e]'
+                  : 'bg-[var(--md-surface-container-low)] text-[#f5d04e] border-[#f5d04e]/40 hover:bg-[#f5d04e]/15'
+              }`}
+            >
+              <Trophy className="w-3 h-3" />
+              <span className="hidden sm:inline">
+                {showRanking ? headerCopy.hideRanking : headerCopy.rankingBtn}
+              </span>
+              <span className="sm:hidden">Top 10</span>
+            </button>
+            <span
+              className="font-mono text-[11px] font-bold text-[#f5d04e] bg-[#f5d04e]/12 border border-[#f5d04e]/35 px-2 py-1 rounded-xl inline-flex items-center gap-1 tabular-nums"
+              title={
+                lang === 'en'
+                  ? 'Games with a personal record'
+                  : lang === 'es'
+                    ? 'Juegos con récord personal'
+                    : 'Jogos com recorde pessoal'
+              }
+            >
+              {recordsCount}/{totalGames}
+            </span>
+          </div>
         </div>
         <div className="h-1.5 rounded-full bg-[var(--md-surface-container-low)] overflow-hidden">
           <div
@@ -226,6 +250,39 @@ export const MiniGamesSection: React.FC<MiniGamesSectionProps> = ({
           />
         </div>
       </div>
+
+      {showRanking && (
+        <div className="flex flex-col gap-2.5 pt-1">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scroll-fade-x">
+            {GAMES.map((g) => {
+              const GIcon = g.icon;
+              const active = rankingGame === g.id;
+              return (
+                <button
+                  key={g.id}
+                  type="button"
+                  onClick={() => setRankingGame(g.id)}
+                  className={`tap-snappy shrink-0 min-h-[34px] px-2.5 rounded-xl border text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                    active
+                      ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] border-[var(--md-primary)]'
+                      : 'bg-[var(--md-surface-container-low)] text-[var(--md-on-surface-variant)] border-[var(--md-outline-variant)] hover:text-[var(--md-on-surface)]'
+                  }`}
+                >
+                  <GIcon className="w-3.5 h-3.5" />
+                  <span>{g.title[lang]}</span>
+                </button>
+              );
+            })}
+          </div>
+          <GameTop10Panel
+            game={rankingGame}
+            finalScore={0}
+            finalMeta={0}
+            gameOver={false}
+            runId={0}
+          />
+        </div>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         {GAMES.map((game) => {

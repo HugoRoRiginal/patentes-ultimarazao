@@ -15,6 +15,7 @@ import { RankInsignia } from '../RankInsignia';
 import { playAnswerFeedback, type FeedbackPrefs } from '../../utils/feedback';
 import { useI18n } from '../../i18n/I18nContext';
 import { readMiniGameBest, saveMiniGameBest, shuffleArray } from './miniGameStorage';
+import { GameTop10Panel } from './GameTop10Panel';
 
 interface RankBattleGameProps {
   pool: Rank[];
@@ -45,6 +46,8 @@ export const RankBattleGame: React.FC<RankBattleGameProps> = ({
   const [lives, setLives] = useState(3);
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
+  const [bestRunStreak, setBestRunStreak] = useState(0);
+  const [runId, setRunId] = useState(1);
   const [best, setBest] = useState<number | null>(() => readMiniGameBest('battle'));
   const [choice, setChoice] = useState<'left' | 'right' | 'tie' | null>(null);
 
@@ -66,6 +69,7 @@ export const RankBattleGame: React.FC<RankBattleGameProps> = ({
         const mult = nextStreak >= 6 ? 3 : nextStreak >= 3 ? 2 : 1;
         const nextScore = score + mult;
         setStreak(nextStreak);
+        setBestRunStreak((b) => Math.max(b, nextStreak));
         setScore(nextScore);
         setBest(saveMiniGameBest('battle', nextScore, false));
       } else {
@@ -86,6 +90,8 @@ export const RankBattleGame: React.FC<RankBattleGameProps> = ({
     setLives(3);
     setScore(0);
     setStreak(0);
+    setBestRunStreak(0);
+    setRunId((id) => id + 1);
     setChoice(null);
   }, [pool]);
 
@@ -289,6 +295,14 @@ export const RankBattleGame: React.FC<RankBattleGameProps> = ({
           </p>
         )}
       </section>
+
+      <GameTop10Panel
+        game="battle"
+        finalScore={score}
+        finalMeta={bestRunStreak}
+        gameOver={gameOver}
+        runId={runId}
+      />
     </div>
   );
 };

@@ -346,7 +346,7 @@ service cloud.firestore {
     }
 
     function isValidLeaderboardGameId(gameId) {
-      return gameId is string && gameId in ['tetris', 'pinball'];
+      return gameId is string && gameId in ['tetris', 'pinball', 'memory', 'order', 'battle', 'force-guess', 'true-false', 'who-am-i', 'bingo'];
     }
 
     function isValidLeaderboardEntry(data, gameId) {
@@ -358,12 +358,79 @@ service cloud.firestore {
         && data.playerName.size() >= 2
         && data.playerName.size() <= 20
         && data.score is int
-        && data.score >= 10
+        && data.score >= 1
         && data.score <= 500000
         && data.meta is int
         && data.meta >= 0
         && data.meta <= 500
         && data.createdAt is timestamp;
+    }
+
+    function isValidUserProfile(data, uid) {
+      return data.keys().hasAll([
+          'uid',
+          'favorites',
+          'bestScoreInsignia',
+          'bestScoreEquivalence',
+          'bestScoreSuperior',
+          'bestStreak',
+          'bestSuddenDeath',
+          'bestTimeAttack',
+          'totalQuizzes',
+          'totalCorrect',
+          'totalAnswered',
+          'flashcardsReviewed',
+          'dailyStreak',
+          'dailyBestStreak',
+          'dailyLastDate',
+          'miniGameBests',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'favorites',
+          'bestScoreInsignia',
+          'bestScoreEquivalence',
+          'bestScoreSuperior',
+          'bestStreak',
+          'bestSuddenDeath',
+          'bestTimeAttack',
+          'totalQuizzes',
+          'totalCorrect',
+          'totalAnswered',
+          'flashcardsReviewed',
+          'dailyStreak',
+          'dailyBestStreak',
+          'dailyLastDate',
+          'miniGameBests',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == uid
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.favorites is list
+        && data.favorites.size() <= 200
+        && (data.favorites.size() == 0 || data.favorites[0] is string)
+        && data.bestScoreInsignia is int && data.bestScoreInsignia >= 0 && data.bestScoreInsignia <= 100
+        && data.bestScoreEquivalence is int && data.bestScoreEquivalence >= 0 && data.bestScoreEquivalence <= 100
+        && data.bestScoreSuperior is int && data.bestScoreSuperior >= 0 && data.bestScoreSuperior <= 100
+        && data.bestStreak is int && data.bestStreak >= 0 && data.bestStreak <= 10000
+        && data.bestSuddenDeath is int && data.bestSuddenDeath >= 0 && data.bestSuddenDeath <= 10000
+        && data.bestTimeAttack is int && data.bestTimeAttack >= 0 && data.bestTimeAttack <= 1000
+        && data.totalQuizzes is int && data.totalQuizzes >= 0 && data.totalQuizzes <= 1000000
+        && data.totalCorrect is int && data.totalCorrect >= 0 && data.totalCorrect <= 10000000
+        && data.totalAnswered is int && data.totalAnswered >= 0 && data.totalAnswered <= 10000000
+        && data.flashcardsReviewed is int && data.flashcardsReviewed >= 0 && data.flashcardsReviewed <= 1000000
+        && data.dailyStreak is int && data.dailyStreak >= 0 && data.dailyStreak <= 10000
+        && data.dailyBestStreak is int && data.dailyBestStreak >= 0 && data.dailyBestStreak <= 10000
+        && data.dailyLastDate is string
+        && data.dailyLastDate.size() <= 10
+        && (data.dailyLastDate == '' || data.dailyLastDate.matches('^\\d{4}-\\d{2}-\\d{2}$'))
+        && data.miniGameBests is map
+        && data.miniGameBests.size() <= 9
+        && data.miniGameBests.keys().hasOnly(['tetris', 'pinball', 'memory', 'order', 'battle', 'force-guess', 'true-false', 'who-am-i', 'bingo'])
+        && data.updatedAt is timestamp;
     }
 
     // --- Public Aggregate Counter (/stats/app) ---
@@ -816,6 +883,31 @@ service cloud.firestore {
       allow delete: if isAdmin()
         && isValidLeaderboardGameId(gameId)
         && isValidId(entryId);
+    }
+
+    // --- Owner-Only Cloud Profile Sync (/userProfiles/{uid}) ---
+    match /userProfiles/{uid} {
+      allow get: if isVerifiedUser()
+        && isValidId(uid)
+        && request.auth.uid == uid;
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidId(uid)
+        && request.auth.uid == uid
+        && isValidUserProfile(incoming(), uid)
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(uid)
+        && request.auth.uid == uid
+        && isValidUserProfile(incoming(), uid)
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isVerifiedUser()
+        && isValidId(uid)
+        && request.auth.uid == uid;
     }
   }
 }

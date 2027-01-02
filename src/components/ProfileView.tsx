@@ -27,12 +27,18 @@ import {
   Upload,
   Volume2,
   Zap,
+  Cloud,
+  CloudDownload,
+  CloudUpload,
   Compass,
+  Loader2,
+  LogOut,
 } from 'lucide-react';
+import type { User } from 'firebase/auth';
 import type { Rank, UserProgress } from '../types/ranks';
 import { FORCE_MAP } from '../data/forces';
 import { RANKS } from '../data/ranks';
-import { getUserRankStatus } from '../data/progression';
+import { getCareerXpBreakdown, getUserRankStatus } from '../data/progression';
 import { getAchievements } from '../data/achievements';
 import { exportProgressCode, parseProgressCode } from '../utils/progressBackup';
 import { getLocalDateKey, getYesterdayDateKey } from '../utils/dailyChallenge';
@@ -50,7 +56,18 @@ import { RankInsignia } from './RankInsignia';
 import { LanguageSelector } from './LanguageSelector';
 import { useI18n } from '../i18n/I18nContext';
 import { ACHIEVEMENT_TRANSLATIONS } from '../i18n/contentTranslations';
-import { isUserPollAdmin, subscribePollAuth } from '../services/polls';
+import {
+  isUserPollAdmin,
+  signInPollAdmin,
+  signOutPollAdmin,
+  subscribePollAuth,
+} from '../services/polls';
+import {
+  loadProfileFromCloud,
+  mergeCloudProfile,
+  readLastCloudSyncMs,
+  saveProfileToCloud,
+} from '../services/profileSync';
 import { CollapsibleCard } from './CollapsibleCard';
 
 interface ProfileViewProps {
@@ -72,6 +89,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 }) => {
   const { t, lang } = useI18n();
   const rankSvgRef = useRef<SVGSVGElement | null>(null);
+  const [authUser, setAuthUser] = useState<User | null>(null);
   const [isFounderAdmin, setIsFounderAdmin] = useState(false);
   const [sharingProfile, setSharingProfile] = useState(false);
   const [shareProfileMsg, setShareProfileMsg] = useState<string | null>(null);
@@ -84,7 +102,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     text: string;
   } | null>(null);
 
-  useEffect(() => subscribePollAuth((user) => setIsFounderAdmin(isUserPollAdmin(user))), []);
+  useEffect(
+    () =>
+      subscribePollAuth((user) => {
+        setAuthUser(user);
+        setIsFounderAdmin(isUserPollAdmin(user));
+      }),
+    []
+  );
 
   const achievements = useMemo(() => getAchievements(progress), [progress]);
   const unlockedCount = achievements.filter((a) => a.unlocked).length;
@@ -175,7 +200,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     progress.totalAnswered > 0
       ? Math.round((progress.totalCorrect / progress.totalAnswered) * 100)
       : 0;
-  const rankStatus = getUserRankStatus(progress.totalCorrect);
+  const arcadeRecordsCount = countMiniGameRecords();
+  const xpInfo = useMemo(
+    () => getCareerXpBreakdown(progress, arcadeRecordsCount),
+    [progress, arcadeRecordsCount]
+  );
+  const rankStatus = getUserRankStatus(xpInfo.totalXp);
 
   return (
     <div className="max-w-4xl mx-auto w-full flex flex-col gap-6">
@@ -216,7 +246,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-[var(--md-on-surface-variant)]">
-            <span>{t('profile.accumulated', { count: progress.totalCorrect })}</span>
+            <span>
+              {xpInfo.totalXp.toLocaleString('pt-PT')} XP ·{' '}
+              {t('profile.accumulated', { count: progress.totalCorrect })}
+            </span>
             <span>{rankStatus.progressPct}%</span>
           </div>
           <div className="w-full h-2.5 rounded-full bg-[var(--md-surface-container-low)] overflow-hidden">
@@ -224,6 +257,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               className="h-full bg-[var(--md-primary)] rounded-full transition-all duration-300"
               style={{ width: `${Math.max(3, rankStatus.progressPct)}%` }}
             />
+          </div>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] font-mono tabular-nums text-[var(--md-on-surface-variant)] pt-0.5">
+            <span>Quiz +{xpInfo.quizXp}</span>
+            <span>Arcade +{xpInfo.arcadeXp}</span>
+            <span>{lang === 'en' ? 'Study' : lang === 'es' ? 'Estudio' : 'Estudo'} +{xpInfo.studyXp}</span>
+            <span>{lang === 'en' ? 'Streak' : lang === 'es' ? 'Racha' : 'Sequência'} +{xpInfo.streakXp}</span>
           </div>
         </div>
 
@@ -601,6 +640,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           onChangeFeedbackPrefs={onChangeFeedbackPrefs}
         />
       </CollapsibleCard>
+
+      {/* Optional Cloud Profile Sync (owner-only Google Auth) */}
+      <CloudSyncCard
+        lang={lang}
+        user={authUser}
+        progress={progress}
+        onImportProgress={onImportProgress}
+      />
 
       {/* Backup & Restore Progress (minimizable) */}
       <CollapsibleCard
@@ -1036,4 +1083,237 @@ const GlassThemeCard: React.FC<{ lang: string }> = ({ lang }) => {
     </section>
   );
 };
+
+const CloudSyncCard: React.FC<{
+  lang: string;
+  user: User | null;
+  progress: UserProgress;
+  onImportProgress: (next: UserProgress) => void;
+}> = ({ lang, user, progress, onImportProgress }) => {
+  const [busy, setBusy] = useState<'signin' | 'save' | 'load' | 'signout' | null>(null);
+  const [lastSyncMs, setLastSyncMs] = useState<number | null>(() => readLastCloudSyncMs());
+  const [msg, setMsg] = useState<{ tone: 'ok' | 'err'; text: string } | null>(null);
+
+  const copy = {
+    title:
+      lang === 'en'
+        ? 'Cloud Sync (Optional)'
+        : lang === 'es'
+          ? 'Sincronización en la nube (Opcional)'
+          : 'Sincronização na Nuvem (Opcional)',
+    sub:
+      lang === 'en'
+        ? 'Save favorites, streak and records across devices with Google.'
+        : lang === 'es'
+          ? 'Guarda favoritos, racha y récords en varios dispositivos con Google.'
+          : 'Guarda favoritos, sequência e recordes entre dispositivos (conta Google).',
+    signInBtn:
+      lang === 'en'
+        ? 'Sign in with Google'
+        : lang === 'es'
+          ? 'Iniciar sesión con Google'
+          : 'Entrar com Google',
+    saveBtn:
+      lang === 'en'
+        ? 'Save to cloud'
+        : lang === 'es'
+          ? 'Guardar en la nube'
+          : 'Guardar na nuvem',
+    loadBtn:
+      lang === 'en'
+        ? 'Restore & merge'
+        : lang === 'es'
+          ? 'Cargar y combinar'
+          : 'Carregar e fundir',
+    signOutBtn:
+      lang === 'en' ? 'Sign out' : lang === 'es' ? 'Cerrar sesión' : 'Terminar sessão',
+    signedIn:
+      lang === 'en'
+        ? 'Private cloud backup ready (no email is shared publicly).'
+        : lang === 'es'
+          ? 'Copia privada lista (tu correo no se expone públicamente).'
+          : 'Cópia privada pronta (sem expor email publicamente).',
+    savedOk:
+      lang === 'en'
+        ? 'Progress saved to your private cloud account!'
+        : lang === 'es'
+          ? '¡Progreso guardado en tu cuenta privada!'
+          : 'Progresso guardado na tua nuvem privada!',
+    loadedOk: (n: number) =>
+      lang === 'en'
+        ? `Cloud progress merged (${n} mini-game records updated).`
+        : lang === 'es'
+          ? `Progreso combinado (${n} récords de minijuegos actualizados).`
+          : `Progresso fundido com sucesso (${n} recordes arcade atualizados).`,
+    emptyCloud:
+      lang === 'en'
+        ? 'No cloud backup found yet — tap Save first.'
+        : lang === 'es'
+          ? 'Aún no hay copia en la nube — guarda primero.'
+          : 'Ainda não existe cópia na nuvem — toca em Guardar primeiro.',
+    errGeneric:
+      lang === 'en'
+        ? 'Could not sync right now. Check connection and try again.'
+        : lang === 'es'
+          ? 'No se pudo sincronizar ahora.'
+          : 'Não foi possível sincronizar agora. Verifica a ligação.',
+    lastSyncLabel:
+      lang === 'en' ? 'Last sync:' : lang === 'es' ? 'Última sinc.:' : 'Última sincronização:',
+  };
+
+  const handleSignIn = async () => {
+    setBusy('signin');
+    setMsg(null);
+    try {
+      await signInPollAdmin();
+    } catch {
+      setMsg({ tone: 'err', text: copy.errGeneric });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const handleSave = async () => {
+    setBusy('save');
+    setMsg(null);
+    try {
+      const ts = await saveProfileToCloud(progress);
+      setLastSyncMs(ts);
+      setMsg({ tone: 'ok', text: copy.savedOk });
+    } catch {
+      setMsg({ tone: 'err', text: copy.errGeneric });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const handleLoad = async () => {
+    setBusy('load');
+    setMsg(null);
+    try {
+      const cloud = await loadProfileFromCloud();
+      if (!cloud) {
+        setMsg({ tone: 'err', text: copy.emptyCloud });
+        return;
+      }
+      const { merged, gamesUpdated } = mergeCloudProfile(progress, cloud);
+      onImportProgress(merged);
+      if (cloud.updatedAtMs) setLastSyncMs(cloud.updatedAtMs);
+      setMsg({ tone: 'ok', text: copy.loadedOk(gamesUpdated) });
+    } catch {
+      setMsg({ tone: 'err', text: copy.errGeneric });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const handleSignOut = async () => {
+    setBusy('signout');
+    setMsg(null);
+    try {
+      await signOutPollAdmin();
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const formattedLast =
+    lastSyncMs !== null
+      ? new Date(lastSyncMs).toLocaleString(lang === 'en' ? 'en-GB' : lang === 'es' ? 'es-ES' : 'pt-PT', {
+          day: '2-digit',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit',
+        })
+      : null;
+
+  return (
+    <CollapsibleCard
+      icon={<Cloud className="w-4 h-4 text-[var(--md-primary)]" />}
+      title={copy.title}
+      subtitle={copy.sub}
+      badge={
+        user ? (
+          <span className="text-[10px] font-mono font-bold text-emerald-300">OK</span>
+        ) : undefined
+      }
+      bodyClassName="flex flex-col gap-3"
+    >
+      {!user ? (
+        <button
+          type="button"
+          disabled={busy !== null}
+          onClick={() => void handleSignIn()}
+          className="tap-snappy min-h-[42px] px-4 rounded-xl bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] border border-[var(--md-primary)]/45 text-xs font-bold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+        >
+          {busy === 'signin' ? (
+            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+          ) : (
+            <Cloud className="w-3.5 h-3.5" />
+          )}
+          <span>{copy.signInBtn}</span>
+        </button>
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--md-on-surface-variant)]">
+            <span>{copy.signedIn}</span>
+            <button
+              type="button"
+              disabled={busy !== null}
+              onClick={() => void handleSignOut()}
+              className="inline-flex items-center gap-1 text-rose-300 hover:text-rose-200 font-semibold cursor-pointer disabled:opacity-50"
+            >
+              <LogOut className="w-3 h-3" />
+              {copy.signOutBtn}
+            </button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              disabled={busy !== null}
+              onClick={() => void handleSave()}
+              className="tap-snappy min-h-[42px] px-4 rounded-xl bg-[var(--md-primary)] text-[var(--md-on-primary)] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+            >
+              {busy === 'save' ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <CloudUpload className="w-3.5 h-3.5" />
+              )}
+              <span>{copy.saveBtn}</span>
+            </button>
+            <button
+              type="button"
+              disabled={busy !== null}
+              onClick={() => void handleLoad()}
+              className="tap-snappy min-h-[42px] px-4 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-xs font-semibold text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)] inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+            >
+              {busy === 'load' ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <CloudDownload className="w-3.5 h-3.5 text-[var(--md-primary)]" />
+              )}
+              <span>{copy.loadBtn}</span>
+            </button>
+          </div>
+          {formattedLast && (
+            <p className="text-[10.5px] font-mono text-[var(--md-on-surface-variant)] tabular-nums">
+              {copy.lastSyncLabel} {formattedLast}
+            </p>
+          )}
+        </>
+      )}
+
+      {msg && (
+        <p
+          className={`text-xs font-medium ${
+            msg.tone === 'ok' ? 'text-emerald-300' : 'text-[var(--md-error)]'
+          }`}
+        >
+          {msg.text}
+        </p>
+      )}
+    </CollapsibleCard>
+  );
+};
+
 

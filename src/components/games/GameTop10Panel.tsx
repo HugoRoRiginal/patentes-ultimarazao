@@ -31,6 +31,92 @@ interface GameTop10PanelProps {
   runId: number;
 }
 
+const GAME_META: Record<
+  LeaderboardGameId,
+  {
+    subtitle: { pt: string; en: string; es: string };
+    scoreUnit: { pt: string; en: string; es: string };
+    formatMeta?: (meta: number, lang: 'pt' | 'en' | 'es') => string;
+  }
+> = {
+  tetris: {
+    subtitle: {
+      pt: 'Melhores pontuações do Tetris Tático',
+      en: 'Best tactical Tetris scores',
+      es: 'Mejores puntuaciones de Tetris',
+    },
+    scoreUnit: { pt: 'pts', en: 'pts', es: 'pts' },
+    formatMeta: (m, l) => `${l === 'en' ? 'Lv' : 'Nv'}${m}`,
+  },
+  pinball: {
+    subtitle: {
+      pt: 'Melhores pontuações do Pinball Tático',
+      en: 'Best tactical Pinball scores',
+      es: 'Mejores puntuaciones de Pinball',
+    },
+    scoreUnit: { pt: 'pts', en: 'pts', es: 'pts' },
+    formatMeta: (m) => `${m}×`,
+  },
+  memory: {
+    subtitle: {
+      pt: 'Melhores marcas da Memória de Insígnias',
+      en: 'Best Insignia Memory runs',
+      es: 'Mejores marcas de Memoria',
+    },
+    scoreUnit: { pt: 'pts', en: 'pts', es: 'pts' },
+    formatMeta: (m, l) => `${m} ${l === 'en' ? 'mv' : l === 'es' ? 'int' : 'jog'}`,
+  },
+  order: {
+    subtitle: {
+      pt: 'Maiores séries em Ordenar Hierarquia',
+      en: 'Longest Hierarchy Order streaks',
+      es: 'Mayores rachas en Ordenar Jerarquía',
+    },
+    scoreUnit: { pt: 'seg.', en: 'str.', es: 'seg.' },
+  },
+  battle: {
+    subtitle: {
+      pt: 'Melhores séries na Batalha de Patentes',
+      en: 'Best Rank Battle runs',
+      es: 'Mejores marcas en Batalla de Rangos',
+    },
+    scoreUnit: { pt: 'pts', en: 'pts', es: 'pts' },
+    formatMeta: (m, l) => `${l === 'en' ? 'max' : 'máx'} ${m}`,
+  },
+  'force-guess': {
+    subtitle: {
+      pt: 'Melhores rondas em Adivinha a Força',
+      en: 'Best Guess the Force rounds',
+      es: 'Mejores rondas en Adivina la Fuerza',
+    },
+    scoreUnit: { pt: '/10', en: '/10', es: '/10' },
+  },
+  'true-false': {
+    subtitle: {
+      pt: 'Melhores pontuações em Verdadeiro / Falso',
+      en: 'Best True / False scores',
+      es: 'Mejores puntuaciones en V / F',
+    },
+    scoreUnit: { pt: 'pts', en: 'pts', es: 'pts' },
+  },
+  'who-am-i': {
+    subtitle: {
+      pt: 'Melhores pontuações em Quem Sou Eu?',
+      en: 'Best Who Am I? scores',
+      es: 'Mejores puntuaciones en ¿Quién Soy?',
+    },
+    scoreUnit: { pt: 'pts', en: 'pts', es: 'pts' },
+  },
+  bingo: {
+    subtitle: {
+      pt: 'Mais bingos no Bingo de Siglas e Boinas',
+      en: 'Most bingos in Acronyms & Berets',
+      es: 'Más bingos en Siglas y Boinas',
+    },
+    scoreUnit: { pt: 'bingos', en: 'bingos', es: 'bingos' },
+  },
+};
+
 export const GameTop10Panel: React.FC<GameTop10PanelProps> = ({
   game,
   finalScore,
@@ -50,6 +136,14 @@ export const GameTop10Panel: React.FC<GameTop10PanelProps> = ({
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const isAdmin = isUserPollAdmin(user);
+  const metaInfo = GAME_META[game];
+  const scoreUnit = metaInfo.scoreUnit[lang];
+
+  useEffect(() => {
+    setEntries(readCachedTop10(game));
+    setHighlightId(null);
+    setErrorMsg(null);
+  }, [game]);
 
   const copy = {
     title:
@@ -58,18 +152,7 @@ export const GameTop10Panel: React.FC<GameTop10PanelProps> = ({
         : lang === 'es'
           ? 'Top 10 Global'
           : 'Top 10 Global',
-    subtitle:
-      game === 'tetris'
-        ? lang === 'en'
-          ? 'Best tactical Tetris scores'
-          : lang === 'es'
-            ? 'Mejores puntuaciones de Tetris'
-            : 'Melhores pontuações do Tetris'
-        : lang === 'en'
-          ? 'Best tactical Pinball scores'
-          : lang === 'es'
-            ? 'Mejores puntuaciones de Pinball'
-            : 'Melhores pontuações do Pinball',
+    subtitle: metaInfo.subtitle[lang],
     empty:
       lang === 'en'
         ? 'No records yet. Play and claim #1!'
@@ -120,12 +203,6 @@ export const GameTop10Panel: React.FC<GameTop10PanelProps> = ({
         : lang === 'es'
           ? 'Sin conexión — mostrando caché.'
           : 'Sem ligação — a mostrar últimos recordes guardados.',
-    metaLabel:
-      game === 'tetris'
-        ? lang === 'en'
-          ? 'Lv'
-          : 'Nv'
-        : '×',
     youBadge: lang === 'en' ? 'YOU' : lang === 'es' ? 'TÚ' : 'TU',
     refreshAria: lang === 'en' ? 'Refresh ranking' : lang === 'es' ? 'Actualizar ranking' : 'Atualizar Top 10',
     deleteAria: lang === 'en' ? 'Remove entry' : lang === 'es' ? 'Eliminar entrada' : 'Remover pontuação',
@@ -257,7 +334,10 @@ export const GameTop10Panel: React.FC<GameTop10PanelProps> = ({
               <Award className="w-3.5 h-3.5" />
               {copy.saveHeading}
             </span>
-            <span className="font-mono tabular-nums">{finalScore.toLocaleString('pt-PT')} pts</span>
+            <span className="font-mono tabular-nums">
+              {finalScore.toLocaleString('pt-PT')}
+              {scoreUnit === '/10' ? '/10' : ` ${scoreUnit}`}
+            </span>
           </div>
           <div className="flex items-center gap-1.5">
             <input
@@ -339,13 +419,14 @@ export const GameTop10Panel: React.FC<GameTop10PanelProps> = ({
                     </span>
                   )}
                 </div>
-                {entry.meta > 0 && (
+                {entry.meta > 0 && metaInfo.formatMeta && (
                   <span className="text-[10px] font-mono text-[var(--md-on-surface-variant)] shrink-0 tabular-nums">
-                    {game === 'tetris' ? `${copy.metaLabel}${entry.meta}` : `${entry.meta}${copy.metaLabel}`}
+                    {metaInfo.formatMeta(entry.meta, lang)}
                   </span>
                 )}
                 <span className="font-mono text-xs font-extrabold text-[var(--md-primary)] shrink-0 tabular-nums">
                   {entry.score.toLocaleString('pt-PT')}
+                  {scoreUnit === '/10' ? '/10' : ''}
                 </span>
                 {isAdmin && (
                   <button

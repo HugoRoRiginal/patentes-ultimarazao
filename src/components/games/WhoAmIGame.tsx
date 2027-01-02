@@ -16,6 +16,7 @@ import { RankInsignia } from '../RankInsignia';
 import { playAnswerFeedback, type FeedbackPrefs } from '../../utils/feedback';
 import { useI18n } from '../../i18n/I18nContext';
 import { readMiniGameBest, saveMiniGameBest, shuffleArray } from './miniGameStorage';
+import { GameTop10Panel } from './GameTop10Panel';
 
 interface WhoAmIGameProps {
   pool: Rank[];
@@ -55,6 +56,7 @@ export const WhoAmIGame: React.FC<WhoAmIGameProps> = ({
   const [streak, setStreak] = useState(0);
   const [pickedId, setPickedId] = useState<string | null>(null);
   const [finished, setFinished] = useState(false);
+  const [runId, setRunId] = useState(1);
   const [best, setBest] = useState<number | null>(() => readMiniGameBest('who-am-i'));
 
   const pointsIfRight = cluesShown === 1 ? 30 : cluesShown === 2 ? 20 : 10;
@@ -103,6 +105,7 @@ export const WhoAmIGame: React.FC<WhoAmIGameProps> = ({
     setScore(0);
     setStreak(0);
     setPickedId(null);
+    setRunId((id) => id + 1);
     setFinished(false);
   }, [pool]);
 
@@ -310,6 +313,14 @@ export const WhoAmIGame: React.FC<WhoAmIGameProps> = ({
           </>
         )}
       </section>
+
+      <GameTop10Panel
+        game="who-am-i"
+        finalScore={score}
+        finalMeta={0}
+        gameOver={finished}
+        runId={runId}
+      />
     </div>
   );
 };

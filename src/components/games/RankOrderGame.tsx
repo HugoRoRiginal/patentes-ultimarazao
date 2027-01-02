@@ -15,6 +15,7 @@ import { RankInsignia } from '../RankInsignia';
 import { playAnswerFeedback, type FeedbackPrefs } from '../../utils/feedback';
 import { useI18n } from '../../i18n/I18nContext';
 import { readMiniGameBest, saveMiniGameBest, shuffleArray } from './miniGameStorage';
+import { GameTop10Panel } from './GameTop10Panel';
 
 interface RankOrderGameProps {
   pool: Rank[];
@@ -86,6 +87,9 @@ export const RankOrderGame: React.FC<RankOrderGameProps> = ({
   const [pickedIds, setPickedIds] = useState<string[]>([]);
   const [checked, setChecked] = useState(false);
   const [streak, setStreak] = useState(0);
+  const [sessionBest, setSessionBest] = useState(0);
+  const [runId, setRunId] = useState(1);
+  const [runEnded, setRunEnded] = useState(false);
   const [bestStreak, setBestStreak] = useState<number | null>(() =>
     readMiniGameBest('order')
   );
@@ -113,13 +117,23 @@ export const RankOrderGame: React.FC<RankOrderGameProps> = ({
     if (correct) {
       const next = streak + 1;
       setStreak(next);
+      setSessionBest((b) => Math.max(b, next));
+      setRunEnded(false);
       setBestStreak(saveMiniGameBest('order', next, false));
     } else {
+      if (streak > 0 || sessionBest > 0) {
+        setRunEnded(true);
+      }
       setStreak(0);
     }
   };
 
   const nextRound = () => {
+    if (runEnded) {
+      setSessionBest(0);
+      setRunEnded(false);
+      setRunId((id) => id + 1);
+    }
     setRound(buildOrderRound(pool));
     setPickedIds([]);
     setChecked(false);
@@ -305,6 +319,14 @@ export const RankOrderGame: React.FC<RankOrderGameProps> = ({
           </div>
         )}
       </section>
+
+      <GameTop10Panel
+        game="order"
+        finalScore={Math.max(streak, sessionBest)}
+        finalMeta={0}
+        gameOver={runEnded}
+        runId={runId}
+      />
     </div>
   );
 };

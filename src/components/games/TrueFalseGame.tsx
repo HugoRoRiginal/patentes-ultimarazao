@@ -17,6 +17,7 @@ import { RankInsignia } from '../RankInsignia';
 import { playAnswerFeedback, type FeedbackPrefs } from '../../utils/feedback';
 import { useI18n } from '../../i18n/I18nContext';
 import { readMiniGameBest, saveMiniGameBest, shuffleArray } from './miniGameStorage';
+import { GameTop10Panel } from './GameTop10Panel';
 
 interface TrueFalseGameProps {
   pool: Rank[];
@@ -60,6 +61,7 @@ export const TrueFalseGame: React.FC<TrueFalseGameProps> = ({
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
   const [best, setBest] = useState<number | null>(() => readMiniGameBest('true-false'));
+  const [runId, setRunId] = useState(1);
   const [timeLeft, setTimeLeft] = useState(SECONDS_PER_CARD);
   const [result, setResult] = useState<'correct' | 'wrong' | 'timeout' | null>(null);
 
@@ -141,6 +143,7 @@ export const TrueFalseGame: React.FC<TrueFalseGameProps> = ({
     setScore(0);
     setStreak(0);
     setTimeLeft(SECONDS_PER_CARD);
+    setRunId((id) => id + 1);
     setResult(null);
   };
 
@@ -309,6 +312,14 @@ export const TrueFalseGame: React.FC<TrueFalseGameProps> = ({
           </p>
         )}
       </section>
+
+      <GameTop10Panel
+        game="true-false"
+        finalScore={score}
+        finalMeta={0}
+        gameOver={gameOver}
+        runId={runId}
+      />
     </div>
   );
 };

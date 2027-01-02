@@ -135,3 +135,34 @@ export function getUserRankStatus(totalCorrect: number): UserRankStatus {
     remaining: Math.max(0, next.minCorrect - totalCorrect),
   };
 }
+
+export interface CareerXpBreakdown {
+  totalXp: number;
+  quizXp: number;
+  arcadeXp: number;
+  studyXp: number;
+  streakXp: number;
+}
+
+export function getCareerXpBreakdown(
+  progress: {
+    totalCorrect: number;
+    flashcardsReviewed: number;
+    dailyBestStreak: number;
+    dailyStreak: number;
+  },
+  miniGameRecordsCount: number
+): CareerXpBreakdown {
+  const quizXp = Math.max(0, Math.floor(progress.totalCorrect));
+  const arcadeXp = Math.max(0, Math.floor(miniGameRecordsCount)) * 15;
+  const studyXp = Math.max(0, Math.floor(progress.flashcardsReviewed * 0.5));
+  const streakXp =
+    Math.max(0, Math.max(progress.dailyBestStreak, progress.dailyStreak)) * 5;
+  return {
+    totalXp: quizXp + arcadeXp + studyXp + streakXp,
+    quizXp,
+    arcadeXp,
+    studyXp,
+    streakXp,
+  };
+}
