@@ -859,10 +859,10 @@ export default function App() {
         </div>
       </header>
 
-        <div className="relative h-0 flex justify-center items-start z-20 pointer-events-none">
+        <div className="relative py-1.5 sm:py-2 flex justify-center items-center z-20 pointer-events-none">
           <div
             data-tactical-pill=""
-            className="mt-2 relative inline-flex items-center rounded-full bg-[var(--md-surface)] border border-[var(--md-outline-variant)] shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-lg divide-x divide-[var(--md-outline-variant)]/40 overflow-visible"
+            className="relative pointer-events-auto inline-flex items-center rounded-full bg-[var(--md-surface)] border border-[var(--md-outline-variant)] shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-lg divide-x divide-[var(--md-outline-variant)]/40 overflow-visible"
           >
             <MiniCompass />
             <MiniStepCounter />
@@ -882,7 +882,7 @@ export default function App() {
       {/* Main Content */}
       <main
         {...swipeHandlers}
-        className={`flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-14 sm:pt-14 pb-28 lg:pb-12 ${
+        className={`flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-3 sm:pt-4 pb-28 lg:pb-12 ${
           swipeDir === 'left'
             ? 'animate-swipe-left'
             : swipeDir === 'right'
