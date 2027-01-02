@@ -1237,6 +1237,28 @@ export function localizeChangelogEntries(
     },
   };
   const overrides: Record<string, LocalizedPair<{ title: string; highlights: string[] }>> = {
+    '4.1.0': {
+      en: {
+        title: 'Tactical GPS & Fixed Compass, New Settings, Locked Dark Glass & Upgraded Mini-Games',
+        highlights: [
+          '🧭 Fixed & stabilized compass: improved heading math with smooth anti-jitter filtering and cleaner mobile calibration.',
+          '📍 Upgraded Tactical GPS ("Where Am I?" & "Team Radar"): accuracy circles, dashed bearing lines, walk ETA, back-azimuth, offline saved waypoints, GPX track recorder & export, and coordinate jump parser.',
+          '🎨 Unified high-contrast dark themes: removed the redundant Dark/Light toggle button from headers, theme menu, and Profile while keeping all 10 tactical themes crisp.',
+          '⚙️ New Profile settings: reduced-motion mode (applied at boot), preferred coordinate format (WGS84 / DMS / UTM), speed unit (km/h, m/s or knots), and inline-confirmed local cleanup for game records and GPS waypoints.',
+          '🕹️ All 9 mini-games upgraded: Tactical Blocks (callouts, lock delay, micro-shake & hold-to-repeat), Tactical Pinball (trail, bumper combos, plunger gauge & Nudge), True/False & Rank Battle (×2/×3 streaks & shortcuts), Memory (mismatch flash, combos & X/6 bar), Hierarchy Order (exact count & NATO code), Guess the Force & Who Am I? (progress bars, streak flame & 1–4 keys), and Bingo (winning-line glow & PT/EN/ES clues), plus a 9-game record bar.',
+        ],
+      },
+      es: {
+        title: 'GPS Táctico y Brújula Corregida, Nuevos Ajustes, Modo Oscuro Fijo y Minijuegos Mejorados',
+        highlights: [
+          '🧭 Brújula corregida y estabilizada: cálculo de rumbo mejorado con suavizado anti-oscilación y calibración más fiable en móvil.',
+          '📍 GPS Táctico mejorado («¿Dónde Estoy?» y «Radar Equipo»): círculos de precisión, líneas de rumbo discontinuas, ETA a pie, contra-acimut, puntos guardados offline, grabador de ruta con exportación GPX y salto directo por coordenadas.',
+          '🎨 Temas oscuros de alto contraste unificados: eliminado el botón redundante de modo Oscuro/Claro en cabecera, menú y Perfil manteniendo los 10 temas tácticos nítidos.',
+          '⚙️ Nuevos ajustes en Perfil: modo de movimiento reducido (aplicado al arrancar), formato GPS preferido (WGS84 / DMS / UTM), unidad de velocidad (km/h, m/s o nudos) y limpieza local con confirmación para récords y puntos GPS.',
+          '🕹️ Los 9 minijuegos mejorados: Bloques Tácticos (avisos, retardo de encaje, micro-vibración y botones de mantener), Pinball Táctico (estela, combos, barra de potencia y Empujar), Verdadero/Falso y Batalla de Rangos (rachas ×2/×3 y atajos), Memoria (destaque de error, combo y barra X/6), Ordenar Jerarquía (conteo exacto y código OTAN), Adivina la Fuerza y ¿Quién Soy? (barras de progreso, racha y teclas 1–4) y Bingo (línea ganadora resaltada y pistas PT/EN/ES), además de la barra de récords (X/9).',
+        ],
+      },
+    },
     '4.0.0': {
       en: {
         title: '10 Tactical Themes, Dark/Light Toggle, Clearer Glass, Airsoft Clicks & Emoji Chat',

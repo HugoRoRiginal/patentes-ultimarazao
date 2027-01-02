@@ -52,8 +52,10 @@ export const MemoryMatchGame: React.FC<MemoryMatchGameProps> = ({
   const { lang } = useI18n();
   const [deck, setDeck] = useState<MemoryCard[]>(() => buildDeck(pool));
   const [flipped, setFlipped] = useState<string[]>([]);
+  const [mismatched, setMismatched] = useState<string[]>([]);
   const [matched, setMatched] = useState<string[]>([]);
   const [moves, setMoves] = useState(0);
+  const [combo, setCombo] = useState(0);
   const [elapsedSec, setElapsedSec] = useState(0);
   const [bestMoves, setBestMoves] = useState<number | null>(() => readMiniGameBest('memory'));
   const lockRef = useRef(false);
@@ -86,8 +88,10 @@ export const MemoryMatchGame: React.FC<MemoryMatchGameProps> = ({
     lockRef.current = false;
     setDeck(buildDeck(pool));
     setFlipped([]);
+    setMismatched([]);
     setMatched([]);
     setMoves(0);
+    setCombo(0);
     setElapsedSec(0);
   };
 
@@ -109,13 +113,17 @@ export const MemoryMatchGame: React.FC<MemoryMatchGameProps> = ({
 
     if (first.pairId === second.pairId) {
       playAnswerFeedback(true, feedbackPrefs);
+      setCombo((c) => c + 1);
       setMatched((prev) => [...prev, first.pairId]);
       setFlipped([]);
     } else {
       playAnswerFeedback(false, feedbackPrefs);
+      setCombo(0);
+      setMismatched(nextFlipped);
       lockRef.current = true;
       timerRef.current = window.setTimeout(() => {
         setFlipped([]);
+        setMismatched([]);
         lockRef.current = false;
       }, 720);
     }
@@ -184,7 +192,15 @@ export const MemoryMatchGame: React.FC<MemoryMatchGameProps> = ({
             </h2>
             <p className="text-xs text-[var(--md-on-surface-variant)] mt-0.5">{copy.hint}</p>
           </div>
-          <div className="flex items-center gap-2 text-xs font-mono tabular-nums">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-mono tabular-nums">
+            <span className="px-2.5 py-1 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface)]">
+              {matched.length}/{PAIRS_COUNT}
+            </span>
+            {combo >= 2 && (
+              <span className="px-2 py-1 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-300 font-bold">
+                ×{combo}
+              </span>
+            )}
             <span className="px-2.5 py-1 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface)]">
               {copy.moves}: <strong>{moves}</strong>
             </span>
@@ -201,9 +217,17 @@ export const MemoryMatchGame: React.FC<MemoryMatchGameProps> = ({
           </div>
         </div>
 
+        <div className="h-1.5 rounded-full bg-[var(--md-surface-container-low)] overflow-hidden">
+          <div
+            className="h-full rounded-full bg-[#f5d04e] transition-all duration-300"
+            style={{ width: `${Math.round((matched.length / PAIRS_COUNT) * 100)}%` }}
+          />
+        </div>
+
         <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
           {deck.map((card) => {
             const isMatched = matched.includes(card.pairId);
+            const isMismatch = mismatched.includes(card.uid);
             const isRevealed = isMatched || flipped.includes(card.uid);
             const forceShort = FORCE_MAP[card.rank.forceId].shortName;
 
@@ -217,9 +241,11 @@ export const MemoryMatchGame: React.FC<MemoryMatchGameProps> = ({
                 className={`min-h-[104px] sm:min-h-[116px] rounded-2xl border p-2 flex flex-col items-center justify-center text-center transition-all active:scale-95 cursor-pointer ${
                   isMatched
                     ? 'bg-emerald-500/18 border-[#f5d04e]/60 ring-1 ring-[#f5d04e]/40 cursor-default'
-                    : isRevealed
-                      ? 'bg-[var(--md-surface-container-high)] border-[#74b4ed]/70'
-                      : 'bg-[#1f3d5a] border-[#74b4ed]/30 hover:border-[#f5d04e]/55'
+                    : isMismatch
+                      ? 'bg-rose-500/20 border-rose-400/75 ring-1 ring-rose-400/40'
+                      : isRevealed
+                        ? 'bg-[var(--md-surface-container-high)] border-[#74b4ed]/70'
+                        : 'bg-[#1f3d5a] border-[#74b4ed]/30 hover:border-[#f5d04e]/55'
                 }`}
               >
                 {!isRevealed ? (

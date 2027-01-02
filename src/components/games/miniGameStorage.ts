@@ -9,6 +9,18 @@ export type MiniGameId =
   | 'tetris'
   | 'pinball';
 
+export const ALL_MINI_GAME_IDS: MiniGameId[] = [
+  'tetris',
+  'pinball',
+  'memory',
+  'order',
+  'battle',
+  'force-guess',
+  'true-false',
+  'who-am-i',
+  'bingo',
+];
+
 const PREFIX = 'postospt:minigame:';
 
 export function readMiniGameBest(gameId: MiniGameId): number | null {
@@ -41,6 +53,21 @@ export function saveMiniGameBest(
     // Ignore storage errors
   }
   return next;
+}
+
+export function countMiniGameRecords(): number {
+  return ALL_MINI_GAME_IDS.filter((id) => readMiniGameBest(id) !== null).length;
+}
+
+export function clearAllMiniGameBests(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    for (const id of ALL_MINI_GAME_IDS) {
+      window.localStorage.removeItem(`${PREFIX}${id}`);
+    }
+  } catch {
+    // Ignore storage errors
+  }
 }
 
 export function shuffleArray<T>(arr: T[]): T[] {

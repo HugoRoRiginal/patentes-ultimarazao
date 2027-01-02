@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   ChevronLeft,
   Equal,
@@ -44,39 +44,75 @@ export const RankBattleGame: React.FC<RankBattleGameProps> = ({
   const [pair, setPair] = useState<[Rank, Rank]>(() => buildPair(pool));
   const [lives, setLives] = useState(3);
   const [score, setScore] = useState(0);
+  const [streak, setStreak] = useState(0);
   const [best, setBest] = useState<number | null>(() => readMiniGameBest('battle'));
   const [choice, setChoice] = useState<'left' | 'right' | 'tie' | null>(null);
+
+  const multiplier = streak >= 6 ? 3 : streak >= 3 ? 2 : 1;
 
   const [left, right] = pair;
   const outcome: 'left' | 'right' | 'tie' =
     left.tier === right.tier ? 'tie' : left.tier > right.tier ? 'left' : 'right';
   const gameOver = lives <= 0;
 
-  const handlePick = (pick: 'left' | 'right' | 'tie') => {
-    if (choice !== null || gameOver) return;
-    setChoice(pick);
-    const correct = pick === outcome;
-    playAnswerFeedback(correct, feedbackPrefs);
-    if (correct) {
-      const next = score + 1;
-      setScore(next);
-      setBest(saveMiniGameBest('battle', next, false));
-    } else {
-      setLives((l) => Math.max(0, l - 1));
-    }
-  };
+  const handlePick = useCallback(
+    (pick: 'left' | 'right' | 'tie') => {
+      if (choice !== null || gameOver) return;
+      setChoice(pick);
+      const correct = pick === outcome;
+      playAnswerFeedback(correct, feedbackPrefs);
+      if (correct) {
+        const nextStreak = streak + 1;
+        const mult = nextStreak >= 6 ? 3 : nextStreak >= 3 ? 2 : 1;
+        const nextScore = score + mult;
+        setStreak(nextStreak);
+        setScore(nextScore);
+        setBest(saveMiniGameBest('battle', nextScore, false));
+      } else {
+        setStreak(0);
+        setLives((l) => Math.max(0, l - 1));
+      }
+    },
+    [choice, feedbackPrefs, gameOver, outcome, score, streak]
+  );
 
-  const handleNext = () => {
+  const handleNext = useCallback(() => {
     setPair(buildPair(pool));
     setChoice(null);
-  };
+  }, [pool]);
 
-  const restart = () => {
+  const restart = useCallback(() => {
     setPair(buildPair(pool));
     setLives(3);
     setScore(0);
+    setStreak(0);
     setChoice(null);
-  };
+  }, [pool]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const k = e.key.toLowerCase();
+      if (choice !== null && (k === 'enter' || k === ' ')) {
+        e.preventDefault();
+        if (gameOver) restart();
+        else handleNext();
+        return;
+      }
+      if (choice !== null || gameOver) return;
+      if (k === 'arrowleft' || k === 'a') {
+        e.preventDefault();
+        handlePick('left');
+      } else if (k === 'arrowright' || k === 'd') {
+        e.preventDefault();
+        handlePick('right');
+      } else if (k === 'arrowdown' || k === 'e' || k === '=') {
+        e.preventDefault();
+        handlePick('tie');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [choice, gameOver, handleNext, handlePick, restart]);
 
   const copy = {
     back: lang === 'en' ? 'Back to Quiz' : lang === 'es' ? 'Volver al Quiz' : 'Voltar ao Quiz',
@@ -170,6 +206,11 @@ export const RankBattleGame: React.FC<RankBattleGameProps> = ({
           <span className="px-2.5 py-1 rounded-xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface)] inline-flex items-center gap-1">
             <Flame className={`w-3.5 h-3.5 ${score > 0 ? 'text-amber-400' : 'text-[var(--md-on-surface-variant)]'}`} />
             {score}
+            {multiplier > 1 && (
+              <span className="ml-0.5 px-1 rounded bg-amber-400/20 text-amber-300 text-[10px] font-bold">
+                ×{multiplier}
+              </span>
+            )}
           </span>
           {best !== null && (
             <span className="px-2.5 py-1 rounded-xl bg-[#f5d04e]/15 border border-[#f5d04e]/35 text-[#f5d04e] inline-flex items-center gap-1">
@@ -237,6 +278,15 @@ export const RankBattleGame: React.FC<RankBattleGameProps> = ({
               <span>{gameOver ? copy.again : copy.next}</span>
             </button>
           </div>
+        )}
+        {!gameOver && (
+          <p className="text-[10.5px] text-[var(--md-on-surface-variant)] text-center">
+            {lang === 'en'
+              ? 'Shortcuts: ← Left · ↓ Tie · → Right · 3+ streak = ×2, 6+ = ×3'
+              : lang === 'es'
+                ? 'Atajos: ← Izq · ↓ Empate · → Der · Racha 3+ = ×2, 6+ = ×3'
+                : 'Atalhos: ← Esq · ↓ Empate · → Dir · Série 3+ = ×2, 6+ = ×3'}
+          </p>
         )}
       </section>
     </div>

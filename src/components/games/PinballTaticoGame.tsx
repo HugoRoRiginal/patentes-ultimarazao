@@ -230,12 +230,14 @@ export const PinballTaticoGame: React.FC<PinballTaticoGameProps> = ({
   const [gameOver, setGameOver] = useState(false);
   const [inLane, setInLane] = useState(true);
   const [ballSaveActive, setBallSaveActive] = useState(false);
+  const [nudgeReady, setNudgeReady] = useState(true);
 
   const stateRef = useRef({
     bx: 306,
     by: 468,
     vx: 0,
     vy: 0,
+    trail: [] as Vec[],
     inShooterLane: true,
     charging: false,
     charge: 0,
@@ -249,6 +251,11 @@ export const PinballTaticoGame: React.FC<PinballTaticoGameProps> = ({
     score: 0,
     ballsLeft: 3,
     multiplier: 1,
+    comboCount: 0,
+    comboTimer: 0,
+    shakeTime: 0,
+    shakeMag: 0,
+    nudgeCooldown: 0,
     ballSaveTimer: 0,
     started: false,
     gameOver: false,
@@ -274,12 +281,13 @@ export const PinballTaticoGame: React.FC<PinballTaticoGameProps> = ({
     right: lang === 'en' ? 'RIGHT' : lang === 'es' ? 'DER' : 'DIR',
     over: lang === 'en' ? 'Game Over' : lang === 'es' ? 'Fin de la partida' : 'Fim de jogo',
     ballSave: lang === 'en' ? 'BALL SAVE' : lang === 'es' ? 'SALVA' : 'SALVA',
+    nudge: lang === 'en' ? 'NUDGE' : lang === 'es' ? 'EMPUJAR' : 'ABANAR',
     hint:
       lang === 'en'
-        ? 'Hold Space/Launch to shoot · ←/→ or tap Left/Right flippers'
+        ? 'Hold Space/Launch to shoot · ←/→ flippers · ↑ Nudge'
         : lang === 'es'
-          ? 'Mantén Espacio/Lanzar · ←/→ o botones Izq/Der'
-          : 'Mantém Espaço/Lançar · ←/→ ou botões Esq/Dir',
+          ? 'Mantén Espacio/Lanzar · ←/→ palas · ↑ Empujar'
+          : 'Mantém Espaço/Lançar · ←/→ botões Esq/Dir · ↑ Abanar',
   };
 
   const resetBallToLane = useCallback(() => {
@@ -288,6 +296,9 @@ export const PinballTaticoGame: React.FC<PinballTaticoGameProps> = ({
     s.by = 468;
     s.vx = 0;
     s.vy = 0;
+    s.trail = [];
+    s.comboCount = 0;
+    s.comboTimer = 0;
     s.inShooterLane = true;
     s.charging = false;
     s.charge = 0;
@@ -330,6 +341,12 @@ export const PinballTaticoGame: React.FC<PinballTaticoGameProps> = ({
     s.flippers = createInitialFlippers();
     s.sparks = [];
     s.texts = [];
+    s.trail = [];
+    s.comboCount = 0;
+    s.comboTimer = 0;
+    s.shakeTime = 0;
+    s.shakeMag = 0;
+    s.nudgeCooldown = 0;
     s.ballSaveTimer = 0;
     s.started = true;
     s.gameOver = false;
@@ -338,10 +355,26 @@ export const PinballTaticoGame: React.FC<PinballTaticoGameProps> = ({
     setBallsLeft(3);
     setMultiplier(1);
     setBallSaveActive(false);
+    setNudgeReady(true);
     setStarted(true);
     setGameOver(false);
     resetBallToLane();
   }, [resetBallToLane]);
+
+  const nudgeTable = useCallback(() => {
+    const s = stateRef.current;
+    if (!s.started || s.gameOver || s.inShooterLane || s.nudgeCooldown > 0) return;
+    s.vx += (Math.random() < 0.5 ? -1 : 1) * 140;
+    s.vy -= 95;
+    s.nudgeCooldown = 1.4;
+    setNudgeReady(false);
+    if (!prefsRef.current.reducedMotion) {
+      s.shakeTime = 0.16;
+      s.shakeMag = 4.5;
+    }
+    s.texts.push({ x: s.bx, y: s.by - 16, text: copy.nudge + '!', color: '#f5d04e', life: 0.65 });
+    playBeep(prefsRef.current, 140, 80, 'sawtooth', 0.04, 18);
+  }, [copy.nudge]);
 
   const releasePlunger = useCallback(() => {
     const s = stateRef.current;
@@ -382,6 +415,9 @@ export const PinballTaticoGame: React.FC<PinballTaticoGameProps> = ({
           playBeep(prefsRef.current, 195, 36, 'square', 0.025, 6);
         }
         s.rightPressed = true;
+      } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+        e.preventDefault();
+        nudgeTable();
       } else if (e.key === ' ' || e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
         e.preventDefault();
         if (s.inShooterLane && s.started && !s.gameOver) {
@@ -405,7 +441,7 @@ export const PinballTaticoGame: React.FC<PinballTaticoGameProps> = ({
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
     };
-  }, [releasePlunger, startGame]);
+  }, [nudgeTable, releasePlunger, startGame]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -431,6 +467,17 @@ export const PinballTaticoGame: React.FC<PinballTaticoGameProps> = ({
       if (s.ballSaveTimer > 0) {
         s.ballSaveTimer = Math.max(0, s.ballSaveTimer - dt);
         if (s.ballSaveTimer === 0) setBallSaveActive(false);
+      }
+      if (s.comboTimer > 0) {
+        s.comboTimer = Math.max(0, s.comboTimer - dt);
+        if (s.comboTimer === 0) s.comboCount = 0;
+      }
+      if (s.nudgeCooldown > 0) {
+        s.nudgeCooldown = Math.max(0, s.nudgeCooldown - dt);
+        if (s.nudgeCooldown === 0) setNudgeReady(true);
+      }
+      if (s.shakeTime > 0) {
+        s.shakeTime = Math.max(0, s.shakeTime - dt);
       }
 
       // Flipper angular motion
@@ -510,6 +557,10 @@ export const PinballTaticoGame: React.FC<PinballTaticoGameProps> = ({
                   s.vx += nx * 165;
                   s.vy += ny * 165;
                   s.slingshotFlash = 0.16;
+                  if (!prefsRef.current.reducedMotion) {
+                    s.shakeTime = Math.max(s.shakeTime, 0.08);
+                    s.shakeMag = Math.max(s.shakeMag, 2.2);
+                  }
                   addScore(50, cp.x, cp.y - 8, '#38bdf8');
                   spawnSparks(cp.x, cp.y, '#38bdf8', 5);
                   playBeep(prefsRef.current, 460, 55, 'triangle', 0.045, 10);
@@ -533,9 +584,25 @@ export const PinballTaticoGame: React.FC<PinballTaticoGameProps> = ({
               s.vx = nx * push;
               s.vy = ny * push;
               b.flash = 0.18;
-              addScore(b.points, b.x, b.y - b.r, b.color);
+              s.comboCount = s.comboTimer > 0 ? s.comboCount + 1 : 1;
+              s.comboTimer = 2.5;
+              const bonus = s.comboCount >= 2 ? (s.comboCount - 1) * 25 : 0;
+              addScore(b.points + bonus, b.x, b.y - b.r, b.color);
+              if (s.comboCount >= 3) {
+                s.texts.push({
+                  x: b.x,
+                  y: b.y - b.r - 16,
+                  text: `COMBO ×${s.comboCount}!`,
+                  color: '#fb923c',
+                  life: 0.85,
+                });
+              }
+              if (!prefsRef.current.reducedMotion) {
+                s.shakeTime = Math.max(s.shakeTime, 0.1);
+                s.shakeMag = Math.max(s.shakeMag, 2.8);
+              }
               spawnSparks(b.x + nx * b.r, b.y + ny * b.r, b.color, 9);
-              playBeep(prefsRef.current, 540 + b.points, 85, 'triangle', 0.065, 16);
+              playBeep(prefsRef.current, 540 + b.points + Math.min(300, s.comboCount * 35), 85, 'triangle', 0.065, 16);
             }
           }
 
@@ -647,13 +714,28 @@ export const PinballTaticoGame: React.FC<PinballTaticoGameProps> = ({
         if (ft.life <= 0) s.texts.splice(i, 1);
       }
 
+      if (!s.inShooterLane && s.started && !s.gameOver) {
+        s.trail.push({ x: s.bx, y: s.by });
+        if (s.trail.length > 8) s.trail.shift();
+      } else if (s.trail.length > 0) {
+        s.trail.length = 0;
+      }
+
+      ctx.save();
+      if (s.shakeTime > 0 && !prefsRef.current.reducedMotion) {
+        ctx.translate(
+          (Math.random() - 0.5) * 2 * s.shakeMag,
+          (Math.random() - 0.5) * 2 * s.shakeMag
+        );
+      }
+
       // Table background
       const bg = ctx.createLinearGradient(0, 0, 0, H);
       bg.addColorStop(0, '#0a0f1d');
       bg.addColorStop(0.55, '#11182c');
       bg.addColorStop(1, '#090c16');
       ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, W, H);
+      ctx.fillRect(-8, -8, W + 16, H + 16);
 
       // Subtle tactical crosshair emblem in center
       ctx.save();
@@ -700,12 +782,28 @@ export const PinballTaticoGame: React.FC<PinballTaticoGameProps> = ({
         ctx.stroke();
       }
 
-      // Shooter lane spring plunger visual
+      // Shooter lane spring plunger visual + charge power gauge
       const plungerTop = 478 + s.charge * 34;
       ctx.fillStyle = '#334155';
       ctx.fillRect(298, plungerTop, 16, 520 - plungerTop);
       ctx.fillStyle = s.charging ? '#f5d04e' : '#ef5a34';
       ctx.fillRect(296, plungerTop - 5, 20, 7);
+      if (s.inShooterLane && s.started && !s.gameOver) {
+        const gH = 74;
+        const gTop = 382;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.fillRect(326, gTop, 6, gH);
+        const fillH = gH * s.charge;
+        const gGrad = ctx.createLinearGradient(0, gTop + gH, 0, gTop);
+        gGrad.addColorStop(0, '#34d399');
+        gGrad.addColorStop(0.55, '#f5d04e');
+        gGrad.addColorStop(1, '#ef5a34');
+        ctx.fillStyle = gGrad;
+        ctx.fillRect(326, gTop + (gH - fillH), 6, fillH);
+        ctx.strokeStyle = 'rgba(245, 208, 78, 0.45)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(326, gTop, 6, gH);
+      }
 
       // Top rollover star targets
       for (const t of s.targets) {
@@ -783,6 +881,19 @@ export const PinballTaticoGame: React.FC<PinballTaticoGameProps> = ({
         }
       }
 
+      // Ball comet trail
+      for (let i = 0; i < s.trail.length; i += 1) {
+        const pt = s.trail[i];
+        const t = (i + 1) / (s.trail.length + 1);
+        ctx.save();
+        ctx.globalAlpha = t * 0.34;
+        ctx.fillStyle = s.comboCount >= 3 ? '#f5d04e' : '#7dd3fc';
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, BALL_R * (0.4 + 0.55 * t), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
       // Pinball chrome sphere
       ctx.save();
       ctx.shadowColor = 'rgba(255,255,255,0.45)';
@@ -823,6 +934,8 @@ export const PinballTaticoGame: React.FC<PinballTaticoGameProps> = ({
         ctx.fillText(ft.text, ft.x, ft.y);
         ctx.restore();
       }
+
+      ctx.restore();
     };
 
     const tick = (time: number) => {
@@ -937,26 +1050,37 @@ export const PinballTaticoGame: React.FC<PinballTaticoGameProps> = ({
             ◀ {copy.left}
           </button>
 
-          <button
-            type="button"
-            disabled={!started || gameOver || !inLane}
-            onPointerDown={(e) => {
-              e.currentTarget.setPointerCapture(e.pointerId);
-              if (stateRef.current.inShooterLane) {
-                stateRef.current.charging = true;
-              }
-            }}
-            onPointerUp={() => {
-              if (stateRef.current.charging) releasePlunger();
-            }}
-            onPointerCancel={() => {
-              if (stateRef.current.charging) releasePlunger();
-            }}
-            className="min-h-[52px] rounded-xl bg-[var(--md-primary)] text-[var(--md-on-primary)] text-xs font-extrabold inline-flex items-center justify-center gap-1 select-none touch-none cursor-pointer active:scale-95 disabled:opacity-35"
-          >
-            <Rocket className="w-4 h-4 shrink-0" />
-            <span>{copy.launch}</span>
-          </button>
+          {inLane ? (
+            <button
+              type="button"
+              disabled={!started || gameOver}
+              onPointerDown={(e) => {
+                e.currentTarget.setPointerCapture(e.pointerId);
+                if (stateRef.current.inShooterLane) {
+                  stateRef.current.charging = true;
+                }
+              }}
+              onPointerUp={() => {
+                if (stateRef.current.charging) releasePlunger();
+              }}
+              onPointerCancel={() => {
+                if (stateRef.current.charging) releasePlunger();
+              }}
+              className="min-h-[52px] rounded-xl bg-[var(--md-primary)] text-[var(--md-on-primary)] text-xs font-extrabold inline-flex items-center justify-center gap-1 select-none touch-none cursor-pointer active:scale-95 disabled:opacity-35"
+            >
+              <Rocket className="w-4 h-4 shrink-0" />
+              <span>{copy.launch}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={!started || gameOver || !nudgeReady}
+              onClick={nudgeTable}
+              className="min-h-[52px] rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 text-xs font-extrabold inline-flex items-center justify-center gap-1 select-none touch-none cursor-pointer active:scale-95 disabled:opacity-35"
+            >
+              <span>{copy.nudge}</span>
+            </button>
+          )}
 
           <button
             type="button"

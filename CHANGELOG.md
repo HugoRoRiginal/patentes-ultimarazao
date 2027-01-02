@@ -4,6 +4,16 @@ Todas as alterações e novidades da aplicação **PostosPT** (Guia Interativo d
 
 ---
 
+## v4.1.0 — GPS Tático & Bússola Corrigida, Novas Definições, Modo Escuro Fixo e Mini-Jogos Melhorados
+
+- **Bússola corrigida e estabilizada:** cálculo de direção otimizado com suavização anti-oscilação e calibração mais fiável no telemóvel.
+- **GPS Tático evoluído («Onde Estou?» e «Radar Equipa»):** círculos de precisão, linhas de rumo tracejadas, ETA a pé, contra-azimute, pontos guardados offline, gravador de percurso com exportação GPX e salto direto por coordenadas.
+- **Tema escuro de alto contraste consolidado:** removido o botão redundante de modo Dark/Claro do cabeçalho, menu de temas e Perfil, mantendo os 10 temas táticos nítidos.
+- **Novas definições no Perfil:** movimento reduzido (aplicado ao arrancar), formato GPS preferido (`WGS84 / DMS / UTM`), unidade de velocidade (`km/h`, `m/s` ou `nós`) e limpeza local com confirmação para recordes e pontos GPS.
+- **Todos os 9 mini-jogos melhorados:** Tetris Tático (avisos *Double/Triple/Tetris/Combo*, atraso de encaixe, micro-vibração e botões de segurar), Pinball Tático (rasto da bola, combos nos bumpers, barra de força no lançador e botão **Abanar**), Verdadeiro/Falso e Batalha de Patentes (séries `×2/×3` e atalhos), Memória (destaque de erro, combos e barra `X/6`), Ordenar Hierarquia (contagem exata e código OTAN), Adivinha a Força e Quem Sou Eu? (barras de progresso, chama de série e teclas `1–4`) e Bingo (linha vencedora destacada e pistas em PT/EN/ES), além da barra de progresso de recordes (`X/9`).
+
+---
+
 ## v4.0.0 — 10 Temas Táticos, Modo Escuro/Claro, Mais Transparência, Cliques Airsoft e Chat com Emojis
 
 - **5 novos temas táticos de tropa e grupo (10 no total):** **Camuflado**, **Deserto**, **Noite GOE**, **Naval** (costa atlântica) e **Ártico** (serra nevada) — acessíveis pelo pincel no cabeçalho ou em `Mais → Perfil`.

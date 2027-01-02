@@ -95,6 +95,17 @@ interface Spark {
   color: string;
 }
 
+interface FloatingCallout {
+  x: number;
+  y: number;
+  text: string;
+  color: string;
+  life: number;
+}
+
+const LOCK_DELAY_SEC = 0.42;
+const MAX_LOCK_RESETS = 12;
+
 type Board = (PieceKey | null)[][];
 
 function createEmptyBoard(): Board {
@@ -250,6 +261,7 @@ export const TetrisTaticoGame: React.FC<TetrisTaticoGameProps> = ({
   const [best, setBest] = useState<number>(() => readMiniGameBest('tetris') ?? 0);
   const [nextKey, setNextKey] = useState<PieceKey | null>(null);
   const [holdKey, setHoldKey] = useState<PieceKey | null>(null);
+  const [canHoldUi, setCanHoldUi] = useState(true);
   const [paused, setPaused] = useState(false);
   const [gameOver, setGameOver] = useState(false);
   const [started, setStarted] = useState(false);
@@ -266,16 +278,23 @@ export const TetrisTaticoGame: React.FC<TetrisTaticoGameProps> = ({
     level: 1,
     combo: 0,
     dropTimer: 0,
+    lockTimer: 0,
+    lockResets: 0,
+    shakeTime: 0,
+    shakeMag: 0,
     lastTime: 0,
     flashRows: [] as number[],
     flashTimer: 0,
     sparks: [] as Spark[],
+    callouts: [] as FloatingCallout[],
     started: false,
     paused: false,
     gameOver: false,
   });
 
   const touchRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  const repeatTimeoutRef = useRef<number | null>(null);
+  const repeatIntervalRef = useRef<number | null>(null);
 
   const copy = {
     title: lang === 'en' ? 'Tactical Blocks' : lang === 'es' ? 'Bloques Tácticos' : 'Tetris Tático',
@@ -353,6 +372,8 @@ export const TetrisTaticoGame: React.FC<TetrisTaticoGameProps> = ({
         return;
       }
       s.current = next;
+      s.lockTimer = 0;
+      s.lockResets = 0;
     },
     [collides]
   );
@@ -426,6 +447,32 @@ export const TetrisTaticoGame: React.FC<TetrisTaticoGameProps> = ({
       const saved = saveMiniGameBest('tetris', s.score);
       setBest(saved);
 
+      const midY = Math.max(58, Math.min(BOARD_H - 58, fullRows[0] * CELL));
+      const label =
+        count >= 4 ? 'TETRIS!' : count === 3 ? 'TRIPLE!' : count === 2 ? 'DOUBLE!' : '';
+      if (label) {
+        s.callouts.push({
+          x: BOARD_W / 2,
+          y: midY,
+          text: label,
+          color: count >= 4 ? '#f5d04e' : count === 3 ? '#38bdf8' : '#34d399',
+          life: 1.05,
+        });
+      }
+      if (s.combo > 1) {
+        s.callouts.push({
+          x: BOARD_W / 2,
+          y: midY + (label ? 20 : 0),
+          text: `COMBO ×${s.combo}!`,
+          color: '#fb923c',
+          life: 1.1,
+        });
+      }
+      if (!prefsRef.current.reducedMotion) {
+        s.shakeTime = count >= 4 ? 0.22 : 0.12;
+        s.shakeMag = count >= 4 ? 5.5 : 2.5 + count * 0.5;
+      }
+
       if (count >= 4) {
         playTone(prefsRef.current, 587, 110, 'triangle', 0.08, 35);
         window.setTimeout(() => playTone(prefsRef.current, 784, 180, 'triangle', 0.08), 80);
@@ -438,6 +485,9 @@ export const TetrisTaticoGame: React.FC<TetrisTaticoGameProps> = ({
     }
 
     s.canHold = true;
+    s.lockTimer = 0;
+    s.lockResets = 0;
+    setCanHoldUi(true);
     const next = s.next;
     s.next = pullFromBag();
     setNextKey(s.next);
@@ -457,10 +507,15 @@ export const TetrisTaticoGame: React.FC<TetrisTaticoGameProps> = ({
     s.level = 1;
     s.combo = 0;
     s.dropTimer = 0;
+    s.lockTimer = 0;
+    s.lockResets = 0;
+    s.shakeTime = 0;
+    s.shakeMag = 0;
     s.lastTime = 0;
     s.flashRows = [];
     s.flashTimer = 0;
     s.sparks = [];
+    s.callouts = [];
     s.started = true;
     s.paused = false;
     s.gameOver = false;
@@ -468,6 +523,7 @@ export const TetrisTaticoGame: React.FC<TetrisTaticoGameProps> = ({
     setLines(0);
     setLevel(1);
     setHoldKey(null);
+    setCanHoldUi(true);
     setNextKey(s.next);
     setPaused(false);
     setGameOver(false);
@@ -489,6 +545,10 @@ export const TetrisTaticoGame: React.FC<TetrisTaticoGameProps> = ({
       if (!s.started || s.paused || s.gameOver || !s.current) return;
       if (!collides(s.board, s.current.matrix, s.current.x + dx, s.current.y)) {
         s.current.x += dx;
+        if (s.lockTimer > 0 && s.lockResets < MAX_LOCK_RESETS) {
+          s.lockTimer = 0;
+          s.lockResets += 1;
+        }
         playTone(prefsRef.current, 260, 28, 'sine', 0.02);
       }
     },
@@ -505,6 +565,10 @@ export const TetrisTaticoGame: React.FC<TetrisTaticoGameProps> = ({
         if (!collides(s.board, rotated, s.current.x + dx, s.current.y)) {
           s.current.matrix = rotated;
           s.current.x += dx;
+          if (s.lockTimer > 0 && s.lockResets < MAX_LOCK_RESETS) {
+            s.lockTimer = 0;
+            s.lockResets += 1;
+          }
           playTone(prefsRef.current, 390, 42, 'triangle', 0.03);
           return;
         }
@@ -512,6 +576,10 @@ export const TetrisTaticoGame: React.FC<TetrisTaticoGameProps> = ({
       if (!collides(s.board, rotated, s.current.x, s.current.y - 1)) {
         s.current.matrix = rotated;
         s.current.y -= 1;
+        if (s.lockTimer > 0 && s.lockResets < MAX_LOCK_RESETS) {
+          s.lockTimer = 0;
+          s.lockResets += 1;
+        }
         playTone(prefsRef.current, 390, 42, 'triangle', 0.03);
       }
     },
@@ -525,6 +593,7 @@ export const TetrisTaticoGame: React.FC<TetrisTaticoGameProps> = ({
       s.current.y += 1;
       s.score += 1;
       s.dropTimer = 0;
+      s.lockTimer = 0;
       setScore(s.score);
     } else {
       lockPiece();
@@ -540,6 +609,10 @@ export const TetrisTaticoGame: React.FC<TetrisTaticoGameProps> = ({
     if (dist > 0) {
       s.score += dist * 2;
       setScore(s.score);
+      if (!prefsRef.current.reducedMotion && dist >= 3) {
+        s.shakeTime = Math.max(s.shakeTime, 0.08);
+        s.shakeMag = Math.max(s.shakeMag, Math.min(3.5, dist * 0.25));
+      }
     }
     playTone(prefsRef.current, 210, 65, 'square', 0.035, 16);
     lockPiece();
@@ -562,6 +635,7 @@ export const TetrisTaticoGame: React.FC<TetrisTaticoGameProps> = ({
       spawnPiece(swapKey);
     }
     s.canHold = false;
+    setCanHoldUi(false);
     setHoldKey(s.hold);
     playTone(prefsRef.current, 520, 48, 'sine', 0.03);
   }, [pullFromBag, spawnPiece]);
@@ -651,20 +725,27 @@ export const TetrisTaticoGame: React.FC<TetrisTaticoGameProps> = ({
       const dt = Math.min(0.05, (time - s.lastTime) / 1000);
       s.lastTime = time;
 
-      if (s.started && !s.paused && !s.gameOver) {
+      if (s.started && !s.paused && !s.gameOver && s.current) {
         const dropInterval = Math.max(0.08, 0.82 * Math.pow(0.86, s.level - 1));
-        s.dropTimer += dt;
-        if (s.dropTimer >= dropInterval) {
-          s.dropTimer = 0;
-          if (s.current && !collides(s.board, s.current.matrix, s.current.x, s.current.y + 1)) {
-            s.current.y += 1;
-          } else if (s.current) {
+        const grounded = collides(s.board, s.current.matrix, s.current.x, s.current.y + 1);
+        if (grounded) {
+          s.lockTimer += dt;
+          if (s.lockTimer >= LOCK_DELAY_SEC) {
+            s.lockTimer = 0;
             lockPiece();
+          }
+        } else {
+          s.lockTimer = 0;
+          s.dropTimer += dt;
+          if (s.dropTimer >= dropInterval) {
+            s.dropTimer = 0;
+            s.current.y += 1;
           }
         }
       }
 
       if (s.flashTimer > 0) s.flashTimer = Math.max(0, s.flashTimer - dt);
+      if (s.shakeTime > 0) s.shakeTime = Math.max(0, s.shakeTime - dt);
       for (let i = s.sparks.length - 1; i >= 0; i -= 1) {
         const sp = s.sparks[i];
         sp.x += sp.vx * dt;
@@ -673,10 +754,23 @@ export const TetrisTaticoGame: React.FC<TetrisTaticoGameProps> = ({
         sp.life -= dt;
         if (sp.life <= 0) s.sparks.splice(i, 1);
       }
+      for (let i = s.callouts.length - 1; i >= 0; i -= 1) {
+        const co = s.callouts[i];
+        co.y -= 34 * dt;
+        co.life -= dt;
+        if (co.life <= 0) s.callouts.splice(i, 1);
+      }
+
+      ctx.save();
+      if (s.shakeTime > 0 && !prefsRef.current.reducedMotion) {
+        const sx = (Math.random() - 0.5) * 2 * s.shakeMag;
+        const sy = (Math.random() - 0.5) * 2 * s.shakeMag;
+        ctx.translate(sx, sy);
+      }
 
       // Draw background
       ctx.fillStyle = '#090d16';
-      ctx.fillRect(0, 0, BOARD_W, BOARD_H);
+      ctx.fillRect(-8, -8, BOARD_W + 16, BOARD_H + 16);
 
       // Subtle tactical grid
       ctx.strokeStyle = 'rgba(245, 208, 78, 0.065)';
@@ -727,12 +821,13 @@ export const TetrisTaticoGame: React.FC<TetrisTaticoGameProps> = ({
             }
           }
         }
+        const lockPulse = s.lockTimer > 0 ? 0.78 + 0.22 * Math.sin(time * 0.03) : 1;
         for (let r = 0; r < s.current.matrix.length; r += 1) {
           for (let c = 0; c < s.current.matrix[r].length; c += 1) {
             if (!s.current.matrix[r][c]) continue;
             const gx = s.current.x + c;
             const yAct = s.current.y + r;
-            if (yAct >= 0) drawCell(gx, yAct, s.current.key);
+            if (yAct >= 0) drawCell(gx, yAct, s.current.key, lockPulse);
           }
         }
       }
@@ -746,12 +841,52 @@ export const TetrisTaticoGame: React.FC<TetrisTaticoGameProps> = ({
         ctx.restore();
       }
 
+      // Floating callout texts (DOUBLE!, TRIPLE!, TETRIS!, COMBO ×N!)
+      for (const co of s.callouts) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, Math.max(0, co.life * 1.4));
+        ctx.font = '800 18px "JetBrains Mono", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(9, 13, 22, 0.9)';
+        ctx.strokeText(co.text, co.x, co.y);
+        ctx.fillStyle = co.color;
+        ctx.fillText(co.text, co.x, co.y);
+        ctx.restore();
+      }
+
+      ctx.restore();
+
       rafId = window.requestAnimationFrame(tick);
     };
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
   }, [collides, getGhostY, lockPiece]);
+
+  const stopRepeat = useCallback(() => {
+    if (repeatTimeoutRef.current !== null) {
+      window.clearTimeout(repeatTimeoutRef.current);
+      repeatTimeoutRef.current = null;
+    }
+    if (repeatIntervalRef.current !== null) {
+      window.clearInterval(repeatIntervalRef.current);
+      repeatIntervalRef.current = null;
+    }
+  }, []);
+
+  const startRepeat = useCallback(
+    (action: () => void) => {
+      stopRepeat();
+      action();
+      repeatTimeoutRef.current = window.setTimeout(() => {
+        repeatIntervalRef.current = window.setInterval(action, 58);
+      }, 170);
+    },
+    [stopRepeat]
+  );
+
+  useEffect(() => () => stopRepeat(), [stopRepeat]);
 
   const handleTouchStart = (e: React.TouchEvent<HTMLCanvasElement>) => {
     const t = e.touches[0];
@@ -848,8 +983,10 @@ export const TetrisTaticoGame: React.FC<TetrisTaticoGameProps> = ({
             <button
               type="button"
               onClick={holdPiece}
-              disabled={!started || paused || gameOver}
-              className="rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)]/70 p-1.5 flex flex-col items-center gap-0.5 cursor-pointer hover:border-[var(--md-primary)] disabled:opacity-60"
+              disabled={!started || paused || gameOver || !canHoldUi}
+              className={`rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)]/70 p-1.5 flex flex-col items-center gap-0.5 cursor-pointer hover:border-[var(--md-primary)] transition-opacity ${
+                canHoldUi ? 'opacity-100' : 'opacity-45'
+              } disabled:cursor-default`}
             >
               <span className="text-[9.5px] font-bold uppercase tracking-wider text-[var(--md-on-surface-variant)]">
                 {copy.hold}
@@ -915,14 +1052,20 @@ export const TetrisTaticoGame: React.FC<TetrisTaticoGameProps> = ({
           </div>
         </div>
 
-        {/* Mobile Touch Controls */}
+        {/* Mobile Touch Controls (with DAS/ARR hold-to-repeat on move/down) */}
         <div className="grid grid-cols-5 gap-1.5 pt-1">
           <button
             type="button"
-            onClick={() => moveX(-1)}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              startRepeat(() => moveX(-1));
+            }}
+            onPointerUp={stopRepeat}
+            onPointerLeave={stopRepeat}
+            onPointerCancel={stopRepeat}
             disabled={!started || paused || gameOver}
             aria-label="Left"
-            className="min-h-[48px] rounded-xl bg-[var(--md-surface-container-low)] active:bg-[var(--md-primary-container)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface)] flex items-center justify-center cursor-pointer disabled:opacity-45"
+            className="min-h-[48px] rounded-xl bg-[var(--md-surface-container-low)] active:bg-[var(--md-primary-container)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface)] flex items-center justify-center cursor-pointer touch-none select-none disabled:opacity-45"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
@@ -931,25 +1074,37 @@ export const TetrisTaticoGame: React.FC<TetrisTaticoGameProps> = ({
             onClick={() => rotatePiece(1)}
             disabled={!started || paused || gameOver}
             aria-label="Rotate"
-            className="min-h-[48px] rounded-xl bg-[var(--md-surface-container-low)] active:bg-[var(--md-primary-container)] border border-[var(--md-outline-variant)] text-[var(--md-primary)] flex items-center justify-center cursor-pointer disabled:opacity-45"
+            className="min-h-[48px] rounded-xl bg-[var(--md-surface-container-low)] active:bg-[var(--md-primary-container)] border border-[var(--md-outline-variant)] text-[var(--md-primary)] flex items-center justify-center cursor-pointer touch-none select-none disabled:opacity-45"
           >
             <RotateCw className="w-5 h-5" />
           </button>
           <button
             type="button"
-            onClick={() => moveX(1)}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              startRepeat(() => moveX(1));
+            }}
+            onPointerUp={stopRepeat}
+            onPointerLeave={stopRepeat}
+            onPointerCancel={stopRepeat}
             disabled={!started || paused || gameOver}
             aria-label="Right"
-            className="min-h-[48px] rounded-xl bg-[var(--md-surface-container-low)] active:bg-[var(--md-primary-container)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface)] flex items-center justify-center cursor-pointer disabled:opacity-45"
+            className="min-h-[48px] rounded-xl bg-[var(--md-surface-container-low)] active:bg-[var(--md-primary-container)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface)] flex items-center justify-center cursor-pointer touch-none select-none disabled:opacity-45"
           >
             <ArrowRight className="w-5 h-5" />
           </button>
           <button
             type="button"
-            onClick={softDrop}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              startRepeat(softDrop);
+            }}
+            onPointerUp={stopRepeat}
+            onPointerLeave={stopRepeat}
+            onPointerCancel={stopRepeat}
             disabled={!started || paused || gameOver}
             aria-label="Down"
-            className="min-h-[48px] rounded-xl bg-[var(--md-surface-container-low)] active:bg-[var(--md-primary-container)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface)] flex items-center justify-center cursor-pointer disabled:opacity-45"
+            className="min-h-[48px] rounded-xl bg-[var(--md-surface-container-low)] active:bg-[var(--md-primary-container)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface)] flex items-center justify-center cursor-pointer touch-none select-none disabled:opacity-45"
           >
             <ArrowDown className="w-5 h-5" />
           </button>
@@ -958,7 +1113,7 @@ export const TetrisTaticoGame: React.FC<TetrisTaticoGameProps> = ({
             onClick={hardDrop}
             disabled={!started || paused || gameOver}
             aria-label="Drop"
-            className="min-h-[48px] rounded-xl bg-[var(--md-primary)] text-[var(--md-on-primary)] flex items-center justify-center cursor-pointer active:scale-95 disabled:opacity-45"
+            className="min-h-[48px] rounded-xl bg-[var(--md-primary)] text-[var(--md-on-primary)] flex items-center justify-center cursor-pointer touch-none select-none active:scale-95 disabled:opacity-45"
           >
             <ChevronsDown className="w-5 h-5" />
           </button>

@@ -68,7 +68,7 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
         summary:
           'A quick tour of all features: 11 countries, 41 structures, 599 ranks, 32 special units, offline tools, and live GPS maps.',
         bullets: [
-          '10 themes (incl. Camo, Desert, Night Ops, Maritime & Arctic) + Dark/Light toggle & PT/EN/ES.',
+          '10 high-contrast dark themes (incl. Camo, Desert, Night Ops, Naval & Arctic), custom settings & PT/EN/ES.',
           '9 offline mini-games inside Quiz (incl. Tetris & Pinball) and JogarAirsoft.pt community link.',
           'Replay this tutorial anytime from About, Install App, or the floating notice.',
         ],
@@ -222,7 +222,7 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
         summary:
           'Un recorrido rápido por todas las funciones: 11 países, 41 estructuras, 599 rangos, 32 unidades especiales, utilidades offline y mapas GPS.',
         bullets: [
-          '10 temas (incl. Bosque, Desierto, Nocturno GOE, Naval y Ártico) + modo Oscuro/Claro y PT/EN/ES.',
+          '10 temas oscuros de alto contraste (incl. Bosque, Desierto, Nocturno GOE, Naval y Ártico), ajustes y PT/EN/ES.',
           '9 mini-juegos offline en Quiz (incl. Tetris y Pinball) y enlace a JogarAirsoft.pt.',
           'Puedes repetir este tutorial desde Acerca de, Instalar App o el aviso flotante.',
         ],
@@ -375,7 +375,7 @@ function getTourSteps(lang: AppLanguage): TourStep[] {
       summary:
         'Tour rápido por todas as opções: 11 países, 41 estruturas, 599 postos, 32 unidades especiais, ferramentas offline e mapas GPS.',
       bullets: [
-        '10 temas (incl. Camuflado, Deserto, Noite GOE, Naval e Ártico) + modo Escuro/Claro e PT/EN/ES.',
+        '10 temas escuros de alto contraste (incl. Camuflado, Deserto, Noite GOE, Naval e Ártico), definições e PT/EN/ES.',
         '9 mini-jogos offline no Quiz (incl. Tetris e Pinball) e ligação externa ao JogarAirsoft.pt.',
         'Podes rever este tutorial a qualquer momento em Sobre, Instalar App ou no aviso flutuante.',
       ],

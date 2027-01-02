@@ -6,6 +6,7 @@ import {
   Map as GoogleMap,
   useAdvancedMarkerRef,
   useMap,
+  useMapsLibrary,
 } from '@vis.gl/react-google-maps';
 import type { User } from 'firebase/auth';
 import {
@@ -32,6 +33,8 @@ import {
   Users,
 } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nContext';
+import { backAzimuth } from '../../utils/compassMath';
+import { addWaypoint, formatWalkEta, loadSavedWaypoints } from '../../utils/gpsStorage';
 import { RadarGpsMiniGuide } from './RadarGpsMiniGuide';
 import {
   bearingDeg,
@@ -193,6 +196,98 @@ const MapCameraController: React.FC<MapCameraControllerProps> = ({
   return null;
 };
 
+interface SquadMapOverlaysProps {
+  myCoords: { lat: number; lng: number } | null;
+  selectedMember: GpsMember | null;
+}
+
+interface CircleInstance {
+  setMap: (map: unknown) => void;
+  setCenter: (pos: { lat: number; lng: number }) => void;
+  setRadius: (r: number) => void;
+}
+
+interface PolylineInstance {
+  setMap: (map: unknown) => void;
+  setPath: (path: Array<{ lat: number; lng: number }>) => void;
+}
+
+const SquadMapOverlays: React.FC<SquadMapOverlaysProps> = ({ myCoords, selectedMember }) => {
+  const map = useMap();
+  const mapsLib = useMapsLibrary('maps');
+  const circleRef = useRef<CircleInstance | null>(null);
+  const lineRef = useRef<PolylineInstance | null>(null);
+
+  useEffect(() => {
+    if (!map || !mapsLib) return;
+    if (!selectedMember || !hasValidCoords(selectedMember) || selectedMember.accuracyM <= 0) {
+      circleRef.current?.setMap(null);
+    } else {
+      if (!circleRef.current) {
+        const CircleCtor = (mapsLib as unknown as { Circle: new (opts: Record<string, unknown>) => CircleInstance }).Circle;
+        circleRef.current = new CircleCtor({
+          map,
+          strokeColor: '#38bdf8',
+          strokeOpacity: 0.7,
+          strokeWeight: 1.5,
+          fillColor: '#38bdf8',
+          fillOpacity: 0.14,
+          clickable: false,
+        });
+      }
+      circleRef.current.setMap(map);
+      circleRef.current.setCenter({ lat: selectedMember.lat, lng: selectedMember.lng });
+      circleRef.current.setRadius(Math.min(selectedMember.accuracyM, 2000));
+    }
+
+    if (
+      !myCoords ||
+      !selectedMember ||
+      !hasValidCoords(selectedMember) ||
+      (myCoords.lat === selectedMember.lat && myCoords.lng === selectedMember.lng)
+    ) {
+      lineRef.current?.setMap(null);
+    } else {
+      if (!lineRef.current) {
+        const PolylineCtor = (mapsLib as unknown as { Polyline: new (opts: Record<string, unknown>) => PolylineInstance }).Polyline;
+        lineRef.current = new PolylineCtor({
+          map,
+          strokeColor: '#f2cc4d',
+          strokeOpacity: 0,
+          geodesic: true,
+          clickable: false,
+          icons: [
+            {
+              icon: {
+                path: 'M 0,-1 0,1',
+                strokeOpacity: 0.95,
+                strokeColor: '#f2cc4d',
+                scale: 3,
+              },
+              offset: '0',
+              repeat: '12px',
+            },
+          ],
+        });
+      }
+      lineRef.current.setMap(map);
+      lineRef.current.setPath([
+        { lat: myCoords.lat, lng: myCoords.lng },
+        { lat: selectedMember.lat, lng: selectedMember.lng },
+      ]);
+    }
+  }, [map, mapsLib, myCoords, selectedMember]);
+
+  useEffect(() => {
+    return () => {
+      circleRef.current?.setMap(null);
+      lineRef.current?.setMap(null);
+    };
+  }, []);
+
+  return null;
+};
+
 interface SquadMarkerProps {
   member: GpsMember;
   isMe: boolean;
@@ -204,6 +299,7 @@ interface SquadMarkerProps {
   nowMs: number;
   lang: string;
   onCopyCoords: (lat: number, lng: number) => void;
+  onSaveWaypoint: (member: GpsMember) => void;
 }
 
 const SquadMarker: React.FC<SquadMarkerProps> = ({
@@ -217,6 +313,7 @@ const SquadMarker: React.FC<SquadMarkerProps> = ({
   nowMs,
   lang,
   onCopyCoords,
+  onSaveWaypoint,
 }) => {
   const [markerRef, marker] = useAdvancedMarkerRef();
   const meta = STATUS_META[member.status];
@@ -288,6 +385,12 @@ const SquadMarker: React.FC<SquadMarkerProps> = ({
                   <span>
                     <strong>Azim.:</strong> {Math.round(bearing)}° / {degToNatoMils(bearing)} mils
                   </span>
+                  <span>
+                    <strong>Contra:</strong> {Math.round(backAzimuth(bearing))}°
+                  </span>
+                  <span>
+                    <strong>ETA a pé:</strong> {formatWalkEta(distanceM)}
+                  </span>
                 </>
               )}
               {speedKmh !== null && Number(speedKmh) >= 1 && (
@@ -304,21 +407,28 @@ const SquadMarker: React.FC<SquadMarkerProps> = ({
             <div className="font-mono text-[10px] text-slate-500">
               {member.lat.toFixed(5)}, {member.lng.toFixed(5)}
             </div>
-            <div className="flex items-center gap-1.5 pt-0.5">
+            <div className="flex flex-wrap items-center gap-1 pt-0.5">
               <button
                 type="button"
                 onClick={() => onCopyCoords(member.lat, member.lng)}
-                className="flex-1 px-2 py-1 rounded bg-slate-800 text-white text-[11px] font-semibold cursor-pointer"
+                className="flex-1 px-2 py-1 rounded bg-slate-800 text-white text-[10.5px] font-semibold cursor-pointer"
               >
-                Copiar coords
+                Copiar
+              </button>
+              <button
+                type="button"
+                onClick={() => onSaveWaypoint(member)}
+                className="px-2 py-1 rounded bg-amber-500 text-slate-950 text-[10.5px] font-bold cursor-pointer"
+              >
+                Guardar
               </button>
               <a
-                href={`https://www.google.com/maps?q=${member.lat},${member.lng}`}
+                href={`https://www.google.com/maps/dir/?api=1&destination=${member.lat},${member.lng}&travelmode=walking`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-2 py-1 rounded bg-sky-700 text-white text-[11px] font-semibold inline-flex items-center gap-1"
+                className="px-2 py-1 rounded bg-sky-700 text-white text-[10.5px] font-semibold inline-flex items-center gap-1"
               >
-                Maps
+                Rota
                 <ExternalLink className="w-3 h-3" />
               </a>
             </div>
@@ -1337,6 +1447,14 @@ export const TeamGpsTool: React.FC<TeamGpsToolProps> = ({ initialRoomCode }) => 
                     focusRequest={focusRequest}
                     fitAllNonce={fitAllNonce}
                   />
+                  <SquadMapOverlays
+                    myCoords={myCoords}
+                    selectedMember={
+                      selectedUid
+                        ? mapMembers.find((m) => m.uid === selectedUid) ?? null
+                        : mapMembers.find((m) => m.uid === user.uid) ?? null
+                    }
+                  />
                   {mapMembers.map((m) => (
                     <SquadMarker
                       key={m.uid}
@@ -1355,6 +1473,18 @@ export const TeamGpsTool: React.FC<TeamGpsToolProps> = ({ initialRoomCode }) => 
                           'Coordenadas copiadas.'
                         )
                       }
+                      onSaveWaypoint={(member) => {
+                        const existing = loadSavedWaypoints();
+                        addWaypoint(existing, {
+                          name: member.callsign,
+                          category: member.status === 'sos' ? 'danger' : 'rally',
+                          lat: member.lat,
+                          lng: member.lng,
+                          altitudeM: null,
+                          note: member.note || member.roleLabel || 'Radar Equipa',
+                        });
+                        showToast(`Ponto «${member.callsign}» guardado em Onde Estou?.`);
+                      }}
                     />
                   ))}
                 </GoogleMap>

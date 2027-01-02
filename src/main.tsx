@@ -2,10 +2,12 @@ import { createRoot } from 'react-dom/client';
 import { initPWAUpdate } from './services/pwaUpdate';
 import { I18nProvider } from './i18n/I18nContext';
 import { applyMilitaryTheme } from './utils/theme';
+import { applyMotionPref, loadFeedbackPrefs } from './utils/feedback';
 import App from './App.tsx';
 import './index.css';
 
 applyMilitaryTheme();
+applyMotionPref(loadFeedbackPrefs().reducedMotion);
 initPWAUpdate();
 
 (window as unknown as Record<string, unknown>).gm_authFailure = () => {

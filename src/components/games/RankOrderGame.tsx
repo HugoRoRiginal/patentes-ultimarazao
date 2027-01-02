@@ -90,10 +90,11 @@ export const RankOrderGame: React.FC<RankOrderGameProps> = ({
     readMiniGameBest('order')
   );
 
-  const isAllCorrect =
-    checked &&
-    pickedIds.length === ROUND_SIZE &&
-    pickedIds.every((id, idx) => id === round.expectedIds[idx]);
+  const exactCount = checked
+    ? pickedIds.filter((id, idx) => id === round.expectedIds[idx]).length
+    : 0;
+
+  const isAllCorrect = checked && exactCount === ROUND_SIZE;
 
   const handleTap = (rankId: string) => {
     if (checked) return;
@@ -235,8 +236,9 @@ export const RankOrderGame: React.FC<RankOrderGameProps> = ({
                   </div>
                   {checked && (
                     <div className="text-[11px] text-[var(--md-on-surface-variant)] mt-0.5">
-                      {lang === 'en' ? 'Position' : 'Posição'}:{' '}
+                      {lang === 'en' ? 'Position' : lang === 'es' ? 'Posición' : 'Posição'}:{' '}
                       <strong className="text-[#f5d04e]">{correctIdx + 1}º</strong>
+                      {rank.natoCode ? ` · ${rank.natoCode}` : ''}
                     </div>
                   )}
                 </div>
@@ -285,7 +287,11 @@ export const RankOrderGame: React.FC<RankOrderGameProps> = ({
               ) : (
                 <XCircle className="w-4 h-4 shrink-0" />
               )}
-              <span>{isAllCorrect ? copy.perfect : copy.wrong}</span>
+              <span>
+                {isAllCorrect
+                  ? copy.perfect
+                  : `${copy.wrong} (${exactCount}/${ROUND_SIZE})`}
+              </span>
             </div>
 
             <button

@@ -440,21 +440,15 @@ export function markGlassNoticeSeen(): void {
 
 export function applyMilitaryTheme(
   modeOverride?: AppThemeMode,
-  schemeOverride?: AppColorScheme
+  _schemeOverride?: AppColorScheme
 ): void {
   const root = document.documentElement;
   const mode = modeOverride ?? loadThemeMode();
-  const scheme = schemeOverride ?? loadColorScheme();
+  const scheme: AppColorScheme = 'dark';
 
-  if (scheme === 'light') {
-    root.classList.remove('dark');
-    root.setAttribute('data-scheme', 'light');
-    root.style.colorScheme = 'light';
-  } else {
-    root.classList.add('dark');
-    root.setAttribute('data-scheme', 'dark');
-    root.style.colorScheme = 'dark';
-  }
+  root.classList.add('dark');
+  root.setAttribute('data-scheme', 'dark');
+  root.style.colorScheme = 'dark';
 
   if (mode === 'glass') {
     root.setAttribute('data-glass', 'on');
@@ -479,27 +473,25 @@ export function applyMilitaryTheme(
   }
 
   const palette =
-    scheme === 'light'
-      ? getLightPalette(mode)
-      : mode === 'newyear'
-        ? NEW_YEAR_PALETTE
-        : mode === 'skull'
-          ? SKULL_TACTICAL_PALETTE
-          : mode === 'camo'
-            ? CAMO_WOODLAND_PALETTE
-            : mode === 'desert'
-              ? DESERT_MULTICAM_PALETTE
-              : mode === 'nightops'
-                ? NIGHT_OPS_PALETTE
-                : mode === 'naval'
-                  ? NAVAL_MARITIME_PALETTE
-                  : mode === 'arctic'
-                    ? ARCTIC_TACTICAL_PALETTE
-                    : mode === 'dark-glass'
-                      ? DARK_GLASS_PALETTE
-                      : mode === 'glass'
-                        ? GLASS_MILITARY_PALETTE
-                        : DARK_MILITARY_PALETTE;
+    mode === 'newyear'
+      ? NEW_YEAR_PALETTE
+      : mode === 'skull'
+        ? SKULL_TACTICAL_PALETTE
+        : mode === 'camo'
+          ? CAMO_WOODLAND_PALETTE
+          : mode === 'desert'
+            ? DESERT_MULTICAM_PALETTE
+            : mode === 'nightops'
+              ? NIGHT_OPS_PALETTE
+              : mode === 'naval'
+                ? NAVAL_MARITIME_PALETTE
+                : mode === 'arctic'
+                  ? ARCTIC_TACTICAL_PALETTE
+                  : mode === 'dark-glass'
+                    ? DARK_GLASS_PALETTE
+                    : mode === 'glass'
+                      ? GLASS_MILITARY_PALETTE
+                      : DARK_MILITARY_PALETTE;
 
   for (const [key, value] of Object.entries(palette)) {
     root.style.setProperty(key, value);
@@ -507,28 +499,26 @@ export function applyMilitaryTheme(
 
   const metaScheme = document.querySelector('meta[name="color-scheme"]');
   if (metaScheme) {
-    metaScheme.setAttribute('content', scheme === 'light' ? 'light' : 'dark');
+    metaScheme.setAttribute('content', 'dark');
   }
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
     const color =
-      scheme === 'light'
-        ? '#F4F7FB'
-        : mode === 'newyear'
-          ? '#0B0E1C'
-          : mode === 'skull'
-            ? '#0A0709'
-            : mode === 'camo'
-              ? '#101A12'
-              : mode === 'desert'
-                ? '#1C1610'
-                : mode === 'nightops'
-                  ? '#08120F'
-                  : mode === 'naval'
-                    ? '#0A1A24'
-                    : mode === 'arctic'
-                      ? '#141C26'
+      mode === 'newyear'
+        ? '#0B0E1C'
+        : mode === 'skull'
+          ? '#0A0709'
+          : mode === 'camo'
+            ? '#101A12'
+            : mode === 'desert'
+              ? '#1C1610'
+              : mode === 'nightops'
+                ? '#08120F'
+                : mode === 'naval'
+                  ? '#0A1A24'
+                  : mode === 'arctic'
+                    ? '#141C26'
                       : mode === 'dark-glass'
                         ? '#070C14'
                         : mode === 'glass'

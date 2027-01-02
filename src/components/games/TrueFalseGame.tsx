@@ -58,9 +58,12 @@ export const TrueFalseGame: React.FC<TrueFalseGameProps> = ({
   const [card, setCard] = useState<TFCard>(() => buildCard(pool));
   const [lives, setLives] = useState(3);
   const [score, setScore] = useState(0);
+  const [streak, setStreak] = useState(0);
   const [best, setBest] = useState<number | null>(() => readMiniGameBest('true-false'));
   const [timeLeft, setTimeLeft] = useState(SECONDS_PER_CARD);
   const [result, setResult] = useState<'correct' | 'wrong' | 'timeout' | null>(null);
+
+  const multiplier = streak >= 6 ? 3 : streak >= 3 ? 2 : 1;
 
   const gameOver = lives <= 0;
 
@@ -78,6 +81,7 @@ export const TrueFalseGame: React.FC<TrueFalseGameProps> = ({
           window.clearInterval(id);
           playAnswerFeedback(false, feedbackPrefs);
           setResult('timeout');
+          setStreak(0);
           setLives((l) => Math.max(0, l - 1));
           return 0;
         }
@@ -93,25 +97,49 @@ export const TrueFalseGame: React.FC<TrueFalseGameProps> = ({
     return () => window.clearTimeout(t);
   }, [result, gameOver, advance]);
 
-  const handleAnswer = (answer: boolean) => {
-    if (result !== null || gameOver) return;
-    const ok = answer === card.isTrue;
-    playAnswerFeedback(ok, feedbackPrefs);
-    if (ok) {
-      const next = score + 1;
-      setScore(next);
-      setBest(saveMiniGameBest('true-false', next, false));
-      setResult('correct');
-    } else {
-      setLives((l) => Math.max(0, l - 1));
-      setResult('wrong');
-    }
-  };
+  const handleAnswer = useCallback(
+    (answer: boolean) => {
+      if (result !== null || gameOver) return;
+      const ok = answer === card.isTrue;
+      playAnswerFeedback(ok, feedbackPrefs);
+      if (ok) {
+        const nextStreak = streak + 1;
+        const mult = nextStreak >= 6 ? 3 : nextStreak >= 3 ? 2 : 1;
+        const nextScore = score + mult;
+        setStreak(nextStreak);
+        setScore(nextScore);
+        setBest(saveMiniGameBest('true-false', nextScore, false));
+        setResult('correct');
+      } else {
+        setStreak(0);
+        setLives((l) => Math.max(0, l - 1));
+        setResult('wrong');
+      }
+    },
+    [card.isTrue, feedbackPrefs, gameOver, result, score, streak]
+  );
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (result !== null || gameOver) return;
+      const k = e.key.toLowerCase();
+      if (k === 'arrowright' || k === 'd' || k === 'v' || k === 't') {
+        e.preventDefault();
+        handleAnswer(true);
+      } else if (k === 'arrowleft' || k === 'a' || k === 'f') {
+        e.preventDefault();
+        handleAnswer(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [gameOver, handleAnswer, result]);
 
   const restart = () => {
     setCard(buildCard(pool));
     setLives(3);
     setScore(0);
+    setStreak(0);
     setTimeLeft(SECONDS_PER_CARD);
     setResult(null);
   };
@@ -168,6 +196,11 @@ export const TrueFalseGame: React.FC<TrueFalseGameProps> = ({
           <span className="px-2.5 py-1 rounded-xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface)] inline-flex items-center gap-1">
             <Flame className={`w-3.5 h-3.5 ${score > 0 ? 'text-amber-400' : 'text-[var(--md-on-surface-variant)]'}`} />
             {score}
+            {multiplier > 1 && (
+              <span className="ml-0.5 px-1 rounded bg-amber-400/20 text-amber-300 text-[10px] font-bold">
+                ×{multiplier}
+              </span>
+            )}
           </span>
           {best !== null && (
             <span className="px-2.5 py-1 rounded-xl bg-[#f5d04e]/15 border border-[#f5d04e]/35 text-[#f5d04e] inline-flex items-center gap-1">
@@ -265,6 +298,15 @@ export const TrueFalseGame: React.FC<TrueFalseGameProps> = ({
               <span>{copy.falseBtn}</span>
             </button>
           </div>
+        )}
+        {!gameOver && (
+          <p className="text-[10.5px] text-[var(--md-on-surface-variant)] text-center">
+            {lang === 'en'
+              ? 'Shortcuts: → / V / T = True · ← / F = False · 3+ streak = ×2, 6+ = ×3'
+              : lang === 'es'
+                ? 'Atajos: → / V = Verdadero · ← / F = Falso · Racha 3+ = ×2, 6+ = ×3'
+                : 'Atalhos: → / V = Verdadeiro · ← / F = Falso · Série 3+ = ×2, 6+ = ×3'}
+          </p>
         )}
       </section>
     </div>

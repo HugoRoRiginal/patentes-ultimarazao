@@ -22,10 +22,12 @@ import {
   Smartphone,
   Snowflake,
   Sparkles,
-  Sun,
+  Trash2,
   Trees,
   Upload,
   Volume2,
+  Zap,
+  Compass,
 } from 'lucide-react';
 import type { Rank, UserProgress } from '../types/ranks';
 import { FORCE_MAP } from '../data/forces';
@@ -35,15 +37,13 @@ import { getAchievements } from '../data/achievements';
 import { exportProgressCode, parseProgressCode } from '../utils/progressBackup';
 import { getLocalDateKey, getYesterdayDateKey } from '../utils/dailyChallenge';
 import { shareOrDownloadProfileCard } from '../utils/shareProfileCard';
-import type { FeedbackPrefs } from '../utils/feedback';
+import type { CoordFormatPref, FeedbackPrefs, SpeedUnitPref } from '../utils/feedback';
+import { clearAllMiniGameBests, countMiniGameRecords } from './games/miniGameStorage';
+import { loadSavedWaypoints, saveWaypoints } from '../utils/gpsStorage';
 import {
-  loadColorScheme,
   loadThemeMode,
-  setColorScheme,
   setThemeMode,
-  subscribeColorScheme,
   subscribeThemeMode,
-  type AppColorScheme,
   type AppThemeMode,
 } from '../utils/theme';
 import { RankInsignia } from './RankInsignia';
@@ -505,7 +505,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 gesturesEnabled: !feedbackPrefs.gesturesEnabled,
               })
             }
-            className="sm:col-span-2 min-h-[48px] px-4 py-2.5 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] flex items-center justify-between gap-3 cursor-pointer text-left"
+            className="min-h-[48px] px-4 py-2.5 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] flex items-center justify-between gap-3 cursor-pointer text-left"
           >
             <span className="inline-flex items-center gap-2.5 min-w-0">
               <Hand className="w-4 h-4 text-[var(--md-primary)] shrink-0" />
@@ -519,10 +519,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 </span>
                 <span className="block text-[11px] text-[var(--md-on-surface-variant)] truncate">
                   {lang === 'en'
-                    ? 'Swipe between tabs, browse ranks & pull down to close sheets'
+                    ? 'Swipe between tabs & browse ranks'
                     : lang === 'es'
-                      ? 'Desliza entre pestañas, patentes y cierra paneles hacia abajo'
-                      : 'Deslizar entre abas, ver patentes e puxar para fechar painéis'}
+                      ? 'Desliza entre pestañas y patentes'
+                      : 'Deslizar entre abas e patentes'}
                 </span>
               </span>
             </span>
@@ -534,7 +534,54 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               {feedbackPrefs.gesturesEnabled ? t('profile.onM') : t('profile.off')}
             </span>
           </button>
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={!!feedbackPrefs.reducedMotion}
+            onClick={() =>
+              onChangeFeedbackPrefs({
+                ...feedbackPrefs,
+                reducedMotion: !feedbackPrefs.reducedMotion,
+              })
+            }
+            className="min-h-[48px] px-4 py-2.5 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] flex items-center justify-between gap-3 cursor-pointer text-left"
+          >
+            <span className="inline-flex items-center gap-2.5 min-w-0">
+              <Zap className="w-4 h-4 text-[var(--md-primary)] shrink-0" />
+              <span className="min-w-0">
+                <span className="block text-xs font-semibold text-[var(--md-on-surface)]">
+                  {lang === 'en'
+                    ? 'Reduced motion'
+                    : lang === 'es'
+                      ? 'Movimiento reducido'
+                      : 'Movimento reduzido'}
+                </span>
+                <span className="block text-[11px] text-[var(--md-on-surface-variant)] truncate">
+                  {lang === 'en'
+                    ? 'Calmer UI & less battery drain'
+                    : lang === 'es'
+                      ? 'Menos animaciones y más batería'
+                      : 'Menos animações e mais bateria'}
+                </span>
+              </span>
+            </span>
+            <span
+              className={`text-[11px] font-mono font-bold shrink-0 ${
+                feedbackPrefs.reducedMotion ? 'text-[var(--md-primary)]' : 'text-[var(--md-on-surface-variant)]'
+              }`}
+            >
+              {feedbackPrefs.reducedMotion ? t('profile.onM') : t('profile.off')}
+            </span>
+          </button>
         </div>
+
+        {/* GPS & System defaults */}
+        <SystemGpsSettingsRow
+          lang={lang}
+          feedbackPrefs={feedbackPrefs}
+          onChangeFeedbackPrefs={onChangeFeedbackPrefs}
+        />
       </CollapsibleCard>
 
       {/* Backup & Restore Progress (minimizable) */}
@@ -650,33 +697,209 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   );
 };
 
+const SystemGpsSettingsRow: React.FC<{
+  lang: string;
+  feedbackPrefs: FeedbackPrefs;
+  onChangeFeedbackPrefs: (next: FeedbackPrefs) => void;
+}> = ({ lang, feedbackPrefs, onChangeFeedbackPrefs }) => {
+  const [confirmClearGames, setConfirmClearGames] = useState(false);
+  const [confirmClearWp, setConfirmClearWp] = useState(false);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [gamesCount, setGamesCount] = useState(() => countMiniGameRecords());
+  const [wpCount, setWpCount] = useState(() => loadSavedWaypoints().length);
+
+  const coordFormat: CoordFormatPref = feedbackPrefs.defaultCoordFormat ?? 'wgs84';
+  const speedUnit: SpeedUnitPref = feedbackPrefs.speedUnit ?? 'kmh';
+
+  const coordLabel =
+    lang === 'en' ? 'GPS format' : lang === 'es' ? 'Formato GPS' : 'Formato GPS';
+  const speedLabel =
+    lang === 'en' ? 'Speed unit' : lang === 'es' ? 'Velocidad' : 'Velocidade';
+  const resetGamesLabel =
+    lang === 'en'
+      ? `Reset game records (${gamesCount})`
+      : lang === 'es'
+        ? `Borrar récords (${gamesCount})`
+        : `Limpar recordes (${gamesCount})`;
+  const resetWpLabel =
+    lang === 'en'
+      ? `Clear GPS points (${wpCount})`
+      : lang === 'es'
+        ? `Borrar puntos GPS (${wpCount})`
+        : `Limpar pontos GPS (${wpCount})`;
+
+  const flash = (msg: string) => {
+    setStatusMsg(msg);
+    window.setTimeout(() => setStatusMsg((p) => (p === msg ? null : p)), 2200);
+  };
+
+  return (
+    <div className="mt-3 pt-3 border-t border-[var(--md-outline-variant)]/60 flex flex-col gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div className="rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] px-3 py-2.5 flex flex-col gap-1.5">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--md-on-surface-variant)]">
+            <Compass className="w-3.5 h-3.5 text-[var(--md-primary)]" />
+            {coordLabel}
+          </span>
+          <div className="grid grid-cols-3 gap-1">
+            {(['wgs84', 'dms', 'utm'] as const).map((fmt) => (
+              <button
+                key={fmt}
+                type="button"
+                onClick={() =>
+                  onChangeFeedbackPrefs({ ...feedbackPrefs, defaultCoordFormat: fmt })
+                }
+                className={`min-h-[30px] rounded-lg text-[10.5px] font-mono font-bold uppercase cursor-pointer transition-colors ${
+                  coordFormat === fmt
+                    ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)]'
+                    : 'bg-[var(--md-surface-container)] text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
+                }`}
+              >
+                {fmt}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] px-3 py-2.5 flex flex-col gap-1.5">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--md-on-surface-variant)]">
+            <Zap className="w-3.5 h-3.5 text-[var(--md-primary)]" />
+            {speedLabel}
+          </span>
+          <div className="grid grid-cols-3 gap-1">
+            {(
+              [
+                { id: 'kmh', label: 'km/h' },
+                { id: 'ms', label: 'm/s' },
+                { id: 'knots', label: 'kn' },
+              ] as const
+            ).map((unit) => (
+              <button
+                key={unit.id}
+                type="button"
+                onClick={() =>
+                  onChangeFeedbackPrefs({ ...feedbackPrefs, speedUnit: unit.id })
+                }
+                className={`min-h-[30px] rounded-lg text-[10.5px] font-mono font-bold cursor-pointer transition-colors ${
+                  speedUnit === unit.id
+                    ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)]'
+                    : 'bg-[var(--md-surface-container)] text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
+                }`}
+              >
+                {unit.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        {!confirmClearGames ? (
+          <button
+            type="button"
+            disabled={gamesCount === 0}
+            onClick={() => setConfirmClearGames(true)}
+            className="min-h-[38px] px-3 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-[11px] font-semibold text-[var(--md-on-surface-variant)] hover:text-rose-300 hover:border-rose-400/50 inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-45"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            {resetGamesLabel}
+          </button>
+        ) : (
+          <div className="grid grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                clearAllMiniGameBests();
+                setGamesCount(0);
+                setConfirmClearGames(false);
+                flash(
+                  lang === 'en'
+                    ? 'Game records cleared.'
+                    : lang === 'es'
+                      ? 'Récords borrados.'
+                      : 'Recordes dos jogos limpos.'
+                );
+              }}
+              className="min-h-[38px] rounded-xl bg-rose-600 text-white text-[11px] font-bold cursor-pointer"
+            >
+              {lang === 'en' ? 'Confirm' : lang === 'es' ? 'Confirmar' : 'Confirmar'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmClearGames(false)}
+              className="min-h-[38px] rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-[11px] font-semibold text-[var(--md-on-surface)] cursor-pointer"
+            >
+              {lang === 'en' ? 'Cancel' : lang === 'es' ? 'Cancelar' : 'Cancelar'}
+            </button>
+          </div>
+        )}
+
+        {!confirmClearWp ? (
+          <button
+            type="button"
+            disabled={wpCount === 0}
+            onClick={() => setConfirmClearWp(true)}
+            className="min-h-[38px] px-3 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-[11px] font-semibold text-[var(--md-on-surface-variant)] hover:text-rose-300 hover:border-rose-400/50 inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-45"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            {resetWpLabel}
+          </button>
+        ) : (
+          <div className="grid grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                saveWaypoints([]);
+                setWpCount(0);
+                setConfirmClearWp(false);
+                flash(
+                  lang === 'en'
+                    ? 'Saved GPS points cleared.'
+                    : lang === 'es'
+                      ? 'Puntos GPS borrados.'
+                      : 'Pontos GPS guardados limpos.'
+                );
+              }}
+              className="min-h-[38px] rounded-xl bg-rose-600 text-white text-[11px] font-bold cursor-pointer"
+            >
+              {lang === 'en' ? 'Confirm' : lang === 'es' ? 'Confirmar' : 'Confirmar'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmClearWp(false)}
+              className="min-h-[38px] rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] text-[11px] font-semibold text-[var(--md-on-surface)] cursor-pointer"
+            >
+              {lang === 'en' ? 'Cancel' : lang === 'es' ? 'Cancelar' : 'Cancelar'}
+            </button>
+          </div>
+        )}
+      </div>
+
+      {statusMsg && (
+        <p className="text-[11px] font-semibold text-[var(--md-primary)]">{statusMsg}</p>
+      )}
+    </div>
+  );
+};
+
 const GlassThemeCard: React.FC<{ lang: string }> = ({ lang }) => {
   const [mode, setMode] = useState<AppThemeMode>(loadThemeMode);
-  const [scheme, setScheme] = useState<AppColorScheme>(loadColorScheme);
 
   useEffect(() => subscribeThemeMode(setMode), []);
-  useEffect(() => subscribeColorScheme(setScheme), []);
 
   const selectMode = (next: AppThemeMode) => {
     setThemeMode(next);
     setMode(next);
   };
 
-  const selectScheme = (next: AppColorScheme) => {
-    setColorScheme(next);
-    setScheme(next);
-  };
-
   const heading =
     lang === 'en' ? 'Visual theme' : lang === 'es' ? 'Tema visual' : 'Tema visual';
   const subtitle =
     lang === 'en'
-      ? '10 tactical themes with instant Dark / Light polarity.'
+      ? '10 tactical glass themes synced across the app.'
       : lang === 'es'
-        ? '10 temas tácticos con modo Oscuro / Claro instantáneo.'
-        : '10 temas táticos com troca rápida entre modo Escuro e Claro.';
-  const darkLabel = lang === 'en' ? 'Dark' : lang === 'es' ? 'Oscuro' : 'Escuro';
-  const lightLabel = lang === 'en' ? 'Light' : lang === 'es' ? 'Claro' : 'Claro';
+        ? '10 temas tácticos sincronizados en toda la app.'
+        : '10 temas táticos sincronizados em toda a aplicação.';
   const classicLabel =
     lang === 'en' ? 'Classic' : lang === 'es' ? 'Clásico' : 'Clássico';
   const darkGlassLabel =
@@ -734,73 +957,38 @@ const GlassThemeCard: React.FC<{ lang: string }> = ({ lang }) => {
       aria-label={heading}
       className="rounded-2xl border border-[var(--md-outline-variant)] bg-[var(--md-surface-container)] px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col gap-3"
     >
-      <div className="flex flex-wrap items-start justify-between gap-2.5">
-        <div className="flex items-start gap-3 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] flex items-center justify-center shrink-0 mt-0.5">
-            {mode === 'newyear' ? (
-              <PartyPopper className="w-4 h-4 text-[#D89A1C]" />
-            ) : mode === 'skull' ? (
-              <Skull className="w-4 h-4 text-[#EF6444]" />
-            ) : mode === 'camo' ? (
-              <Trees className="w-4 h-4 text-[#6D9B52]" />
-            ) : mode === 'desert' ? (
-              <Mountain className="w-4 h-4 text-[#B5894A]" />
-            ) : mode === 'nightops' ? (
-              <Crosshair className="w-4 h-4 text-[#34A879]" />
-            ) : mode === 'naval' ? (
-              <Anchor className="w-4 h-4 text-[#499EB8]" />
-            ) : mode === 'arctic' ? (
-              <Snowflake className="w-4 h-4 text-[#69A4D4]" />
-            ) : (
-              <Sparkles className="w-4 h-4 text-[var(--md-primary)]" />
-            )}
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-sm sm:text-base font-bold text-[var(--md-on-surface)] leading-snug">
-                {heading}
-              </h3>
-              <span className="font-mono text-[10px] font-bold uppercase text-[var(--md-primary)]">
-                · {badgeLabel} · {scheme === 'light' ? lightLabel : darkLabel}
-              </span>
-            </div>
-            <p className="text-[11px] sm:text-xs text-[var(--md-on-surface-variant)] mt-0.5 leading-snug">
-              {subtitle}
-            </p>
-          </div>
+      <div className="flex items-start gap-3 min-w-0">
+        <div className="w-8 h-8 rounded-lg bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] flex items-center justify-center shrink-0 mt-0.5">
+          {mode === 'newyear' ? (
+            <PartyPopper className="w-4 h-4 text-[#D89A1C]" />
+          ) : mode === 'skull' ? (
+            <Skull className="w-4 h-4 text-[#EF6444]" />
+          ) : mode === 'camo' ? (
+            <Trees className="w-4 h-4 text-[#6D9B52]" />
+          ) : mode === 'desert' ? (
+            <Mountain className="w-4 h-4 text-[#B5894A]" />
+          ) : mode === 'nightops' ? (
+            <Crosshair className="w-4 h-4 text-[#34A879]" />
+          ) : mode === 'naval' ? (
+            <Anchor className="w-4 h-4 text-[#499EB8]" />
+          ) : mode === 'arctic' ? (
+            <Snowflake className="w-4 h-4 text-[#69A4D4]" />
+          ) : (
+            <Sparkles className="w-4 h-4 text-[var(--md-primary)]" />
+          )}
         </div>
-
-        <div
-          role="group"
-          aria-label={`${darkLabel} / ${lightLabel}`}
-          className="inline-flex items-center p-1 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] gap-1 shrink-0"
-        >
-          <button
-            type="button"
-            aria-pressed={scheme === 'dark'}
-            onClick={() => selectScheme('dark')}
-            className={`tap-snappy min-h-[32px] px-2.5 rounded-lg text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors ${
-              scheme === 'dark'
-                ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)]'
-                : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
-            }`}
-          >
-            <Moon className="w-3.5 h-3.5 shrink-0" />
-            <span>{darkLabel}</span>
-          </button>
-          <button
-            type="button"
-            aria-pressed={scheme === 'light'}
-            onClick={() => selectScheme('light')}
-            className={`tap-snappy min-h-[32px] px-2.5 rounded-lg text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors ${
-              scheme === 'light'
-                ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)]'
-                : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
-            }`}
-          >
-            <Sun className="w-3.5 h-3.5 shrink-0" />
-            <span>{lightLabel}</span>
-          </button>
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h3 className="text-sm sm:text-base font-bold text-[var(--md-on-surface)] leading-snug">
+              {heading}
+            </h3>
+            <span className="font-mono text-[10px] font-bold uppercase text-[var(--md-primary)]">
+              · {badgeLabel}
+            </span>
+          </div>
+          <p className="text-[11px] sm:text-xs text-[var(--md-on-surface-variant)] mt-0.5 leading-snug">
+            {subtitle}
+          </p>
         </div>
       </div>
 

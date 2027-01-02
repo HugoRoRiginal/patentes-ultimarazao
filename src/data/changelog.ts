@@ -10,12 +10,24 @@ export interface FeatureDirectoryGroup {
   items: string[];
 }
 
-export const APP_VERSION = '4.0.0';
+export const APP_VERSION = '4.1.0';
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
-    version: '4.0.0',
+    version: '4.1.0',
     dateLabel: 'Atualização atual',
+    title: 'GPS Tático & Bússola Corrigida, Novas Definições, Modo Escuro Fixo e Mini-Jogos Melhorados',
+    highlights: [
+      '🧭 Bússola corrigida e estabilizada: cálculo de direção otimizado com suavização anti-oscilação e calibração mais fiável no telemóvel.',
+      '📍 GPS Tático evoluído («Onde Estou?» e «Radar Equipa»): círculos de precisão, linhas de rumo tracejadas, ETA a pé, contra-azimute, pontos de referência guardados offline, gravador de percurso com exportação GPX e salto direto por coordenadas.',
+      '🎨 Tema escuro de alto contraste consolidado: removido o botão de modo Dark/Claro redundante do cabeçalho, menu e Perfil, mantendo os 10 temas táticos mais nítidos e consistentes.',
+      '⚙️ Novas definições no Perfil: opção de movimento reduzido (aplicada no arranque), formato de coordenadas preferido (WGS84 / DMS / UTM), unidade de velocidade (km/h, m/s ou nós) e limpeza local com confirmação para recordes e pontos GPS.',
+      '🕹️ Todos os 9 mini-jogos melhorados: Tetris Tático (callouts, atraso de encaixe, micro-vibração e botões de segurar), Pinball Tático (rasto, combos, barra de força e Abanar), Verdadeiro/Falso e Batalha de Patentes (séries ×2/×3 e atalhos), Memória (destaque de erro, combo e barra X/6), Ordenar Hierarquia (contagem exata e código OTAN), Adivinha a Força e Quem Sou Eu? (barras de progresso, chama de série e teclas 1–4) e Bingo (linha vencedora destacada e pistas em PT/EN/ES), além da barra de recordes (X/9).',
+    ],
+  },
+  {
+    version: '4.0.0',
+    dateLabel: 'Versão anterior',
     title: '10 Temas Táticos, Modo Escuro/Claro, Mais Transparência, Cliques Airsoft e Chat com Emojis',
     highlights: [
       '🪖 5 novos temas ligados à tropa e ao grupo (total 10): Camuflado, Deserto, Noite GOE, Naval (costa atlântica) e Ártico (serra nevada) — disponíveis no ícone de pincel e em Perfil.',

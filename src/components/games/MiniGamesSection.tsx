@@ -12,7 +12,7 @@ import {
   Trophy,
   Zap,
 } from 'lucide-react';
-import { readMiniGameBest, type MiniGameId } from './miniGameStorage';
+import { countMiniGameRecords, readMiniGameBest, type MiniGameId } from './miniGameStorage';
 import { useI18n } from '../../i18n/I18nContext';
 import type { AppLanguage } from '../../i18n/translations';
 
@@ -184,19 +184,46 @@ export const MiniGamesSection: React.FC<MiniGamesSectionProps> = ({
           : 'Jogos rápidos 100% offline — inclui arcades clássicos e jogos de patentes.',
   };
 
+  const recordsCount = countMiniGameRecords();
+  const totalGames = GAMES.length;
+  const pct = Math.round((recordsCount / totalGames) * 100);
+
   return (
     <section className="rounded-3xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)]/85 p-5 sm:p-6 flex flex-col gap-3.5">
-      <div className="flex items-start gap-2.5">
-        <div className="w-9 h-9 rounded-xl bg-[#f5d04e]/18 border border-[#f5d04e]/40 text-[#f5d04e] flex items-center justify-center shrink-0">
-          <Gamepad2 className="w-4 h-4" />
+      <div className="flex flex-col gap-2.5">
+        <div className="flex items-start justify-between gap-2.5">
+          <div className="flex items-start gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-[#f5d04e]/18 border border-[#f5d04e]/40 text-[#f5d04e] flex items-center justify-center shrink-0">
+              <Gamepad2 className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-base font-bold text-[var(--md-on-surface)]">
+                {headerCopy.title}
+              </h2>
+              <p className="text-[11px] text-[var(--md-on-surface-variant)] leading-relaxed">
+                {headerCopy.subtitle}
+              </p>
+            </div>
+          </div>
+          <span
+            className="shrink-0 font-mono text-[11px] font-bold text-[#f5d04e] bg-[#f5d04e]/12 border border-[#f5d04e]/35 px-2 py-1 rounded-xl inline-flex items-center gap-1 tabular-nums"
+            title={
+              lang === 'en'
+                ? 'Games with a personal record'
+                : lang === 'es'
+                  ? 'Juegos con récord personal'
+                  : 'Jogos com recorde pessoal'
+            }
+          >
+            <Trophy className="w-3 h-3" />
+            {recordsCount}/{totalGames}
+          </span>
         </div>
-        <div className="min-w-0">
-          <h2 className="text-sm sm:text-base font-bold text-[var(--md-on-surface)]">
-            {headerCopy.title}
-          </h2>
-          <p className="text-[11px] text-[var(--md-on-surface-variant)] leading-relaxed">
-            {headerCopy.subtitle}
-          </p>
+        <div className="h-1.5 rounded-full bg-[var(--md-surface-container-low)] overflow-hidden">
+          <div
+            className="h-full rounded-full bg-[#f5d04e] transition-all duration-300"
+            style={{ width: `${pct}%` }}
+          />
         </div>
       </div>
 

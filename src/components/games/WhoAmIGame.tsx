@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   CheckCircle2,
   ChevronLeft,
   Eye,
+  Flame,
   HelpCircle,
   RotateCcw,
   Trophy,
@@ -51,6 +52,7 @@ export const WhoAmIGame: React.FC<WhoAmIGameProps> = ({
   const [roundNum, setRoundNum] = useState(1);
   const [cluesShown, setCluesShown] = useState<1 | 2 | 3>(1);
   const [score, setScore] = useState(0);
+  const [streak, setStreak] = useState(0);
   const [pickedId, setPickedId] = useState<string | null>(null);
   const [finished, setFinished] = useState(false);
   const [best, setBest] = useState<number | null>(() => readMiniGameBest('who-am-i'));
@@ -66,17 +68,23 @@ export const WhoAmIGame: React.FC<WhoAmIGameProps> = ({
         ? t('common.ncos')
         : t('common.enlisted');
 
-  const handlePick = (rankId: string) => {
-    if (pickedId !== null || finished) return;
-    setPickedId(rankId);
-    const ok = rankId === round.target.id;
-    playAnswerFeedback(ok, feedbackPrefs);
-    if (ok) {
-      setScore((s) => s + pointsIfRight);
-    }
-  };
+  const handlePick = useCallback(
+    (rankId: string) => {
+      if (pickedId !== null || finished) return;
+      setPickedId(rankId);
+      const ok = rankId === round.target.id;
+      playAnswerFeedback(ok, feedbackPrefs);
+      if (ok) {
+        setScore((s) => s + pointsIfRight);
+        setStreak((st) => st + 1);
+      } else {
+        setStreak(0);
+      }
+    },
+    [feedbackPrefs, finished, pickedId, pointsIfRight, round.target.id]
+  );
 
-  const handleNext = () => {
+  const handleNext = useCallback(() => {
     if (roundNum >= TOTAL_ROUNDS) {
       setBest(saveMiniGameBest('who-am-i', score, false));
       setFinished(true);
@@ -86,16 +94,47 @@ export const WhoAmIGame: React.FC<WhoAmIGameProps> = ({
     setRound(buildRound(pool));
     setCluesShown(1);
     setPickedId(null);
-  };
+  }, [pool, roundNum, score]);
 
-  const restart = () => {
+  const restart = useCallback(() => {
     setRoundNum(1);
     setRound(buildRound(pool));
     setCluesShown(1);
     setScore(0);
+    setStreak(0);
     setPickedId(null);
     setFinished(false);
-  };
+  }, [pool]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const k = e.key.toLowerCase();
+      if (finished && (k === 'enter' || k === ' ')) {
+        e.preventDefault();
+        restart();
+        return;
+      }
+      if (pickedId !== null && (k === 'enter' || k === ' ')) {
+        e.preventDefault();
+        handleNext();
+        return;
+      }
+      if (pickedId === null && !finished) {
+        if (k === 'h' && cluesShown < 3) {
+          e.preventDefault();
+          setCluesShown((c) => (c === 1 ? 2 : 3));
+        } else if (['1', '2', '3', '4'].includes(k)) {
+          const opt = round.options[Number(k) - 1];
+          if (opt) {
+            e.preventDefault();
+            handlePick(opt.id);
+          }
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [cluesShown, finished, handleNext, handlePick, pickedId, restart, round.options]);
 
   const copy = {
     back: lang === 'en' ? 'Back to Quiz' : lang === 'es' ? 'Volver al Quiz' : 'Voltar ao Quiz',
@@ -136,7 +175,8 @@ export const WhoAmIGame: React.FC<WhoAmIGameProps> = ({
           <span className="px-2.5 py-1 rounded-xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface)]">
             {roundNum}/{TOTAL_ROUNDS}
           </span>
-          <span className="px-2.5 py-1 rounded-xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] text-[#f5d04e]">
+          <span className="px-2.5 py-1 rounded-xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] text-[#f5d04e] inline-flex items-center gap-1">
+            {streak >= 2 && <Flame className="w-3.5 h-3.5 text-amber-400" />}
             {score} pts
           </span>
           {best !== null && (
@@ -149,18 +189,28 @@ export const WhoAmIGame: React.FC<WhoAmIGameProps> = ({
       </div>
 
       <section className="rounded-3xl border border-[#74b4ed]/35 bg-[var(--md-surface-container)] p-4 sm:p-5 flex flex-col gap-4">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <h2 className="text-base sm:text-lg font-bold text-[var(--md-on-surface)] inline-flex items-center gap-2">
-              <HelpCircle className="w-4 h-4 text-[#f5d04e]" />
-              <span>{copy.title}</span>
-            </h2>
-            <p className="text-xs text-[var(--md-on-surface-variant)] mt-0.5">{copy.hint}</p>
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 className="text-base sm:text-lg font-bold text-[var(--md-on-surface)] inline-flex items-center gap-2">
+                <HelpCircle className="w-4 h-4 text-[#f5d04e]" />
+                <span>{copy.title}</span>
+              </h2>
+              <p className="text-xs text-[var(--md-on-surface-variant)] mt-0.5">{copy.hint}</p>
+            </div>
+            {!finished && pickedId === null && (
+              <span className="text-xs font-mono font-bold text-[#f5d04e] px-2.5 py-1 rounded-xl bg-[#f5d04e]/15 border border-[#f5d04e]/35">
+                {copy.worth} +{pointsIfRight}
+              </span>
+            )}
           </div>
-          {!finished && pickedId === null && (
-            <span className="text-xs font-mono font-bold text-[#f5d04e] px-2.5 py-1 rounded-xl bg-[#f5d04e]/15 border border-[#f5d04e]/35">
-              {copy.worth} +{pointsIfRight}
-            </span>
+          {!finished && (
+            <div className="h-1.5 rounded-full bg-[var(--md-surface-container-low)] overflow-hidden">
+              <div
+                className="h-full rounded-full bg-[#f5d04e] transition-all duration-300"
+                style={{ width: `${Math.round(((roundNum - (pickedId ? 0 : 1)) / TOTAL_ROUNDS) * 100)}%` }}
+              />
+            </div>
           )}
         </div>
 

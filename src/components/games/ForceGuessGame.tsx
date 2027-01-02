@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   CheckCircle2,
   ChevronLeft,
   Flag,
+  Flame,
   RotateCcw,
   Trophy,
   XCircle,
@@ -46,21 +47,30 @@ export const ForceGuessGame: React.FC<ForceGuessGameProps> = ({
   const [q, setQ] = useState<ForceQuestion>(() => buildQuestion());
   const [roundNum, setRoundNum] = useState(1);
   const [score, setScore] = useState(0);
+  const [streak, setStreak] = useState(0);
   const [picked, setPicked] = useState<ForceId | null>(null);
   const [finished, setFinished] = useState(false);
   const [best, setBest] = useState<number | null>(() =>
     readMiniGameBest('force-guess')
   );
 
-  const handlePick = (forceId: ForceId) => {
-    if (picked !== null || finished) return;
-    setPicked(forceId);
-    const ok = forceId === q.rank.forceId;
-    playAnswerFeedback(ok, feedbackPrefs);
-    if (ok) setScore((s) => s + 1);
-  };
+  const handlePick = useCallback(
+    (forceId: ForceId) => {
+      if (picked !== null || finished) return;
+      setPicked(forceId);
+      const ok = forceId === q.rank.forceId;
+      playAnswerFeedback(ok, feedbackPrefs);
+      if (ok) {
+        setScore((s) => s + 1);
+        setStreak((st) => st + 1);
+      } else {
+        setStreak(0);
+      }
+    },
+    [feedbackPrefs, finished, picked, q.rank.forceId]
+  );
 
-  const handleNext = () => {
+  const handleNext = useCallback(() => {
     if (roundNum >= TOTAL_ROUNDS) {
       setBest(saveMiniGameBest('force-guess', score, false));
       setFinished(true);
@@ -69,15 +79,40 @@ export const ForceGuessGame: React.FC<ForceGuessGameProps> = ({
     setRoundNum((n) => n + 1);
     setQ(buildQuestion());
     setPicked(null);
-  };
+  }, [roundNum, score]);
 
-  const restart = () => {
+  const restart = useCallback(() => {
     setRoundNum(1);
     setScore(0);
+    setStreak(0);
     setPicked(null);
     setFinished(false);
     setQ(buildQuestion());
-  };
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (finished && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        restart();
+        return;
+      }
+      if (picked !== null && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        handleNext();
+        return;
+      }
+      if (picked === null && !finished && ['1', '2', '3', '4'].includes(e.key)) {
+        const opt = q.options[Number(e.key) - 1];
+        if (opt) {
+          e.preventDefault();
+          handlePick(opt);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [finished, handleNext, handlePick, picked, q.options, restart]);
 
   const copy = {
     back: lang === 'en' ? 'Back to Quiz' : lang === 'es' ? 'Volver al Quiz' : 'Voltar ao Quiz',
@@ -126,7 +161,8 @@ export const ForceGuessGame: React.FC<ForceGuessGameProps> = ({
           <span className="px-2.5 py-1 rounded-xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface)]">
             {roundNum}/{TOTAL_ROUNDS}
           </span>
-          <span className="px-2.5 py-1 rounded-xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] text-[#f5d04e]">
+          <span className="px-2.5 py-1 rounded-xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)] text-[#f5d04e] inline-flex items-center gap-1">
+            {streak >= 2 && <Flame className="w-3.5 h-3.5 text-amber-400" />}
             {score} pts
           </span>
           {best !== null && (
@@ -139,12 +175,22 @@ export const ForceGuessGame: React.FC<ForceGuessGameProps> = ({
       </div>
 
       <section className="rounded-3xl border border-[#74b4ed]/35 bg-[var(--md-surface-container)] p-4 sm:p-5 flex flex-col gap-4">
-        <div>
-          <h2 className="text-base sm:text-lg font-bold text-[var(--md-on-surface)] inline-flex items-center gap-2">
-            <Flag className="w-4 h-4 text-[#f5d04e]" />
-            <span>{copy.title}</span>
-          </h2>
-          <p className="text-xs text-[var(--md-on-surface-variant)] mt-0.5">{copy.hint}</p>
+        <div className="flex flex-col gap-2">
+          <div>
+            <h2 className="text-base sm:text-lg font-bold text-[var(--md-on-surface)] inline-flex items-center gap-2">
+              <Flag className="w-4 h-4 text-[#f5d04e]" />
+              <span>{copy.title}</span>
+            </h2>
+            <p className="text-xs text-[var(--md-on-surface-variant)] mt-0.5">{copy.hint}</p>
+          </div>
+          {!finished && (
+            <div className="h-1.5 rounded-full bg-[var(--md-surface-container-low)] overflow-hidden">
+              <div
+                className="h-full rounded-full bg-[#f5d04e] transition-all duration-300"
+                style={{ width: `${Math.round(((roundNum - (picked ? 0 : 1)) / TOTAL_ROUNDS) * 100)}%` }}
+              />
+            </div>
+          )}
         </div>
 
         {finished ? (

@@ -37,7 +37,7 @@ const WIN_LINES = [
   [2, 4, 6],
 ];
 
-function buildBoard(): { tiles: BingoTile[]; queue: string[] } {
+function buildBoard(lang: 'pt' | 'en' | 'es'): { tiles: BingoTile[]; queue: string[] } {
   const acronymPool: BingoTile[] = shuffleArray(ACRONYMS)
     .slice(0, 6)
     .map((a) => ({
@@ -48,13 +48,19 @@ function buildBoard(): { tiles: BingoTile[]; queue: string[] } {
       kind: 'acronym',
     }));
 
+  const beretSublabel = lang === 'en' ? 'Beret' : 'Boina';
   const beretPool: BingoTile[] = shuffleArray(BERET_GUIDE)
     .slice(0, 3)
     .map((b) => ({
       id: `ber-${b.id}`,
       label: b.colorName.split('(')[0].trim(),
-      sublabel: 'Boina',
-      clue: `Boina da unidade ${b.unit} (${b.force}).`,
+      sublabel: beretSublabel,
+      clue:
+        lang === 'en'
+          ? `Beret worn by ${b.unit} (${b.force}).`
+          : lang === 'es'
+            ? `Boina de la unidad ${b.unit} (${b.force}).`
+            : `Boina da unidade ${b.unit} (${b.force}).`,
       kind: 'beret',
       colorHex: b.beretHex,
     }));
@@ -69,7 +75,7 @@ export const AcronymBingoGame: React.FC<AcronymBingoGameProps> = ({
   onBack,
 }) => {
   const { lang } = useI18n();
-  const [board, setBoard] = useState(() => buildBoard());
+  const [board, setBoard] = useState(() => buildBoard(lang));
   const [marked, setMarked] = useState<string[]>([]);
   const [queueIdx, setQueueIdx] = useState(0);
   const [wrongId, setWrongId] = useState<string | null>(null);
@@ -79,12 +85,20 @@ export const AcronymBingoGame: React.FC<AcronymBingoGameProps> = ({
   const currentTargetId = board.queue[queueIdx] ?? null;
   const currentTile = board.tiles.find((t) => t.id === currentTargetId) ?? null;
 
-  const hasBingo = useMemo(() => {
+  const winningIndices = useMemo(() => {
     const markedIdx = new Set(
       board.tiles.map((t, i) => (marked.includes(t.id) ? i : -1)).filter((i) => i >= 0)
     );
-    return WIN_LINES.some((line) => line.every((idx) => markedIdx.has(idx)));
+    const out = new Set<number>();
+    for (const line of WIN_LINES) {
+      if (line.every((idx) => markedIdx.has(idx))) {
+        line.forEach((idx) => out.add(idx));
+      }
+    }
+    return out;
   }, [board.tiles, marked]);
+
+  const hasBingo = winningIndices.size > 0;
 
   const fullCard = marked.length === board.tiles.length;
 
@@ -117,7 +131,7 @@ export const AcronymBingoGame: React.FC<AcronymBingoGameProps> = ({
   };
 
   const newCard = () => {
-    setBoard(buildBoard());
+    setBoard(buildBoard(lang));
     setMarked([]);
     setQueueIdx(0);
     setWrongId(null);
@@ -209,9 +223,17 @@ export const AcronymBingoGame: React.FC<AcronymBingoGameProps> = ({
           </div>
         )}
 
+        <div className="h-1.5 rounded-full bg-[var(--md-surface-container-low)] overflow-hidden">
+          <div
+            className="h-full rounded-full bg-[#f5d04e] transition-all duration-300"
+            style={{ width: `${Math.round((marked.length / 9) * 100)}%` }}
+          />
+        </div>
+
         <div className="grid grid-cols-3 gap-2.5">
-          {board.tiles.map((tile) => {
+          {board.tiles.map((tile, idx) => {
             const isMarked = marked.includes(tile.id);
+            const isWinTile = winningIndices.has(idx);
             const isWrong = wrongId === tile.id;
 
             return (
@@ -221,11 +243,13 @@ export const AcronymBingoGame: React.FC<AcronymBingoGameProps> = ({
                 disabled={isMarked}
                 onClick={() => handleTap(tile)}
                 className={`min-h-[88px] sm:min-h-[96px] rounded-2xl border p-2.5 flex flex-col items-center justify-center text-center gap-1 transition-all active:scale-95 cursor-pointer ${
-                  isMarked
-                    ? 'bg-[#f5d04e]/22 border-[#f5d04e] ring-1 ring-[#f5d04e]/55 cursor-default'
-                    : isWrong
-                      ? 'bg-rose-500/22 border-rose-400/75'
-                      : 'bg-[var(--md-surface-container-low)] border-[#74b4ed]/35 hover:border-[#f5d04e]/60'
+                  isWinTile
+                    ? 'bg-emerald-500/24 border-[#f5d04e] ring-2 ring-[#f5d04e]/75 shadow-[0_0_16px_rgba(245,208,78,0.28)] cursor-default'
+                    : isMarked
+                      ? 'bg-[#f5d04e]/22 border-[#f5d04e] ring-1 ring-[#f5d04e]/55 cursor-default'
+                      : isWrong
+                        ? 'bg-rose-500/22 border-rose-400/75'
+                        : 'bg-[var(--md-surface-container-low)] border-[#74b4ed]/35 hover:border-[#f5d04e]/60'
                 }`}
               >
                 {isMarked ? (

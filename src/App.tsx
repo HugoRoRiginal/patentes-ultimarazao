@@ -118,7 +118,7 @@ import {
   shouldOpenNavUpdateNotice,
 } from './components/NavUpdateNoticeModal';
 import { LanguageSelector } from './components/LanguageSelector';
-import { ColorSchemeToggle, ThemeSelector } from './components/ThemeSelector';
+import { ThemeSelector } from './components/ThemeSelector';
 import { MiniCompass } from './components/MiniCompass';
 import { MiniStepCounter } from './components/MiniStepCounter';
 import { MiniWeatherClock } from './components/MiniWeatherClock';
@@ -764,7 +764,6 @@ export default function App() {
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
-            <ColorSchemeToggle />
             <ThemeSelector />
             <LanguageSelector variant="compact" />
             <PWAInstallButton variant="compact" />
@@ -793,7 +792,6 @@ export default function App() {
               {mobileHeaderTitle}
             </span>
             <div className="flex items-center justify-end gap-1.5 shrink-0">
-              <ColorSchemeToggle />
               <ThemeSelector buttonClassName="border-[#ee4f3d]" />
               <LanguageSelector variant="compact" />
               <PWAInstallButton variant="compact" />
