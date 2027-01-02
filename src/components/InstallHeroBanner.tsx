@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { RANKS } from '../data/ranks';
+import { APP_OFFICIAL_URL } from '../data/community';
 import { useI18n } from '../i18n/I18nContext';
 
 const DISMISS_KEY = 'postospt:install-banner-dismissed';
@@ -44,8 +45,7 @@ export const InstallHeroBanner: React.FC<InstallHeroBannerProps> = ({ onOpenTuto
   };
 
   const handleCopyLink = async () => {
-    const url = typeof window !== 'undefined' ? window.location.origin : '';
-    if (!url) return;
+    const url = APP_OFFICIAL_URL;
     try {
       await navigator.clipboard.writeText(url);
     } catch {

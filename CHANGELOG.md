@@ -1,6 +1,73 @@
 # Changelog — PostosPT
 
-Todas as alterações e novidades da aplicação **PostosPT** (Guia Interativo de Patentes e Hierarquias — 11 países, 41 estruturas, 599 postos e 32 unidades especiais).
+Todas as alterações e novidades da aplicação **PostosPT** (Guia Interativo de Patentes e Hierarquias — 15 países, 61 estruturas, 796 postos e 32 unidades especiais).
+
+---
+
+## v4.8.0 — Grande Expansão Global (15 Países, 61 Estruturas e 796 Patentes em 3D!)
+
+- **+20 novas estruturas e +197 novas patentes:** expansão em todos os países existentes e 4 novos países, passando de `11 → 15 países`, `41 → 61 estruturas` e `599 → 796 postos` com insígnias 3D automáticas.
+- **Brasil em destaque (`+4 forças · 125 patentes`):** Polícia Militar (`PM`), Polícia Civil (`PC`), Polícia Penal (`PP`) e Guarda Civil Municipal (`GCM`).
+- **Portugal, Espanha e NATO:** Polícia Municipal e `ASAE` (`PT`), `Mossos d'Esquadra` e `Ertzaintza` (`ES`), `U.S. Space Force` (`US`), `Metropolitan Police` (`UK`), `Marine Nationale` (`FR`), `Polizia di Stato` (`IT`) e `Deutsche Marine` (`DE`).
+- **CPLP 100% completa + Ucrânia:** Polícias Nacionais de Angola (`PNA`), Cabo Verde (`PN`) e Moçambique (`PRM`), mais **Guiné-Bissau** (`FARP`), **São Tomé e Príncipe** (`FASTP`), **Timor-Leste** (`F-FDTL`) e **Ucrânia** (`ZSU`).
+
+---
+
+## v4.7.0 — Tetris Tático 3D & Pinball Tático 3D (Efeitos de Fogo, Plasma e Som Arcade)
+
+- **Tetris Tático 3D:** blocos 3D biselados em cristal metálico com sombras e reflexos (incl. Seguinte/Reserva), feixe de plasma na queda rápida, ondas de fogo aditivas ao limpar linhas, labaredas, faíscas, fumo, brasas flutuantes, anéis de choque, alerta vermelho no topo, micro-hitstop, trepidação de câmara, rasto de fogo nos combos e efeitos sonoros em camadas.
+- **Pinball Tático 3D:** mesa metálica lacada com brilho de vidro, arco cromado 3D, reator holográfico giratório (`1×`–`4×`), bumpers cromados em cúpula com ondas de choque e fogo, palas cónicas 3D com faíscas e rasto luminoso, mola real de lançamento, luz dinâmica sob a bola, modo bola de fogo, escudo laser salva-bola e sons arcade em camadas.
+- **Desempenho e acessibilidade:** renderização 60fps 100% offline respeitando som, vibração e **Movimento Reduzido**.
+
+---
+
+## v4.6.1 — Limpeza de Duplicados e Tutoriais Atualizados
+
+- **Eliminados cartões e avisos repetidos:** aviso de projeto independente mantido apenas em **Sobre** (removida a cópia em **Perfil**); **JogarAirsoft.pt** mantido apenas em **Comunidade → Facebook** (removida a cópia duplicada em **Sobre**); aviso inicial simplificado apenas para a nota legal (sem repetir a promoção do **Pack** nem a dica do contador de passos).
+- **Tutoriais limpos e atualizados:** removido o cartão obsoleto da barra antiga de 9 abas em **Instalar App** e o botão duplicado de **Tour da App** (mantido em **Mais → Sobre**); **Tour** e aviso de migração atualizados para **11 Ferramentas** (`2 GPS + 9 offline`) e **Comunidade** (`Sondagens · Chat · Facebook · Pack · Novidades`).
+- **Painel Admin sem duplicações:** cada cartão aparece agora uma única vez na sua sub-aba certa (`Conversão` e `Exportar relatório` apenas em **Estatísticas**).
+
+---
+
+## v4.6.0 — Novo Painel Admin em 4 Sub-Abas, Moderação do Chat e Diagnóstico
+
+- **Painel Admin reorganizado em 4 sub-abas:** `Resumo · Estatísticas · Comunidade · GPS & Sistema`, eliminando o scroll longo e facilitando o uso no telemóvel.
+- **Moderação do Chat em direto:** pesquisa por indicativo ou mensagem, filtro `Admin`, envio rápido de aviso oficial com selo `★ ADMIN`, cópia de texto e eliminação confirmada (com subscrição ativa apenas enquanto a sub-aba `Comunidade` está aberta).
+- **Atalhos rápidos, KPIs e Consola Firebase:** KPI ao vivo de seguidores Facebook no Resumo, atalhos diretos para secções da app, cópia em 1 clique do link oficial e do relatório rápido, e acessos diretos a Firebase Console, Firestore, Auth e Faturação/Orçamentos.
+- **Salas GPS, Sondagens e Diagnóstico:** filtros de estado e pesquisa, cópia de link de convite por sala, limpeza rápida de salas vazias/encerradas, resumo de projeto/catálogo e botão **Copiar diagnóstico**.
+
+---
+
+## v4.5.0 — Insígnias em Efeito 3D (599 Patentes) e Auditoria Completa de Abas
+
+- **Insígnias em efeito 3D realista (`RankInsignia.tsx`):** remodelação de todas as 599 patentes (41 estruturas) com relevo biselado, costura dupla, textura de tecido nas vistas grandes, botão abobadado, estrelas facetadas, galões metálicos com brilho especular, divisas moldadas, losangos lapidados e emblemas esculpidos — 100% offline e compatível com exportação PNG/Stories.
+- **Reorganização completa de abas:** **Pack Comunidade** movido para **Comunidade → Pack** (`Sondagens · Chat · Facebook · Pack · Novidades`), **JogarAirsoft.pt** retirado da secção de GPS e colocado em **Comunidade → Facebook** (além de **Sobre**), **Barretes** movido para **Consulta e Carreira** (**11 ferramentas puras** em `2 + 3 + 6`), e **GPS e Dados Locais** separado do cartão de **Som do Quiz** no **Perfil**.
+- **Correções de navegação:** gesto de deslize corrigido em **Chat**, **Facebook** e **Pack**; cartões de resumo em **Sobre** atualizados para incluir **Ferramentas** e **Comunidade**.
+
+---
+
+## v4.4.0 — Feed Oficial do Facebook em Comunidade, Seguidores ao Vivo e Avisos do Admin
+
+- **Novo separador «Facebook» em Comunidade (`Sondagens · Chat · Facebook · Novidades`):** feed público oficial de `facebook.com/maybeagoe` embutido na app, com tratamento offline e dica para navegadores/bloqueadores que ocultem widgets da Meta.
+- **Seguidores editáveis ao vivo no Admin:** novo cartão **Página Facebook & Avisos** no painel **Admin** para atualizar o contador de seguidores (incl. botões `+10/+50/+100`), refletindo de imediato em **Sobre** e no **Feed** sem republicar a app.
+- **Avisos da Comunidade offline-friendly:** o administrador pode publicar, fixar no topo e apagar avisos curtos (com ligação `https://` opcional), sempre visíveis acima do feed mesmo offline e protegidos por regras de segurança Firestore publicadas.
+
+---
+
+## v4.3.0 — Novo Tema Animado «Última Razão» (Padrão) e 23.510 Seguidores no Facebook
+
+- **Novo tema padrão animado «Última Razão» (11 temas no total):** fundo sniper Ghillie com movimento vivo suave (tipo GIF), reflexo ótico animado travado na lente da mira, raios de sol da floresta, névoa a deslizar, partículas luminosas (com reação suave ao rato no computador), anéis de mira ao tocar, cantos HUD táticos e linha luminosa verde/vermelha de Portugal.
+- **Comunidade Facebook atualizada:** contador da página **G.O.E: Última Razão PT** atualizado para **23.510 seguidores** em PT / EN / ES.
+- **Cache inteligente offline:** o fundo do novo tema é guardado localmente após o primeiro carregamento (`CacheFirst`) para abrir depressa sem pesar o pré-carregamento inicial PWA.
+
+---
+
+## v4.2.0 — Domínio Oficial patentesapp.net, App Muito Mais Rápida e Novas Opções GPS Tático
+
+- **Domínio oficial consolidado (`https://patentesapp.net/`):** ligações de partilha, cartões Stories, metadados SEO, tutorial de instalação e contadores alinhados ao domínio definitivo, com domínios autorizados no Firebase verificados.
+- **Arranque e cache muito mais rápidos:** removidos ~20 MB do pré-carregamento inicial PWA (capturas antigas excluídas e fundos dos temas guardados sob demanda em cache), Google Maps isolado fora do arranque e carregado apenas ao abrir o GPS ou Ferramentas, cache imutável de 1 ano para ficheiros otimizados e pré-ligação rápida ao Firebase.
+- **Novas opções no GPS Tático («Onde Estou?»):** indicador de qualidade do sinal (`Excelente / Boa / Média / Fraca`), botão **Manter ecrã ativo** (Wake Lock), cópia de **Relatório Tático** completo (WGS84, DMS, UTM, altitude, velocidade, azimute, declinação, UTC e link), azimute magnético na navegação ativa, **importação offline de ficheiros GPX** (pontos e trilhos), botão **Regressar ao início**, **Usar posição atual** no separador Ir para e limpeza confirmada de pontos.
+- **Check-up completo e limpeza técnica:** verificados domínios autorizados, regras Firestore, configuração Firebase, metadados e build/lint sem erros nem URLs antigos.
 
 ---
 

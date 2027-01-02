@@ -11,6 +11,7 @@ import {
   Skull,
   Snowflake,
   Sparkles,
+  Target,
   Trees,
 } from 'lucide-react';
 import { useI18n } from '../i18n/I18nContext';
@@ -54,9 +55,19 @@ export const ThemeSelector: React.FC<ThemeSelectorProps> = ({ buttonClassName })
   const ariaLabel =
     lang === 'en' ? 'Change theme' : lang === 'es' ? 'Cambiar tema' : 'Mudar tema';
   const menuHeading =
-    lang === 'en' ? 'Theme (10)' : lang === 'es' ? 'Tema (10)' : 'Tema (10)';
+    lang === 'en' ? 'Theme (11)' : lang === 'es' ? 'Tema (11)' : 'Tema (11)';
 
   const options: { id: AppThemeMode; label: string; icon: React.ReactNode }[] = [
+    {
+      id: 'sniper',
+      label:
+        lang === 'en'
+          ? 'Última Razão ★'
+          : lang === 'es'
+            ? 'Última Razão ★'
+            : 'Última Razão ★',
+      icon: <Target className="w-3.5 h-3.5 text-[#E8C66A] shrink-0" />,
+    },
     {
       id: 'glass',
       label: 'Glass',

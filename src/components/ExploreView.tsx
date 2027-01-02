@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useDeferredValue, useMemo, useState } from 'react';
 import { BookOpen, Bookmark, ChevronRight, ExternalLink, Eye, Gamepad2, Music2, Search, Users, X } from 'lucide-react';
 import type { ForceCountry, ForceId, Rank, RankCategory } from '../types/ranks';
 import { COUNTRY_META, COUNTRY_ORDER, FORCE_MAP, FORCES, FORCES_BY_COUNTRY } from '../data/forces';
@@ -11,6 +11,30 @@ import { InstallHeroBanner } from './InstallHeroBanner';
 import { EphemerisCard } from './EphemerisCard';
 import { useI18n } from '../i18n/I18nContext';
 import { localizeForce, localizeSubCategory } from '../i18n/contentTranslations';
+
+// Pre-computed lowercase search index & country sort order for sub-millisecond filtering over 796 ranks
+const COUNTRY_RANK_ORDER = new Map<ForceCountry, number>(
+  COUNTRY_ORDER.map((c, idx) => [c, idx])
+);
+const RANK_SEARCH_INDEX = new Map<string, string>(
+  RANKS.map((r) => {
+    const f = FORCE_MAP[r.forceId];
+    return [
+      r.id,
+      [
+        r.name,
+        r.shortName ?? '',
+        r.natoCode ?? '',
+        r.subCategory,
+        r.roleSummary,
+        f.name,
+        f.shortName,
+      ]
+        .join(' ')
+        .toLowerCase(),
+    ];
+  })
+);
 
 interface ExploreViewProps {
   selectedForce: ForceId;
@@ -55,9 +79,9 @@ const ExploreRankCard: React.FC<ExploreRankCardProps> = React.memo(
         <button
           type="button"
           onClick={() => onOpenRank(rank)}
-          className="flex items-center gap-3.5 sm:gap-4 min-w-0 flex-1 text-left cursor-pointer"
+          className="flex items-center gap-3.5 sm:gap-4 min-w-0 flex-1 text-left cursor-pointer focus-visible:outline-none"
         >
-          <div className="rounded-2xl bg-[var(--md-surface-container-low)] ring-1 ring-white/8 p-2 shrink-0 transition-transform duration-150 group-hover:scale-[1.03]">
+          <div className="rounded-2xl bg-[var(--md-surface-container-low)] ring-1 ring-white/10 group-hover:ring-[var(--md-primary)]/40 p-2 shrink-0 transition-[transform,box-shadow] duration-150 group-hover:scale-[1.04] group-hover:shadow-[0_6px_18px_rgba(0,0,0,0.28)]">
             <RankInsignia spec={rank.insignia} size="md" />
           </div>
           <div className="min-w-0 flex-1">
@@ -145,8 +169,10 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
 
   const favoritesSet = useMemo(() => new Set(favorites), [favorites]);
 
+  const deferredSearch = useDeferredValue(search);
+
   const filteredRanks = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = deferredSearch.trim().toLowerCase();
     const base = q
       ? RANKS.filter((r) =>
           countryView === 'all' ? true : FORCE_MAP[r.forceId].country === countryView
@@ -158,28 +184,20 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         if (onlyFavorites && !favoritesSet.has(r.id)) return false;
         if (category !== 'all' && r.category !== category) return false;
         if (!q) return true;
-        const f = FORCE_MAP[r.forceId];
-        return (
-          r.name.toLowerCase().includes(q) ||
-          (r.natoCode?.toLowerCase().includes(q) ?? false) ||
-          r.subCategory.toLowerCase().includes(q) ||
-          r.roleSummary.toLowerCase().includes(q) ||
-          f.name.toLowerCase().includes(q) ||
-          f.shortName.toLowerCase().includes(q)
-        );
+        return RANK_SEARCH_INDEX.get(r.id)?.includes(q) ?? false;
       })
       .sort((a, b) => {
         if (q) {
           const ca = FORCE_MAP[a.forceId].country;
           const cb = FORCE_MAP[b.forceId].country;
           if (ca !== cb) {
-            return COUNTRY_ORDER.indexOf(ca) - COUNTRY_ORDER.indexOf(cb);
+            return (COUNTRY_RANK_ORDER.get(ca) ?? 99) - (COUNTRY_RANK_ORDER.get(cb) ?? 99);
           }
           if (a.forceId !== b.forceId) return a.forceId.localeCompare(b.forceId);
         }
         return b.tier - a.tier;
       });
-  }, [selectedForce, countryView, category, search, onlyFavorites, favoritesSet]);
+  }, [selectedForce, countryView, category, deferredSearch, onlyFavorites, favoritesSet]);
 
   const clearFilters = () => {
     setCategory('all');
@@ -199,6 +217,8 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         <img
           src="/assets/aistudio/photo_2026-12-26_18-30-23_00d8798b.jpg"
           alt="Capa PostosPT"
+          decoding="async"
+          fetchPriority="high"
           className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-center sm:object-[center_38%]"
         />
         <div
@@ -320,7 +340,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
 
       {/* Country Tabs + Separated Portugal & Brasil Force Groups */}
       <section aria-label={t('explore.selectCountryAria')} className="flex flex-col gap-4">
-        <div className="flex items-center gap-1 p-1 rounded-2xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)]/85 w-full overflow-x-auto no-scrollbar">
+        <div className="scroll-fade-x flex items-center gap-1 p-1 rounded-2xl bg-[var(--md-surface-container)] border border-[var(--md-outline-variant)]/85 w-full overflow-x-auto no-scrollbar">
           <button
             type="button"
             onClick={() => handleSelectCountry('all')}
@@ -492,7 +512,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
               key={rank.id}
               rank={rank}
               isFav={favoritesSet.has(rank.id)}
-              showForcePrefix={search.trim().length > 0}
+              showForcePrefix={deferredSearch.trim().length > 0}
               lang={lang}
               addFavLabel={t('common.addFav')}
               removeFavLabel={t('common.removeFav')}

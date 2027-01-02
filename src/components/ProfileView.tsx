@@ -10,7 +10,6 @@ import {
   Flame,
   Globe,
   Hand,
-  Info,
   Medal,
   Moon,
   Mountain,
@@ -22,6 +21,7 @@ import {
   Smartphone,
   Snowflake,
   Sparkles,
+  Target,
   Trash2,
   Trees,
   Upload,
@@ -575,8 +575,26 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             </span>
           </button>
         </div>
+      </CollapsibleCard>
 
-        {/* GPS & System defaults */}
+      {/* GPS & Local Data Preferences (moved out of Quiz Sound & Haptics) */}
+      <CollapsibleCard
+        icon={<Compass className="w-4 h-4 text-[var(--md-primary)]" />}
+        title={
+          lang === 'en'
+            ? 'GPS & Local Data'
+            : lang === 'es'
+              ? 'GPS y Datos Locales'
+              : 'GPS e Dados Locais'
+        }
+        subtitle={
+          lang === 'en'
+            ? 'Coordinate format, speed units and local resets.'
+            : lang === 'es'
+              ? 'Formato de coordenadas, velocidad y limpieza local.'
+              : 'Formato de coordenadas, unidade de velocidade e limpeza local.'
+        }
+      >
         <SystemGpsSettingsRow
           lang={lang}
           feedbackPrefs={feedbackPrefs}
@@ -681,18 +699,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </p>
         )}
       </CollapsibleCard>
-
-      {/* Independent Project Disclaimer (minimizable) */}
-      <CollapsibleCard
-        compact
-        icon={<Info className="w-4 h-4 text-[var(--md-primary)]" />}
-        title={t('profile.disclaimerLabel')}
-        className="!bg-[var(--md-surface-container)]/80"
-      >
-        <p className="text-[11px] text-[var(--md-on-surface-variant)] leading-relaxed">
-          {t('profile.disclaimerText')}
-        </p>
-      </CollapsibleCard>
     </div>
   );
 };
@@ -734,7 +740,7 @@ const SystemGpsSettingsRow: React.FC<{
   };
 
   return (
-    <div className="mt-3 pt-3 border-t border-[var(--md-outline-variant)]/60 flex flex-col gap-3">
+    <div className="flex flex-col gap-3">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <div className="rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] px-3 py-2.5 flex flex-col gap-1.5">
           <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--md-on-surface-variant)]">
@@ -896,10 +902,11 @@ const GlassThemeCard: React.FC<{ lang: string }> = ({ lang }) => {
     lang === 'en' ? 'Visual theme' : lang === 'es' ? 'Tema visual' : 'Tema visual';
   const subtitle =
     lang === 'en'
-      ? '10 tactical glass themes synced across the app.'
+      ? '11 tactical glass themes synced across the app.'
       : lang === 'es'
-        ? '10 temas tácticos sincronizados en toda la app.'
-        : '10 temas táticos sincronizados em toda a aplicação.';
+        ? '11 temas tácticos sincronizados en toda la app.'
+        : '11 temas táticos sincronizados em toda a aplicação.';
+  const sniperLabel = 'Última Razão';
   const classicLabel =
     lang === 'en' ? 'Classic' : lang === 'es' ? 'Clásico' : 'Clássico';
   const darkGlassLabel =
@@ -919,27 +926,30 @@ const GlassThemeCard: React.FC<{ lang: string }> = ({ lang }) => {
   const arcticLabel =
     lang === 'en' ? 'Arctic' : lang === 'es' ? 'Ártico' : 'Ártico';
   const badgeLabel =
-    mode === 'newyear'
-      ? newYearLabel
-      : mode === 'skull'
-        ? skullLabel
-        : mode === 'camo'
-          ? camoLabel
-          : mode === 'desert'
-            ? desertLabel
-            : mode === 'nightops'
-              ? nightOpsLabel
-              : mode === 'naval'
-                ? navalLabel
-                : mode === 'arctic'
-                  ? arcticLabel
-                  : mode === 'dark-glass'
-                    ? darkGlassLabel
-                    : mode === 'glass'
-                      ? 'Glass'
-                      : classicLabel;
+    mode === 'sniper'
+      ? `${sniperLabel} ★`
+      : mode === 'newyear'
+        ? newYearLabel
+        : mode === 'skull'
+          ? skullLabel
+          : mode === 'camo'
+            ? camoLabel
+            : mode === 'desert'
+              ? desertLabel
+              : mode === 'nightops'
+                ? nightOpsLabel
+                : mode === 'naval'
+                  ? navalLabel
+                  : mode === 'arctic'
+                    ? arcticLabel
+                    : mode === 'dark-glass'
+                      ? darkGlassLabel
+                      : mode === 'glass'
+                        ? 'Glass'
+                        : classicLabel;
 
   const buttons: { id: AppThemeMode; label: string; icon?: React.ReactNode }[] = [
+    { id: 'sniper', label: `${sniperLabel}`, icon: <Target className="w-3.5 h-3.5 shrink-0" /> },
     { id: 'glass', label: 'Glass', icon: <Sparkles className="w-3.5 h-3.5 shrink-0" /> },
     { id: 'dark-glass', label: darkGlassLabel, icon: <Moon className="w-3.5 h-3.5 shrink-0" /> },
     { id: 'skull', label: skullLabel, icon: <Skull className="w-3.5 h-3.5 shrink-0" /> },
@@ -959,7 +969,9 @@ const GlassThemeCard: React.FC<{ lang: string }> = ({ lang }) => {
     >
       <div className="flex items-start gap-3 min-w-0">
         <div className="w-8 h-8 rounded-lg bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] flex items-center justify-center shrink-0 mt-0.5">
-          {mode === 'newyear' ? (
+          {mode === 'sniper' ? (
+            <Target className="w-4 h-4 text-[#E8C66A]" />
+          ) : mode === 'newyear' ? (
             <PartyPopper className="w-4 h-4 text-[#D89A1C]" />
           ) : mode === 'skull' ? (
             <Skull className="w-4 h-4 text-[#EF6444]" />
@@ -995,10 +1007,11 @@ const GlassThemeCard: React.FC<{ lang: string }> = ({ lang }) => {
       <div
         role="group"
         aria-label={heading}
-        className="grid grid-cols-2 sm:grid-cols-5 p-1 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] gap-1"
+        className="grid grid-cols-2 sm:grid-cols-4 p-1 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] gap-1"
       >
         {buttons.map((btn) => {
           const active = mode === btn.id;
+          const isFeatured = btn.id === 'sniper';
           return (
             <button
               key={btn.id}
@@ -1006,6 +1019,8 @@ const GlassThemeCard: React.FC<{ lang: string }> = ({ lang }) => {
               aria-pressed={active}
               onClick={() => selectMode(btn.id)}
               className={`tap-snappy min-h-[38px] px-2 rounded-lg text-[11px] sm:text-xs font-bold transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                isFeatured ? 'col-span-2' : ''
+              } ${
                 active
                   ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)] shadow-sm'
                   : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]/60'
@@ -1013,6 +1028,7 @@ const GlassThemeCard: React.FC<{ lang: string }> = ({ lang }) => {
             >
               {btn.icon}
               <span>{btn.label}</span>
+              {isFeatured && <span className="text-[10px] opacity-85">★</span>}
             </button>
           );
         })}

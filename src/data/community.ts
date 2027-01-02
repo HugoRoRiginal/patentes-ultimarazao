@@ -1,3 +1,9 @@
+export const APP_OFFICIAL_DOMAIN = 'patentesapp.net';
+export const APP_OFFICIAL_ORIGIN = 'https://patentesapp.net';
+export const APP_OFFICIAL_URL = 'https://patentesapp.net/';
+export const FACEBOOK_PAGE_URL = 'https://www.facebook.com/maybeagoe';
+export const DEFAULT_FACEBOOK_FOLLOWERS = 23510;
+
 export interface CommunityLinkItem {
   id: 'goe' | 'fbgrupo' | 'quartel' | 'tiktok' | 'discord' | 'github' | 'airsoft';
   label: string;
@@ -11,7 +17,7 @@ export const COMMUNITY_LINKS: CommunityLinkItem[] = [
     id: 'goe',
     label: 'Página G.O.E',
     subtitle: 'Facebook · Comunidade e atualizações',
-    url: 'https://www.facebook.com/share/1AaggEGHea/',
+    url: FACEBOOK_PAGE_URL,
   },
   {
     id: 'fbgrupo',

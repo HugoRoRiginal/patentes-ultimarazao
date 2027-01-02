@@ -218,7 +218,7 @@
         },
         "country": {
           "type": "string",
-          "enum": ["PT", "BR", "ES", "AO", "MZ", "FR", "CH", "GB", "US", "OTHER"],
+          "enum": ["PT", "BR", "ES", "AO", "CV", "MZ", "GW", "ST", "TL", "FR", "IT", "DE", "CH", "GB", "US", "UA", "OTHER"],
           "description": "Coarse country/region code derived from browser timezone/locale."
         },
         "createdAt": {
@@ -409,6 +409,82 @@
         }
       },
       "required": ["authorUid", "authorName", "text", "isAdmin", "createdAt"]
+    },
+    "CommunityConfig": {
+      "title": "CommunityConfig",
+      "description": "Public read-only configuration doc (/communityConfig/facebook) holding the G.O.E Facebook followers count and canonical page URL, editable only by the verified admin.",
+      "type": "object",
+      "properties": {
+        "followersCount": {
+          "type": "integer",
+          "description": "Displayed follower count for the G.O.E: Última Razão PT Facebook page (0 to 100000000)."
+        },
+        "pageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^https://(www\\.)?facebook\\.com/.+$",
+          "description": "Canonical HTTPS URL of the official Facebook page."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Auth UID of the verified administrator who last updated the config."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": ["followersCount", "pageUrl", "updatedBy", "updatedAt"]
+    },
+    "CommunityNotice": {
+      "title": "CommunityNotice",
+      "description": "Short admin-published announcement displayed in Community -> Facebook above the embedded Facebook feed (always visible offline/with adblockers).",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Short announcement headline."
+        },
+        "body": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 600,
+          "description": "Plain-text announcement message body."
+        },
+        "linkUrl": {
+          "type": "string",
+          "maxLength": 240,
+          "pattern": "^(|https://.+)$",
+          "description": "Optional HTTPS link to a Facebook post or external resource."
+        },
+        "pinned": {
+          "type": "boolean",
+          "description": "Whether the notice is pinned to the top of the feed."
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Auth UID of the verified admin who published the notice."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the notice was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the notice was last updated."
+        }
+      },
+      "required": ["title", "body", "linkUrl", "pinned", "authorUid", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -489,6 +565,18 @@
         "$ref": "#/entities/ChatMessage"
       },
       "description": "Publicly readable (bounded list) real-time community chat messages. Creating requires verified Google Auth with immutable text and server-verified admin badge; deleting allowed only by message author or verified admin."
+    },
+    "/communityConfig/{configId}": {
+      "schema": {
+        "$ref": "#/entities/CommunityConfig"
+      },
+      "description": "Public get-only config document (/communityConfig/facebook) with live follower count and canonical Facebook page URL. Write restricted strictly to verified admin."
+    },
+    "/communityNotices/{noticeId}": {
+      "schema": {
+        "$ref": "#/entities/CommunityNotice"
+      },
+      "description": "Publicly readable (bounded list <= 30) admin announcements shown above the embedded Facebook feed. Create, update, and delete restricted strictly to verified admin."
     }
   }
 }

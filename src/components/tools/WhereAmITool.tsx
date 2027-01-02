@@ -15,10 +15,12 @@ import {
   Check,
   Compass,
   Copy,
+  CornerUpLeft,
   Crosshair,
   Download,
   Droplets,
   ExternalLink,
+  FileText,
   Flag,
   Layers,
   LocateFixed,
@@ -33,7 +35,9 @@ import {
   Search,
   Share2,
   Shield,
+  Sun,
   Trash2,
+  Upload,
   X,
 } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nContext';
@@ -43,11 +47,18 @@ import {
   formatDistance,
   haversineMeters,
 } from '../../services/gpsSquad';
-import { backAzimuth, parseCoordinateInput } from '../../utils/compassMath';
+import {
+  backAzimuth,
+  loadMagneticDeclination,
+  normalizeHeading,
+  parseCoordinateInput,
+} from '../../utils/compassMath';
 import { decimalToDms, formatDms, latLonToUtm } from '../../utils/geoConvert';
 import {
   addWaypoint,
   buildGpxXml,
+  buildTacticalReport,
+  clearAllWaypoints,
   computeTrackStats,
   deleteWaypoint,
   downloadTextFile,
@@ -55,6 +66,7 @@ import {
   formatWalkEta,
   loadSavedWaypoints,
   MAX_TRACK_POINTS,
+  parseGpxXml,
   type SavedWaypoint,
   type TrackPoint,
   type WaypointCategory,
@@ -173,6 +185,24 @@ const COPY = {
     shareMsg: 'A minha localização atual:',
     emptyPrompt: 'Toca em «Localizar» ou toca diretamente no mapa para inspecionar coordenadas.',
     exported: 'Ficheiro GPX exportado.',
+    importGpx: 'Importar GPX',
+    importedGpx: 'GPX importado',
+    importError: 'Ficheiro GPX inválido ou vazio.',
+    reportBtn: 'Copiar relatório',
+    reportCopied: 'Relatório copiado!',
+    wakeOn: 'Ecrã ativo',
+    wakeOff: 'Manter ecrã',
+    backToStart: 'Regressar ao início',
+    startPoint: 'Início do percurso',
+    clearAllWp: 'Limpar tudo',
+    confirmClearWp: 'Confirmar?',
+    cancelLabel: 'Cancelar',
+    useCurrentPos: 'Usar posição atual',
+    sigExcellent: 'Excelente',
+    sigGood: 'Boa',
+    sigFair: 'Média',
+    sigWeak: 'Fraca',
+    magLabel: 'Mag.',
   },
   en: {
     title: 'Where Am I? · Tactical GPS',
@@ -253,6 +283,24 @@ const COPY = {
     shareMsg: 'My current location:',
     emptyPrompt: 'Tap "Locate" or tap anywhere on the map to inspect coordinates.',
     exported: 'GPX file exported.',
+    importGpx: 'Import GPX',
+    importedGpx: 'GPX imported',
+    importError: 'Invalid or empty GPX file.',
+    reportBtn: 'Copy report',
+    reportCopied: 'Report copied!',
+    wakeOn: 'Screen awake',
+    wakeOff: 'Keep awake',
+    backToStart: 'Return to start',
+    startPoint: 'Track start',
+    clearAllWp: 'Clear all',
+    confirmClearWp: 'Confirm?',
+    cancelLabel: 'Cancel',
+    useCurrentPos: 'Use current pos.',
+    sigExcellent: 'Excellent',
+    sigGood: 'Good',
+    sigFair: 'Fair',
+    sigWeak: 'Weak',
+    magLabel: 'Mag.',
   },
   es: {
     title: '¿Dónde Estoy? · GPS Táctico',
@@ -333,6 +381,24 @@ const COPY = {
     shareMsg: 'Mi ubicación actual:',
     emptyPrompt: 'Toca «Localizar» o toca el mapa para inspeccionar coordenadas.',
     exported: 'Archivo GPX exportado.',
+    importGpx: 'Importar GPX',
+    importedGpx: 'GPX importado',
+    importError: 'Archivo GPX inválido o vacío.',
+    reportBtn: 'Copiar informe',
+    reportCopied: '¡Informe copiado!',
+    wakeOn: 'Pantalla activa',
+    wakeOff: 'Mantener pantalla',
+    backToStart: 'Volver al inicio',
+    startPoint: 'Inicio de ruta',
+    clearAllWp: 'Borrar todo',
+    confirmClearWp: '¿Confirmar?',
+    cancelLabel: 'Cancelar',
+    useCurrentPos: 'Usar pos. actual',
+    sigExcellent: 'Excelente',
+    sigGood: 'Buena',
+    sigFair: 'Media',
+    sigWeak: 'Débil',
+    magLabel: 'Mag.',
   },
 } as const;
 
@@ -567,10 +633,36 @@ export const WhereAmITool: React.FC<WhereAmIToolProps> = ({ compact = false, onO
   const [gotoInput, setGotoInput] = useState('');
   const [gotoError, setGotoError] = useState<string | null>(null);
 
+  // New tactical GPS options
+  const [confirmClearWp, setConfirmClearWp] = useState(false);
+  const [wakeLockActive, setWakeLockActive] = useState(false);
+  const [declinationDeg, setDeclinationDeg] = useState<number>(() => loadMagneticDeclination());
+  const wakeLockSupported =
+    typeof navigator !== 'undefined' && 'wakeLock' in navigator;
+
   const watchIdRef = useRef<number | null>(null);
   const hasCenteredRef = useRef(false);
   const lockCameraRef = useRef(true);
   const isRecordingRef = useRef(false);
+  const gpxInputRef = useRef<HTMLInputElement | null>(null);
+  const wakeLockRef = useRef<{ release: () => Promise<void> } | null>(null);
+
+  useEffect(() => {
+    const syncDecl = () => setDeclinationDeg(loadMagneticDeclination());
+    window.addEventListener('focus', syncDecl);
+    window.addEventListener('storage', syncDecl);
+    return () => {
+      window.removeEventListener('focus', syncDecl);
+      window.removeEventListener('storage', syncDecl);
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      void wakeLockRef.current?.release().catch(() => {});
+      wakeLockRef.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     lockCameraRef.current = lockCamera;
@@ -807,6 +899,126 @@ export const WhereAmITool: React.FC<WhereAmIToolProps> = ({ compact = false, onO
     showToast(c.exported);
   };
 
+  const handleImportGpxFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = parseGpxXml(text);
+      if (parsed.waypoints.length === 0 && parsed.trackPoints.length === 0) {
+        showToast(c.importError);
+        return;
+      }
+      if (parsed.waypoints.length > 0) {
+        setWaypoints((prev) => {
+          let next = prev;
+          for (const wp of parsed.waypoints.slice().reverse()) {
+            next = addWaypoint(next, wp);
+          }
+          return next;
+        });
+      }
+      if (parsed.trackPoints.length > 0) {
+        setIsRecording(false);
+        setTrackPoints(parsed.trackPoints);
+        setLockCamera(false);
+        setCameraTarget({
+          lat: parsed.trackPoints[0].lat,
+          lng: parsed.trackPoints[0].lng,
+          zoom: 15,
+          nonce: Date.now(),
+        });
+      } else if (parsed.waypoints.length > 0) {
+        setLockCamera(false);
+        setCameraTarget({
+          lat: parsed.waypoints[0].lat,
+          lng: parsed.waypoints[0].lng,
+          zoom: 15,
+          nonce: Date.now(),
+        });
+      }
+      showToast(
+        `${c.importedGpx}: ${parsed.waypoints.length} pts · ${parsed.trackPoints.length} trk`
+      );
+    } catch {
+      showToast(c.importError);
+    }
+  };
+
+  const handleToggleWakeLock = async () => {
+    if (!wakeLockSupported) return;
+    try {
+      if (wakeLockRef.current) {
+        await wakeLockRef.current.release();
+        wakeLockRef.current = null;
+        setWakeLockActive(false);
+        return;
+      }
+      const wl = await (
+        navigator as Navigator & {
+          wakeLock: {
+            request: (type: 'screen') => Promise<{
+              release: () => Promise<void>;
+              addEventListener: (ev: string, cb: () => void) => void;
+            }>;
+          };
+        }
+      ).wakeLock.request('screen');
+      wakeLockRef.current = wl;
+      setWakeLockActive(true);
+      wl.addEventListener('release', () => {
+        wakeLockRef.current = null;
+        setWakeLockActive(false);
+      });
+    } catch {
+      setWakeLockActive(false);
+    }
+  };
+
+  const handleClearAllWaypoints = () => {
+    setWaypoints(clearAllWaypoints());
+    setNavTarget((prev) => (prev?.waypointId ? null : prev));
+    setConfirmClearWp(false);
+  };
+
+  const handleNavigateTrackStart = () => {
+    if (trackPoints.length === 0) return;
+    const start = trackPoints[0];
+    setLockCamera(false);
+    setNavTarget({
+      name: c.startPoint,
+      lat: start.lat,
+      lng: start.lng,
+    });
+    setCameraTarget({ lat: start.lat, lng: start.lng, zoom: 16, nonce: Date.now() });
+  };
+
+  const handleCopyReport = async () => {
+    if (!reading || !mapsHref) return;
+    const speedLabel =
+      reading.speedMs !== null && reading.speedMs >= 0.3
+        ? formatSpeedValue(reading.speedMs, feedbackPrefs.speedUnit)
+        : null;
+    const report = buildTacticalReport({
+      decimal: decimalText,
+      dms: dmsText,
+      utm: utmText,
+      accuracyM: reading.accuracyM,
+      altitudeM: reading.altitudeM,
+      speedLabel,
+      headingDeg: reading.headingDeg !== null && reading.headingDeg >= 0 ? reading.headingDeg : null,
+      headingMils:
+        reading.headingDeg !== null && reading.headingDeg >= 0
+          ? degToNatoMils(reading.headingDeg)
+          : null,
+      mapsUrl: mapsHref,
+      declinationDeg,
+    });
+    await copyValue('report', report);
+    showToast(c.reportCopied);
+  };
+
   const handleGotoSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = parseCoordinateInput(gotoInput);
@@ -847,11 +1059,20 @@ export const WhereAmITool: React.FC<WhereAmIToolProps> = ({ compact = false, onO
     return {
       distM,
       bearing: brg,
+      magBearing: normalizeHeading(brg - declinationDeg),
       back: backAzimuth(brg),
       mils: degToNatoMils(brg),
       eta: formatWalkEta(distM),
     };
-  }, [navTarget, reading]);
+  }, [navTarget, reading, declinationDeg]);
+
+  const signalQuality = useMemo(() => {
+    if (!reading) return null;
+    if (reading.accuracyM <= 10) return { label: c.sigExcellent, dot: 'bg-emerald-400' };
+    if (reading.accuracyM <= 25) return { label: c.sigGood, dot: 'bg-sky-400' };
+    if (reading.accuracyM <= 50) return { label: c.sigFair, dot: 'bg-amber-400' };
+    return { label: c.sigWeak, dot: 'bg-rose-400' };
+  }, [reading, c.sigExcellent, c.sigGood, c.sigFair, c.sigWeak]);
 
   const inspectedUtm = inspectedPin ? latLonToUtm(inspectedPin.lat, inspectedPin.lng) : null;
   const inspectedDist =
@@ -893,20 +1114,52 @@ export const WhereAmITool: React.FC<WhereAmIToolProps> = ({ compact = false, onO
               {c.title}
             </h2>
           )}
-          <p className="text-[11px] text-[var(--md-on-surface-variant)]">
-            {locating
-              ? c.locating
-              : isRecording
-                ? `${c.liveOn} · ${formatDistance(trackStats.distanceM)} · ${formatDuration(trackStats.elapsedMs)}`
-                : following
-                  ? c.liveOn
-                  : reading
-                    ? c.active
-                    : c.subtitle}
+          <p className="text-[11px] text-[var(--md-on-surface-variant)] inline-flex flex-wrap items-center gap-1.5">
+            {signalQuality && !locating && (
+              <span className="inline-flex items-center gap-1 font-semibold text-[var(--md-on-surface)]">
+                <span className={`w-2 h-2 rounded-full ${signalQuality.dot}`} />
+                {signalQuality.label} (±{Math.round(reading!.accuracyM)} m) ·
+              </span>
+            )}
+            <span>
+              {locating
+                ? c.locating
+                : isRecording
+                  ? `${c.liveOn} · ${formatDistance(trackStats.distanceM)} · ${formatDuration(trackStats.elapsedMs)}`
+                  : following
+                    ? c.liveOn
+                    : reading
+                      ? c.active
+                      : c.subtitle}
+            </span>
           </p>
         </div>
 
+        <input
+          ref={gpxInputRef}
+          type="file"
+          accept=".gpx,application/gpx+xml,text/xml"
+          onChange={(e) => void handleImportGpxFile(e)}
+          className="hidden"
+          aria-hidden="true"
+        />
+
         <div className="flex flex-wrap items-center gap-1.5">
+          {wakeLockSupported && (
+            <button
+              type="button"
+              onClick={() => void handleToggleWakeLock()}
+              title={wakeLockActive ? c.wakeOn : c.wakeOff}
+              className={`min-h-[34px] px-2.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                wakeLockActive
+                  ? 'bg-[#f2cc4d]/20 border-[#f2cc4d]/60 text-[#f2cc4d]'
+                  : 'bg-[var(--md-surface-container-low)] border-[var(--md-outline-variant)] text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
+              }`}
+            >
+              <Sun className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">{wakeLockActive ? c.wakeOn : c.wakeOff}</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={locateOnce}
@@ -964,6 +1217,12 @@ export const WhereAmITool: React.FC<WhereAmIToolProps> = ({ compact = false, onO
                 <strong className="text-[var(--md-on-surface-variant)] font-sans">{c.navBearing}:</strong>{' '}
                 {Math.round(navInfo.bearing)}° / {navInfo.mils} mils
               </span>
+              {declinationDeg !== 0 && (
+                <span>
+                  <strong className="text-[var(--md-on-surface-variant)] font-sans">{c.magLabel}:</strong>{' '}
+                  {Math.round(navInfo.magBearing)}°
+                </span>
+              )}
               <span>
                 <strong className="text-[var(--md-on-surface-variant)] font-sans">{c.navBack}:</strong>{' '}
                 {Math.round(navInfo.back)}°
@@ -1359,28 +1618,42 @@ export const WhereAmITool: React.FC<WhereAmIToolProps> = ({ compact = false, onO
                 })()}
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[var(--md-on-surface-variant)]">
-                <span className="inline-flex items-center gap-1">
-                  <Navigation className="w-3 h-3 text-emerald-500" />
-                  <strong>{c.accuracy}:</strong> ±{Math.round(reading.accuracyM)} m
-                </span>
-                {reading.altitudeM !== null && (
-                  <span>
-                    <strong>{c.altitude}:</strong> {Math.round(reading.altitudeM)} m
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--md-on-surface-variant)]">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                  <span className="inline-flex items-center gap-1">
+                    <Navigation className="w-3 h-3 text-emerald-500" />
+                    <strong>{c.accuracy}:</strong> ±{Math.round(reading.accuracyM)} m
                   </span>
-                )}
-                {reading.speedMs !== null && reading.speedMs >= 0.3 && (
-                  <span>
-                    <strong>{c.speed}:</strong>{' '}
-                    {formatSpeedValue(reading.speedMs, feedbackPrefs.speedUnit)}
-                  </span>
-                )}
-                {reading.headingDeg !== null && reading.headingDeg >= 0 && (
-                  <span>
-                    <strong>{c.heading}:</strong> {Math.round(reading.headingDeg)}° /{' '}
-                    {degToNatoMils(reading.headingDeg)} mils
-                  </span>
-                )}
+                  {reading.altitudeM !== null && (
+                    <span>
+                      <strong>{c.altitude}:</strong> {Math.round(reading.altitudeM)} m
+                    </span>
+                  )}
+                  {reading.speedMs !== null && reading.speedMs >= 0.3 && (
+                    <span>
+                      <strong>{c.speed}:</strong>{' '}
+                      {formatSpeedValue(reading.speedMs, feedbackPrefs.speedUnit)}
+                    </span>
+                  )}
+                  {reading.headingDeg !== null && reading.headingDeg >= 0 && (
+                    <span>
+                      <strong>{c.heading}:</strong> {Math.round(reading.headingDeg)}° /{' '}
+                      {degToNatoMils(reading.headingDeg)} mils
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void handleCopyReport()}
+                  className="min-h-[30px] px-2.5 rounded-lg bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] hover:border-[var(--md-primary)] text-[11px] font-bold text-[var(--md-on-surface)] inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  {copiedKey === 'report' ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                  ) : (
+                    <FileText className="w-3.5 h-3.5 text-[var(--md-primary)]" />
+                  )}
+                  {copiedKey === 'report' ? c.copied : c.reportBtn}
+                </button>
               </div>
             </>
           ) : (
@@ -1449,15 +1722,52 @@ export const WhereAmITool: React.FC<WhereAmIToolProps> = ({ compact = false, onO
                   {c.saveMapPin}
                 </button>
               )}
+              <button
+                type="button"
+                onClick={() => gpxInputRef.current?.click()}
+                className="min-h-[34px] px-2.5 rounded-lg bg-[var(--md-surface)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface)] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Upload className="w-3.5 h-3.5 text-[var(--md-primary)]" />
+                {c.importGpx}
+              </button>
               {waypoints.length > 0 && (
-                <button
-                  type="button"
-                  onClick={handleExportGpx}
-                  className="min-h-[34px] px-3 rounded-lg bg-[var(--md-surface)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface)] text-xs font-semibold inline-flex items-center gap-1.5 ml-auto cursor-pointer"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  {c.trackExport}
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={handleExportGpx}
+                    className="min-h-[34px] px-2.5 rounded-lg bg-[var(--md-surface)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface)] text-xs font-semibold inline-flex items-center gap-1.5 ml-auto cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    {c.trackExport}
+                  </button>
+                  {confirmClearWp ? (
+                    <div className="inline-flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={handleClearAllWaypoints}
+                        className="min-h-[34px] px-2.5 rounded-lg bg-rose-600 text-white text-xs font-bold cursor-pointer"
+                      >
+                        {c.confirmClearWp}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmClearWp(false)}
+                        className="min-h-[34px] px-2 rounded-lg bg-[var(--md-surface)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface-variant)] text-xs font-semibold cursor-pointer"
+                      >
+                        {c.cancelLabel}
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmClearWp(true)}
+                      className="min-h-[34px] px-2.5 rounded-lg bg-[var(--md-surface)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface-variant)] hover:text-rose-400 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">{c.clearAllWp}</span>
+                    </button>
+                  )}
+                </>
               )}
             </div>
           </div>
@@ -1578,6 +1888,14 @@ export const WhereAmITool: React.FC<WhereAmIToolProps> = ({ compact = false, onO
             </button>
             <button
               type="button"
+              onClick={() => gpxInputRef.current?.click()}
+              className="min-h-[36px] px-3 rounded-xl bg-[var(--md-surface)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface)] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Upload className="w-3.5 h-3.5 text-[var(--md-primary)]" />
+              {c.importGpx}
+            </button>
+            <button
+              type="button"
               disabled={trackPoints.length === 0 && waypoints.length === 0}
               onClick={handleExportGpx}
               className="min-h-[36px] px-3 rounded-xl bg-[var(--md-surface)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface)] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-45 cursor-pointer"
@@ -1586,17 +1904,27 @@ export const WhereAmITool: React.FC<WhereAmIToolProps> = ({ compact = false, onO
               {c.trackExport}
             </button>
             {trackPoints.length > 0 && (
-              <button
-                type="button"
-                onClick={() => {
-                  setIsRecording(false);
-                  setTrackPoints([]);
-                }}
-                className="min-h-[36px] px-2.5 rounded-xl bg-[var(--md-surface)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface-variant)] hover:text-red-500 text-xs font-semibold inline-flex items-center gap-1 ml-auto cursor-pointer"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                {c.trackClear}
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={handleNavigateTrackStart}
+                  className="min-h-[36px] px-3 rounded-xl bg-sky-600/20 border border-sky-400/50 text-sky-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <CornerUpLeft className="w-3.5 h-3.5" />
+                  {c.backToStart}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsRecording(false);
+                    setTrackPoints([]);
+                  }}
+                  className="min-h-[36px] px-2.5 rounded-xl bg-[var(--md-surface)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface-variant)] hover:text-red-500 text-xs font-semibold inline-flex items-center gap-1 ml-auto cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  {c.trackClear}
+                </button>
+              </>
             )}
           </div>
 
@@ -1655,6 +1983,19 @@ export const WhereAmITool: React.FC<WhereAmIToolProps> = ({ compact = false, onO
               <Navigation className="w-3.5 h-3.5" />
               {c.gotoBtn}
             </button>
+            {reading && (
+              <button
+                type="button"
+                onClick={() => {
+                  setGotoInput(decimalText);
+                  setGotoError(null);
+                }}
+                className="min-h-[38px] px-3 rounded-lg bg-[var(--md-surface)] border border-[var(--md-outline-variant)] text-[var(--md-on-surface)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Crosshair className="w-3.5 h-3.5 text-[var(--md-primary)]" />
+                {c.useCurrentPos}
+              </button>
+            )}
           </div>
           {gotoError && <p className="text-[11px] font-semibold text-red-500">{gotoError}</p>}
           <p className="text-[10.5px] text-[var(--md-on-surface-variant)]">{c.tapTip}</p>

@@ -3,6 +3,7 @@ import {
   Activity,
   BarChart3,
   Download,
+  Facebook,
   MousePointerClick,
   Radio,
 } from 'lucide-react';
@@ -22,6 +23,7 @@ interface AdminKpiGridProps {
   pollsLoaded: boolean;
   rooms: AdminGpsRoomSummary[];
   roomsLoaded: boolean;
+  facebookFollowers: number;
 }
 
 export const AdminKpiGrid: React.FC<AdminKpiGridProps> = ({
@@ -32,6 +34,7 @@ export const AdminKpiGrid: React.FC<AdminKpiGridProps> = ({
   pollsLoaded,
   rooms,
   roomsLoaded,
+  facebookFollowers,
 }) => {
   const { lang, locale } = useI18n();
 
@@ -82,6 +85,13 @@ export const AdminKpiGrid: React.FC<AdminKpiGridProps> = ({
           : 'Cliques comunidade',
     topLink: lang === 'en' ? 'Top:' : lang === 'es' ? 'Top:' : 'Top:',
     noClicks: lang === 'en' ? 'No clicks yet' : lang === 'es' ? 'Sin clics' : 'Sem cliques',
+    fb:
+      lang === 'en'
+        ? 'FB followers'
+        : lang === 'es'
+          ? 'Seguidores FB'
+          : 'Seguidores FB',
+    fbSub: 'facebook.com/maybeagoe',
     activity:
       lang === 'en'
         ? 'Polls & GPS'
@@ -105,7 +115,7 @@ export const AdminKpiGrid: React.FC<AdminKpiGridProps> = ({
   return (
     <section
       aria-label={lang === 'en' ? 'Quick summary' : lang === 'es' ? 'Resumen rápido' : 'Resumo rápido'}
-      className="grid grid-cols-2 lg:grid-cols-4 gap-3"
+      className="grid grid-cols-2 lg:grid-cols-5 gap-3"
     >
       <div className="rounded-2xl border border-[#74b4ed]/30 bg-[var(--md-surface-container)] p-4 flex flex-col gap-1.5">
         <div className="flex items-center justify-between gap-2 text-[var(--md-on-surface-variant)]">
@@ -156,6 +166,19 @@ export const AdminKpiGrid: React.FC<AdminKpiGridProps> = ({
       </div>
 
       <div className="rounded-2xl border border-[#74b4ed]/30 bg-[var(--md-surface-container)] p-4 flex flex-col gap-1.5">
+        <div className="flex items-center justify-between gap-2 text-[var(--md-on-surface-variant)]">
+          <span className="text-[11px] font-semibold truncate">{labels.fb}</span>
+          <Facebook className="w-4 h-4 text-[#74b4ed] shrink-0" />
+        </div>
+        <div className="font-mono text-2xl font-bold tabular-nums text-[var(--md-on-surface)]">
+          {facebookFollowers.toLocaleString(locale)}
+        </div>
+        <div className="text-[11px] text-[var(--md-on-surface-variant)] truncate">
+          {labels.fbSub}
+        </div>
+      </div>
+
+      <div className="col-span-2 lg:col-span-1 rounded-2xl border border-[#74b4ed]/30 bg-[var(--md-surface-container)] p-4 flex flex-col gap-1.5">
         <div className="flex items-center justify-between gap-2 text-[var(--md-on-surface-variant)]">
           <span className="text-[11px] font-semibold truncate">{labels.activity}</span>
           <BarChart3 className="w-4 h-4 text-[#74b4ed] shrink-0" />

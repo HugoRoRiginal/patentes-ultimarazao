@@ -24,10 +24,10 @@ export default defineConfig(() => {
           name: 'PostosPT — Patentes e Hierarquias',
           short_name: 'PostosPT',
           description:
-            'Guia de 599 postos, insígnias e equivalências de 41 estruturas em 11 países, com ferramentas offline, localizador Onde Estou? e Radar GPS em tempo real.',
+            'Guia de 796 postos, insígnias 3D e equivalências de 61 estruturas em 15 países (CPLP completa + Europa/EUA), com ferramentas offline, localizador Onde Estou? e Radar GPS em tempo real.',
           lang: 'pt',
-          theme_color: '#0B0E1C',
-          background_color: '#0B0E1C',
+          theme_color: '#0A140D',
+          background_color: '#0A140D',
           display: 'standalone',
           orientation: 'portrait-primary',
           start_url: '/',
@@ -57,7 +57,7 @@ export default defineConfig(() => {
             {
               name: 'Explorar Patentes',
               short_name: 'Patentes',
-              description: 'Consultar 599 postos e insígnias de 41 forças em 11 países',
+              description: 'Consultar 796 postos e insígnias de 61 forças em 15 países',
               url: '/?tab=explore',
               icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
             },
@@ -79,9 +79,47 @@ export default defineConfig(() => {
         },
         workbox: {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-          globPatterns: ['**/*.{js,css,html,ico,png,jpg,svg,webp,woff2}'],
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2}'],
+          globIgnores: [
+            '**/assets/aistudio/**',
+            '**/src/assets/**',
+            '**/assets/theme_*',
+            '**/assets/newyear_fireworks_art_*',
+            '**/assets/skull_tactical_art_*',
+          ],
+          cleanupOutdatedCaches: true,
+          clientsClaim: true,
+          skipWaiting: true,
           navigateFallbackDenylist: [/^\/api\//],
           runtimeCaching: [
+            {
+              urlPattern: /\/assets\/(sniper_wallpaper\.webp|aistudio\/image_71ba75d2\.png)$/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'postospt-sniper-wallpaper',
+                expiration: {
+                  maxEntries: 2,
+                  maxAgeSeconds: 60 * 60 * 24 * 90,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            {
+              urlPattern: /\/assets\/(theme_|newyear_fireworks_art_|skull_tactical_art_).*\.(jpg|jpeg|png|webp)$/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'postospt-theme-wallpapers',
+                expiration: {
+                  maxEntries: 12,
+                  maxAgeSeconds: 60 * 60 * 24 * 90,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
               handler: 'StaleWhileRevalidate',
@@ -148,10 +186,15 @@ export default defineConfig(() => {
         output: {
           manualChunks(id) {
             if (!id.includes('node_modules')) return;
+            if (
+              id.includes('node_modules/react-dom/') ||
+              id.includes('node_modules/react/') ||
+              id.includes('node_modules/scheduler/')
+            ) {
+              return 'vendor-react';
+            }
             if (id.includes('firebase')) return 'vendor-firebase';
-            if (id.includes('@vis.gl/react-google-maps')) return 'vendor-maps';
             if (id.includes('lucide-react')) return 'vendor-icons';
-            if (id.includes('react-dom') || id.includes('/react/')) return 'vendor-react';
           },
         },
       },

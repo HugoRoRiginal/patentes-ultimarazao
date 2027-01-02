@@ -25,6 +25,7 @@ interface AdminPollsCardProps {
   error: string | null;
   onRefresh: () => void;
   onOpenPollsView: () => void;
+  defaultOpen?: boolean;
 }
 
 export const AdminPollsCard: React.FC<AdminPollsCardProps> = ({
@@ -33,12 +34,14 @@ export const AdminPollsCard: React.FC<AdminPollsCardProps> = ({
   error,
   onRefresh,
   onOpenPollsView,
+  defaultOpen = false,
 }) => {
   const { lang, locale } = useI18n();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<'all' | 'open' | 'closed'>('all');
   const [question, setQuestion] = useState('');
   const [sourceNote, setSourceNote] = useState('');
   const [options, setOptions] = useState<string[]>(['', '']);
@@ -49,6 +52,9 @@ export const AdminPollsCard: React.FC<AdminPollsCardProps> = ({
   const totalVotes = polls.reduce(
     (sum, p) => sum + p.options.reduce((s, o) => s + o.totalVotes, 0),
     0
+  );
+  const visiblePolls = polls.filter((p) =>
+    statusFilter === 'all' ? true : p.status === statusFilter
   );
 
   const handleToggleStatus = async (poll: PollView) => {
@@ -170,7 +176,7 @@ export const AdminPollsCard: React.FC<AdminPollsCardProps> = ({
           <RefreshCw className={`w-3.5 h-3.5 text-[#f2cc4d] ${loading ? 'animate-spin' : ''}`} />
         </button>
       }
-      defaultOpen={false}
+      defaultOpen={defaultOpen}
       bodyClassName="flex flex-col gap-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -292,8 +298,33 @@ export const AdminPollsCard: React.FC<AdminPollsCardProps> = ({
         </form>
       )}
 
+      <div className="flex items-center gap-1.5">
+        {(['all', 'open', 'closed'] as const).map((status) => (
+          <button
+            key={status}
+            type="button"
+            onClick={() => setStatusFilter(status)}
+            className={`min-h-[32px] px-2.5 rounded-xl text-[11px] font-semibold border cursor-pointer transition-colors ${
+              statusFilter === status
+                ? 'bg-[#f5d04e]/18 border-[#f5d04e]/55 text-[#f5d04e]'
+                : 'bg-[var(--md-surface-container-low)] border-[var(--md-outline-variant)] text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
+            }`}
+          >
+            {status === 'all'
+              ? lang === 'en'
+                ? 'All'
+                : lang === 'es'
+                  ? 'Todas'
+                  : 'Todas'
+              : status === 'open'
+                ? copy.open
+                : copy.closed}
+          </button>
+        ))}
+      </div>
+
       <div className="flex flex-col gap-2.5">
-        {polls.map((poll) => {
+        {visiblePolls.map((poll) => {
           const pollVotes = poll.options.reduce((s, o) => s + o.totalVotes, 0);
           const leading = [...poll.options].sort((a, b) => b.totalVotes - a.totalVotes)[0];
           const isBusy = busyId === poll.id;

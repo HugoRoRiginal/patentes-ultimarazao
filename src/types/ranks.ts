@@ -39,11 +39,31 @@ export type ForceId =
   | 'de-gsg9'
   | 'ao-faa'
   | 'cv-fa'
-  | 'mz-fadm';
+  | 'mz-fadm'
+  | 'policia-municipal-pt'
+  | 'asae-pt'
+  | 'pm-br'
+  | 'policia-civil-br'
+  | 'policia-penal-br'
+  | 'gcm-br'
+  | 'mossos-es'
+  | 'ertzaintza-es'
+  | 'us-space-force'
+  | 'uk-met-police'
+  | 'fr-marine'
+  | 'it-polizia'
+  | 'de-marine'
+  | 'ao-pna'
+  | 'cv-pn'
+  | 'mz-prm'
+  | 'gw-farp'
+  | 'st-fastp'
+  | 'tl-ffdtl'
+  | 'ua-zsu';
 
 export type RankCategory = 'oficiais' | 'sargentos' | 'pracas';
 
-export type ForceCountry = 'PT' | 'BR' | 'ES' | 'US' | 'GB' | 'FR' | 'IT' | 'DE' | 'AO' | 'CV' | 'MZ';
+export type ForceCountry = 'PT' | 'BR' | 'ES' | 'US' | 'GB' | 'FR' | 'IT' | 'DE' | 'AO' | 'CV' | 'MZ' | 'GW' | 'ST' | 'TL' | 'UA';
 
 export type ForceNature =
   | 'Militar'
@@ -120,6 +140,8 @@ export type AppTab =
   | 'tools'
   | 'polls'
   | 'chat'
+  | 'feed'
+  | 'pack'
   | 'profile'
   | 'community'
   | 'tutorial'

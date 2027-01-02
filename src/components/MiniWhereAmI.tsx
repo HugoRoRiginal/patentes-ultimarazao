@@ -1,8 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MapPin, X } from 'lucide-react';
 import { useI18n } from '../i18n/I18nContext';
-import { WhereAmITool } from './tools/WhereAmITool';
+
+const WhereAmITool = lazy(() =>
+  import('./tools/WhereAmITool').then((m) => ({ default: m.WhereAmITool }))
+);
 
 interface MiniWhereAmIProps {
   onOpenRadar: () => void;
@@ -68,13 +71,21 @@ export const MiniWhereAmI: React.FC<MiniWhereAmIProps> = ({ onOpenRadar }) => {
                 </button>
               </div>
 
-              <WhereAmITool
-                compact
-                onOpenRadar={() => {
-                  setOpen(false);
-                  onOpenRadar();
-                }}
-              />
+              <Suspense
+                fallback={
+                  <div className="rounded-2xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)] p-6 text-center text-xs text-[var(--md-on-surface-variant)] animate-pulse">
+                    {lang === 'en' ? 'Loading GPS...' : lang === 'es' ? 'Cargando GPS...' : 'A carregar GPS...'}
+                  </div>
+                }
+              >
+                <WhereAmITool
+                  compact
+                  onOpenRadar={() => {
+                    setOpen(false);
+                    onOpenRadar();
+                  }}
+                />
+              </Suspense>
             </div>
           </div>,
           document.body

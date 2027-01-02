@@ -10,12 +10,95 @@ export interface FeatureDirectoryGroup {
   items: string[];
 }
 
-export const APP_VERSION = '4.1.0';
+export const APP_VERSION = '4.8.0';
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
-    version: '4.1.0',
+    version: '4.8.0',
     dateLabel: 'Atualização atual',
+    title: 'Grande Expansão Global — 15 Países, 61 Estruturas e 796 Patentes em 3D!',
+    highlights: [
+      '🌍 +20 novas estruturas e +197 novas patentes em todos os países (passando de 11 para 15 países, de 41 para 61 estruturas e de 599 para 796 postos com insígnias 3D automáticas).',
+      '🇧🇷 Brasil em grande destaque (+4 forças · 125 patentes no total): Polícia Militar (PM), Polícia Civil (PC), Polícia Penal e Guarda Civil Municipal (GCM).',
+      '🇵🇹 🇪🇸 🇺🇸 🇬🇧 🇫🇷 🇮🇹 🇩🇪 Expansão em Portugal e NATO: Polícia Municipal e ASAE (PT), Mossos d’Esquadra e Ertzaintza (ES), U.S. Space Force (US), Metropolitan Police (UK), Marine Nationale (FR), Polizia di Stato (IT) e Deutsche Marine (DE).',
+      '🤝 CPLP 100% completa + Ucrânia: Polícias Nacionais de Angola (PNA), Cabo Verde (PN) e Moçambique (PRM), mais 4 novos países — Guiné-Bissau (FARP), São Tomé e Príncipe (FASTP), Timor-Leste (F-FDTL) e Ucrânia (ZSU).',
+    ],
+  },
+  {
+    version: '4.7.0',
+    dateLabel: 'Versão anterior',
+    title: 'Tetris Tático 3D & Pinball Tático 3D — Efeitos de Fogo, Plasma e Som Arcade',
+    highlights: [
+      '🔥 Tetris Tático 3D totalmente remodelado: blocos 3D biselados em cristal metálico com sombras e reflexos (também nas pré-visualizações Seguinte e Reserva), feixe de plasma na queda rápida, ondas de fogo aditivas ao limpar linhas, labaredas, faíscas, fumo, brasas flutuantes, anéis de choque, alerta vermelho no topo, micro-hitstop, trepidação de câmara, rasto de fogo nos combos e efeitos sonoros em camadas.',
+      '⚡ Pinball Tático 3D totalmente remodelado: mesa metálica lacada com brilho diagonal de vidro, arco cromado 3D, reator holográfico giratório com o multiplicador (1×–4×), bumpers cromados em cúpula com ondas de choque e labaredas, palas cónicas 3D com faíscas e rasto luminoso, mola de lançamento real que comprime com o carregamento, luz dinâmica sob a bola, modo bola de fogo nos combos/velocidade alta, escudo laser verde de salva-bola e sons arcade em camadas.',
+      '📱 Fluidez garantida e preferências respeitadas: 60fps 100% offline sem pesar a app e respeita automaticamente o som, a vibração e a opção de Movimento Reduzido.',
+    ],
+  },
+  {
+    version: '4.6.1',
+    dateLabel: 'Versão anterior',
+    title: 'Limpeza de Duplicados, Tutoriais Atualizados e Cada Opção no Seu Sítio',
+    highlights: [
+      '🧹 Removidos avisos e cartões repetidos: nota legal apenas em Sobre (removida a cópia no Perfil), JogarAirsoft.pt apenas em Comunidade → Facebook (removida a cópia em Sobre) e aviso inicial simplificado sem repetir Pack nem dica de passos.',
+      '🧭 Tutoriais limpos e alinhados: removido o cartão antigo da barra horizontal de 9 abas e o botão duplicado do Tour em Instalar App (fica em Mais → Sobre); textos do Tour atualizados para 11 Ferramentas (2 GPS + 9 offline) e todas as 5 sub-abas de Comunidade.',
+      '📊 Painel Admin sem repetições: Conversão e Exportar relatório mantidos uma única vez em Estatísticas.',
+    ],
+  },
+  {
+    version: '4.6.0',
+    dateLabel: 'Versão anterior',
+    title: 'Novo Painel Admin em 4 Sub-Abas, Moderação do Chat e Diagnóstico',
+    highlights: [
+      '🗂️ Painel Admin reorganizado em 4 sub-abas limpas (Resumo · Estatísticas · Comunidade · GPS & Sistema): navegação muito mais rápida no telemóvel e no computador, sem scroll interminável.',
+      '💬 Moderação do Chat em direto (Comunidade → Admin): pesquisa por indicativo ou mensagem, filtro «Admin», envio rápido de comunicado oficial com selo ★ ADMIN, cópia de texto e eliminação com confirmação — a ligação ao chat só fica ativa enquanto esta sub-aba está aberta.',
+      '⚡ Atalhos rápidos, Relatório e Consola Firebase (Resumo): novo KPI ao vivo de seguidores do Facebook, atalhos diretos para Sondagens, Chat, Facebook, Pack, Ferramentas e Patentes, cópia em 1 clique do link oficial e do relatório rápido, e ligações diretas para Firebase Console, Firestore, Auth e Faturação/Orçamentos.',
+      '📡 Salas GPS, Sondagens e Diagnóstico melhorados: pesquisa e filtros por estado em Salas GPS e Sondagens, cópia de link de convite por sala, limpeza rápida de salas vazias/encerradas, resumo do projeto/catálogo e botão «Copiar diagnóstico».',
+    ],
+  },
+  {
+    version: '4.5.0',
+    dateLabel: 'Versão anterior',
+    title: 'Insígnias em Efeito 3D (599 Patentes) e Auditoria Completa de Abas',
+    highlights: [
+      '🎖️ Insígnias remodeladas em efeito 3D realista (todas as 599 patentes / 41 estruturas): platinas com relevo, borda biselada, costura dupla, textura de tecido nas vistas grandes, botão abobadado, estrelas facetadas, galões metálicos com brilho especular, divisas moldadas, losangos lapidados e emblemas esculpidos — 100% offline e compatível com exportação PNG/Stories.',
+      '🗂️ Auditoria e reorganização de todas as abas: «Pack Comunidade» movido de Ferramentas para Comunidade → Pack (`Sondagens · Chat · Facebook · Pack · Novidades`), ligação externa JogarAirsoft.pt retirada da secção de GPS e colocada em Comunidade → Facebook (além de Sobre), «Barretes» movido para Consulta e Carreira (deixando 11 ferramentas puras em 2 + 3 + 6) e opções de GPS/Limpeza Local retiradas do cartão de Som do Quiz para um cartão próprio «GPS e Dados Locais» no Perfil.',
+      '🧭 Correção no gesto de deslize e resumo em Sobre: deslizar em Chat, Facebook e Pack mantém o alinhamento correto em Comunidade; cartões de «O que a app faz» em Sobre agora incluem também Ferramentas e Comunidade.',
+    ],
+  },
+  {
+    version: '4.4.0',
+    dateLabel: 'Versão anterior',
+    title: 'Feed Oficial do Facebook em Comunidade, Seguidores ao Vivo e Avisos do Admin',
+    highlights: [
+      '📰 Novo separador «Facebook» dentro de Comunidade (Sondagens · Chat · Facebook · Novidades): liga diretamente o feed público oficial da página facebook.com/maybeagoe dentro da app, com aviso claro para modo offline ou bloqueadores de cookies/anúncios e botão rápido para abrir no Facebook.',
+      '👥 Seguidores editáveis ao vivo no Admin: novo cartão «Página Facebook & Avisos» no painel Admin para atualizar o número de seguidores (com botões rápidos +10/+50/+100) — reflete imediatamente em Sobre e no Feed para todos os utilizadores sem precisar de republicar a app.',
+      '📣 Avisos da Comunidade offline-friendly: o administrador pode publicar, fixar no topo e apagar avisos curtos (com ligação https:// opcional), sempre visíveis acima do feed mesmo sem internet ou com bloqueadores ativos, protegidos por regras de segurança Firestore publicadas.',
+    ],
+  },
+  {
+    version: '4.3.0',
+    dateLabel: 'Versão anterior',
+    title: 'Novo Tema Animado «Última Razão» (Padrão) e Comunidade Facebook em 23.510',
+    highlights: [
+      '🎯 Novo tema padrão animado «Última Razão» (11 temas no total): arte sniper Ghillie em movimento vivo suave (tipo GIF), reflexo ótico animado travado exatamente na lente da mira, raios de sol entre a copa da floresta, névoa a deslizar, pólen/esporos luminosos em profundidade (com reação suave ao rato no computador), anéis de mira discretos ao clicar, cantos táticos HUD e linha luminosa verde/vermelha de Portugal.',
+      '👥 Comunidade Facebook atualizada: contador da página G.O.E: Última Razão PT atualizado para 23.510 seguidores (PT / EN / ES).',
+      '⚡ Cache inteligente para o novo fundo: guardado localmente após o primeiro carregamento (CacheFirst) para abrir instantaneamente offline sem pesar o arranque inicial PWA.',
+    ],
+  },
+  {
+    version: '4.2.0',
+    dateLabel: 'Versão anterior',
+    title: 'Domínio Oficial patentesapp.net, App Muito Mais Rápida e Novas Opções GPS Tático',
+    highlights: [
+      '🌐 Domínio oficial consolidado em https://patentesapp.net/: ligações de partilha, cartões Stories, metadados SEO, tutorial de instalação e contadores alinhados para o endereço definitivo, com domínios Firebase verificados.',
+      '⚡ Arranque e cache muito mais rápidos: removidos ~20 MB de ficheiros pesados do pré-carregamento inicial (capturas antigas e fundos de temas passados para cache sob demanda), Google Maps isolado fora do arranque e carregado apenas ao abrir o GPS ou Ferramentas (poupança direta no carregamento inicial), cache imutável de 1 ano para ficheiros otimizados e pré-ligação rápida ao Firebase.',
+      '📍 Novas opções no GPS Tático («Onde Estou?»): indicador de qualidade do sinal (Excelente / Boa / Média / Fraca), botão para manter o ecrã ativo (Wake Lock), cópia de Relatório Tático completo (WGS84, DMS, UTM, altitude, velocidade, azimute, declinação, UTC e link), azimute magnético no rumo ativo, importação offline de ficheiros GPX (pontos e trilhos), botão «Regressar ao início», «Usar posição atual» no separador Ir para e limpeza confirmada de pontos.',
+      '🛠️ Check-up completo e limpeza técnica: verificados domínios autorizados, regras Firestore, configuração Firebase, metadados e build/lint sem erros nem ligações antigas.',
+    ],
+  },
+  {
+    version: '4.1.0',
+    dateLabel: 'Versão anterior',
     title: 'GPS Tático & Bússola Corrigida, Novas Definições, Modo Escuro Fixo e Mini-Jogos Melhorados',
     highlights: [
       '🧭 Bússola corrigida e estabilizada: cálculo de direção otimizado com suavização anti-oscilação e calibração mais fiável no telemóvel.',
@@ -478,21 +561,18 @@ export const FEATURE_DIRECTORY: FeatureDirectoryGroup[] = [
     ],
   },
   {
-    section: 'Ferramentas (12 módulos + Comunidade Airsoft)',
+    section: 'Ferramentas (11 módulos organizados)',
     items: [
-      'Onde Estou? (atalho global no topo + mapa instantâneo com WGS84, DMS e UTM)',
-      'Radar GPS em tempo real (Google Maps, salas privadas por código, distância e mils OTAN)',
-      'Ligação externa JogarAirsoft.pt (equipas/clãs e mercado — serviço externo independente)',
-      'Calculadora PAF, Simulador de Barretes e Kit de Terreno (NATO, Morse, WGS84/UTM)',
-      'Calculadora de Ótica (MOA / MRAD) com alvo interativo e cliques para tiro desportivo e airsoft',
-      'Dicionário de Siglas, Guia de Boinas & Cursos, Toques de Clarim e Estudo para Concursos',
-      'Checklist offline de Concursos (GNR / PSP / Forças Armadas) com lembretes pessoais',
-      'Pack da Comunidade (GIFs, Stickers PNG e fundos verticais + 4 recompensas bónus do Quiz)',
+      'Localização e Equipa (GPS): Onde Estou? (mapa instantâneo com WGS84, DMS, UTM, qualidade de sinal, Wake Lock, Relatório Tático, GPX e «Regressar ao início») e Radar GPS em tempo real',
+      'Cálculo e Terreno (offline): Calculadora PAF, Kit de Terreno (NATO, Morse, WGS84/UTM) e Ótica (MOA / MRAD)',
+      'Consulta e Carreira (offline): Siglas, Boinas & Cursos, Toques & Bandeira, Simulador de Barretes, Concursos e Checklist',
     ],
   },
   {
-    section: 'Comunidade: Chat, Sondagens e Admin Privado',
+    section: 'Comunidade: Sondagens, Chat, Facebook, Pack e Admin Privado',
     items: [
+      'Separador Facebook com feed oficial (facebook.com/maybeagoe), seguidores editáveis ao vivo no Admin, avisos offline e ligação externa JogarAirsoft.pt',
+      'Separador Pack com GIFs animados, Stickers PNG transparentes, fundos verticais e 4 recompensas bónus do Quiz',
       'Chat da Comunidade em tempo real (Firebase) com login Google, indicativo personalizável sem expor email, emojis/smiles, menções @indicativo, separadores de data e proteção anti-spam',
       'Resultados públicos com contagem de votos e barras de percentagem em tempo real',
       'Votação anónima sem conta (1 voto por dispositivo por sondagem)',
@@ -503,11 +583,12 @@ export const FEATURE_DIRECTORY: FeatureDirectoryGroup[] = [
   {
     section: 'Perfil e Temas (em Mais)',
     items: [
-      'Seletor de 10 temas visuais (Fim de Ano, Glass, Glass Escuro, Caveira, Camuflado, Deserto, Noite GOE, Naval, Ártico e Clássico) + alternância rápida Escuro/Claro',
+      'Seletor de 11 temas visuais (incl. o novo tema animado padrão Última Razão, Fim de Ano, Glass, Glass Escuro, Caveira, Camuflado, Deserto, Noite GOE, Naval, Ártico e Clássico) em vidro escuro de alto contraste',
       'Patente do Perfil com 13 níveis de progressão e cartão partilhável (Stories)',
       'Conquistas e Medalhas (9 marcos colecionáveis com progresso)',
       'Sequência do Desafio do dia, favoritos e recordes de todos os modos',
-      'Interruptores de efeitos sonoros, vibração tátil e gestos tácteis',
+      'Interruptores de efeitos sonoros, vibração tátil, gestos tácteis e movimento reduzido',
+      'Cartão dedicado «GPS e Dados Locais» (formato WGS84/DMS/UTM, velocidade e limpeza confirmada de recordes/pontos GPS)',
       'Cópia de segurança sem conta (exportar e importar código de progresso)',
       'Reposição de dados locais',
     ],

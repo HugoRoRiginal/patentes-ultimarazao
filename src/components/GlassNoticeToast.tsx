@@ -12,7 +12,6 @@ import { triggerFireworkSalvo } from './NewYearFireworksCanvas';
 interface GlassNoticeToastProps {
   lang: string;
   suppressed?: boolean;
-  onOpenTour?: () => void;
 }
 
 export const GlassNoticeToast: React.FC<GlassNoticeToastProps> = ({

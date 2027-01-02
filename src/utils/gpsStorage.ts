@@ -270,3 +270,106 @@ export function downloadTextFile(filename: string, content: string, mimeType: st
   document.body.removeChild(a);
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+export function clearAllWaypoints(): SavedWaypoint[] {
+  saveWaypoints([]);
+  return [];
+}
+
+/**
+ * Safely parses a user-selected GPX XML file into bounded waypoints and track points.
+ */
+export function parseGpxXml(xmlText: string): {
+  waypoints: Omit<SavedWaypoint, 'id' | 'createdAtMs'>[];
+  trackPoints: TrackPoint[];
+} {
+  if (typeof DOMParser === 'undefined' || !xmlText.trim()) {
+    return { waypoints: [], trackPoints: [] };
+  }
+  const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+  if (doc.querySelector('parsererror')) {
+    return { waypoints: [], trackPoints: [] };
+  }
+
+  const waypoints: Omit<SavedWaypoint, 'id' | 'createdAtMs'>[] = [];
+  const wptNodes = Array.from(doc.querySelectorAll('wpt')).slice(0, MAX_WAYPOINTS);
+  for (const node of wptNodes) {
+    const lat = Number(node.getAttribute('lat'));
+    const lng = Number(node.getAttribute('lon'));
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+      continue;
+    }
+    const rawName = node.querySelector('name')?.textContent?.trim() ?? 'Ponto GPX';
+    const rawNote = node.querySelector('desc')?.textContent?.trim() ?? '';
+    const rawSym = (node.querySelector('sym')?.textContent?.trim().toLowerCase() ?? 'other') as WaypointCategory;
+    const rawEle = node.querySelector('ele')?.textContent;
+    const ele = rawEle !== null && rawEle !== undefined ? Number(rawEle) : NaN;
+    waypoints.push({
+      name: rawName.slice(0, 48) || 'Ponto GPX',
+      category: VALID_CATEGORIES.has(rawSym) ? rawSym : 'other',
+      lat,
+      lng,
+      altitudeM: Number.isFinite(ele) ? ele : null,
+      note: rawNote.slice(0, 120),
+    });
+  }
+
+  const trackPoints: TrackPoint[] = [];
+  const trkNodes = Array.from(doc.querySelectorAll('trkpt')).slice(0, MAX_TRACK_POINTS);
+  const now = Date.now();
+  trkNodes.forEach((node, idx) => {
+    const lat = Number(node.getAttribute('lat'));
+    const lng = Number(node.getAttribute('lon'));
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+      return;
+    }
+    const rawEle = node.querySelector('ele')?.textContent;
+    const ele = rawEle !== null && rawEle !== undefined ? Number(rawEle) : NaN;
+    const rawTime = node.querySelector('time')?.textContent;
+    const parsedTime = rawTime ? Date.parse(rawTime) : NaN;
+    trackPoints.push({
+      lat,
+      lng,
+      altitudeM: Number.isFinite(ele) ? ele : null,
+      speedMs: null,
+      accuracyM: 0,
+      timestampMs: Number.isFinite(parsedTime) ? parsedTime : now + idx * 1000,
+    });
+  });
+
+  return { waypoints, trackPoints };
+}
+
+export function buildTacticalReport(params: {
+  decimal: string;
+  dms: string;
+  utm: string;
+  accuracyM: number;
+  altitudeM: number | null;
+  speedLabel: string | null;
+  headingDeg: number | null;
+  headingMils: number | null;
+  mapsUrl: string;
+  declinationDeg: number;
+}): string {
+  const utc = new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+  const lines = [
+    'POSTOSPT · RELATÓRIO GPS',
+    `Data/Hora: ${utc}`,
+    `WGS84: ${params.decimal}`,
+    `DMS: ${params.dms}`,
+  ];
+  if (params.utm) lines.push(`UTM: ${params.utm}`);
+  lines.push(`Precisão: ±${Math.round(params.accuracyM)} m`);
+  if (params.altitudeM !== null) lines.push(`Altitude: ${Math.round(params.altitudeM)} m`);
+  if (params.speedLabel) lines.push(`Velocidade: ${params.speedLabel}`);
+  if (params.headingDeg !== null && params.headingMils !== null) {
+    lines.push(`Rumo: ${Math.round(params.headingDeg)}° / ${params.headingMils} mils`);
+  }
+  if (params.declinationDeg !== 0) {
+    const sign = params.declinationDeg > 0 ? '+' : '';
+    lines.push(`Declinação magnética: ${sign}${params.declinationDeg}°`);
+  }
+  lines.push(`Mapa: ${params.mapsUrl}`);
+  return lines.join('\n');
+}

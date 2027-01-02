@@ -15,7 +15,7 @@ function tabToSwipeIndex(tab: AppTab): number {
   if (tab === 'compare') return 0;
   if (tab === 'quiz') return 1;
   if (tab === 'tools') return 2;
-  if (tab === 'polls' || tab === 'community') return 3;
+  if (tab === 'polls' || tab === 'chat' || tab === 'feed' || tab === 'pack' || tab === 'community') return 3;
   return 4;
 }
 

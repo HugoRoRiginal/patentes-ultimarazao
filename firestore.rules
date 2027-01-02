@@ -58,7 +58,7 @@ service cloud.firestore {
       return code is string
         && code.size() >= 2
         && code.size() <= 5
-        && code in ['PT', 'BR', 'ES', 'AO', 'MZ', 'FR', 'CH', 'GB', 'US', 'OTHER'];
+        && code in ['PT', 'BR', 'ES', 'AO', 'CV', 'MZ', 'GW', 'ST', 'TL', 'FR', 'IT', 'DE', 'CH', 'GB', 'US', 'UA', 'OTHER'];
     }
 
     function isValidLinkId(id) {
@@ -307,6 +307,42 @@ service cloud.firestore {
         && data.text.size() <= 400
         && data.isAdmin is bool
         && data.createdAt is timestamp;
+    }
+
+    function isValidCommunityConfig(data) {
+      return data.keys().hasAll(['followersCount', 'pageUrl', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['followersCount', 'pageUrl', 'updatedBy', 'updatedAt'])
+        && data.followersCount is int
+        && data.followersCount >= 0
+        && data.followersCount <= 100000000
+        && data.pageUrl is string
+        && data.pageUrl.size() >= 1
+        && data.pageUrl.size() <= 200
+        && data.pageUrl.matches('^https://(www\\.)?facebook\\.com/.+$')
+        && data.updatedBy is string
+        && data.updatedBy.size() >= 1
+        && data.updatedBy.size() <= 128
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCommunityNotice(data) {
+      return data.keys().hasAll(['title', 'body', 'linkUrl', 'pinned', 'authorUid', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'body', 'linkUrl', 'pinned', 'authorUid', 'createdAt', 'updatedAt'])
+        && data.title is string
+        && data.title.size() >= 2
+        && data.title.size() <= 100
+        && data.body is string
+        && data.body.size() >= 2
+        && data.body.size() <= 600
+        && data.linkUrl is string
+        && data.linkUrl.size() <= 240
+        && (data.linkUrl == '' || data.linkUrl.matches('^https://.+$'))
+        && data.pinned is bool
+        && data.authorUid is string
+        && data.authorUid.size() >= 1
+        && data.authorUid.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
     }
 
     // --- Public Aggregate Counter (/stats/app) ---
@@ -663,7 +699,14 @@ service cloud.firestore {
           'moderador',
           'moderator',
           'goe admin',
-          'postospt admin'
+          'postospt admin',
+          'postospt',
+          'equipa postospt',
+          'ultima razao',
+          'última razão',
+          'suporte',
+          'staff',
+          'oficial'
         ]))
         && incoming().createdAt == request.time;
 
@@ -672,6 +715,53 @@ service cloud.firestore {
       allow delete: if isVerifiedUser()
         && isValidId(messageId)
         && (existing().authorUid == request.auth.uid || isAdmin());
+    }
+
+    // --- Public Community Config (/communityConfig/facebook) ---
+    match /communityConfig/{configId} {
+      allow get: if isValidId(configId) && configId == 'facebook';
+      allow list: if false;
+
+      allow create: if isAdmin()
+        && isValidId(configId)
+        && configId == 'facebook'
+        && isValidCommunityConfig(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(configId)
+        && configId == 'facebook'
+        && isValidCommunityConfig(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['followersCount', 'pageUrl', 'updatedBy', 'updatedAt'])
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+
+      allow delete: if false;
+    }
+
+    // --- Public Admin Community Notices (/communityNotices/{noticeId}) ---
+    match /communityNotices/{noticeId} {
+      allow get: if isValidId(noticeId);
+      allow list: if resource.data.pinned in [true, false]
+        && request.query.limit <= 30;
+
+      allow create: if isAdmin()
+        && isValidId(noticeId)
+        && isValidCommunityNotice(incoming())
+        && incoming().authorUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(noticeId)
+        && isValidCommunityNotice(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'body', 'linkUrl', 'pinned', 'updatedAt'])
+        && incoming().authorUid == existing().authorUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isAdmin() && isValidId(noticeId);
     }
   }
 }

@@ -48,7 +48,8 @@ export const NewYearFireworksCanvas: React.FC = () => {
 
     const prefersReduced =
       typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      (document.documentElement.getAttribute('data-reduced-motion') === 'on' ||
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
     if (prefersReduced) return;
 
     const ctx = canvas.getContext('2d');
@@ -65,6 +66,14 @@ export const NewYearFireworksCanvas: React.FC = () => {
 
     const rockets: Rocket[] = [];
     const sparks: Spark[] = [];
+    const motes = Array.from({ length: width < 640 ? 22 : 36 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      vy: -(0.22 + Math.random() * 0.45),
+      size: 1 + Math.random() * 2.1,
+      phase: Math.random() * Math.PI * 2,
+      alpha: 0.25 + Math.random() * 0.55,
+    }));
 
     const spawnRocket = (customX?: number) => {
       const margin = width * 0.1;
@@ -83,28 +92,28 @@ export const NewYearFireworksCanvas: React.FC = () => {
       });
     };
 
-    const explode = (x: number, y: number, primaryColor: string) => {
+    const explode = (x: number, y: number, primaryColor: string, mini = false) => {
       const secondaryColor = PALETTE[Math.floor(Math.random() * PALETTE.length)];
-      const count = width < 640 ? 38 : 60;
-      const isWillow = Math.random() < 0.45;
+      const count = mini ? (width < 640 ? 18 : 26) : width < 640 ? 38 : 60;
+      const isWillow = !mini && Math.random() < 0.45;
       for (let i = 0; i < count; i++) {
         const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.18;
-        const speed = (isWillow ? 1.8 : 2.4) + Math.random() * (isWillow ? 2.6 : 4.2);
+        const speed = (isWillow ? 1.8 : mini ? 1.5 : 2.4) + Math.random() * (isWillow ? 2.6 : mini ? 2.4 : 4.2);
         sparks.push({
           x,
           y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
           alpha: 1,
-          decay: (isWillow ? 0.0085 : 0.013) + Math.random() * 0.009,
-          size: (isWillow ? 1.6 : 1.9) + Math.random() * 1.4,
+          decay: (isWillow ? 0.0085 : mini ? 0.022 : 0.013) + Math.random() * 0.009,
+          size: (isWillow ? 1.6 : mini ? 1.5 : 1.9) + Math.random() * 1.4,
           color: Math.random() < 0.7 ? primaryColor : secondaryColor,
           drag: isWillow ? 0.962 : 0.948,
           gravity: isWillow ? 0.055 : 0.072,
         });
       }
       // Subtle crisp center flash sparks
-      for (let i = 0; i < 10; i++) {
+      for (let i = 0; i < (mini ? 6 : 10); i++) {
         const angle = Math.random() * Math.PI * 2;
         const speed = 0.6 + Math.random() * 1.8;
         sparks.push({
@@ -122,31 +131,91 @@ export const NewYearFireworksCanvas: React.FC = () => {
       }
     };
 
+    const pendingTimeouts: number[] = [];
+
     const handleLaunchEvent = (event: Event) => {
       const custom = event as CustomEvent<number>;
       const count = Math.min(6, Math.max(1, Number(custom.detail) || 3));
       for (let i = 0; i < count; i++) {
-        window.setTimeout(() => spawnRocket(), i * 180);
+        pendingTimeouts.push(window.setTimeout(() => spawnRocket(), i * 180));
+      }
+    };
+    const handlePointerDown = (e: PointerEvent) => {
+      if (sparks.length < 320) {
+        const color = PALETTE[Math.floor(Math.random() * PALETTE.length)];
+        explode(e.clientX, e.clientY, color, true);
       }
     };
     window.addEventListener(LAUNCH_FIREWORK_EVENT, handleLaunchEvent);
+    window.addEventListener('pointerdown', handlePointerDown, { passive: true });
 
     // Opening festive salvo
     spawnRocket(width * 0.28);
-    const openT1 = window.setTimeout(() => spawnRocket(width * 0.72), 260);
-    const openT2 = window.setTimeout(() => spawnRocket(width * 0.5), 520);
+    pendingTimeouts.push(window.setTimeout(() => spawnRocket(width * 0.72), 260));
+    pendingTimeouts.push(window.setTimeout(() => spawnRocket(width * 0.5), 520));
 
     let lastAuto = performance.now();
     let nextDelay = 1600;
     let rafId = 0;
+    let paused = document.hidden;
+
+    const handleVisibility = () => {
+      paused = document.hidden;
+      if (!paused) {
+        rafId = window.requestAnimationFrame(frame);
+      } else {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
 
     const frame = (now: number) => {
+      if (paused) return;
       ctx.clearRect(0, 0, width, height);
+
+      // Sweeping golden celebration spotlights
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const sway = Math.sin(now * 0.00055) * 0.34;
+      for (let b = 0; b < 2; b++) {
+        const ox = b === 0 ? width * 0.14 : width * 0.86;
+        const angle = (b === 0 ? -1.05 + sway : -2.09 - sway);
+        const len = Math.max(width, height) * 1.15;
+        ctx.beginPath();
+        ctx.moveTo(ox, height + 20);
+        ctx.lineTo(ox + Math.cos(angle - 0.13) * len, height + Math.sin(angle - 0.13) * len);
+        ctx.lineTo(ox + Math.cos(angle + 0.13) * len, height + Math.sin(angle + 0.13) * len);
+        ctx.closePath();
+        const sg = ctx.createRadialGradient(ox, height, 10, ox, height, len * 0.8);
+        sg.addColorStop(0, 'rgba(255, 222, 132, 0.13)');
+        sg.addColorStop(0.5, 'rgba(245, 196, 81, 0.05)');
+        sg.addColorStop(1, 'rgba(245, 196, 81, 0)');
+        ctx.fillStyle = sg;
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Floating champagne gold shimmer motes
+      for (let i = 0; i < motes.length; i++) {
+        const m = motes[i];
+        m.y += m.vy;
+        m.phase += 0.035;
+        m.x += Math.sin(m.phase) * 0.25;
+        if (m.y < -12) {
+          m.y = height + 12;
+          m.x = Math.random() * width;
+        }
+        const a = m.alpha * (0.45 + 0.55 * Math.sin(m.phase * 1.7));
+        ctx.fillStyle = `rgba(255, 228, 148, ${a.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       if (now - lastAuto > nextDelay && rockets.length < 4 && sparks.length < 320) {
         spawnRocket();
         if (Math.random() < 0.32) {
-          window.setTimeout(() => spawnRocket(), 220);
+          pendingTimeouts.push(window.setTimeout(() => spawnRocket(), 220));
         }
         lastAuto = now;
         nextDelay = 1200 + Math.random() * 1500;
@@ -211,10 +280,11 @@ export const NewYearFireworksCanvas: React.FC = () => {
 
     return () => {
       window.cancelAnimationFrame(rafId);
-      window.clearTimeout(openT1);
-      window.clearTimeout(openT2);
+      pendingTimeouts.forEach((id) => window.clearTimeout(id));
       window.removeEventListener('resize', handleResize);
       window.removeEventListener(LAUNCH_FIREWORK_EVENT, handleLaunchEvent);
+      window.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, []);
 
@@ -222,7 +292,7 @@ export const NewYearFireworksCanvas: React.FC = () => {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="fixed inset-0 w-full h-full pointer-events-none"
+      className="fixed inset-0 w-full h-full pointer-events-none theme-fx-canvas"
     />
   );
 };

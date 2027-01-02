@@ -41,6 +41,8 @@ const loadInstallTutorialView = () => import('./components/InstallTutorialView')
 const loadAboutView = () => import('./components/AboutView');
 const loadPollsView = () => import('./components/PollsView');
 const loadCommunityChatView = () => import('./components/CommunityChatView');
+const loadFacebookFeedView = () => import('./components/FacebookFeedView');
+const loadCommunityPackTool = () => import('./components/tools/CommunityPackTool');
 const loadRankDetailSheet = () => import('./components/RankDetailSheet');
 const loadGlossarySheet = () => import('./components/GlossarySheet');
 
@@ -52,6 +54,16 @@ const NewYearFireworksCanvas = lazy(() =>
 const NewYearCountdownBanner = lazy(() =>
   import('./components/NewYearCountdownBanner').then((m) => ({
     default: m.NewYearCountdownBanner,
+  }))
+);
+const SniperEffectsCanvas = lazy(() =>
+  import('./components/SniperEffectsCanvas').then((m) => ({
+    default: m.SniperEffectsCanvas,
+  }))
+);
+const ThemeEffectsCanvas = lazy(() =>
+  import('./components/ThemeEffectsCanvas').then((m) => ({
+    default: m.ThemeEffectsCanvas,
   }))
 );
 const CompareView = lazy(() =>
@@ -82,6 +94,12 @@ const PollsView = lazy(() =>
 );
 const CommunityChatView = lazy(() =>
   loadCommunityChatView().then((m) => ({ default: m.CommunityChatView }))
+);
+const FacebookFeedView = lazy(() =>
+  loadFacebookFeedView().then((m) => ({ default: m.FacebookFeedView }))
+);
+const CommunityPackTool = lazy(() =>
+  loadCommunityPackTool().then((m) => ({ default: m.CommunityPackTool }))
 );
 const AdminView = lazy(() =>
   import('./components/AdminView').then((m) => ({ default: m.AdminView }))
@@ -126,7 +144,11 @@ import { MiniWhereAmI } from './components/MiniWhereAmI';
 import { useI18n } from './i18n/I18nContext';
 import type { TranslationKey } from './i18n/translations';
 import { getYesterdayDateKey } from './utils/dailyChallenge';
-import { TabSkullPulse, type SkullPulseOrigin } from './components/TabSkullPulse';
+import {
+  TabSkullPulse,
+  type SkullPulseOrigin,
+  type TabTransitionDirection,
+} from './components/TabSkullPulse';
 import {
   loadFeedbackPrefs,
   saveFeedbackPrefs,
@@ -182,16 +204,21 @@ const NAV_ITEMS: Array<{
 function tabToPrimary(tab: AppTab): PrimaryTab {
   if (tab === 'compare') return 'explore';
   if (tab === 'tools') return 'tools';
-  if (tab === 'polls' || tab === 'chat' || tab === 'community') return 'community';
+  if (tab === 'polls' || tab === 'chat' || tab === 'feed' || tab === 'pack' || tab === 'community') return 'community';
   if (tab === 'profile' || tab === 'tutorial' || tab === 'about' || tab === 'admin') {
     return 'about';
   }
   return tab;
 }
 
+const PRIMARY_TAB_ORDER: PrimaryTab[] = ['explore', 'quiz', 'tools', 'community', 'about'];
+
 function getInitialTab(): AppTab {
   if (typeof window === 'undefined') return 'explore';
-  const param = new URLSearchParams(window.location.search).get('tab');
+  const params = new URLSearchParams(window.location.search);
+  const param = params.get('tab');
+  const toolParam = params.get('tool');
+  if (toolParam === 'pack') return 'pack';
   if (
     param === 'explore' ||
     param === 'compare' ||
@@ -199,6 +226,8 @@ function getInitialTab(): AppTab {
     param === 'tools' ||
     param === 'polls' ||
     param === 'chat' ||
+    param === 'feed' ||
+    param === 'pack' ||
     param === 'profile' ||
     param === 'community' ||
     param === 'tutorial' ||
@@ -344,6 +373,8 @@ export default function App() {
     const t2 = window.setTimeout(() => {
       void loadPollsView();
       void loadCommunityChatView();
+      void loadFacebookFeedView();
+      void loadCommunityPackTool();
       void loadCommunityView();
       void loadAboutView();
       void loadProfileView();
@@ -369,8 +400,16 @@ export default function App() {
     hapticsRef.current = feedbackPrefs.hapticsEnabled;
   }, [feedbackPrefs.hapticsEnabled]);
 
+  const [tabDirection, setTabDirection] = useState<TabTransitionDirection>('sub');
+
   const handleSelectTab = useCallback((tab: AppTab, origin?: SkullPulseOrigin | null) => {
-    if (activeTabRef.current !== tab) {
+    const prevTab = activeTabRef.current;
+    if (prevTab !== tab) {
+      const prevIdx = PRIMARY_TAB_ORDER.indexOf(tabToPrimary(prevTab));
+      const nextIdx = PRIMARY_TAB_ORDER.indexOf(tabToPrimary(tab));
+      const dir: TabTransitionDirection =
+        nextIdx > prevIdx ? 'right' : nextIdx < prevIdx ? 'left' : 'sub';
+      setTabDirection(dir);
       setTabPulse((prev) => ({ key: prev.key + 1, origin: origin ?? null }));
       triggerGestureTick(hapticsRef.current);
     }
@@ -563,9 +602,13 @@ export default function App() {
                   : 'Sondagens'
               : activeTab === 'chat'
                 ? 'Chat'
-                : activeTab === 'admin'
-                  ? 'Admin'
-                  : t(currentNavItem.titleKey);
+                : activeTab === 'feed'
+                  ? 'Facebook'
+                  : activeTab === 'pack'
+                    ? 'Pack'
+                    : activeTab === 'admin'
+                      ? 'Admin'
+                      : t(currentNavItem.titleKey);
 
   return (
     <div className="relative isolate min-h-dvh flex flex-col bg-transparent text-[var(--md-on-surface)]">
@@ -575,7 +618,25 @@ export default function App() {
         data-app-backdrop-wrap=""
         className="fixed inset-0 -z-10 pointer-events-none overflow-hidden"
       >
-        {themeMode === 'skull' ? (
+        {themeMode === 'sniper' ? (
+          <div className="absolute inset-0 overflow-hidden bg-[#060E09]">
+            <div className="sniper-stage">
+              <img
+                src="/assets/sniper_wallpaper.webp"
+                alt=""
+                decoding="async"
+                fetchPriority="high"
+                data-app-backdrop="sniper"
+                className="w-full h-full object-cover select-none"
+              />
+              <div aria-hidden="true" className="sniper-lens-halo" />
+              <div aria-hidden="true" className="sniper-scope-glint" />
+            </div>
+            <div aria-hidden="true" className="sniper-shimmer-band" />
+            <div aria-hidden="true" className="sniper-hud-corners" />
+            <div aria-hidden="true" className="sniper-pt-accent" />
+          </div>
+        ) : themeMode === 'skull' ? (
           <img
             src={skullThemeBg}
             alt=""
@@ -663,19 +724,17 @@ export default function App() {
               'radial-gradient(circle at 50% 42%, rgba(38, 73, 107, 0.06) 0%, rgba(38, 73, 107, 0.24) 55%, rgba(29, 57, 84, 0.56) 100%)',
           }}
         />
-        {themeMode === 'skull' && (
-          <div className="absolute inset-0 overflow-hidden">
-            <span className="skull-ember" style={{ left: '12%', width: 4, height: 4, animationDuration: '9s', animationDelay: '0s' }} />
-            <span className="skull-ember" style={{ left: '28%', width: 3, height: 3, animationDuration: '12s', animationDelay: '2.2s' }} />
-            <span className="skull-ember" style={{ left: '46%', width: 5, height: 5, animationDuration: '10s', animationDelay: '1.1s' }} />
-            <span className="skull-ember" style={{ left: '64%', width: 3, height: 3, animationDuration: '11s', animationDelay: '3.6s' }} />
-            <span className="skull-ember" style={{ left: '81%', width: 4, height: 4, animationDuration: '8.5s', animationDelay: '0.7s' }} />
-            <span className="skull-ember" style={{ left: '92%', width: 3, height: 3, animationDuration: '13s', animationDelay: '4.4s' }} />
-          </div>
-        )}
-        {themeMode === 'newyear' && (
+        {themeMode === 'newyear' ? (
           <Suspense fallback={null}>
             <NewYearFireworksCanvas />
+          </Suspense>
+        ) : themeMode === 'sniper' ? (
+          <Suspense fallback={null}>
+            <SniperEffectsCanvas />
+          </Suspense>
+        ) : (
+          <Suspense fallback={null}>
+            <ThemeEffectsCanvas mode={themeMode} />
           </Suspense>
         )}
       </div>
@@ -868,7 +927,7 @@ export default function App() {
           </div>
         )}
 
-        {(activeTab === 'polls' || activeTab === 'chat' || activeTab === 'community') && (
+        {(activeTab === 'polls' || activeTab === 'chat' || activeTab === 'feed' || activeTab === 'pack' || activeTab === 'community') && (
           <div className="mb-5 flex justify-center sm:justify-start">
             <div
               role="tablist"
@@ -883,6 +942,14 @@ export default function App() {
                   {
                     id: 'chat' as const,
                     label: 'Chat',
+                  },
+                  {
+                    id: 'feed' as const,
+                    label: 'Facebook',
+                  },
+                  {
+                    id: 'pack' as const,
+                    label: 'Pack',
                   },
                   {
                     id: 'community' as const,
@@ -963,7 +1030,16 @@ export default function App() {
           </div>
         )}
 
-        <div key={activeTab} className="view-enter">
+        <div
+          key={activeTab}
+          className={
+            tabDirection === 'right'
+              ? 'tab-enter-right'
+              : tabDirection === 'left'
+                ? 'tab-enter-left'
+                : 'tab-enter-sub'
+          }
+        >
         {activeTab === 'explore' && (
           <ExploreView
             selectedForce={selectedForce}
@@ -996,7 +1072,6 @@ export default function App() {
             <ToolsView
               requestedTool={requestedTool}
               initialRoomCode={initialRoomCode}
-              progress={progress}
             />
           )}
 
@@ -1007,6 +1082,14 @@ export default function App() {
           )}
 
           {activeTab === 'chat' && <CommunityChatView />}
+
+          {activeTab === 'feed' && (
+            <FacebookFeedView
+              onOpenAdmin={isAdmin ? () => handleSelectTab('admin') : undefined}
+            />
+          )}
+
+          {activeTab === 'pack' && <CommunityPackTool progress={progress} />}
 
           {activeTab === 'profile' && (
             <ProfileView
@@ -1024,7 +1107,6 @@ export default function App() {
           {activeTab === 'tutorial' && (
             <InstallTutorialView
               onOpenExplore={() => handleSelectTab('explore')}
-              onOpenTour={() => setOnboardingOpen(true)}
             />
           )}
 
@@ -1041,6 +1123,7 @@ export default function App() {
               user={adminUser}
               onSignOut={() => void signOutPollAdmin()}
               onOpenPolls={() => handleSelectTab('polls')}
+              onNavigate={handleSelectTab}
             />
           )}
         </Suspense>
@@ -1179,19 +1262,16 @@ export default function App() {
       />
       <UnofficialNoticeModal
         suppressed={onboardingOpen || navUpdateOpen}
-        onOpenPack={() => {
-          setRequestedTool({ id: 'pack', nonce: Date.now() });
-          handleSelectTab('tools');
-        }}
       />
       <GlassNoticeToast
         lang={lang}
         suppressed={onboardingOpen || navUpdateOpen}
-        onOpenTour={() => setOnboardingOpen(true)}
       />
       <TabSkullPulse
         pulseKey={tabPulse.key}
         origin={tabPulse.origin}
+        themeMode={themeMode}
+        direction={tabDirection}
         isSkullTheme={themeMode === 'skull'}
       />
     </div>

@@ -68,6 +68,17 @@
   display: none;
 }
 
+/* Smooth edge fade + overscroll lock for horizontal 15-country & filter strips */
+.scroll-fade-x {
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  mask-image: linear-gradient(to right, black 0%, black calc(100% - 28px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, black 0%, black calc(100% - 28px), transparent 100%);
+}
+.scroll-fade-x > * {
+  scroll-snap-align: start;
+}
+
 @keyframes swipeInFromRight {
   from {
     opacity: 0.72;
@@ -110,7 +121,151 @@
 }
 
 .view-enter {
-  animation: viewEnterFast 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: viewEnterFast 210ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+
+@keyframes tabEnterFromRight {
+  from {
+    opacity: 0.08;
+    transform: translate3d(28px, 6px, 0) scale(0.986);
+    filter: blur(2.5px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes tabEnterFromLeft {
+  from {
+    opacity: 0.08;
+    transform: translate3d(-28px, 6px, 0) scale(0.986);
+    filter: blur(2.5px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes tabEnterSub {
+  from {
+    opacity: 0.14;
+    transform: translate3d(0, 12px, 0) scale(0.99);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.tab-enter-right {
+  animation: tabEnterFromRight 270ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity, filter;
+}
+
+.tab-enter-left {
+  animation: tabEnterFromLeft 270ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity, filter;
+}
+
+.tab-enter-sub {
+  animation: tabEnterSub 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity, filter;
+}
+
+@keyframes tabFxTopbar {
+  0% {
+    opacity: 1;
+    transform: translate3d(-100%, 0, 0) scaleX(0.45);
+  }
+  55% {
+    opacity: 1;
+    transform: translate3d(0%, 0, 0) scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(100%, 0, 0) scaleX(0.5);
+  }
+}
+
+@keyframes tabFxSweepRight {
+  0% {
+    opacity: 0;
+    transform: translate3d(-110%, 0, 0);
+  }
+  25% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(185vw, 0, 0);
+  }
+}
+
+@keyframes tabFxSweepLeft {
+  0% {
+    opacity: 0;
+    transform: translate3d(145vw, 0, 0);
+  }
+  25% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-110%, 0, 0);
+  }
+}
+
+@keyframes tabFxRing {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.28);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.65);
+  }
+}
+
+@keyframes tabFxSpark {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--spark-angle)) translateX(8px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--spark-angle)) translateX(var(--spark-dist)) scale(0.2);
+  }
+}
+
+.tab-fx-topbar {
+  animation: tabFxTopbar 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.tab-fx-sweep-right {
+  animation: tabFxSweepRight 400ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.tab-fx-sweep-left {
+  animation: tabFxSweepLeft 400ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.tab-fx-ring {
+  animation: tabFxRing 380ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.tab-fx-spark {
+  animation: tabFxSpark 360ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
   will-change: transform, opacity;
 }
 
@@ -765,7 +920,294 @@ html[data-glass="arctic"] [data-tactical-pill] {
   border-color: rgba(158, 212, 255, 0.52) !important;
 }
 
-/* Light Mode Polarity (html[data-scheme="light"]) across all 10 themes */
+/* 11th Theme (DEFAULT): Sniper · Última Razão (Animated Living Wallpaper + Scope Glint) */
+@keyframes sniperBreath {
+  0% {
+    transform: translate(-50%, -44%) scale(1.03);
+    filter: brightness(0.94) contrast(1.06) saturate(1.04);
+  }
+  33% {
+    transform: translate(-49.2%, -43.3%) scale(1.07);
+    filter: brightness(1.01) contrast(1.08) saturate(1.08);
+  }
+  66% {
+    transform: translate(-50.8%, -44.6%) scale(1.09);
+    filter: brightness(0.97) contrast(1.09) saturate(1.06);
+  }
+  100% {
+    transform: translate(-50%, -44%) scale(1.03);
+    filter: brightness(0.94) contrast(1.06) saturate(1.04);
+  }
+}
+
+@keyframes sniperScopeGlint {
+  0%, 62%, 100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.35) rotate(0deg);
+  }
+  70% {
+    opacity: 0.96;
+    transform: translate(-50%, -50%) scale(1.18) rotate(22deg);
+  }
+  76% {
+    opacity: 0.55;
+    transform: translate(-50%, -50%) scale(0.92) rotate(36deg);
+  }
+  84% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.45) rotate(52deg);
+  }
+}
+
+@keyframes sniperLensBloom {
+  0%, 100% {
+    opacity: 0.24;
+    transform: translate(-50%, -50%) scale(0.92);
+  }
+  50% {
+    opacity: 0.54;
+    transform: translate(-50%, -50%) scale(1.12);
+  }
+}
+
+@keyframes sniperShimmerScan {
+  0% {
+    transform: translate3d(0, -120%, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.12;
+  }
+  80% {
+    opacity: 0.10;
+  }
+  100% {
+    transform: translate3d(0, 120vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes sniperPtBarGlow {
+  0%, 100% {
+    opacity: 0.55;
+    filter: brightness(1);
+  }
+  50% {
+    opacity: 0.95;
+    filter: brightness(1.3);
+  }
+}
+
+.sniper-stage {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: max(100vw, 100vh);
+  height: max(100vw, 100vh);
+  transform: translate(-50%, -44%) scale(1.03);
+  animation: sniperBreath 18s ease-in-out infinite;
+  will-change: transform, filter;
+}
+
+.sniper-lens-halo {
+  position: absolute;
+  left: 49%;
+  top: 29.5%;
+  width: 11%;
+  height: 11%;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    rgba(196, 245, 224, 0.72) 0%,
+    rgba(88, 196, 152, 0.34) 36%,
+    rgba(28, 86, 62, 0.08) 65%,
+    transparent 100%
+  );
+  transform: translate(-50%, -50%);
+  animation: sniperLensBloom 4.8s ease-in-out infinite;
+  mix-blend-mode: screen;
+}
+
+.sniper-scope-glint {
+  position: absolute;
+  left: 49%;
+  top: 29.5%;
+  width: 24%;
+  height: 24%;
+  transform: translate(-50%, -50%);
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.96) 0%, rgba(190, 250, 224, 0.72) 6%, rgba(86, 200, 146, 0.16) 18%, transparent 40%),
+    linear-gradient(90deg, transparent 0%, rgba(210, 255, 232, 0.08) 44%, rgba(255, 255, 255, 0.9) 50%, rgba(210, 255, 232, 0.08) 56%, transparent 100%),
+    linear-gradient(0deg, transparent 0%, rgba(210, 255, 232, 0.08) 46%, rgba(255, 255, 255, 0.75) 50%, rgba(210, 255, 232, 0.08) 54%, transparent 100%);
+  clip-path: polygon(
+    50% 0%, 52% 46%, 100% 50%, 52% 54%, 50% 100%, 48% 54%, 0% 50%, 48% 46%
+  );
+  mix-blend-mode: screen;
+  animation: sniperScopeGlint 5.8s ease-in-out infinite;
+}
+
+.sniper-shimmer-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 22vh;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(132, 224, 158, 0.08) 48%,
+    rgba(232, 198, 106, 0.06) 52%,
+    transparent 100%
+  );
+  animation: sniperShimmerScan 11s linear infinite;
+  mix-blend-mode: screen;
+}
+
+.sniper-pt-accent {
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(20, 140, 72, 0.9) 24%,
+    rgba(20, 140, 72, 0.95) 50%,
+    rgba(218, 42, 42, 0.95) 50%,
+    rgba(218, 42, 42, 0.9) 76%,
+    transparent 100%
+  );
+  box-shadow:
+    -18vw 0 18px rgba(20, 140, 72, 0.4),
+    18vw 0 18px rgba(218, 42, 42, 0.4);
+  animation: sniperPtBarGlow 4.2s ease-in-out infinite;
+}
+
+.sniper-hud-corners {
+  position: absolute;
+  inset: 10px;
+  opacity: 0.34;
+  background:
+    linear-gradient(to right, rgba(232, 198, 106, 0.85) 18px, transparent 18px) top left / 18px 1.5px no-repeat,
+    linear-gradient(to bottom, rgba(232, 198, 106, 0.85) 18px, transparent 18px) top left / 1.5px 18px no-repeat,
+    linear-gradient(to left, rgba(116, 198, 134, 0.85) 18px, transparent 18px) top right / 18px 1.5px no-repeat,
+    linear-gradient(to bottom, rgba(116, 198, 134, 0.85) 18px, transparent 18px) top right / 1.5px 18px no-repeat,
+    linear-gradient(to right, rgba(116, 198, 134, 0.85) 18px, transparent 18px) bottom left / 18px 1.5px no-repeat,
+    linear-gradient(to top, rgba(116, 198, 134, 0.85) 18px, transparent 18px) bottom left / 1.5px 18px no-repeat,
+    linear-gradient(to left, rgba(232, 198, 106, 0.85) 18px, transparent 18px) bottom right / 18px 1.5px no-repeat,
+    linear-gradient(to top, rgba(232, 198, 106, 0.85) 18px, transparent 18px) bottom right / 1.5px 18px no-repeat;
+}
+
+html[data-glass="sniper"] [data-app-vignette] {
+  background:
+    radial-gradient(
+      circle at 50% 34%,
+      rgba(232, 198, 106, 0.04) 0%,
+      rgba(10, 22, 14, 0.24) 50%,
+      rgba(4, 10, 6, 0.72) 100%
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(6, 14, 9, 0.34) 0%,
+      transparent 28%,
+      transparent 72%,
+      rgba(4, 10, 6, 0.56) 100%
+    ) !important;
+}
+
+html[data-glass="sniper"] section {
+  background-image:
+    linear-gradient(to right, rgba(232, 198, 106, 0.72) 12px, transparent 12px),
+    linear-gradient(to bottom, rgba(232, 198, 106, 0.72) 12px, transparent 12px),
+    linear-gradient(to left, rgba(116, 198, 134, 0.72) 12px, transparent 12px),
+    linear-gradient(to top, rgba(116, 198, 134, 0.72) 12px, transparent 12px);
+  background-size: 12px 1.5px, 1.5px 12px, 12px 1.5px, 1.5px 12px;
+  background-position: top left, top left, bottom right, bottom right;
+  background-repeat: no-repeat;
+  backdrop-filter: blur(11px) saturate(142%);
+  -webkit-backdrop-filter: blur(11px) saturate(142%);
+  border-color: rgba(116, 198, 134, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(232, 198, 106, 0.16),
+    0 14px 36px rgba(2, 8, 4, 0.56),
+    0 0 24px rgba(56, 142, 84, 0.10);
+}
+
+html[data-glass="sniper"] header,
+html[data-glass="sniper"] nav {
+  background-color: rgba(7, 15, 10, 0.76);
+  border-color: rgba(116, 198, 134, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(232, 198, 106, 0.16),
+    0 10px 28px rgba(2, 8, 4, 0.60),
+    0 1px 18px rgba(48, 140, 82, 0.16);
+}
+
+html[data-glass="sniper"] header::after {
+  content: '';
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: -1px;
+  height: 1.5px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(28, 156, 84, 0.85) 28%,
+    rgba(28, 156, 84, 0.92) 50%,
+    rgba(220, 48, 48, 0.92) 50%,
+    rgba(220, 48, 48, 0.85) 72%,
+    transparent 100%
+  );
+  opacity: 0.72;
+}
+
+html[data-glass="sniper"] [role="tablist"],
+html[data-glass="sniper"] [data-lang-menu] {
+  background-color: rgba(10, 20, 14, 0.80);
+  border-color: rgba(116, 198, 134, 0.38);
+  backdrop-filter: blur(16px) saturate(142%);
+  -webkit-backdrop-filter: blur(16px) saturate(142%);
+  box-shadow:
+    inset 0 1px 0 rgba(232, 198, 106, 0.16),
+    0 14px 36px rgba(2, 8, 4, 0.68),
+    0 0 22px rgba(48, 140, 82, 0.14);
+}
+
+html[data-glass="sniper"] [data-tactical-pill] {
+  background-color: rgba(10, 20, 13, 0.86) !important;
+  border-color: rgba(232, 198, 106, 0.56) !important;
+  box-shadow:
+    0 8px 24px rgba(2, 8, 4, 0.58),
+    0 0 18px rgba(116, 198, 134, 0.22) !important;
+}
+
+html[data-glass="sniper"] [data-skull-badge] svg {
+  filter: drop-shadow(0 0 6px rgba(116, 198, 134, 0.78));
+}
+
+html[data-glass="sniper"] [data-skull-badge] span {
+  text-shadow: 0 0 14px rgba(232, 198, 106, 0.52);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sniper-stage,
+  .sniper-lens-halo,
+  .sniper-scope-glint,
+  .sniper-shimmer-band,
+  .sniper-pt-accent {
+    animation: none !important;
+  }
+  .sniper-scope-glint,
+  .sniper-shimmer-band,
+  .sniper-fx-canvas {
+    display: none !important;
+  }
+}
+
+/* Light Mode Polarity (html[data-scheme="light"]) across all 11 themes */
 html[data-scheme="light"] {
   color-scheme: light !important;
   --md-surface: rgba(246, 249, 253, 0.92) !important;
@@ -1210,6 +1652,56 @@ html[data-reduced-motion="on"] *::after {
   scroll-behavior: auto !important;
 }
 
-html[data-reduced-motion="on"] .skull-ember {
+html[data-reduced-motion="on"] .skull-ember,
+html[data-reduced-motion="on"] .skull-pulse-overlay,
+html[data-reduced-motion="on"] .sniper-scope-glint,
+html[data-reduced-motion="on"] .sniper-shimmer-band,
+html[data-reduced-motion="on"] .sniper-fx-canvas,
+html[data-reduced-motion="on"] .theme-fx-canvas {
   display: none !important;
+}
+
+html[data-reduced-motion="on"] .sniper-stage,
+html[data-reduced-motion="on"] .sniper-lens-halo,
+html[data-reduced-motion="on"] .sniper-pt-accent,
+html[data-reduced-motion="on"] img[data-app-backdrop] {
+  animation: none !important;
+}
+
+/* Living breathing motion on all non-sniper theme wallpapers */
+@keyframes themeBackdropBreath {
+  0%,
+  100% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.065) translate3d(-0.6%, -0.5%, 0);
+  }
+}
+
+html[data-glass="skull"] img[data-app-backdrop="skull"],
+html[data-glass="newyear"] img[data-app-backdrop="newyear"],
+html[data-glass="camo"] img[data-app-backdrop="camo"],
+html[data-glass="desert"] img[data-app-backdrop="desert"],
+html[data-glass="nightops"] img[data-app-backdrop="nightops"],
+html[data-glass="naval"] img[data-app-backdrop="naval"],
+html[data-glass="arctic"] img[data-app-backdrop="arctic"],
+html[data-glass="on"] img[data-app-backdrop="default"],
+html[data-glass="dark"] img[data-app-backdrop="default"] {
+  animation: themeBackdropBreath 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Ensure crisp visibility of all live canvas effects */
+.theme-fx-canvas {
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-fx-canvas {
+    display: none !important;
+  }
+  img[data-app-backdrop] {
+    animation: none !important;
+  }
 }

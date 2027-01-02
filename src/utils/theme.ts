@@ -1,4 +1,5 @@
 export type AppThemeMode =
+  | 'sniper'
   | 'glass'
   | 'dark-glass'
   | 'classic'
@@ -165,6 +166,23 @@ const NAVAL_MARITIME_PALETTE: Record<string, string> = {
   '--md-on-secondary-container': '#E0F2FA',
 };
 
+const SNIPER_ULTIMA_RAZAO_PALETTE: Record<string, string> = {
+  '--md-surface': 'rgba(8, 16, 11, 0.62)',
+  '--md-surface-container-low': 'rgba(12, 24, 16, 0.38)',
+  '--md-surface-container': 'rgba(14, 28, 18, 0.46)',
+  '--md-surface-container-high': 'rgba(22, 42, 28, 0.62)',
+  '--md-on-surface': '#F4FAF5',
+  '--md-on-surface-variant': '#C8DCCE',
+  '--md-outline': 'rgba(116, 198, 134, 0.62)',
+  '--md-outline-variant': 'rgba(116, 198, 134, 0.28)',
+  '--md-primary': '#E8C66A',
+  '--md-on-primary': '#0D1710',
+  '--md-primary-container': 'rgba(38, 76, 48, 0.64)',
+  '--md-on-primary-container': '#FFF5D4',
+  '--md-secondary-container': 'rgba(24, 48, 32, 0.56)',
+  '--md-on-secondary-container': '#E5F4E8',
+};
+
 const ARCTIC_TACTICAL_PALETTE: Record<string, string> = {
   '--md-surface': 'rgba(20, 28, 38, 0.60)',
   '--md-surface-container-low': 'rgba(28, 40, 54, 0.38)',
@@ -200,6 +218,19 @@ function getLightPalette(mode: AppThemeMode): Record<string, string> {
       onPrimaryContainer: string;
     }
   > = {
+    sniper: {
+      tint: 'rgba(244, 249, 245, 0.92)',
+      tintLow: 'rgba(252, 255, 252, 0.90)',
+      tintHigh: 'rgba(220, 236, 224, 0.96)',
+      ink: '#0B1A10',
+      inkSoft: '#243E2C',
+      outline: 'rgba(36, 98, 56, 0.50)',
+      outlineSoft: 'rgba(36, 98, 56, 0.22)',
+      primary: '#1B5A32',
+      onPrimary: '#FFFFFF',
+      primaryContainer: 'rgba(194, 226, 202, 0.94)',
+      onPrimaryContainer: '#082412',
+    },
     glass: {
       tint: 'rgba(246, 249, 253, 0.92)',
       tintLow: 'rgba(255, 255, 255, 0.90)',
@@ -354,6 +385,7 @@ function getLightPalette(mode: AppThemeMode): Record<string, string> {
 const STORAGE_GLASS_KEY = 'postospt:glass-mode';
 const STORAGE_SCHEME_KEY = 'postospt:color-scheme';
 const STORAGE_GLASS_NOTICE_KEY = 'postospt:newyear-greeting-seen-2027';
+const STORAGE_SNIPER_DEFAULT_MIGRATED = 'postospt:default-theme-sniper-v43';
 
 export const THEME_CHANGE_EVENT = 'postospt:glass-change';
 export const SCHEME_CHANGE_EVENT = 'postospt:scheme-change';
@@ -362,34 +394,44 @@ function parseStoredTheme(raw: string | null): AppThemeMode {
   if (raw === '0' || raw === 'classic') return 'classic';
   if (raw === 'dark' || raw === 'dark-glass') return 'dark-glass';
   if (raw === 'skull') return 'skull';
+  if (raw === 'newyear') return 'newyear';
   if (raw === 'camo') return 'camo';
   if (raw === 'desert') return 'desert';
   if (raw === 'nightops') return 'nightops';
   if (raw === 'naval') return 'naval';
   if (raw === 'arctic') return 'arctic';
   if (raw === '1' || raw === 'glass') return 'glass';
-  return 'newyear';
+  return 'sniper';
 }
 
 function serializeTheme(mode: AppThemeMode): string {
   if (mode === 'classic') return '0';
   if (mode === 'dark-glass') return 'dark';
   if (mode === 'skull') return 'skull';
+  if (mode === 'newyear') return 'newyear';
   if (mode === 'camo') return 'camo';
   if (mode === 'desert') return 'desert';
   if (mode === 'nightops') return 'nightops';
   if (mode === 'naval') return 'naval';
   if (mode === 'arctic') return 'arctic';
   if (mode === 'glass') return '1';
-  return 'newyear';
+  return 'sniper';
 }
 
 export function loadThemeMode(): AppThemeMode {
-  if (typeof window === 'undefined') return 'newyear';
+  if (typeof window === 'undefined') return 'sniper';
   try {
-    return parseStoredTheme(window.localStorage.getItem(STORAGE_GLASS_KEY));
+    const raw = window.localStorage.getItem(STORAGE_GLASS_KEY);
+    if (window.localStorage.getItem(STORAGE_SNIPER_DEFAULT_MIGRATED) !== '1') {
+      window.localStorage.setItem(STORAGE_SNIPER_DEFAULT_MIGRATED, '1');
+      if (!raw || raw === 'newyear') {
+        window.localStorage.setItem(STORAGE_GLASS_KEY, 'sniper');
+        return 'sniper';
+      }
+    }
+    return parseStoredTheme(raw);
   } catch {
-    return 'newyear';
+    return 'sniper';
   }
 }
 
@@ -450,7 +492,9 @@ export function applyMilitaryTheme(
   root.setAttribute('data-scheme', 'dark');
   root.style.colorScheme = 'dark';
 
-  if (mode === 'glass') {
+  if (mode === 'sniper') {
+    root.setAttribute('data-glass', 'sniper');
+  } else if (mode === 'glass') {
     root.setAttribute('data-glass', 'on');
   } else if (mode === 'dark-glass') {
     root.setAttribute('data-glass', 'dark');
@@ -473,25 +517,27 @@ export function applyMilitaryTheme(
   }
 
   const palette =
-    mode === 'newyear'
-      ? NEW_YEAR_PALETTE
-      : mode === 'skull'
-        ? SKULL_TACTICAL_PALETTE
-        : mode === 'camo'
-          ? CAMO_WOODLAND_PALETTE
-          : mode === 'desert'
-            ? DESERT_MULTICAM_PALETTE
-            : mode === 'nightops'
-              ? NIGHT_OPS_PALETTE
-              : mode === 'naval'
-                ? NAVAL_MARITIME_PALETTE
-                : mode === 'arctic'
-                  ? ARCTIC_TACTICAL_PALETTE
-                  : mode === 'dark-glass'
-                    ? DARK_GLASS_PALETTE
-                    : mode === 'glass'
-                      ? GLASS_MILITARY_PALETTE
-                      : DARK_MILITARY_PALETTE;
+    mode === 'sniper'
+      ? SNIPER_ULTIMA_RAZAO_PALETTE
+      : mode === 'newyear'
+        ? NEW_YEAR_PALETTE
+        : mode === 'skull'
+          ? SKULL_TACTICAL_PALETTE
+          : mode === 'camo'
+            ? CAMO_WOODLAND_PALETTE
+            : mode === 'desert'
+              ? DESERT_MULTICAM_PALETTE
+              : mode === 'nightops'
+                ? NIGHT_OPS_PALETTE
+                : mode === 'naval'
+                  ? NAVAL_MARITIME_PALETTE
+                  : mode === 'arctic'
+                    ? ARCTIC_TACTICAL_PALETTE
+                    : mode === 'dark-glass'
+                      ? DARK_GLASS_PALETTE
+                      : mode === 'glass'
+                        ? GLASS_MILITARY_PALETTE
+                        : DARK_MILITARY_PALETTE;
 
   for (const [key, value] of Object.entries(palette)) {
     root.style.setProperty(key, value);
@@ -505,20 +551,22 @@ export function applyMilitaryTheme(
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
     const color =
-      mode === 'newyear'
-        ? '#0B0E1C'
-        : mode === 'skull'
-          ? '#0A0709'
-          : mode === 'camo'
-            ? '#101A12'
-            : mode === 'desert'
-              ? '#1C1610'
-              : mode === 'nightops'
-                ? '#08120F'
-                : mode === 'naval'
-                  ? '#0A1A24'
-                  : mode === 'arctic'
-                    ? '#141C26'
+      mode === 'sniper'
+        ? '#0A140D'
+        : mode === 'newyear'
+          ? '#0B0E1C'
+          : mode === 'skull'
+            ? '#0A0709'
+            : mode === 'camo'
+              ? '#101A12'
+              : mode === 'desert'
+                ? '#1C1610'
+                : mode === 'nightops'
+                  ? '#08120F'
+                  : mode === 'naval'
+                    ? '#0A1A24'
+                    : mode === 'arctic'
+                      ? '#141C26'
                       : mode === 'dark-glass'
                         ? '#070C14'
                         : mode === 'glass'
@@ -551,6 +599,7 @@ export function subscribeThemeMode(listener: (mode: AppThemeMode) => void): () =
   const handler = (event: Event) => {
     const custom = event as CustomEvent<AppThemeMode | boolean>;
     if (
+      custom.detail === 'sniper' ||
       custom.detail === 'glass' ||
       custom.detail === 'dark-glass' ||
       custom.detail === 'classic' ||

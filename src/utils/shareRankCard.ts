@@ -17,19 +17,19 @@ const RANK_CARD_COPY: Record<
     subtitle: 'Ficha de Patente · 11 Países · 41 Estruturas',
     formOfAddress: 'TRATAMENTO HABITUAL',
     footerDisclaimer: 'Projeto informativo e independente',
-    footerTag: 'POSTOSPT · GUIA OFFLINE',
+    footerTag: 'patentesapp.net · POSTOSPT',
   },
   en: {
     subtitle: 'Rank Sheet · 11 Countries · 41 Structures',
     formOfAddress: 'FORM OF ADDRESS',
     footerDisclaimer: 'Independent educational project',
-    footerTag: 'POSTOSPT · OFFLINE GUIDE',
+    footerTag: 'patentesapp.net · POSTOSPT',
   },
   es: {
     subtitle: 'Ficha de Rango · 11 Países · 41 Estructuras',
     formOfAddress: 'TRATO HABITUAL',
     footerDisclaimer: 'Proyecto informativo e independiente',
-    footerTag: 'POSTOSPT · GUÍA OFFLINE',
+    footerTag: 'patentesapp.net · POSTOSPT',
   },
 };
 

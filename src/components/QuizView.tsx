@@ -16,6 +16,7 @@ import {
   VolumeX,
   XCircle,
 } from 'lucide-react';
+import { APP_OFFICIAL_ORIGIN } from '../data/community';
 import type {
   ForceCountry,
   ForceId,
@@ -591,8 +592,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
         : countryFilter !== 'all'
           ? `${COUNTRY_META[countryFilter].flag} ${countryName(countryFilter)}`
           : t('quiz.allCountriesShort');
-    const quizUrl =
-      typeof window !== 'undefined' ? `${window.location.origin}/?tab=quiz` : '';
+    const quizUrl = `${APP_OFFICIAL_ORIGIN}/?tab=quiz`;
     const message = t('quiz.challengeMsg', {
       score: scoreText,
       mode: modeTitle,

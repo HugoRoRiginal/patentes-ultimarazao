@@ -3,6 +3,8 @@ import { US_RANKS } from './usRanks';
 import { EXTRA_CORE_RANKS } from './extraCoreRanks';
 import { EUROPE_RANKS } from './europeRanks';
 import { PALOP_RANKS } from './palopRanks';
+import { BRASIL_EXTRA_RANKS } from './brasilExtraRanks';
+import { GLOBAL_EXPANSION_RANKS } from './globalExpansionRanks';
 
 const GOLD = '#E5B94E';
 const GOLD_SOFT = '#D4A843';
@@ -2928,6 +2930,8 @@ export const RANKS: Rank[] = [
   ...EXTRA_CORE_RANKS,
   ...EUROPE_RANKS,
   ...PALOP_RANKS,
+  ...BRASIL_EXTRA_RANKS,
+  ...GLOBAL_EXPANSION_RANKS,
 ];
 
 export function getRanksByForce(forceId: Rank['forceId']): Rank[] {

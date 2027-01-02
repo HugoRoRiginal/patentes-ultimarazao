@@ -32,6 +32,7 @@ import {
   UserMinus,
   Users,
 } from 'lucide-react';
+import { APP_OFFICIAL_URL } from '../../data/community';
 import { useI18n } from '../../i18n/I18nContext';
 import { backAzimuth } from '../../utils/compassMath';
 import { addWaypoint, formatWalkEta, loadSavedWaypoints } from '../../utils/gpsStorage';
@@ -833,7 +834,7 @@ export const TeamGpsTool: React.FC<TeamGpsToolProps> = ({ initialRoomCode }) => 
 
   const handleShareInvite = async () => {
     if (!activeRoom) return;
-    const url = new URL(window.location.href);
+    const url = new URL(APP_OFFICIAL_URL);
     url.searchParams.set('tab', 'tools');
     url.searchParams.set('tool', 'radar');
     url.searchParams.set('room', activeRoom.id);

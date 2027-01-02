@@ -984,6 +984,246 @@ export const FORCE_TRANSLATIONS: Record<
       categoryLabels: { oficiais: 'Oficiales', sargentos: 'Suboficiales', pracas: 'Tropa' },
     },
   },
+  'policia-municipal-pt': {
+    en: {
+      description: 'Municipal administrative police focused on local traffic, bylaws, and community policing.',
+      statuteNote: 'Portugal · Municipal Police Act (Law 19/2004).',
+      categoryLabels: { oficiais: 'Command', sargentos: 'Supervisors', pracas: 'Officers' },
+    },
+    es: {
+      description: 'Policía administrativa municipal dedicada al tráfico, ordenanzas y proximidad ciudadana.',
+      statuteNote: 'Portugal · Ley de Policías Municipales (Ley 19/2004).',
+      categoryLabels: { oficiais: 'Dirección', sargentos: 'Mandos', pracas: 'Agentes' },
+    },
+  },
+  'asae-pt': {
+    en: {
+      description: 'Portuguese national economic and food safety authority with criminal police powers.',
+      statuteNote: 'Portugal · Special Inspection Career (ASAE).',
+      categoryLabels: { oficiais: 'Management', sargentos: 'Chiefs', pracas: 'Inspectors' },
+    },
+    es: {
+      description: 'Autoridad nacional de seguridad alimentaria y económica con competencias de policía criminal.',
+      statuteNote: 'Portugal · Carrera Especial de Inspección (ASAE).',
+      categoryLabels: { oficiais: 'Dirección', sargentos: 'Jefaturas', pracas: 'Inspectores' },
+    },
+  },
+  'pm-br': {
+    en: {
+      description: 'State Military Police forces responsible for visible preventive policing across Brazil.',
+      statuteNote: 'Brazil · Standard State Military Police hierarchy.',
+      categoryLabels: { oficiais: 'Officers', sargentos: 'NCOs', pracas: 'Enlisted' },
+    },
+    es: {
+      description: 'Policías Militares estatales encargadas del patrullaje preventivo y el orden público en Brasil.',
+      statuteNote: 'Brasil · Jerarquía estándar de las Policías Militares estatales.',
+      categoryLabels: { oficiais: 'Oficiales', sargentos: 'Subten. / Sgto.', pracas: 'Cabos y Soldados' },
+    },
+  },
+  'policia-civil-br': {
+    en: {
+      description: 'State judicial police responsible for criminal investigation, inquiries, and forensics.',
+      statuteNote: 'Brazil · Representative Civil Police structure.',
+      categoryLabels: { oficiais: 'Chiefs / Forensics', sargentos: 'Investigators', pracas: 'Agents' },
+    },
+    es: {
+      description: 'Policía judicial estatal encargada de la investigación criminal, diligencias y policía científica.',
+      statuteNote: 'Brasil · Estructura representativa de las Policías Civiles.',
+      categoryLabels: { oficiais: 'Delegados / Peritos', sargentos: 'Investigadores', pracas: 'Agentes' },
+    },
+  },
+  'policia-penal-br': {
+    en: {
+      description: 'Constitutional security force guarding federal and state correctional facilities in Brazil.',
+      statuteNote: 'Brazil · Federal & State Penal Police (EC 104/2019).',
+      categoryLabels: { oficiais: 'Leadership', sargentos: 'Senior', pracas: 'Penal Officers' },
+    },
+    es: {
+      description: 'Fuerza constitucional de seguridad de los centros penitenciarios federales y estatales en Brasil.',
+      statuteNote: 'Brasil · Policía Penal Federal y Estatal (EC 104/2019).',
+      categoryLabels: { oficiais: 'Dirección', sargentos: 'Sénior', pracas: 'Policías Penales' },
+    },
+  },
+  'gcm-br': {
+    en: {
+      description: 'Municipal civil guards providing preventive community protection and public asset security.',
+      statuteNote: 'Brazil · General Statute of Municipal Guards (Law 13.022/2014).',
+      categoryLabels: { oficiais: 'Command / Insp.', sargentos: 'Supervision', pracas: 'Guards' },
+    },
+    es: {
+      description: 'Guardias civiles municipales dedicadas a la prevención comunitaria y protección de bienes públicos.',
+      statuteNote: 'Brasil · Estatuto General de las Guardias Municipales.',
+      categoryLabels: { oficiais: 'Mando / Insp.', sargentos: 'Supervisión', pracas: 'Guardias' },
+    },
+  },
+  'mossos-es': {
+    en: {
+      description: 'Autonomous police force of Catalonia covering public safety, investigations, and traffic.',
+      statuteNote: 'Spain · Policia de la Generalitat — Mossos d’Esquadra.',
+      categoryLabels: { oficiais: 'Senior / Exec.', sargentos: 'Intermediate', pracas: 'Basic' },
+    },
+    es: {
+      description: 'Policía autonómica integral de Cataluña con competencias en seguridad ciudadana, investigación y tráfico.',
+      statuteNote: 'España · Policia de la Generalitat — Mossos d’Esquadra.',
+      categoryLabels: { oficiais: 'Superior / Ejec.', sargentos: 'Intermedia', pracas: 'Básica' },
+    },
+  },
+  'ertzaintza-es': {
+    en: {
+      description: 'Autonomous police force of the Basque Country handling public order and criminal investigations.',
+      statuteNote: 'Spain · Basque Country Autonomous Police.',
+      categoryLabels: { oficiais: 'Senior / Exec.', sargentos: 'Inspection', pracas: 'Basic' },
+    },
+    es: {
+      description: 'Policía autonómica integral del País Vasco (Euskadi), encargada de seguridad pública e investigación.',
+      statuteNote: 'España · Policía Autónoma del País Vasco.',
+      categoryLabels: { oficiais: 'Superior / Ejec.', sargentos: 'Inspección', pracas: 'Básica' },
+    },
+  },
+  'us-space-force': {
+    en: {
+      description: 'Newest branch of the U.S. Armed Forces (2019), dedicated to space defense, satellites, and orbital surveillance.',
+      statuteNote: 'USA · United States Space Force (Guardians).',
+      categoryLabels: { oficiais: 'Officers', sargentos: 'NCOs', pracas: 'Specialists' },
+    },
+    es: {
+      description: 'Rama más reciente de las Fuerzas Armadas de EE. UU. (2019), dedicada a la defensa espacial y vigilancia orbital.',
+      statuteNote: 'EE. UU. · United States Space Force (Guardians).',
+      categoryLabels: { oficiais: 'Oficiales', sargentos: 'Suboficiales', pracas: 'Especialistas' },
+    },
+  },
+  'uk-met-police': {
+    en: {
+      description: 'Territorial police force for Greater London (Scotland Yard), including national counter-terrorism.',
+      statuteNote: 'United Kingdom · Metropolitan Police Service.',
+      categoryLabels: { oficiais: 'Chief / Senior', sargentos: 'Insp. / Sgt.', pracas: 'Constables' },
+    },
+    es: {
+      description: 'Policía territorial de Londres (Scotland Yard), con mando en contraterrorismo nacional.',
+      statuteNote: 'Reino Unido · Metropolitan Police Service.',
+      categoryLabels: { oficiais: 'Jefes / Senior', sargentos: 'Insp. / Sgto.', pracas: 'Constables' },
+    },
+  },
+  'fr-marine': {
+    en: {
+      description: 'French Navy, operating nuclear aircraft carriers, submarines, and naval special forces.',
+      statuteNote: 'France · Marine Nationale.',
+      categoryLabels: { oficiais: 'Officiers', sargentos: 'Officiers Mariniers', pracas: 'Équipage' },
+    },
+    es: {
+      description: 'Armada de Francia, con fuerzas oceánicas estratégicas, portaaviones y comandos navales.',
+      statuteNote: 'Francia · Marine Nationale.',
+      categoryLabels: { oficiais: 'Oficiales', sargentos: 'Suboficiales', pracas: 'Marinería' },
+    },
+  },
+  'it-polizia': {
+    en: {
+      description: 'Italian national civil police handling public order, criminal investigation, borders, and highways.',
+      statuteNote: 'Italy · Polizia di Stato.',
+      categoryLabels: { oficiais: 'Executives', sargentos: 'Inspectors / Sup.', pracas: 'Agents' },
+    },
+    es: {
+      description: 'Policía civil nacional italiana encargada del orden público, investigación, fronteras y carreteras.',
+      statuteNote: 'Italia · Polizia di Stato.',
+      categoryLabels: { oficiais: 'Dirigentes', sargentos: 'Inspectores / Sup.', pracas: 'Agentes' },
+    },
+  },
+  'de-marine': {
+    en: {
+      description: 'Naval branch of the German Bundeswehr, operating frigates, submarines, and naval commandos.',
+      statuteNote: 'Germany · Bundeswehr — Deutsche Marine.',
+      categoryLabels: { oficiais: 'Officers', sargentos: 'Petty Officers', pracas: 'Enlisted' },
+    },
+    es: {
+      description: 'Rama naval de la Bundeswehr alemana, con fragatas, submarinos y unidades especiales navales.',
+      statuteNote: 'Alemania · Bundeswehr — Deutsche Marine.',
+      categoryLabels: { oficiais: 'Oficiales', sargentos: 'Suboficiales', pracas: 'Marinería' },
+    },
+  },
+  'ao-pna': {
+    en: {
+      description: 'National Police of Angola responsible for public order, traffic, and internal security.',
+      statuteNote: 'Angola · National Police Statute (PNA).',
+      categoryLabels: { oficiais: 'Commissioners / Off.', sargentos: 'Sub-Chiefs', pracas: 'Agents' },
+    },
+    es: {
+      description: 'Policía Nacional de Angola encargada del orden público, tráfico y seguridad interna.',
+      statuteNote: 'Angola · Estatuto de la Policía Nacional (PNA).',
+      categoryLabels: { oficiais: 'Comisarios / Of.', sargentos: 'Subjefes', pracas: 'Agentes' },
+    },
+  },
+  'cv-pn': {
+    en: {
+      description: 'National civil police of Cape Verde ensuring urban safety, traffic, and border control.',
+      statuteNote: 'Cape Verde · National Police (PN).',
+      categoryLabels: { oficiais: 'Officers', sargentos: 'Chiefs', pracas: 'Agents' },
+    },
+    es: {
+      description: 'Policía nacional civil de Cabo Verde encargada de la seguridad urbana, tráfico y fronteras.',
+      statuteNote: 'Cabo Verde · Policía Nacional (PN).',
+      categoryLabels: { oficiais: 'Oficiales', sargentos: 'Jefes', pracas: 'Agentes' },
+    },
+  },
+  'mz-prm': {
+    en: {
+      description: 'Police of the Republic of Mozambique maintaining public order and preventing crime nationwide.',
+      statuteNote: 'Mozambique · PRM.',
+      categoryLabels: { oficiais: 'Officers', sargentos: 'Sergeants', pracas: 'Guards' },
+    },
+    es: {
+      description: 'Policía de la República de Mozambique encargada del orden y la prevención criminal.',
+      statuteNote: 'Mozambique · PRM.',
+      categoryLabels: { oficiais: 'Oficiales', sargentos: 'Suboficiales', pracas: 'Guardias' },
+    },
+  },
+  'gw-farp': {
+    en: {
+      description: 'Armed Forces of Guinea-Bissau, completing the CPLP Lusophone defense block.',
+      statuteNote: 'Guinea-Bissau · FARP.',
+      categoryLabels: { oficiais: 'Officers', sargentos: 'NCOs', pracas: 'Enlisted' },
+    },
+    es: {
+      description: 'Fuerzas Armadas de Guinea-Bisáu, completando el bloque lusófono CPLP.',
+      statuteNote: 'Guinea-Bisáu · FARP.',
+      categoryLabels: { oficiais: 'Oficiales', sargentos: 'Suboficiales', pracas: 'Tropa' },
+    },
+  },
+  'st-fastp': {
+    en: {
+      description: 'Armed Forces of São Tomé and Príncipe (Army and Coast Guard).',
+      statuteNote: 'São Tomé and Príncipe · FASTP.',
+      categoryLabels: { oficiais: 'Officers', sargentos: 'NCOs', pracas: 'Enlisted' },
+    },
+    es: {
+      description: 'Fuerzas Armadas de Santo Tomé y Príncipe (Ejército y Guardia Costera).',
+      statuteNote: 'Santo Tomé y Príncipe · FASTP.',
+      categoryLabels: { oficiais: 'Oficiales', sargentos: 'Suboficiales', pracas: 'Tropa' },
+    },
+  },
+  'tl-ffdtl': {
+    en: {
+      description: 'Timor-Leste Defense Force (Falintil-FDTL), rooted in historic resistance and Lusophone military tradition.',
+      statuteNote: 'Timor-Leste · Falintil-FDTL.',
+      categoryLabels: { oficiais: 'Officers', sargentos: 'NCOs', pracas: 'Enlisted' },
+    },
+    es: {
+      description: 'Fuerzas de Defensa de Timor Oriental (Falintil-FDTL), con tradición militar lusófona.',
+      statuteNote: 'Timor Oriental · Falintil-FDTL.',
+      categoryLabels: { oficiais: 'Oficiales', sargentos: 'Suboficiales', pracas: 'Tropa' },
+    },
+  },
+  'ua-zsu': {
+    en: {
+      description: 'Armed Forces of Ukraine (ZSU), modernized with NATO-aligned officer and NCO ranks since 2020.',
+      statuteNote: 'Ukraine · Zbroini Syly Ukrainy (ZSU).',
+      categoryLabels: { oficiais: 'Officers', sargentos: 'NCOs', pracas: 'Enlisted' },
+    },
+    es: {
+      description: 'Fuerzas Armadas de Ucrania (ZSU), modernizadas según el estándar OTAN desde 2020.',
+      statuteNote: 'Ucrania · Zbroini Syly Ukrainy (ZSU).',
+      categoryLabels: { oficiais: 'Oficiales', sargentos: 'Suboficiales', pracas: 'Tropa' },
+    },
+  },
 };
 
 // --- Community links subtitles ---
@@ -1237,6 +1477,156 @@ export function localizeChangelogEntries(
     },
   };
   const overrides: Record<string, LocalizedPair<{ title: string; highlights: string[] }>> = {
+    '4.8.0': {
+      en: {
+        title: 'Global Expansion — 15 Countries, 61 Structures & 796 3D Ranks!',
+        highlights: [
+          '🌍 +20 new structures and +197 new ranks across every country (expanding from 11 to 15 countries, 41 to 61 structures, and 599 to 796 ranks with automatic 3D insignias).',
+          '🇧🇷 Major Brazil expansion (+4 forces · 125 ranks total): Military Police (PM), Civil Police (PC), Penal Police, and Municipal Guard (GCM).',
+          '🇵🇹 🇪🇸 🇺🇸 🇬🇧 🇫🇷 🇮🇹 🇩🇪 Portugal & NATO expansion: Polícia Municipal & ASAE (PT), Mossos d’Esquadra & Ertzaintza (ES), U.S. Space Force (US), Metropolitan Police (UK), Marine Nationale (FR), Polizia di Stato (IT), and Deutsche Marine (DE).',
+          '🤝 Complete CPLP + Ukraine: National Police of Angola (PNA), Cape Verde (PN), and Mozambique (PRM), plus 4 new countries — Guinea-Bissau (FARP), São Tomé and Príncipe (FASTP), Timor-Leste (F-FDTL), and Ukraine (ZSU).',
+        ],
+      },
+      es: {
+        title: 'Gran Expansión Global — ¡15 Países, 61 Estructuras y 796 Rangos 3D!',
+        highlights: [
+          '🌍 +20 nuevas estructuras y +197 nuevos rangos en todos los países (de 11 a 15 países, de 41 a 61 estructuras y de 599 a 796 rangos con insignias 3D automáticas).',
+          '🇧🇷 Gran expansión en Brasil (+4 cuerpos · 125 rangos): Policía Militar (PM), Policía Civil (PC), Policía Penal y Guardia Civil Municipal (GCM).',
+          '🇵🇹 🇪🇸 🇺🇸 🇬🇧 🇫🇷 🇮🇹 🇩🇪 Portugal y OTAN: Polícia Municipal y ASAE (PT), Mossos d’Esquadra y Ertzaintza (ES), U.S. Space Force (US), Metropolitan Police (UK), Marine Nationale (FR), Polizia di Stato (IT) y Deutsche Marine (DE).',
+          '🤝 CPLP completa + Ucrania: Policías Nacionales de Angola (PNA), Cabo Verde (PN) y Mozambique (PRM), más 4 nuevos países — Guinea-Bisáu (FARP), Santo Tomé y Príncipe (FASTP), Timor Oriental (F-FDTL) y Ucrania (ZSU).',
+        ],
+      },
+    },
+    '4.7.0': {
+      en: {
+        title: 'Tactical Tetris 3D & Tactical Pinball 3D — Fire, Plasma & Arcade SFX',
+        highlights: [
+          '🔥 Tactical Tetris 3D rebuilt: beveled 3D crystal-metal blocks with shadows and sheen (also in Next & Hold previews), hard-drop plasma beams, additive fire line-clear waves, flame plumes, sparks, smoke, ambient embers, shockwaves, top danger alert, micro-hitstop, camera shake, combo flame trails, and layered Web Audio SFX.',
+          '⚡ Tactical Pinball 3D rebuilt: lacquered metallic cabinet with glass sheen, brushed chrome dome arch, rotating holographic multiplier reactor (1×–4×), domed 3D chrome bumpers with shockwaves & flames, tapered 3D flippers with swing flare & sparks, real compressing coil plunger, dynamic ball floor lighting, fireball mode on speed/combos, emerald laser ball-save shield, and layered arcade SFX.',
+          '📱 Smooth & accessible: 60fps 100% offline with zero bundle bloat, respecting sound, haptics, and Reduced Motion settings.',
+        ],
+      },
+      es: {
+        title: 'Tetris Táctico 3D y Pinball Táctico 3D — Fuego, Plasma y Sonido Arcade',
+        highlights: [
+          '🔥 Tetris Táctico 3D renovado: bloques 3D biselados en cristal metálico con sombras y brillo (también en Siguiente y Reserva), haz de plasma en caída rápida, olas de fuego aditivas al limpiar líneas, llamaradas, chispas, humo, brasas flotantes, ondas de choque, alerta superior, micro-hitstop, sacudida de cámara, estela ígnea en combos y sonido por capas.',
+          '⚡ Pinball Táctico 3D renovado: tablero metálico lacado con reflejo de cristal, arco cromado 3D, reactor holográfico giratorio (1×–4×), bumpers cromados en cúpula con ondas y llamas, palas cónicas 3D con destellos y chispas, muelle de lanzamiento real que se comprime, iluminación dinámica bajo la bola, modo bola de fuego, escudo láser verde y efectos arcade por capas.',
+          '📱 Fluido y accesible: 60fps 100% offline respetando sonido, vibración y Movimiento Reducido.',
+        ],
+      },
+    },
+    '4.6.1': {
+      en: {
+        title: 'Deduplication Pass & Updated Tutorials',
+        highlights: [
+          '🧹 Removed repeated notices and cards: legal disclaimer kept solely in About (removed duplicate in Profile), JogarAirsoft.pt kept solely in Community → Facebook (removed duplicate in About), and startup modal streamlined without repeating Pack or step-counter tips.',
+          '🧭 Cleaned up outdated tutorials: removed the obsolete 9-tab scrolling bar guide and duplicate Tour button from Install App (Tour lives in More → About); updated Tour copy to reflect 11 Tools (2 GPS + 9 offline) and all 5 Community sub-tabs.',
+          '📊 Admin panel deduplicated: Conversion and Export report now appear once, solely inside Analytics.',
+        ],
+      },
+      es: {
+        title: 'Limpieza de Duplicados y Tutoriales Actualizados',
+        highlights: [
+          '🧹 Eliminados avisos y tarjetas repetidos: aviso legal únicamente en Acerca de (eliminada la copia en Perfil), JogarAirsoft.pt solo en Comunidad → Facebook (eliminada la copia en Acerca de) y modal inicial simplificado sin repetir el Pack ni el consejo de pasos.',
+          '🧭 Tutoriales limpios y al día: eliminada la guía obsoleta de la barra antigua de 9 pestañas y el botón duplicado del Tour en Instalar App (vive en Más → Acerca de); Tour actualizado para 11 Herramientas (2 GPS + 9 offline) y las 5 pestañas de Comunidad.',
+          '📊 Panel Admin sin repeticiones: Conversión y Exportar informe aparecen una sola vez en Estadísticas.',
+        ],
+      },
+    },
+    '4.6.0': {
+      en: {
+        title: '4-Tab Admin Panel, Live Chat Moderation & Diagnostics',
+        highlights: [
+          '🗂️ Reorganized Admin Panel into 4 clean sub-tabs (Overview · Analytics · Community · GPS & System): faster navigation on mobile and desktop with zero endless scrolling.',
+          '💬 Live Chat Moderation (Admin → Community): search by callsign or text, Admin filter, quick official message sender with ★ ADMIN badge, copy message, and inline-confirmed delete — listener only runs while this sub-tab is open.',
+          '⚡ Quick Actions, Report & Firebase Console (Overview): new live Facebook followers KPI, quick jump shortcuts to Polls, Chat, Facebook, Pack, Tools and Ranks, 1-click Copy official link & status report, plus direct links to Firebase Console, Firestore, Auth and Billing/Budgets.',
+          '📡 Upgraded GPS Rooms, Polls & Diagnostics: search and status filters in GPS Rooms and Polls, per-room invite link copy, bulk cleanup for empty/closed rooms, project/catalog overview and Copy Diagnostics button.',
+        ],
+      },
+      es: {
+        title: 'Panel Admin en 4 Pestañas, Moderación del Chat y Diagnóstico',
+        highlights: [
+          '🗂️ Panel Admin reorganizado en 4 sub-pestañas limpias (Resumen · Estadísticas · Comunidad · GPS y Sistema): navegación mucho más rápida en móvil y ordenador.',
+          '💬 Moderación del Chat en directo (Admin → Comunidad): búsqueda por indicativo o mensaje, filtro Admin, envío rápido de aviso oficial con insignia ★ ADMIN, copia de texto y borrado con confirmación — la suscripción solo está activa en esta pestaña.',
+          '⚡ Atajos rápidos, Resumen y Consola Firebase (Resumen): nuevo KPI en vivo de seguidores de Facebook, accesos directos a Encuestas, Chat, Facebook, Pack, Herramientas y Rangos, copia en 1 clic del enlace oficial e informe rápido, y enlaces directos a Firebase Console, Firestore, Auth y Facturación.',
+          '📡 Salas GPS, Encuestas y Diagnóstico mejorados: búsqueda y filtros por estado, copia de enlace de invitación por sala, limpieza rápida de salas vacías/cerradas, resumen de proyecto/catálogo y botón «Copiar diagnóstico».',
+        ],
+      },
+    },
+    '4.5.0': {
+      en: {
+        title: '3D Beveled Rank Insignias (599 Ranks) & Full Tab Audit',
+        highlights: [
+          '🎖️ Upgraded 3D shoulder-board insignias across all 599 ranks / 41 structures: beveled trim, recessed double stitching, woven twill texture on large views, domed top button, faceted 5-point stars, specular bullion bars, molded chevrons, faceted diamonds and sculpted emblems — 100% offline and PNG/Stories export compatible.',
+          '🗂️ Full tab organization audit: moved Community Pack to Community → Pack (Polls · Chat · Facebook · Pack · Updates), moved external JogarAirsoft.pt link out of GPS into Community → Facebook (plus About), moved Ribbon Rack to Reference & Career (leaving 11 pure tools grouped 2 + 3 + 6), and separated GPS & Local Data settings out of Quiz Sound & Haptics in Profile.',
+          '🧭 Swipe gesture fix & About overview: horizontal swipe in Chat, Facebook and Pack now aligns properly with Community, and About feature cards now include Tools and Community.',
+        ],
+      },
+      es: {
+        title: 'Insignias en Efecto 3D (599 Rangos) y Auditoría Completa de Pestañas',
+        highlights: [
+          '🎖️ Insignias remodeladas en efecto 3D realista en los 599 rangos / 41 estructuras: galones biselados, costura doble, textura de tejido en vistas grandes, botón abombado, estrellas facetadas, barras metálicas con brillo, divisas moldeadas, rombos facetados y emblemas esculpidos — 100% offline y compatible con exportación PNG/Stories.',
+          '🗂️ Auditoría y reorganización de todas las pestañas: Pack Comunidad movido a Comunidad → Pack (Encuestas · Chat · Facebook · Pack · Novedades), enlace externo JogarAirsoft.pt sacado de GPS hacia Comunidad → Facebook (además de Acerca de), Pasadores movido a Consulta y Carrera (11 herramientas puras en 2 + 3 + 6) y ajustes de GPS/Datos Locales separados de Sonido del Quiz en Perfil.',
+          '🧭 Corrección de gestos y resumen en Acerca de: deslizar en Chat, Facebook y Pack mantiene el índice correcto de Comunidad, y las tarjetas de Acerca de ahora incluyen Herramientas y Comunidad.',
+        ],
+      },
+    },
+    '4.4.0': {
+      en: {
+        title: 'Official Facebook Feed in Community, Live Followers & Admin Notices',
+        highlights: [
+          '📰 New "Facebook" tab inside Community (Polls · Chat · Facebook · Updates): embeds the official public feed of facebook.com/maybeagoe directly in the app, with clear offline/adblocker fallback messaging and a quick button to open on Facebook.',
+          '👥 Live admin-editable followers count: new "Facebook Page & Notices" card in Admin to update the follower count (+10/+50/+100 shortcuts) — instantly synced across About and Feed for everyone without republishing.',
+          '📣 Offline-friendly Community Notices: admin can publish, pin to top, and delete short announcements (with optional https:// links), always visible above the feed even offline or with adblockers, secured by deployed Firestore rules.',
+        ],
+      },
+      es: {
+        title: 'Feed Oficial de Facebook en Comunidad, Seguidores en Vivo y Avisos del Admin',
+        highlights: [
+          '📰 Nueva pestaña «Facebook» dentro de Comunidad (Encuestas · Chat · Facebook · Novedades): incrusta el feed público oficial de facebook.com/maybeagoe dentro de la app, con aviso claro para modo offline o bloqueadores y botón directo para abrir en Facebook.',
+          '👥 Seguidores editables en vivo desde Admin: nueva tarjeta «Página Facebook y Avisos» para actualizar el contador (+10/+50/+100) al instante en Acerca de y en el Feed sin volver a publicar la app.',
+          '📣 Avisos de la Comunidad offline: el administrador puede publicar, fijar arriba y borrar avisos cortos (con enlace https:// opcional), siempre visibles incluso sin conexión o con bloqueadores y protegidos por reglas Firestore publicadas.',
+        ],
+      },
+    },
+    '4.3.0': {
+      en: {
+        title: 'New Animated "Última Razão" Default Theme & 23,510 Facebook Followers',
+        highlights: [
+          '🎯 New default animated "Última Razão" theme (11 themes total): living ghillie sniper wallpaper with smooth breathing motion, locked optical scope lens glint, drifting canopy sunbeams, forest mist wisps, glowing pollen/spores with subtle desktop cursor parallax, crisp tactical tap rings, minimal HUD corners, and Portugal green/red accent glow.',
+          '👥 Facebook community updated: G.O.E: Última Razão PT page follower count updated to 23,510 followers (PT / EN / ES).',
+          '⚡ Smart offline wallpaper caching: stored locally after first load (CacheFirst) so it loads instantly offline without bloating eager PWA precache.',
+        ],
+      },
+      es: {
+        title: 'Nuevo Tema Animado «Última Razão» (Predeterminado) y 23.510 Seguidores en Facebook',
+        highlights: [
+          '🎯 Nuevo tema animado predeterminado «Última Razão» (11 temas en total): fondo sniper Ghillie con movimiento suave tipo GIF, destello óptico fijado exactamente en la lente de la mira, rayos de sol entre la arboleda, neblina en movimiento, esporas/polen luminosos con paralaje sutil al ratón, anillos tácticos al tocar, esquinas HUD y línea luminosa verde/roja de Portugal.',
+          '👥 Comunidad Facebook actualizada: contador de la página G.O.E: Última Razão PT actualizado a 23.510 seguidores (PT / EN / ES).',
+          '⚡ Caché inteligente offline: el nuevo fondo se guarda localmente tras la primera carga (CacheFirst) sin sobrecargar la precarga inicial PWA.',
+        ],
+      },
+    },
+    '4.2.0': {
+      en: {
+        title: 'Official patentesapp.net Domain, Much Faster Loading & New Tactical GPS Options',
+        highlights: [
+          '🌐 Official domain consolidated on https://patentesapp.net/: share links, Story cards, SEO metadata, install tutorial, and trackers all aligned to the final address with verified Firebase authorized domains.',
+          '⚡ Much faster startup and caching: removed ~20 MB of heavy assets from eager PWA precache (unused screenshots and lazy-cached theme wallpapers), isolated Google Maps completely out of the startup bundle so it loads only when GPS or Tools opens, 1-year immutable asset caching, and Firebase preconnect hints.',
+          '📍 New Tactical GPS options ("Where Am I?"): live signal quality badge (Excellent / Good / Fair / Weak), Keep Screen Awake toggle (Wake Lock), one-tap Tactical Field Report copy (WGS84, DMS, UTM, altitude, speed, heading, declination, UTC & map link), magnetic azimuth in active navigation, offline GPX import (waypoints & tracks), "Return to Start", "Use current position" in Go To, and confirmed clear-all waypoints.',
+          '🛠️ Full checkup & cleanup: verified authorized domains, Firestore rules, Firebase config, metadata, and clean build/lint with zero legacy preview URLs.',
+        ],
+      },
+      es: {
+        title: 'Dominio Oficial patentesapp.net, App Mucho Más Rápida y Nuevas Opciones GPS Táctico',
+        highlights: [
+          '🌐 Dominio oficial consolidado en https://patentesapp.net/: enlaces compartidos, tarjetas Stories, metadatos SEO, tutorial de instalación y contadores alineados con la dirección definitiva y dominios autorizados en Firebase verificados.',
+          '⚡ Arranque y caché mucho más rápidos: eliminados ~20 MB de archivos pesados de la precarga inicial PWA (capturas antiguas y fondos de temas en caché bajo demanda), Google Maps aislado fuera del arranque para cargarse solo al abrir el GPS o Herramientas, caché inmutable de 1 año para recursos optimizados y preconexión a Firebase.',
+          '📍 Nuevas opciones de GPS Táctico («¿Dónde Estoy?»): indicador de calidad de señal (Excelente / Buena / Media / Débil), botón para mantener pantalla activa (Wake Lock), copia de Informe Táctico completo (WGS84, DMS, UTM, altitud, velocidad, rumbo, declinación, UTC y enlace), acimut magnético en navegación activa, importación GPX offline (puntos y rutas), botón «Volver al inicio», «Usar posición actual» en Ir a y borrado confirmado de puntos.',
+          '🛠️ Revisión completa y limpieza técnica: verificados dominios autorizados, reglas Firestore, configuración Firebase, metadatos y compilación/lint limpios sin enlaces antiguos.',
+        ],
+      },
+    },
     '4.1.0': {
       en: {
         title: 'Tactical GPS & Fixed Compass, New Settings, Locked Dark Glass & Upgraded Mini-Games',

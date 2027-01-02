@@ -24,7 +24,6 @@ import { useI18n } from '../i18n/I18nContext';
 import type { TranslationKey } from '../i18n/translations';
 import { TUTORIAL_MOCKUP_COPY } from '../i18n/contentTranslations';
 import { CollapsibleCard } from './CollapsibleCard';
-import { NavSwipeTutorialCard } from './NavSwipeTutorialCard';
 
 type Platform = 'android' | 'ios';
 type MockupCopy = (typeof TUTORIAL_MOCKUP_COPY)['pt'];
@@ -73,7 +72,7 @@ function buildAndroidSteps(m: MockupCopy): TutorialStep[] {
       <div className="w-full max-w-[260px] rounded-2xl bg-[#111d28] border border-[var(--md-outline-variant)] overflow-hidden shadow-lg">
         <div className="px-3 py-2 bg-[#182939] border-b border-white/10 flex items-center justify-between text-[11px] text-[var(--md-on-surface-variant)]">
           <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-black/30 text-[var(--md-on-surface)]">
-            postospt
+            patentesapp.net
           </span>
           <span className="w-7 h-7 rounded-full bg-[#d4af5a]/20 border border-[#d4af5a]/60 text-[#f2cc4d] flex items-center justify-center shrink-0">
             <MoreVertical className="w-4 h-4" />
@@ -227,12 +226,10 @@ const FAQ_ITEMS: Array<{ qKey: TranslationKey; aKey: TranslationKey }> = [
 
 interface InstallTutorialViewProps {
   onOpenExplore?: () => void;
-  onOpenTour?: () => void;
 }
 
 export const InstallTutorialView: React.FC<InstallTutorialViewProps> = ({
   onOpenExplore,
-  onOpenTour,
 }) => {
   const { t, lang } = useI18n();
   const [platform, setPlatform] = useState<Platform>(getInitialPlatform);
@@ -295,18 +292,6 @@ export const InstallTutorialView: React.FC<InstallTutorialViewProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            {onOpenTour && (
-              <button
-                type="button"
-                onClick={onOpenTour}
-                className="min-h-[44px] px-4 rounded-2xl border border-[#74b4ed]/50 bg-[var(--md-surface-container-high)] hover:brightness-110 text-[#f5f9fe] text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer"
-              >
-                <Compass className="w-4 h-4 text-[#f5d04e] shrink-0" />
-                <span>
-                  {lang === 'en' ? 'App tour' : lang === 'es' ? 'Tour de la app' : 'Tour da App'}
-                </span>
-              </button>
-            )}
             {onOpenExplore && (
               <button
                 type="button"
@@ -365,9 +350,6 @@ export const InstallTutorialView: React.FC<InstallTutorialViewProps> = ({
           </article>
         ))}
       </div>
-
-      {/* Bottom Navigation Bar Horizontal Swipe Tutorial */}
-      <NavSwipeTutorialCard />
 
       {/* Automatic Updates Note (minimizable) */}
       <CollapsibleCard

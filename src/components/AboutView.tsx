@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Award,
   BookOpen,
@@ -9,17 +9,26 @@ import {
   History,
   Medal,
   Shield,
-  ShoppingBag,
   Smartphone,
   Sparkles,
   Users,
+  Wrench,
 } from 'lucide-react';
 import type { AppTab } from '../types/ranks';
 import { COUNTRY_META, COUNTRY_ORDER, FORCES, FORCES_BY_COUNTRY } from '../data/forces';
 import { RANKS } from '../data/ranks';
 import { APP_VERSION } from '../data/changelog';
-import { AIRSOFT_EXTERNAL_LINK, COMMUNITY_LINKS } from '../data/community';
+import {
+  APP_OFFICIAL_URL,
+  COMMUNITY_LINKS,
+} from '../data/community';
 import { recordCommunityLinkClick } from '../services/linkClickTracker';
+import {
+  fetchFacebookCommunityConfig,
+  formatFollowersCount,
+  getInitialFacebookConfig,
+  subscribeFacebookConfig,
+} from '../services/facebookCommunity';
 import { AboutLegalSections } from './AboutLegalSections';
 import { CollapsibleCard } from './CollapsibleCard';
 import { useI18n } from '../i18n/I18nContext';
@@ -33,13 +42,18 @@ interface AboutViewProps {
 }
 
 const APP_PILLARS: Array<{
-  titleKey: TranslationKey;
-  descKey: TranslationKey;
+  id: string;
+  titleKey?: TranslationKey;
+  descKey?: TranslationKey;
+  actionKey?: TranslationKey;
+  customTitle?: Record<'pt' | 'en' | 'es', string>;
+  customDesc?: Record<'pt' | 'en' | 'es', string>;
+  customAction?: Record<'pt' | 'en' | 'es', string>;
   icon: React.ComponentType<{ className?: string }>;
   tab: AppTab;
-  actionKey: TranslationKey;
 }> = [
   {
+    id: 'explore',
     titleKey: 'about.pillar.explore.title',
     descKey: 'about.pillar.explore.desc',
     icon: Shield,
@@ -47,6 +61,7 @@ const APP_PILLARS: Array<{
     actionKey: 'about.pillar.explore.action',
   },
   {
+    id: 'compare',
     titleKey: 'about.pillar.compare.title',
     descKey: 'about.pillar.compare.desc',
     icon: GitCompareArrows,
@@ -54,6 +69,7 @@ const APP_PILLARS: Array<{
     actionKey: 'about.pillar.compare.action',
   },
   {
+    id: 'quiz',
     titleKey: 'about.pillar.quiz.title',
     descKey: 'about.pillar.quiz.desc',
     icon: Award,
@@ -61,6 +77,47 @@ const APP_PILLARS: Array<{
     actionKey: 'about.pillar.quiz.action',
   },
   {
+    id: 'tools',
+    icon: Wrench,
+    tab: 'tools',
+    customTitle: {
+      pt: 'Ferramentas e GPS Tático',
+      en: 'Tools & Tactical GPS',
+      es: 'Herramientas y GPS Táctico',
+    },
+    customDesc: {
+      pt: '11 ferramentas organizadas por categoria: Onde Estou?, Radar GPS, Calculadora PAF, Kit Terreno, Ótica (MOA/MIL), Barretes, Siglas, Boinas & Cursos, Toques & Bandeira, Concursos e Checklist.',
+      en: '11 organized tools: Where Am I?, GPS Radar, Fitness (PAF), Field Kit, Optics (MOA/MIL), Ribbon Rack, Acronyms, Berets & Courses, Calls & Flag, Exams and Checklist.',
+      es: '11 herramientas organizadas: ¿Dónde Estoy?, Radar GPS, PAF, Kit de Campo, Óptica (MOA/MIL), Pasadores, Siglas, Boinas y Cursos, Toques y Bandera, Oposiciones y Checklist.',
+    },
+    customAction: {
+      pt: 'Abrir Ferramentas',
+      en: 'Open Tools',
+      es: 'Abrir Herramientas',
+    },
+  },
+  {
+    id: 'social',
+    icon: Users,
+    tab: 'polls',
+    customTitle: {
+      pt: 'Comunidade: Sondagens, Chat, Facebook e Pack',
+      en: 'Community: Polls, Chat, Facebook & Pack',
+      es: 'Comunidad: Encuestas, Chat, Facebook y Pack',
+    },
+    customDesc: {
+      pt: 'Participa em sondagens ao vivo, conversa no Chat da Comunidade, acompanha o feed oficial facebook.com/maybeagoe com avisos offline e descarrega GIFs, stickers e fundos no Pack.',
+      en: 'Vote in live polls, chat with the community, follow the official facebook.com/maybeagoe feed with offline notices, and download GIFs, stickers and wallpapers from the Pack.',
+      es: 'Vota en encuestas en vivo, habla en el Chat, sigue el feed oficial facebook.com/maybeagoe con avisos offline y descarga GIFs, stickers y fondos en el Pack.',
+    },
+    customAction: {
+      pt: 'Abrir Comunidade',
+      en: 'Open Community',
+      es: 'Abrir Comunidad',
+    },
+  },
+  {
+    id: 'profile',
     titleKey: 'about.pillar.profile.title',
     descKey: 'about.pillar.profile.desc',
     icon: Medal,
@@ -68,6 +125,7 @@ const APP_PILLARS: Array<{
     actionKey: 'about.pillar.profile.action',
   },
   {
+    id: 'community',
     titleKey: 'about.pillar.community.title',
     descKey: 'about.pillar.community.desc',
     icon: History,
@@ -75,6 +133,7 @@ const APP_PILLARS: Array<{
     actionKey: 'about.pillar.community.action',
   },
   {
+    id: 'tutorial',
     titleKey: 'about.pillar.tutorial.title',
     descKey: 'about.pillar.tutorial.desc',
     icon: Smartphone,
@@ -90,11 +149,17 @@ export const AboutView: React.FC<AboutViewProps> = ({
 }) => {
   const { t, lang, countryName, natureLabel } = useI18n();
   const [linkCopied, setLinkCopied] = useState(false);
+  const [fbConfig, setFbConfig] = useState(getInitialFacebookConfig);
   const goeLink = COMMUNITY_LINKS.find((item) => item.id === 'goe');
 
+  useEffect(() => {
+    const unsub = subscribeFacebookConfig(setFbConfig);
+    void fetchFacebookCommunityConfig().then(setFbConfig);
+    return unsub;
+  }, []);
+
   const handleCopyAppLink = async () => {
-    const appUrl = typeof window !== 'undefined' ? window.location.origin : '';
-    if (!appUrl) return;
+    const appUrl = APP_OFFICIAL_URL;
     try {
       await navigator.clipboard.writeText(appUrl);
     } catch {
@@ -194,7 +259,7 @@ export const AboutView: React.FC<AboutViewProps> = ({
         title={t('about.goeTitle')}
         badge={
           <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#d4af5a]/15 border border-[#d4af5a]/35 text-[#f2cc4d] tabular-nums">
-            {t('about.goeFollowers')}
+            {formatFollowersCount(fbConfig.followersCount, lang)}
           </span>
         }
         subtitle={t('about.goeBadge')}
@@ -254,6 +319,15 @@ export const AboutView: React.FC<AboutViewProps> = ({
               </>
             )}
           </button>
+          <a
+            href={APP_OFFICIAL_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)]/70 font-mono text-[11px] font-semibold text-[var(--md-on-surface)] hover:text-[#f2cc4d] inline-flex items-center gap-1.5 transition-colors"
+          >
+            <span>{APP_OFFICIAL_URL}</span>
+            <ExternalLink className="w-3 h-3 shrink-0 opacity-75" />
+          </a>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -279,54 +353,6 @@ export const AboutView: React.FC<AboutViewProps> = ({
               </a>
             ) : null
           )}
-        </div>
-      </CollapsibleCard>
-
-      {/* External Airsoft Platform & Marketplace */}
-      <CollapsibleCard
-        className="!rounded-2xl !border-[#74b4ed]/35"
-        icon={
-          <div className="w-9 h-9 rounded-xl bg-[#74b4ed]/18 border border-[#74b4ed]/35 text-[#74b4ed] flex items-center justify-center">
-            <ShoppingBag className="w-4 h-4" />
-          </div>
-        }
-        title={AIRSOFT_EXTERNAL_LINK.name}
-        subtitle={AIRSOFT_EXTERNAL_LINK.shortDesc[lang]}
-        badge={
-          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#74b4ed]/15 border border-[#74b4ed]/35 text-[#74b4ed]">
-            {AIRSOFT_EXTERNAL_LINK.tag[lang]}
-          </span>
-        }
-        headerRight={
-          <a
-            href={AIRSOFT_EXTERNAL_LINK.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => void recordCommunityLinkClick('airsoft')}
-            className="min-h-[34px] px-3 py-1 rounded-xl bg-[#74b4ed]/18 border border-[#74b4ed]/45 hover:bg-[#74b4ed]/28 text-[11px] font-bold text-[#dcebf8] inline-flex items-center gap-1 transition-colors"
-          >
-            <span className="hidden sm:inline">{lang === 'en' ? 'Open' : 'Abrir'}</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
-        }
-      >
-        <div className="rounded-xl bg-[var(--md-surface-container-low)] border border-[var(--md-outline-variant)]/50 p-3.5 flex flex-col gap-2.5">
-          <p className="text-xs text-[var(--md-on-surface)]/90 leading-relaxed">
-            {AIRSOFT_EXTERNAL_LINK.description[lang]}
-          </p>
-          <p className="text-[11px] italic text-[var(--md-on-surface-variant)]">
-            {AIRSOFT_EXTERNAL_LINK.disclaimer[lang]}
-          </p>
-          <a
-            href={AIRSOFT_EXTERNAL_LINK.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => void recordCommunityLinkClick('airsoft')}
-            className="self-start min-h-[38px] px-4 rounded-xl bg-[var(--md-primary)] text-[var(--md-on-primary)] text-xs font-bold inline-flex items-center gap-1.5 hover:brightness-105 transition"
-          >
-            <span>{AIRSOFT_EXTERNAL_LINK.cta[lang]}</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
         </div>
       </CollapsibleCard>
 
@@ -362,26 +388,29 @@ export const AboutView: React.FC<AboutViewProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {APP_PILLARS.map((item) => {
             const Icon = item.icon;
+            const titleText = item.customTitle ? item.customTitle[lang] : t(item.titleKey!);
+            const descText = item.customDesc ? item.customDesc[lang] : t(item.descKey!);
+            const actionText = item.customAction ? item.customAction[lang] : t(item.actionKey!);
             return (
               <article
-                key={item.titleKey}
+                key={item.id}
                 className="rounded-xl border border-[var(--md-outline-variant)]/70 bg-[var(--md-surface-container-low)] p-4 flex flex-col gap-2.5"
               >
                 <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 rounded-lg bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)] flex items-center justify-center shrink-0">
                     <Icon className="w-4 h-4" />
                   </div>
-                  <h3 className="text-xs sm:text-sm font-bold text-[var(--md-on-surface)]">{t(item.titleKey)}</h3>
+                  <h3 className="text-xs sm:text-sm font-bold text-[var(--md-on-surface)]">{titleText}</h3>
                 </div>
                 <p className="text-xs text-[var(--md-on-surface-variant)] leading-relaxed flex-1">
-                  {t(item.descKey)}
+                  {descText}
                 </p>
                 <button
                   type="button"
                   onClick={() => onNavigate(item.tab)}
                   className="self-start text-xs font-semibold text-[#f2cc4d] hover:underline cursor-pointer"
                 >
-                  {t(item.actionKey)} →
+                  {actionText} →
                 </button>
               </article>
             );

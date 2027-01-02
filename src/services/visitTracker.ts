@@ -12,11 +12,18 @@ export const VISIT_COUNTRY_CODES = [
   'BR',
   'ES',
   'AO',
+  'CV',
   'MZ',
+  'GW',
+  'ST',
+  'TL',
   'FR',
+  'IT',
+  'DE',
   'CH',
   'GB',
   'US',
+  'UA',
   'OTHER',
 ] as const;
 
@@ -65,11 +72,18 @@ export const COUNTRY_META: Readonly<
   BR: { name: 'Brasil', flag: '🇧🇷' },
   ES: { name: 'Espanha', flag: '🇪🇸' },
   AO: { name: 'Angola', flag: '🇦🇴' },
+  CV: { name: 'Cabo Verde', flag: '🇨🇻' },
   MZ: { name: 'Moçambique', flag: '🇲🇿' },
+  GW: { name: 'Guiné-Bissau', flag: '🇬🇼' },
+  ST: { name: 'São Tomé e Príncipe', flag: '🇸🇹' },
+  TL: { name: 'Timor-Leste', flag: '🇹🇱' },
   FR: { name: 'França', flag: '🇫🇷' },
+  IT: { name: 'Itália', flag: '🇮🇹' },
+  DE: { name: 'Alemanha', flag: '🇩🇪' },
   CH: { name: 'Suíça', flag: '🇨🇭' },
   GB: { name: 'Reino Unido', flag: '🇬🇧' },
   US: { name: 'Estados Unidos', flag: '🇺🇸' },
+  UA: { name: 'Ucrânia', flag: '🇺🇦' },
   OTHER: { name: 'Outros países', flag: '🌍' },
 };
 
@@ -240,10 +254,17 @@ export function detectCoarseCountry(): VisitCountryCode {
       return 'ES';
     }
     if (tz === 'Africa/Luanda') return 'AO';
+    if (tz === 'Atlantic/Cape_Verde') return 'CV';
     if (tz === 'Africa/Maputo') return 'MZ';
+    if (tz === 'Africa/Bissau') return 'GW';
+    if (tz === 'Africa/Sao_Tome') return 'ST';
+    if (tz === 'Asia/Dili') return 'TL';
     if (tz === 'Europe/Paris') return 'FR';
+    if (tz === 'Europe/Rome') return 'IT';
+    if (tz === 'Europe/Berlin' || tz === 'Europe/Busingen') return 'DE';
     if (tz === 'Europe/Zurich') return 'CH';
     if (tz === 'Europe/London') return 'GB';
+    if (tz === 'Europe/Kyiv' || tz === 'Europe/Kiev') return 'UA';
     if (
       tz === 'America/New_York' ||
       tz === 'America/Chicago' ||
